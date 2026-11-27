@@ -13,12 +13,19 @@ import {
   AuditLog,
 } from "./types";
 import { createInitialSeed, hashToken } from "./seed";
+import {
+  PLATFORM_CNAME_TARGET,
+  defaultEventCname,
+  isPlatformSubdomain,
+  normalizeCustomCname,
+} from "./domain-routing";
+import { getCommissionBpsForPackage } from "./commission";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const DB_FILE = path.join(DATA_DIR, "aayojon-db.json");
 
 export const WEBHOOK_SECRET = "whsec_aayojon_bd_live_hmac_2026_secret";
-const TICKET_SERVICE_FEE_BPS = 250; // 2.5% disclosed ticketing service fee
+const TICKET_SERVICE_FEE_BPS = 0; // Attendees pay ৳0 extra charge; commission is cut from organizer payouts
 
 export class DomainError extends Error {
   code:
@@ -227,6 +234,7 @@ export function createEventDraft(
     ticketTypes?: Array<{ name: string; priceMinor: number; capacity: number; description?: string }>;
     brandTheme?: string;
     refundPolicy?: string;
+    customCname?: string;
   }
 ): EventRecord {
   if (!actorUserId) {
@@ -266,6 +274,21 @@ export function createEventDraft(
     ? `${baseSlug}-${crypto.randomUUID().slice(0, 4)}`
     : baseSlug;
 
+  let resolvedCname = defaultEventCname(slug);
+  if (input.customCname && input.customCname.trim()) {
+    const check = normalizeCustomCname(input.customCname);
+    if (!check.valid) {
+      throw new DomainError("VALIDATION_ERROR", check.error || "Invalid custom CNAME", 400);
+    }
+    const collision = db.events.some(
+      (e) => (e.custom_cname || defaultEventCname(e.slug)).toLowerCase() === check.value
+    );
+    if (collision) {
+      throw new DomainError("CONFLICT", `CNAME ${check.value} is already assigned to another event`, 409);
+    }
+    resolvedCname = check.value;
+  }
+
   const actor = db.profiles.find((p) => p.id === actorUserId);
   const now = new Date().toISOString();
 
@@ -276,6 +299,9 @@ export function createEventDraft(
     venue_id: venueId,
     title: input.title.trim(),
     slug,
+    custom_cname: resolvedCname,
+    cname_target: PLATFORM_CNAME_TARGET,
+    cname_status: isPlatformSubdomain(resolvedCname) ? "ACTIVE" : "PENDING_DNS",
     tagline: input.tagline?.trim() || input.description.slice(0, 110),
     description: input.description.trim(),
     status: "DRAFT", // Strictly DRAFT until package payment & publish
@@ -295,11 +321,12 @@ export function createEventDraft(
     speakers: [],
     tags: ["Bangladesh", input.venueCity || "Dhaka"],
     package_code: null,
+    commission_bps: 500,
     is_featured: false,
     views_count: 0,
     saves_count: 0,
     refund_policy: input.refundPolicy || "Standard organizer refund policy applies.",
-    contact_email: actor?.email || "organizer@aayojon.bd",
+    contact_email: actor?.email || "organizer@ayojon.select",
     created_at: now,
     updated_at: now,
   };
@@ -418,6 +445,7 @@ export function publishEvent(db: DatabaseState, actorUserId: string, eventId: st
 
   event.status = "PUBLISHED";
   event.package_code = activePurchase.package_code;
+  event.commission_bps = getCommissionBpsForPackage(activePurchase.package_code);
   if (activePurchase.package_code === "PREMIUM") {
     event.is_featured = true;
   }
@@ -425,7 +453,37 @@ export function publishEvent(db: DatabaseState, actorUserId: string, eventId: st
 
   recordAudit(db, actorUserId, "EVENT_PUBLISHED", "events", event.id, {
     package_code: activePurchase.package_code,
+    commission_bps: event.commission_bps,
     purchase_id: activePurchase.id,
+  });
+
+  saveDb(db);
+  return event;
+}
+
+/**
+ * Publish an event without an upfront hosting package: deducts 5% (500 bps) from paid ticket sales.
+ */
+export function publishEventWithCommission(
+  db: DatabaseState,
+  actorUserId: string,
+  eventId: string
+): EventRecord {
+  const event = db.events.find((e) => e.id === eventId || e.slug === eventId);
+  if (!event) throw new DomainError("NOT_FOUND", "Event not found", 404);
+
+  if (!isUserOrgAuthorized(db, actorUserId, event.organization_id, ["OWNER", "EVENT_MANAGER"])) {
+    throw new DomainError("FORBIDDEN", "Not authorized to publish this event", 403);
+  }
+
+  event.status = "PUBLISHED";
+  event.package_code = "COMMISSION_5";
+  event.commission_bps = 500;
+  event.updated_at = new Date().toISOString();
+
+  recordAudit(db, actorUserId, "EVENT_PUBLISHED_COMMISSION_5", "events", event.id, {
+    package_code: "COMMISSION_5",
+    commission_bps: 500,
   });
 
   saveDb(db);
@@ -1240,7 +1298,7 @@ export function moderateEventListing(
 }
 
 // ============================================================================
-// QA-013: Custom Domain DNS Verification
+// QA-013: Custom Domain DNS Verification & Per-Event CNAME Routing
 // ============================================================================
 export function verifyOrganizationCustomDomain(
   db: DatabaseState,
@@ -1254,14 +1312,21 @@ export function verifyOrganizationCustomDomain(
   const org = db.organizations.find((o) => o.id === input.organizationId);
   if (!org) throw new DomainError("NOT_FOUND", "Organization not found", 404);
 
-  if (!isUserOrgAuthorized(db, actorUserId, org.id, ["OWNER"])) {
-    throw new DomainError("FORBIDDEN", "Only organization owner can configure custom domain", 403);
+  const actor = db.profiles.find((p) => p.id === actorUserId);
+  const isPlatformAdmin =
+    actor?.platform_role === "ADMIN" || actor?.platform_role === "SUPER_ADMIN";
+  if (!isPlatformAdmin && !isUserOrgAuthorized(db, actorUserId, org.id, ["OWNER"])) {
+    throw new DomainError("FORBIDDEN", "Only organization owner or platform admin can configure custom domain", 403);
   }
 
   org.custom_domain = input.customDomain.trim().toLowerCase();
+  org.custom_domain_dns_target = PLATFORM_CNAME_TARGET;
   const expectedTarget = org.custom_domain_dns_target.toLowerCase();
 
-  if (input.simulatedDnsCnameRecord.trim().toLowerCase() === expectedTarget) {
+  if (
+    isPlatformSubdomain(org.custom_domain) ||
+    input.simulatedDnsCnameRecord.trim().toLowerCase() === expectedTarget
+  ) {
     org.custom_domain_status = "VERIFIED";
   } else {
     org.custom_domain_status = "ERROR";
@@ -1271,15 +1336,90 @@ export function verifyOrganizationCustomDomain(
     custom_domain: org.custom_domain,
     observed_cname: input.simulatedDnsCnameRecord,
     status: org.custom_domain_status,
-    default_fallback_url: `https://aayojon.bd/org/${org.slug}`,
+    default_fallback_url: `https://ayojon.select/org/${org.slug}`,
   });
 
   saveDb(db);
   return {
     organization: org,
-    defaultPlatformUrl: `https://aayojon.bd/org/${org.slug}`,
+    defaultPlatformUrl: `https://ayojon.select/org/${org.slug}`,
     dnsValid: org.custom_domain_status === "VERIFIED",
   };
+}
+
+export function updateEventCustomCname(
+  db: DatabaseState,
+  actorUserId: string,
+  input: {
+    eventId: string;
+    customCname?: string;
+    resetToDefault?: boolean;
+    dnsVerified?: boolean;
+    dnsChecked?: boolean;
+  }
+): EventRecord {
+  const event = db.events.find((e) => e.id === input.eventId);
+  if (!event) throw new DomainError("NOT_FOUND", "Event not found", 404);
+
+  const actor = db.profiles.find((p) => p.id === actorUserId);
+  const isPlatformAdmin =
+    actor?.platform_role === "ADMIN" || actor?.platform_role === "SUPER_ADMIN";
+  if (
+    !isPlatformAdmin &&
+    !isUserOrgAuthorized(db, actorUserId, event.organization_id, ["OWNER", "EVENT_MANAGER"])
+  ) {
+    throw new DomainError(
+      "FORBIDDEN",
+      "Only organization managers or platform admins can edit event CNAME",
+      403
+    );
+  }
+
+  let nextHostname: string;
+  if (input.resetToDefault) {
+    nextHostname = defaultEventCname(event.slug);
+  } else {
+    const checked = normalizeCustomCname(input.customCname || "");
+    if (!checked.valid) {
+      throw new DomainError("VALIDATION_ERROR", checked.error || "Invalid custom CNAME", 400);
+    }
+    nextHostname = checked.value;
+  }
+
+  const collision = db.events.some(
+    (e) =>
+      e.id !== event.id &&
+      (e.custom_cname || defaultEventCname(e.slug)).toLowerCase() === nextHostname
+  );
+  if (collision) {
+    throw new DomainError(
+      "CONFLICT",
+      `CNAME ${nextHostname} is already assigned to another event`,
+      409
+    );
+  }
+
+  event.custom_cname = nextHostname;
+  event.cname_target = PLATFORM_CNAME_TARGET;
+  if (isPlatformSubdomain(nextHostname)) {
+    event.cname_status = "ACTIVE";
+  } else if (input.dnsVerified) {
+    event.cname_status = "VERIFIED";
+  } else if (input.dnsChecked) {
+    event.cname_status = "ERROR";
+  } else {
+    event.cname_status = "PENDING_DNS";
+  }
+  event.updated_at = new Date().toISOString();
+
+  recordAudit(db, actorUserId, "EVENT_CNAME_UPDATED", "events", event.id, {
+    custom_cname: event.custom_cname,
+    cname_target: event.cname_target,
+    cname_status: event.cname_status,
+  });
+
+  saveDb(db);
+  return event;
 }
 
 // ============================================================================

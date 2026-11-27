@@ -49,7 +49,7 @@ export function EventCard({
   const orgInitial = (event.organizerName || "A").charAt(0).toUpperCase();
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card transition-all duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-pop motion-reduce:transform-none">
+    <article className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card transition-all duration-200 hover:-translate-y-1 hover:border-brand-200 hover:shadow-pop motion-reduce:transform-none">
       <div className="relative h-48 w-full overflow-hidden bg-canvas-alt">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -65,8 +65,8 @@ export function EventCard({
             {event.categoryName}
           </Badge>
           {event.isFeatured && (
-            <span className="inline-flex items-center rounded-full bg-amber-500 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-white shadow-md ring-1 ring-white/50">
-              ★ Featured
+            <span className="inline-flex items-center rounded-full bg-festive-promo px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white shadow-md ring-1 ring-white/40">
+              Featured
             </span>
           )}
         </div>
@@ -77,10 +77,10 @@ export function EventCard({
 
         {/* Floating Calendar Date Pill */}
         <div className="absolute bottom-3 right-3 rounded-xl bg-white/95 px-2.5 py-1.5 text-center shadow-sm backdrop-blur-xs">
-          <span className="block text-[10px] font-extrabold uppercase tracking-wider text-brand-700 leading-none">
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-brand-700 leading-none">
             {month}
           </span>
-          <span className="block text-base font-extrabold text-ink leading-tight mt-0.5">
+          <span className="block font-display text-base font-semibold text-ink tabular-nums leading-tight mt-0.5">
             {day}
           </span>
         </div>

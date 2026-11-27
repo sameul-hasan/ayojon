@@ -39,12 +39,10 @@ export function ProposalForm({
   initialTier = "GOLD_BOOTH",
   onSubmit,
 }: ProposalFormProps) {
-  const [companyName, setCompanyName] = useState("Pathao Ventures");
+  const [companyName, setCompanyName] = useState("");
   const [placementTier, setPlacementTier] = useState<PlacementTier>(initialTier);
   const [budgetBDT, setBudgetBDT] = useState<number>(TIER_DEFAULT_BUDGET[initialTier] || 80000);
-  const [message, setMessage] = useState(
-    "We would like to sponsor an engineering booth, keynote recruitment address, and campus hiring lounge."
-  );
+  const [message, setMessage] = useState("");
   const [deckUrl, setDeckUrl] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 

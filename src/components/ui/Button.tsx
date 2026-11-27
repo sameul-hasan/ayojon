@@ -6,17 +6,17 @@ export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "dan
 export type ButtonSize = "sm" | "md" | "lg";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-brand-600 text-white hover:bg-brand-700 shadow-sm",
+  primary: "bg-festive-cta text-white shadow-sm hover:brightness-[1.06] hover:shadow-md",
   secondary: "bg-brand-50 text-brand-700 hover:bg-brand-100",
-  outline: "bg-surface text-ink border border-line hover:bg-canvas-alt",
+  outline: "bg-surface text-ink border border-line hover:border-brand-200 hover:bg-canvas-alt",
   ghost: "text-ink hover:bg-canvas-alt",
   danger: "bg-danger text-white hover:bg-red-700",
-  promo: "bg-coral text-white hover:brightness-95",
+  promo: "bg-festive-promo text-white shadow-sm hover:brightness-[1.06]",
 };
 const sizes: Record<ButtonSize, string> = {
-  sm: "h-9 px-3 text-sm",
-  md: "h-11 px-4 text-sm",
-  lg: "h-12 px-6 text-base",
+  sm: "min-h-9 py-1.5 px-3 text-sm",
+  md: "min-h-11 py-2.5 px-4 text-sm",
+  lg: "min-h-12 py-3 px-6 text-base",
 };
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -38,7 +38,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-btn font-semibold transition-colors cursor-pointer",
+        "inline-flex items-center justify-center gap-2 rounded-btn font-semibold transition-all cursor-pointer active:scale-[0.99] motion-reduce:transform-none",
         "disabled:opacity-50 disabled:cursor-not-allowed",
         variants[variant],
         sizes[size],

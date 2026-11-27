@@ -10,7 +10,7 @@ export function Card({
     <div
       className={cn(
         "rounded-card border border-line bg-surface shadow-card",
-        interactive && "transition-all hover:-translate-y-0.5 hover:shadow-pop motion-reduce:transform-none",
+        interactive && "transition-all hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-pop motion-reduce:transform-none",
         className
       )}
       {...rest}
@@ -44,11 +44,11 @@ export function StatCard({
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-sm text-ink-muted">{label}</p>
-          <p className="mt-1 text-2xl font-bold text-ink">{value}</p>
+          <p className="mt-1 font-display text-2xl font-semibold tracking-tight text-ink tabular-nums">{value}</p>
           {hint && <p className="mt-1 text-xs text-ink-muted">{hint}</p>}
         </div>
         {icon && (
-          <span className="flex size-10 items-center justify-center rounded-btn bg-brand-50 text-brand-600">
+          <span className="flex size-10 items-center justify-center rounded-btn border border-brand-100 bg-brand-50 text-brand-700">
             {icon}
           </span>
         )}

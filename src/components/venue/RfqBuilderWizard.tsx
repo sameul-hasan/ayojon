@@ -25,6 +25,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { useToast } from "@/components/ui/Toast";
 import { PARTNER_VENUES } from "@/lib/venues-catalog";
+import { useAuth } from "@/lib/firebase/auth-context";
 import { formatBDT } from "@/lib/public-events-shared";
 import type { VenueRequest, VenueCategory, VendorCategory } from "@/lib/types";
 
@@ -63,6 +64,7 @@ export function RfqBuilderWizard({
   onSubmitSuccess,
 }: RfqBuilderWizardProps) {
   const { toast } = useToast();
+  const { currentUser } = useAuth();
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
 
   // Step 1: Event Details
@@ -115,7 +117,7 @@ export function RfqBuilderWizard({
   );
   const [flexible, setFlexible] = useState(initialRfq?.budget?.flexible ?? true);
   const [targetProviders, setTargetProviders] = useState<string[]>(
-    initialRfq?.target_provider_ids || ["usr-venue-kamal", "usr-vendor-tariq"]
+    initialRfq?.target_provider_ids || []
   );
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -157,7 +159,7 @@ export function RfqBuilderWizard({
     setTimeout(() => {
       const newRfq: VenueRequest = {
         id: `rfq-${Date.now().toString(36)}`,
-        organizer_user_id: "usr-org-nusrat",
+        organizer_user_id: currentUser?.uid || "",
         event_title: eventTitle || "Annual Aayojon Gathering",
         event_type: eventType,
         description: description || "Event organized through Aayojon Venue & Quotation Marketplace.",

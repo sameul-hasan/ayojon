@@ -665,7 +665,8 @@ test("T1-UI03-05", "Ticket checkout modal order creation flow", async () => {
   expect.status(res, 201);
   assert.ok(res.data.id.startsWith("ord-"));
   assert.strictEqual(res.data.status, "PENDING");
-  assert.strictEqual(res.data.total_minor, 51250);
+  assert.strictEqual(res.data.fee_minor, 0);
+  assert.strictEqual(res.data.total_minor, 50000);
 });
 
 // ---------------------------------------------------------------------------

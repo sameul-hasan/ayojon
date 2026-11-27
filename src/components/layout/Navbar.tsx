@@ -336,10 +336,11 @@ export function Navbar({
         className={cn(
           "sticky top-0 z-40 w-full transition-all duration-200",
           isScrolled
-            ? "border-b border-line bg-canvas/95 backdrop-blur-md shadow-xs py-0"
-            : "border-b border-line/60 bg-canvas py-1"
+            ? "border-b border-line bg-canvas/90 backdrop-blur-md shadow-xs"
+            : "border-b border-line/70 bg-canvas/95 backdrop-blur-xs"
         )}
       >
+        <div aria-hidden className="h-[2px] w-full bg-festive-ribbon" />
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           {/* 1. BRAND LOGO (IMAGE ONLY, NO TEXT) */}
           <div className="flex items-center gap-3 shrink-0">
@@ -366,9 +367,9 @@ export function Navbar({
                   className={cn(
                     "relative flex items-center gap-1.5 rounded-btn px-3 py-2 text-xs font-semibold transition-all",
                     item.highlight
-                      ? "bg-purple-600 text-white shadow-xs hover:bg-purple-700"
+                      ? "bg-festive-cta text-white shadow-xs hover:brightness-[1.06]"
                       : isActive
-                      ? "bg-brand-50 text-brand-700 font-bold border border-brand-200/80"
+                      ? "bg-brand-50/90 text-brand-700 font-semibold border border-brand-200/70"
                       : "text-ink hover:bg-canvas-alt hover:text-brand-700"
                   )}
                 >

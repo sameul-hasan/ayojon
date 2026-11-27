@@ -69,7 +69,7 @@ export function Tabs({
               // Pill variant
               variant === "pill" &&
                 (isActive
-                  ? "rounded-full bg-brand-600 text-white shadow-sm"
+                  ? "rounded-full bg-festive-cta text-white shadow-sm"
                   : "rounded-full bg-surface border border-line text-ink-muted hover:text-ink hover:bg-canvas-alt"),
 
               // Contained variant
@@ -81,7 +81,7 @@ export function Tabs({
               // Underline variant
               variant === "underline" &&
                 (isActive
-                  ? "border-b-2 -mb-px pb-3 px-1 rounded-none border-brand-600 text-brand-700 font-bold"
+                  ? "border-b-2 -mb-px pb-3 px-1 rounded-none border-brand-600 text-brand-700 font-semibold"
                   : "border-b-2 -mb-px pb-3 px-1 rounded-none border-transparent text-ink-muted hover:text-ink hover:border-line")
             )}
           >

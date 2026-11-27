@@ -59,7 +59,7 @@ export function CategoryCard({
       href={`/events?category=${encodeURIComponent(category.slug)}`}
       aria-current={active ? "true" : undefined}
       className={cn(
-        "group relative flex flex-col justify-between rounded-2xl border border-line bg-surface p-4 sm:p-4.5 shadow-2xs hover:border-brand-300 hover:bg-canvas-alt/50 hover:shadow-card hover:-translate-y-0.5 transition-all duration-200 motion-reduce:transform-none",
+        "group relative flex flex-col justify-between rounded-2xl border border-line bg-surface p-4 sm:p-4.5 shadow-2xs hover:border-brand-200 hover:bg-canvas-alt/50 hover:shadow-card hover:-translate-y-0.5 transition-all duration-200 motion-reduce:transform-none",
         active && "border-brand-600 ring-2 ring-brand-500/20 bg-brand-50/20"
       )}
     >
@@ -82,8 +82,8 @@ export function CategoryCard({
         <p className="mt-1 text-xs text-ink-muted flex items-center gap-1.5">
           {hasLiveEvents ? (
             <>
-              <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-              <span className="font-semibold text-emerald-700">
+              <span className="size-1.5 rounded-full bg-emerald-600 shrink-0" />
+              <span className="font-semibold text-emerald-700 tabular-nums">
                 {category.count} {category.count === 1 ? "event" : "events"}
               </span>
             </>

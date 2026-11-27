@@ -28,7 +28,7 @@ export function SponsorMarketplacePage() {
     return subscribeToDbChanges(refresh);
   }, []);
 
-  const activeUserId = authUser?.uid || authUser?.id || "usr-sponsor-farhana";
+  const activeUserId = authUser?.uid || authUser?.id || "";
   const currentUser: Profile = React.useMemo(() => {
     if (authUser) {
       const found = db.profiles.find(

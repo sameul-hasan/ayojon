@@ -180,9 +180,8 @@ export function MarketplaceView({
   );
 
   const subtotalMinor = selectedTicket ? selectedTicket.price_minor * quantity : 0;
-  const serviceFeeMinor =
-    subtotalMinor > 0 ? Math.round((subtotalMinor * 250) / 10000) : 0;
-  const totalMinor = subtotalMinor + serviceFeeMinor;
+  const serviceFeeMinor = 0;
+  const totalMinor = subtotalMinor;
 
   const handleCheckoutOrRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -963,9 +962,9 @@ export function MarketplaceView({
                         </span>
                       </div>
                       <div className="flex justify-between text-ink-muted">
-                        <span>Disclosed Ticketing Service Fee (2.5%)</span>
-                        <span className="text-ink font-medium">
-                          {formatBDT(serviceFeeMinor)}
+                        <span>Booking / Service Fee</span>
+                        <span className="text-emerald-700 font-semibold">
+                          {formatBDT(serviceFeeMinor)} (No extra charge)
                         </span>
                       </div>
                       <div className="flex justify-between border-t border-line pt-2 font-bold text-sm">

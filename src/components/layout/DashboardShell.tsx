@@ -31,30 +31,36 @@ export function DashboardShell({
 }) {
   return (
     <div className="flex min-h-screen bg-canvas">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-line bg-surface p-4 lg:flex">
-        <Logo className="px-2 py-2" />
-        <nav aria-label={`${title} navigation`} className="mt-6 flex flex-1 flex-col gap-1 overflow-y-auto">
-          {items.map((i) => (
-            <button
-              key={i.id}
-              type="button"
-              onClick={() => onSelect(i.id)}
-              aria-current={activeId === i.id ? "page" : undefined}
-              className={cn(
-                "flex h-11 w-full cursor-pointer items-center gap-3 rounded-btn px-3 text-sm font-medium transition-colors",
-                activeId === i.id ? "bg-brand-50 text-brand-700" : "text-ink-muted hover:bg-canvas-alt hover:text-ink"
-              )}
-            >
-              <span className="size-5 [&>svg]:size-5">{i.icon}</span>
-              {i.label}
-            </button>
-          ))}
-        </nav>
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-line bg-surface lg:flex">
+        <div aria-hidden className="h-[2px] w-full bg-festive-ribbon shrink-0" />
+        <div className="flex flex-1 flex-col overflow-hidden p-4">
+          <Logo className="px-2 py-2" />
+          <nav aria-label={`${title} navigation`} className="mt-6 flex flex-1 flex-col gap-1 overflow-y-auto">
+            {items.map((i) => (
+              <button
+                key={i.id}
+                type="button"
+                onClick={() => onSelect(i.id)}
+                aria-current={activeId === i.id ? "page" : undefined}
+                className={cn(
+                  "flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-btn px-3 py-2 text-sm transition-colors",
+                  activeId === i.id
+                    ? "bg-brand-50 text-brand-700 border border-brand-200/70 font-semibold"
+                    : "font-medium text-ink-muted hover:bg-canvas-alt hover:text-ink"
+                )}
+              >
+                <span className="size-5 [&>svg]:size-5">{i.icon}</span>
+                {i.label}
+              </button>
+            ))}
+          </nav>
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-canvas/95 px-4 sm:px-6">
-          <h1 className="truncate text-lg font-semibold text-ink">{title}</h1>
+        <div aria-hidden className="h-[2px] w-full bg-festive-ribbon lg:hidden" />
+        <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b border-line bg-canvas/90 px-4 py-2 backdrop-blur-md sm:px-6">
+          <h1 className="truncate font-display text-lg font-semibold text-ink">{title}</h1>
           <div className="flex items-center gap-2">{headerRight}</div>
         </header>
         <main className="flex-1 px-4 py-6 pb-24 sm:px-6 lg:pb-8">{children}</main>

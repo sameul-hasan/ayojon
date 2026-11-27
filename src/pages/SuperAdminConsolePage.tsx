@@ -29,7 +29,8 @@ import {
   invalidateDbCache,
   subscribeToDbChanges,
 } from "@/lib/client-api";
-import { createInitialSeed } from "@/lib/seed";
+import { createInitialSeed, formatBDT } from "@/lib/seed";
+import { summarizeTicketCommissionLedger } from "@/lib/commission";
 import type { RoleDefinition, DatabaseState, PlatformRole } from "@/lib/types";
 
 const ALL_SYSTEM_PERMISSIONS = [
@@ -309,6 +310,10 @@ export function SuperAdminConsolePage() {
   const pendingRoleApplications = roleApplications.filter((a) => a.status === "PENDING");
   const pendingVerificationOrders = (dbState?.orders || []).filter(
     (o) => o.status === "AWAITING_VERIFICATION"
+  );
+  const superLedger = summarizeTicketCommissionLedger(
+    dbState?.orders || [],
+    dbState?.events || []
   );
 
   const visibleProfiles = (dbState?.profiles || []).filter((p) => {
@@ -1032,7 +1037,44 @@ export function SuperAdminConsolePage() {
                   <div className="mt-2 text-2xl font-bold text-ink">
                     {(dbState?.venue_profiles.length || 0) + (dbState?.vendor_services.length || 0)}
                   </div>
-                  <div className="mt-1 text-xs text-indigo-600 font-medium">Marketplace RFQ enabled</div>
+                  <div className="mt-1 text-xs text-brand-600 font-medium">Marketplace RFQ enabled</div>
+                </div>
+              </div>
+
+              {/* PLATFORM COMMISSION & ORGANIZER PAYOUT SUMMARY */}
+              <div className="rounded-2xl border border-line bg-surface p-5 shadow-xs space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-bold text-ink">Platform Commission Cuts &amp; Organizer Payouts</h3>
+                    <p className="text-xs text-ink-muted">
+                      Attendees pay ৳0 extra fees; cuts apply exclusively to organizer ticket settlements.
+                    </p>
+                  </div>
+                  <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-[11px] font-bold text-brand-700">
+                    Total Earnings: {formatBDT(superLedger.totalPlatformEarningsMinor)}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div className="rounded-xl border border-line bg-canvas-alt/60 p-3.5">
+                    <div className="text-[11px] font-medium text-ink-muted">Gross Ticket Sales</div>
+                    <div className="mt-1 text-lg font-extrabold text-ink">{formatBDT(superLedger.grossTicketSalesMinor)}</div>
+                    <div className="text-[11px] text-emerald-700 font-medium">৳0 extra fee to attendees</div>
+                  </div>
+                  <div className="rounded-xl border border-brand-200 bg-brand-50/70 p-3.5">
+                    <div className="text-[11px] font-medium text-brand-700">Platform Ticket Cuts</div>
+                    <div className="mt-1 text-lg font-extrabold text-brand-700">{formatBDT(superLedger.platformCommissionMinor)}</div>
+                    <div className="text-[11px] text-ink-muted">{superLedger.paidTicketOrderCount} paid ticket orders</div>
+                  </div>
+                  <div className="rounded-xl border border-line bg-canvas-alt/60 p-3.5">
+                    <div className="text-[11px] font-medium text-ink-muted">Hosting Plan Revenue</div>
+                    <div className="mt-1 text-lg font-extrabold text-ink">{formatBDT(superLedger.hostingPackageRevenueMinor)}</div>
+                    <div className="text-[11px] text-ink-muted">{superLedger.paidPackageOrderCount} verified plans</div>
+                  </div>
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5">
+                    <div className="text-[11px] font-medium text-emerald-800">Organizer Net Payouts</div>
+                    <div className="mt-1 text-lg font-extrabold text-emerald-700">{formatBDT(superLedger.organizerNetPayoutMinor)}</div>
+                    <div className="text-[11px] text-emerald-800/80">After platform cuts</div>
+                  </div>
                 </div>
               </div>
 

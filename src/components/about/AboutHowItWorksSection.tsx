@@ -1,176 +1,213 @@
-import React from "react";
+"use client";
+
+import React, { useState } from "react";
+import Link from "@/components/ui/Link";
+import { Tabs, type TabItem } from "@/components/ui/Tabs";
 import {
-  Compass,
-  Calendar,
-  Building,
-  CheckCircle2,
   ArrowRight,
-  ShieldCheck,
+  Building2,
+  Calendar,
+  Compass,
   CreditCard,
-  QrCode,
-  Sparkles,
+  ShieldCheck,
+  Smartphone,
 } from "lucide-react";
 
+type RoleTabId = "attendees" | "organizers" | "providers";
+
+const ROLE_TABS: TabItem[] = [
+  { id: "attendees", label: "Attendees", icon: <Compass className="size-4" /> },
+  { id: "organizers", label: "Organizers", icon: <Calendar className="size-4" /> },
+  { id: "providers", label: "Venues & Vendors", icon: <Building2 className="size-4" /> },
+];
+
+const ROLE_CONTENT: Record<
+  RoleTabId,
+  {
+    tagline: string;
+    ctaLabel: string;
+    ctaHref: string;
+    steps: Array<{ num: string; title: string; desc: string }>;
+  }
+> = {
+  attendees: {
+    tagline: "From discovery to gate check-in in seconds, with instant BDT checkout.",
+    ctaLabel: "Explore Events",
+    ctaHref: "/events",
+    steps: [
+      {
+        num: "01",
+        title: "Discover Events",
+        desc: "Browse curated concerts, workshops, tech talks, and campus fests by city or category.",
+      },
+      {
+        num: "02",
+        title: "Pick Your Tier",
+        desc: "Compare free passes, student tiers, or VIP seating with live capacity guards.",
+      },
+      {
+        num: "03",
+        title: "Pay Locally in BDT",
+        desc: "Check out smoothly via bKash, Nagad, Rocket, or local cards with instant confirmation.",
+      },
+      {
+        num: "04",
+        title: "Scan & Enter Offline",
+        desc: "Present your cryptographic QR pass from your Digital Wallet—even on weak venue Wi-Fi.",
+      },
+    ],
+  },
+  organizers: {
+    tagline: "Start free drafts, launch ticketing cleanly, and manage doors from one studio.",
+    ctaLabel: "Open Organizer Studio",
+    ctaHref: "/organizer",
+    steps: [
+      {
+        num: "01",
+        title: "Create a Free Draft",
+        desc: "Set event schedule, location, and poster details without any upfront setup fee.",
+      },
+      {
+        num: "02",
+        title: "Configure Ticket Tiers",
+        desc: "Launch free RSVPs or paid tiers with promo codes and duplicate-proof inventory.",
+      },
+      {
+        num: "03",
+        title: "Book Venues & Crews",
+        desc: "Send itemized RFQs to partner auditoriums and vendors, or draft budgets with Aayojon AI.",
+      },
+      {
+        num: "04",
+        title: "Scan & Export Rosters",
+        desc: "Assign gate staff scanners, monitor live attendance, and export verified CSV rosters.",
+      },
+    ],
+  },
+  providers: {
+    tagline: "Connect directly with qualified event organizers looking for spaces and services.",
+    ctaLabel: "Browse Partner Venues",
+    ctaHref: "/venues",
+    steps: [
+      {
+        num: "01",
+        title: "Publish Your Specs",
+        desc: "Showcase hall capacity, AC, generator backup, sound rigs, or catering packages.",
+      },
+      {
+        num: "02",
+        title: "Receive Structured RFQs",
+        desc: "Review guest count, target budget, dates, and technical requirements up front.",
+      },
+      {
+        num: "03",
+        title: "Send Itemized Bids",
+        desc: "Reply with transparent line-item quotations and clarify details in real-time threads.",
+      },
+      {
+        num: "04",
+        title: "Lock Dates Securely",
+        desc: "Confirm bookings with verified escrow holds and issue clean agreement vouchers.",
+      },
+    ],
+  },
+};
+
+const RELIABILITY_CARDS = [
+  {
+    icon: ShieldCheck,
+    title: "Zero Duplicate Entry",
+    detail: "Scanned QR passes lock immediately at the gate to stop screenshot sharing.",
+  },
+  {
+    icon: CreditCard,
+    title: "Verified MFS Webhooks",
+    detail: "Paid tickets mint strictly after confirmed bKash, Nagad, or card settlement.",
+  },
+  {
+    icon: Smartphone,
+    title: "Offline Wallet Access",
+    detail: "Digital passes stay cached on your device for fast entry even offline.",
+  },
+];
+
 export function AboutHowItWorksSection() {
-  const workflows = [
-    {
-      role: "For Attendees",
-      icon: Compass,
-      steps: [
-        { num: "01", title: "Discover an Event", desc: "Filter through verified concerts, workshops & meetups across Bangladesh." },
-        { num: "02", title: "Explore Details", desc: "Check venue specifications, parking, agenda schedules & ticket tiers." },
-        { num: "03", title: "Book a Ticket", desc: "Pay instantly with bKash, Nagad, or cards; receive encrypted QR pass." },
-        { num: "04", title: "Attend & Enjoy", desc: "Scan pass at gate check-in terminal for fast offline entry." },
-      ],
-    },
-    {
-      role: "For Organizers",
-      icon: Calendar,
-      steps: [
-        { num: "01", title: "Create an Event", desc: "Define description, date range, venue, and ticketing tiers." },
-        { num: "02", title: "Configure Tickets", desc: "Set free or paid quotas with automated capacity protections." },
-        { num: "03", title: "Promote & Coordinate", desc: "Share public event links, request venue RFQs & confirm sponsors." },
-        { num: "04", title: "Manage Attendees", desc: "Monitor real-time sales analytics, export rosters & scan at doors." },
-      ],
-    },
-    {
-      role: "For Venues & Vendors",
-      icon: Building,
-      steps: [
-        { num: "01", title: "Create Business Profile", desc: "Showcase venue floor plans, acoustics, catering, or sound gear." },
-        { num: "02", title: "Publish Listings", desc: "Set standard day-rates, technical amenities & service capacities." },
-        { num: "03", title: "Receive Event RFQs", desc: "Review organizer requirement briefs tailored to event type." },
-        { num: "04", title: "Submit Quotations", desc: "Send itemized transparent bids and secure dates with escrow." },
-      ],
-    },
-  ];
+  const [activeRole, setActiveRole] = useState<RoleTabId>("attendees");
+  const current = ROLE_CONTENT[activeRole];
 
   return (
-    <section id="how-it-works" className="scroll-mt-20 py-16 sm:py-24 border-b border-line bg-canvas">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <span className="text-xs font-bold uppercase tracking-wider text-brand-600 block mb-2">
-            The Process
-          </span>
-          <h2 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            How Aayojon Works
-          </h2>
-          <p className="mt-3 text-sm sm:text-base text-ink-muted">
-            A clear, dependable flow for everyone in the ecosystem.
-          </p>
+    <section
+      id="how-it-works"
+      className="scroll-mt-24 border-y border-line bg-festive-wash py-16 sm:py-22"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-wider text-brand-700 block mb-2">
+              How it works
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink text-balance">
+              Explore the flow for your role.
+            </h2>
+          </div>
+
+          <Tabs
+            tabs={ROLE_TABS}
+            activeId={activeRole}
+            onChange={(id) => setActiveRole(id as RoleTabId)}
+            variant="pill"
+            size="md"
+          />
         </div>
 
-        <div className="grid gap-10 lg:grid-cols-3">
-          {workflows.map((flow) => {
-            const RoleIcon = flow.icon;
-            return (
+        <div role="tabpanel" className="mt-8 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-line bg-surface/90 px-5 py-4 shadow-xs">
+            <p className="text-sm text-ink-muted text-pretty">{current.tagline}</p>
+            <Link
+              href={current.ctaHref}
+              className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold text-brand-700 hover:text-brand-600 transition-colors"
+            >
+              <span>{current.ctaLabel}</span>
+              <ArrowRight className="size-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {current.steps.map((step) => (
               <div
-                key={flow.role}
-                className="rounded-card border border-line bg-surface p-6 shadow-xs flex flex-col justify-between"
+                key={step.num}
+                className="rounded-2xl border border-line bg-surface p-5 shadow-card hover:border-brand-200 hover:-translate-y-0.5 transition-all duration-200 motion-reduce:transform-none"
               >
-                <div>
-                  <div className="flex items-center gap-3 mb-6 pb-4 border-b border-line">
-                    <div className="flex size-10 items-center justify-center rounded-btn bg-brand-50 text-brand-600 border border-brand-200">
-                      <RoleIcon className="size-5" />
-                    </div>
-                    <div>
-                      <h3 className="text-base font-bold text-ink">{flow.role}</h3>
-                      <span className="text-[11px] text-ink-muted">4 simple steps</span>
-                    </div>
-                  </div>
-
-                  <div className="space-y-4">
-                    {flow.steps.map((s) => (
-                      <div key={s.num} className="flex items-start gap-3">
-                        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-canvas-alt font-mono text-xs font-bold text-brand-700 border border-line">
-                          {s.num}
-                        </span>
-                        <div>
-                          <h4 className="text-sm font-semibold text-ink leading-tight">
-                            {s.title}
-                          </h4>
-                          <p className="mt-0.5 text-xs text-ink-muted leading-relaxed">
-                            {s.desc}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function AboutWhySection() {
-  const benefits = [
-    {
-      title: "Convenient Event Discovery",
-      desc: "Explore cultural festivals, tech workshops, music shows, and startup demos with live filters and division-based venues.",
-      icon: Compass,
-    },
-    {
-      title: "Simplified Ticket Booking",
-      desc: "Purchase in Bangladeshi Taka using bKash, Nagad, Rocket, or cards with guaranteed instant QR pass generation.",
-      icon: CreditCard,
-    },
-    {
-      title: "Organizer Management Tools",
-      desc: "End-to-end tooling from ticket tiered pricing, attendee check-in terminals, to exportable registrations.",
-      icon: Calendar,
-    },
-    {
-      title: "Connected Event Marketplace",
-      desc: "Connect directly with verified convention halls, photographers, decorators, and stage sound providers.",
-      icon: Building,
-    },
-    {
-      title: "Better Communication",
-      desc: "Clarify technical RFQ requirements, negotiate itemized quotations, and secure dates in one place.",
-      icon: Sparkles,
-    },
-    {
-      title: "One Consistent Experience",
-      desc: "A single, dependable platform for attendees, organizers, sponsors, and service partners across Bangladesh.",
-      icon: ShieldCheck,
-    },
-  ];
-
-  return (
-    <section className="py-16 sm:py-24 border-b border-line bg-canvas-alt">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-14">
-          <span className="text-xs font-bold uppercase tracking-wider text-brand-600 block mb-2">
-            Platform Benefits
-          </span>
-          <h2 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            Everything for Your Events, All in One Place.
-          </h2>
-          <p className="mt-3 text-base text-ink-muted">
-            Eliminating fragmented spreadsheets, manual social media DMs, and untracked cash collections.
-          </p>
-        </div>
-
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {benefits.map((b) => {
-            const Icon = b.icon;
-            return (
-              <div
-                key={b.title}
-                className="rounded-card border border-line bg-surface p-6 shadow-xs"
-              >
-                <div className="flex size-10 items-center justify-center rounded-btn bg-brand-50 text-brand-600 mb-4 border border-brand-100">
-                  <Icon className="size-5" />
-                </div>
-                <h3 className="text-base font-bold text-ink">{b.title}</h3>
-                <p className="mt-2 text-sm text-ink-muted leading-relaxed">
-                  {b.desc}
+                <span className="inline-block font-mono text-xs font-semibold text-brand-700 bg-brand-50 border border-brand-200 rounded-md px-2 py-0.5 tabular-nums">
+                  {step.num}
+                </span>
+                <h3 className="mt-3 text-base font-bold text-ink">{step.title}</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-ink-muted text-pretty">
+                  {step.desc}
                 </p>
               </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-5">
+          {RELIABILITY_CARDS.map((card) => {
+            const Icon = card.icon;
+            return (
+              <div
+                key={card.title}
+                className="flex items-start gap-3.5 rounded-2xl border border-line bg-surface p-5 shadow-xs"
+              >
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-brand-200 bg-brand-50 text-brand-700">
+                  <Icon className="size-4" aria-hidden />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-ink">{card.title}</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-ink-muted text-pretty">
+                    {card.detail}
+                  </p>
+                </div>
+              </div>
             );
           })}
         </div>
@@ -178,4 +215,3 @@ export function AboutWhySection() {
     </section>
   );
 }
-

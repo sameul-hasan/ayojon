@@ -28,7 +28,7 @@ export function OrganizerWorkspacePage() {
     return subscribeToDbChanges(refresh);
   }, []);
 
-  const activeUserId = authUser?.uid || authUser?.id || "usr-org-anis";
+  const activeUserId = authUser?.uid || authUser?.id || "";
   const currentUser: Profile = React.useMemo(() => {
     if (authUser) {
       const found = db.profiles.find(

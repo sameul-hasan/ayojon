@@ -218,10 +218,10 @@ export function BookingPanel({
                     </dt>
                     <dd className="font-medium text-ink">{isFree ? "৳ 0" : formatBDT(totals.subtotalMinor)}</dd>
                   </div>
-                  {totals.feeMinor > 0 && (
+                  {!isFree && (
                     <div className="flex justify-between text-ink-muted">
-                      <dt>Platform Service Fee (2.5%)</dt>
-                      <dd className="font-medium text-ink">{formatBDT(totals.feeMinor)}</dd>
+                      <dt>Booking / Service Fee</dt>
+                      <dd className="text-emerald-700 font-semibold">৳ 0</dd>
                     </div>
                   )}
                   <div className="flex justify-between border-t border-line pt-2 text-base font-bold text-ink">

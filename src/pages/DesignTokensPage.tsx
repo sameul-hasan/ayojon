@@ -51,6 +51,7 @@ export function DesignTokensPage() {
     { name: "Secondary Violet", hex: "#A855F7", class: "bg-violet", text: "text-white" },
     { name: "Accent Pink", hex: "#EC4899", class: "bg-pink", text: "text-white" },
     { name: "Accent Coral", hex: "#FF7867", class: "bg-coral", text: "text-white" },
+    { name: "Logo Orange", hex: "#FF8C1A", class: "bg-orange", text: "text-white" },
     { name: "Main Canvas", hex: "#FFFBFE", class: "bg-canvas border border-line", text: "text-ink" },
     { name: "Canvas Alt", hex: "#F5F0FF", class: "bg-canvas-alt border border-line", text: "text-ink" },
     { name: "Surface Card", hex: "#FFFFFF", class: "bg-surface border border-line", text: "text-ink" },

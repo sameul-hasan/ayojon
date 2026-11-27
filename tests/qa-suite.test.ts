@@ -9,14 +9,21 @@ import {
   moderateEventListing,
   processPaymentWebhook,
   publishEvent,
+  publishEventWithCommission,
   registerFreeEvent,
   retryPendingNotifications,
   setTestDatabaseOverride,
   signWebhookPayload,
+  updateEventCustomCname,
   validateAndStoreEventMedia,
   validateTicketQr,
   verifyOrganizationCustomDomain,
 } from "../src/lib/db";
+import {
+  computeOrganizerNetPayout,
+  getCommissionBpsForPackage,
+  summarizeTicketCommissionLedger,
+} from "../src/lib/commission";
 
 function freshDb() {
   const state = createInitialSeed();
@@ -329,7 +336,124 @@ runCase("QA-013", "Custom domain DNS incorrect -> Domain status ERROR; default U
   });
   assert.strictEqual(res.dnsValid, false);
   assert.strictEqual(res.organization.custom_domain_status, "ERROR");
-  assert.strictEqual(res.defaultPlatformUrl, "https://aayojon.bd/org/nsu-yes-society");
+  assert.strictEqual(res.defaultPlatformUrl, "https://ayojon.select/org/nsu-yes-society");
+});
+
+// QA-013B: Per-event custom CNAME creation, organizer/admin editing & collision check
+runCase("QA-013B", "Per-event custom CNAME defaults to <slug>.ayojon.select and supports organizer/admin editing with collision protection", () => {
+  const db = freshDb();
+  const evt = createEventDraft(db, "usr-org-nusrat", {
+    organizationId: "org-buet-cc",
+    categoryId: "cat-tech",
+    title: "DIU Robotics Invitational",
+    description: "National inter-university robotics showcase and autonomous navigation challenge.",
+    startsAt: "2027-03-10T09:00:00Z",
+    endsAt: "2027-03-10T18:00:00Z",
+    capacity: 250,
+    venueName: "DIU Auditorium",
+    venueCity: "Dhaka",
+  });
+  assert.strictEqual(evt.custom_cname, "diu-robotics-invitational.ayojon.select");
+  assert.strictEqual(evt.cname_target, "cname.ayojon.select");
+  assert.strictEqual(evt.cname_status, "ACTIVE");
+
+  const updatedByOrg = updateEventCustomCname(db, "usr-org-nusrat", {
+    eventId: evt.id,
+    customCname: "robotics-2027",
+  });
+  assert.strictEqual(updatedByOrg.custom_cname, "robotics-2027.ayojon.select");
+  assert.strictEqual(updatedByOrg.cname_status, "ACTIVE");
+
+  const updatedByAdmin = updateEventCustomCname(db, "usr-admin-tariq", {
+    eventId: evt.id,
+    customCname: "events.roboticsbd.org",
+    dnsVerified: true,
+    dnsChecked: true,
+  });
+  assert.strictEqual(updatedByAdmin.custom_cname, "events.roboticsbd.org");
+  assert.strictEqual(updatedByAdmin.cname_status, "VERIFIED");
+
+  assert.throws(
+    () =>
+      updateEventCustomCname(db, "usr-org-nusrat", {
+        eventId: "evt-dhaka-ai-summit",
+        customCname: "events.roboticsbd.org",
+      }),
+    (err: unknown) => err instanceof DomainError && err.status === 409
+  );
+});
+
+// QA-015: Tiered commission schedule (5% without plan -> 2.5% / 1.5% / 1.0% / 0.5%)
+runCase("QA-015", "Publish without upfront plan uses 5% commission; paid plans lower commission (2.5% -> 0.5%)", () => {
+  const db = freshDb();
+  const evt = createEventDraft(db, "usr-org-nusrat", {
+    organizationId: "org-buet-cc",
+    categoryId: "cat-tech",
+    title: "Commission Tier Test Summit",
+    description: "Testing tiered commission deductions across Aayojon hosting plans.",
+    startsAt: "2027-04-01T09:00:00Z",
+    endsAt: "2027-04-01T18:00:00Z",
+    capacity: 200,
+    venueName: "BUET Auditorium",
+    venueCity: "Dhaka",
+  });
+  const pub = publishEventWithCommission(db, "usr-org-nusrat", evt.id);
+  assert.strictEqual(pub.status, "PUBLISHED");
+  assert.strictEqual(pub.package_code, "COMMISSION_5");
+  assert.strictEqual(pub.commission_bps, 500);
+
+  assert.strictEqual(getCommissionBpsForPackage(null), 500);
+  assert.strictEqual(getCommissionBpsForPackage("COMMISSION_5"), 500);
+  assert.strictEqual(getCommissionBpsForPackage("BASIC"), 250);
+  assert.strictEqual(getCommissionBpsForPackage("PROMOTED"), 150);
+  assert.strictEqual(getCommissionBpsForPackage("PLUS"), 100);
+  assert.strictEqual(getCommissionBpsForPackage("PREMIUM"), 50);
+
+  // Verify payout on a ৳1,000 (100000 paisa) ticket across all 5 tiers
+  const noPlan = computeOrganizerNetPayout(100000, "COMMISSION_5");
+  assert.strictEqual(noPlan.commissionMinor, 5000);
+  assert.strictEqual(noPlan.netPayoutMinor, 95000);
+
+  const basic = computeOrganizerNetPayout(100000, "BASIC");
+  assert.strictEqual(basic.commissionMinor, 2500);
+  assert.strictEqual(basic.netPayoutMinor, 97500);
+
+  const promoted = computeOrganizerNetPayout(100000, "PROMOTED");
+  assert.strictEqual(promoted.commissionMinor, 1500);
+  assert.strictEqual(promoted.netPayoutMinor, 98500);
+
+  const plus = computeOrganizerNetPayout(100000, "PLUS");
+  assert.strictEqual(plus.commissionMinor, 1000);
+  assert.strictEqual(plus.netPayoutMinor, 99000);
+
+  const premium = computeOrganizerNetPayout(100000, "PREMIUM");
+  assert.strictEqual(premium.commissionMinor, 500);
+  assert.strictEqual(premium.netPayoutMinor, 99500);
+
+  // Verify attendees pay ৳0 extra service fee on ticket checkout
+  const tktRes = createTicketOrder(db, {
+    buyerUserId: "usr-attendee-rafiq",
+    eventId: "evt-dhaka-ai-summit",
+    items: [{ ticketTypeId: "tt-ai-student", quantity: 2 }],
+    attendee: { name: "Zero Fee Buyer", email: "zerofee@ayojon.select" },
+    idempotencyKey: "qa-015-zero-fee-ticket",
+  });
+  assert.strictEqual(tktRes.fee_minor, 0);
+  assert.strictEqual(tktRes.total_minor, tktRes.subtotal_minor);
+
+  // Verify shared platform cut & organizer net payout ledger aggregation
+  const ledger = summarizeTicketCommissionLedger(
+    [
+      { order_type: "TICKET", status: "PAID", event_id: evt.id, subtotal_minor: 100000, total_minor: 100000 },
+      { order_type: "PACKAGE", status: "PAID", event_id: evt.id, subtotal_minor: 79900, total_minor: 79900 },
+    ],
+    [evt]
+  );
+  assert.strictEqual(ledger.grossTicketSalesMinor, 100000);
+  assert.strictEqual(ledger.platformCommissionMinor, 5000);
+  assert.strictEqual(ledger.organizerNetPayoutMinor, 95000);
+  assert.strictEqual(ledger.hostingPackageRevenueMinor, 79900);
+  assert.strictEqual(ledger.totalPlatformEarningsMinor, 84900);
 });
 
 // QA-014: Email provider temporarily unavailable -> Job retries; no duplicate confirmation

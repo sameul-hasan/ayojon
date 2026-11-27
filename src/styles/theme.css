@@ -9,6 +9,7 @@
   --color-violet: #a855f7;
   --color-pink: #ec4899;
   --color-coral: #ff7867;
+  --color-orange: #ff8c1a;
 
   --color-canvas: #fffbfe;
   --color-canvas-alt: #f5f0ff;
@@ -22,7 +23,9 @@
   --color-danger: #dc2626;
   --color-info: #2563eb;
 
-  --font-sans: "Inter Variable", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --radius-btn: 0.75rem;
   --radius-card: 1.125rem;
@@ -31,4 +34,3 @@
   --shadow-card: 0 1px 2px rgb(36 20 59 / 0.04), 0 4px 16px rgb(109 40 217 / 0.06);
   --shadow-pop: 0 12px 32px rgb(36 20 59 / 0.14);
 }
-

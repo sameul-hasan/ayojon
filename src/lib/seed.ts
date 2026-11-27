@@ -153,7 +153,7 @@ export function createInitialSeed(): DatabaseState {
         brand_color: "#0D9488",
         custom_domain: "events.buetcs.org",
         custom_domain_status: "VERIFIED",
-        custom_domain_dns_target: "cname.aayojon.bd",
+        custom_domain_dns_target: "cname.ayojon.select",
         status: "ACTIVE",
         created_at: "2026-10-01T09:30:00Z",
       },
@@ -168,7 +168,7 @@ export function createInitialSeed(): DatabaseState {
         brand_color: "#4F46E5",
         custom_domain: "summit.nsu-yes.org",
         custom_domain_status: "PENDING_DNS",
-        custom_domain_dns_target: "cname.aayojon.bd",
+        custom_domain_dns_target: "cname.ayojon.select",
         status: "ACTIVE",
         created_at: "2026-10-05T10:30:00Z",
       },
@@ -317,8 +317,9 @@ export function createInitialSeed(): DatabaseState {
         name_bn: "Basic",
         price_minor: 79900, // ৳799
         currency: "BDT",
-        summary: "Publish event, registration, attendee list, basic analytics",
+        summary: "2.5% ticket commission · Publish event, registration, attendee list, basic analytics",
         features: [
+          "2.5% ticket commission (down from 5%)",
           "Public event page & marketplace listing",
           "Free registration & paid ticket inventory",
           "QR code ticket generation & check-in scanner",
@@ -334,8 +335,9 @@ export function createInitialSeed(): DatabaseState {
         name_bn: "Promoted",
         price_minor: 149900, // ৳1,499
         currency: "BDT",
-        summary: "Basic plus boosted listing and campaign tools",
+        summary: "1.5% ticket commission · Basic plus boosted listing and campaign tools",
         features: [
+          "1.5% ticket commission (lowest for growing events)",
           "Everything in Basic (৳799)",
           "Boosted placement in category & search results",
           "UTM Campaign Link Generator & attribution tracking",
@@ -350,8 +352,9 @@ export function createInitialSeed(): DatabaseState {
         name_bn: "Plus",
         price_minor: 269900, // ৳2,699
         currency: "BDT",
-        summary: "Promoted plus advanced analytics and custom branding",
+        summary: "1.0% ticket commission · Promoted plus advanced analytics and custom branding",
         features: [
+          "1.0% ticket commission",
           "Everything in Promoted (৳1,499)",
           "Custom brand theme & custom domain DNS binding",
           "Full conversion funnel & revenue attribution analytics",
@@ -366,8 +369,9 @@ export function createInitialSeed(): DatabaseState {
         name_bn: "Premium",
         price_minor: 499900, // ৳4,999
         currency: "BDT",
-        summary: "Plus plus premium promotion options and priority support",
+        summary: "0.5% ticket commission · Plus plus premium promotion options and priority support",
         features: [
+          "0.5% minimum ticket commission",
           "Everything in Plus (৳2,699)",
           "Homepage Hero Featured Spotlight included",
           "Sponsor & Vendor interest matchmaking showcase",
@@ -600,7 +604,7 @@ export function createInitialSeed(): DatabaseState {
         timezone: "Asia/Dhaka",
         capacity: 500,
         is_online: true,
-        online_url: "https://meet.aayojon.bd/nextjs-architecture-clinic",
+        online_url: "https://meet.ayojon.select/nextjs-architecture-clinic",
         cover_gradient: "from-emerald-900 via-teal-800 to-zinc-900",
         brand_theme: "#10B981",
         agenda: [
@@ -1448,8 +1452,8 @@ export function createInitialSeed(): DatabaseState {
         order_type: "TICKET",
         status: "PAID",
         subtotal_minor: 60000,
-        fee_minor: 1500, // 2.5% disclosed service fee = ৳15
-        total_minor: 61500,
+        fee_minor: 0, // ৳0 extra charge to attendee; commission deducted from organizer payout
+        total_minor: 60000,
         currency: "BDT",
         idempotency_key: "idem-tkt-rafiq-1",
         attendee_name: "Rafiqul Islam",
@@ -1466,8 +1470,8 @@ export function createInitialSeed(): DatabaseState {
         order_type: "TICKET",
         status: "PAID",
         subtotal_minor: 50000,
-        fee_minor: 1250,
-        total_minor: 51250,
+        fee_minor: 0,
+        total_minor: 50000,
         currency: "BDT",
         idempotency_key: "idem-tkt-rafiq-2",
         attendee_name: "Rafiqul Islam",
@@ -1774,7 +1778,7 @@ export function createInitialSeed(): DatabaseState {
         action: "ORGANIZATION_DOMAIN_VERIFIED",
         resource_type: "organizations",
         resource_id: "org-buet-cc",
-        metadata: { custom_domain: "events.buetcs.org", cname: "cname.aayojon.bd" },
+        metadata: { custom_domain: "events.buetcs.org", cname: "cname.ayojon.select" },
         created_at: "2026-10-14T09:00:00Z",
       },
     ],

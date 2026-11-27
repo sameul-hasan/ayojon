@@ -216,7 +216,7 @@ export function CreateEventWizard({
             </div>
           </div>
           <p className="text-xs text-ink-muted">
-            Enter 0 for Free Registration tickets. Paid tickets calculate the standard 2.5% ticketing platform fee automatically.
+            Enter 0 for Free Registration tickets. Attendees pay ৳0 extra service charges; platform commission (5% Pay-As-You-Go, or 2.5%–0.5% with a hosting plan) is deducted from organizer ticket payouts.
           </p>
         </div>
       )}

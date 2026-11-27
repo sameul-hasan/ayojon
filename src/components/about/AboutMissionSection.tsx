@@ -1,83 +1,82 @@
 import React from "react";
-import { Compass, Sparkles, Building, Handshake, Users } from "lucide-react";
+import { CheckCircle2, Compass, Sparkles } from "lucide-react";
 
 export function AboutMissionSection() {
   return (
-    <section id="mission" className="scroll-mt-20 py-16 sm:py-24 border-b border-line bg-canvas-alt">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* SECTION 2: WHO WE ARE */}
-        <div className="max-w-3xl mx-auto text-center mb-16">
-          <span className="text-xs font-bold uppercase tracking-wider text-brand-600 block mb-2">
-            Who We Are
+    <section className="py-16 sm:py-22 bg-canvas">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="max-w-2xl">
+          <span className="text-xs font-semibold uppercase tracking-wider text-brand-700 block mb-2">
+            Purpose
           </span>
-          <h2 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            What is Aayojon?
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink text-balance">
+            Built for real gatherings across Bangladesh.
           </h2>
-          <p className="mt-4 text-base text-ink-muted leading-relaxed">
-            Aayojon is a unified platform connecting event discovery, ticketing, event management, and event service procurement in Bangladesh. We believe that offline human gatherings are essential to vibrant culture, education, and commerce.
+          <p className="mt-2.5 max-w-[60ch] text-base leading-relaxed text-ink-muted text-pretty">
+            Removing fragmented spreadsheets, manual payment screenshots, and coordination friction from campus festivals, workshops, and live shows.
           </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-2">
-            {[
-              "Event Discovery",
-              "Local BDT Payments",
-              "High-Entropy QR Passes",
-              "Venue & Vendor Marketplace",
-              "Real-time Check-ins",
-            ].map((pill) => (
-              <span
-                key={pill}
-                className="rounded-full border border-brand-200 bg-surface px-3 py-1 text-xs font-medium text-brand-700 shadow-xs"
-              >
-                {pill}
-              </span>
-            ))}
-          </div>
         </div>
 
-        {/* SECTION 3 & 4: MISSION & VISION TWO-COLUMN CARDS */}
-        <div className="grid gap-8 md:grid-cols-2 max-w-5xl mx-auto">
-          {/* Mission Card */}
-          <div className="rounded-card border border-brand-200 bg-surface p-8 shadow-card flex flex-col justify-between relative overflow-hidden">
-            <div className="absolute top-0 right-0 size-32 bg-brand-50 rounded-full blur-2xl -mr-8 -mt-8" />
-            <div className="relative">
-              <div className="inline-flex size-12 items-center justify-center rounded-btn bg-brand-100 text-brand-700 mb-6 border border-brand-200">
-                <Compass className="size-6" />
+        <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <article
+            id="mission"
+            className="scroll-mt-24 rounded-2xl border border-line bg-surface shadow-card overflow-hidden flex flex-col"
+          >
+            <div aria-hidden className="h-[3px] w-full bg-festive-ribbon shrink-0" />
+            <div className="p-7 sm:p-8 flex-1 flex flex-col justify-between gap-6">
+              <div>
+                <div className="inline-flex size-10 items-center justify-center rounded-xl border border-brand-200 bg-brand-50 text-brand-700 mb-5">
+                  <Compass className="size-5" aria-hidden />
+                </div>
+                <h3 className="text-xl font-bold text-ink">Our Mission</h3>
+                <p className="mt-2.5 max-w-[58ch] text-sm sm:text-base leading-relaxed text-ink-muted text-pretty">
+                  To make meaningful experiences easier to discover, organize, and attend by bringing people, local payments, and trusted event services into one clear platform.
+                </p>
               </div>
-              <span className="text-xs font-bold uppercase tracking-wider text-brand-600 block mb-1">
-                Guiding Purpose
-              </span>
-              <h3 className="text-2xl font-bold text-ink">Our Mission</h3>
-              <blockquote className="mt-4 text-ink-muted leading-relaxed font-normal text-base border-l-2 border-brand-500 pl-4">
-                &ldquo;To make meaningful experiences easier to discover, organize, and enjoy by connecting people, events, and event services through one accessible platform.&rdquo;
-              </blockquote>
-            </div>
-            <p className="mt-6 text-xs text-ink-muted">
-              Built with localized pricing, bKash/Nagad checkout, and transparent ticketing terms.
-            </p>
-          </div>
 
-          {/* Vision Card */}
-          <div className="rounded-card border border-purple-200 bg-surface p-8 shadow-card flex flex-col justify-between relative overflow-hidden">
-            <div className="absolute top-0 right-0 size-32 bg-pink/10 rounded-full blur-2xl -mr-8 -mt-8" />
-            <div className="relative">
-              <div className="inline-flex size-12 items-center justify-center rounded-btn bg-purple-100 text-purple-700 mb-6 border border-purple-200">
-                <Sparkles className="size-6" />
-              </div>
-              <span className="text-xs font-bold uppercase tracking-wider text-purple-600 block mb-1">
-                The Long View
-              </span>
-              <h3 className="text-2xl font-bold text-ink">Our Vision</h3>
-              <blockquote className="mt-4 text-ink-muted leading-relaxed font-normal text-base border-l-2 border-purple-500 pl-4">
-                &ldquo;To build a connected event ecosystem where anyone can discover experiences, organizers can bring ideas to life, and event service providers can grow their businesses.&rdquo;
-              </blockquote>
+              <ul className="space-y-2.5 border-t border-line pt-5 text-xs font-medium text-ink">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="size-4 text-emerald-600 shrink-0 mt-0.5" aria-hidden />
+                  <span>Localized BDT pricing with bKash, Nagad &amp; card verification</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="size-4 text-emerald-600 shrink-0 mt-0.5" aria-hidden />
+                  <span>Clear event discovery without noisy clutter</span>
+                </li>
+              </ul>
             </div>
-            <p className="mt-6 text-xs text-ink-muted">
-              Bridging independent organizers with Bangladesh&apos;s leading spaces and vendors.
-            </p>
-          </div>
+          </article>
+
+          <article
+            id="vision"
+            className="scroll-mt-24 rounded-2xl border border-line bg-surface shadow-card overflow-hidden flex flex-col"
+          >
+            <div aria-hidden className="h-[3px] w-full bg-gradient-to-r from-brand-600 via-violet to-pink shrink-0" />
+            <div className="p-7 sm:p-8 flex-1 flex flex-col justify-between gap-6">
+              <div>
+                <div className="inline-flex size-10 items-center justify-center rounded-xl border border-pink-200 bg-pink-50 text-pink-700 mb-5">
+                  <Sparkles className="size-5" aria-hidden />
+                </div>
+                <h3 className="text-xl font-bold text-ink">Our Vision</h3>
+                <p className="mt-2.5 max-w-[58ch] text-sm sm:text-base leading-relaxed text-ink-muted text-pretty">
+                  A transparent event ecosystem across Bangladesh where student clubs, independent creators, venues, and vendors can work directly without friction.
+                </p>
+              </div>
+
+              <ul className="space-y-2.5 border-t border-line pt-5 text-xs font-medium text-ink">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="size-4 text-emerald-600 shrink-0 mt-0.5" aria-hidden />
+                  <span>Empowering student clubs, tech communities, and independent organizers</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="size-4 text-emerald-600 shrink-0 mt-0.5" aria-hidden />
+                  <span>Direct collaboration between hosts, venues, and production vendors</span>
+                </li>
+              </ul>
+            </div>
+          </article>
         </div>
       </div>
     </section>
   );
 }
-

@@ -540,13 +540,13 @@ test("T4-SCENARIO-09", "Custom domain onboarding: Mismatched CNAME flags ERROR -
   });
   assert.strictEqual(check1.dnsValid, false);
   assert.strictEqual(check1.organization.custom_domain_status, "ERROR");
-  assert.strictEqual(check1.defaultPlatformUrl, "https://aayojon.bd/org/nsu-yes-society");
+  assert.strictEqual(check1.defaultPlatformUrl, "https://ayojon.select/org/nsu-yes-society");
 
-  // Step 3 & 4: External DNS corrected to cname.aayojon.bd
+  // Step 3 & 4: External DNS corrected to cname.ayojon.select
   const check2 = verifyOrganizationCustomDomain(db, "usr-org-tanvir", {
     organizationId: "org-nsu-yes",
     customDomain: "summit.nsu-yes.org",
-    simulatedDnsCnameRecord: "cname.aayojon.bd",
+    simulatedDnsCnameRecord: "cname.ayojon.select",
   });
   assert.strictEqual(check2.dnsValid, true);
   assert.strictEqual(check2.organization.custom_domain_status, "VERIFIED");

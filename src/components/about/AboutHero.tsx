@@ -1,115 +1,180 @@
 import React from "react";
 import Link from "@/components/ui/Link";
-import {
-  ArrowRight,
-  Compass,
-  Sparkles,
-  Calendar,
-  Ticket,
-  Heart,
-  ShieldCheck,
-  Building2,
-  Users,
-  CheckCircle2,
-} from "lucide-react";
+import { ArrowRight, Building2, QrCode, Sparkles, Ticket } from "lucide-react";
+
+const LIFECYCLE_ROWS = [
+  {
+    icon: Ticket,
+    title: "Discover & MFS Checkout",
+    detail: "Instant bKash, Nagad, Rocket & card ticketing in BDT.",
+    status: "Verified",
+    statusCls: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  },
+  {
+    icon: QrCode,
+    title: "Offline Gate QR Pass",
+    detail: "Single-scan anti-duplicate credentials ready offline.",
+    status: "Instant",
+    statusCls: "bg-brand-50 text-brand-700 border-brand-200",
+  },
+  {
+    icon: Building2,
+    title: "Direct Venue & Vendor RFQs",
+    detail: "Send structured briefs and compare itemized bids directly.",
+    status: "Direct",
+    statusCls: "bg-orange-50 text-orange-700 border-orange-200",
+  },
+];
+
+const HIGHLIGHTS = [
+  {
+    icon: Ticket,
+    label: "BDT Native",
+    detail: "bKash, Nagad, Rocket & cards",
+  },
+  {
+    icon: QrCode,
+    label: "Offline QR",
+    detail: "Single-scan anti-duplicate passes",
+  },
+  {
+    icon: Building2,
+    label: "Direct RFQs",
+    detail: "Itemized venue & vendor bids",
+  },
+  {
+    icon: Sparkles,
+    label: "৳0 to Start",
+    detail: "Free drafts, pay when publishing",
+  },
+];
 
 export function AboutHero() {
-  const stats = [
-    { value: "50,000+", label: "Verified Tickets Issued", icon: Ticket },
-    { value: "250+", label: "Partner Venues & Halls", icon: Building2 },
-    { value: "99.9%", label: "Check-in Reliability", icon: ShieldCheck },
-    { value: "৳0", label: "Setup Cost to Start", icon: Sparkles },
-  ];
-
   return (
-    <section className="relative overflow-hidden bg-canvas-alt border-b border-line">
-      {/* Playful background decorative shapes & floating glass cards */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-16 top-10 size-72 rounded-full bg-violet/15 blur-3xl" />
-        <div className="absolute -right-10 bottom-0 size-80 rounded-full bg-pink/15 blur-3xl" />
+    <section className="bg-festive-wash border-b border-line">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-14 pb-16 sm:pt-20 sm:pb-22">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left Narrative Column */}
+          <div className="lg:col-span-7">
+            <div className="inline-flex items-center gap-2 rounded-full border border-brand-200/80 bg-surface/90 px-3.5 py-1 text-xs font-semibold text-brand-700 shadow-2xs mb-5">
+              <span>About Aayojon ·</span>
+              <span lang="bn">আয়োজন</span>
+            </div>
 
-        {/* Floating Glass Cards */}
-        <div className="absolute left-[5%] top-20 hidden xl:flex items-center gap-3 rounded-2xl glass-card px-4 py-3 shadow-pop animate-float border border-brand-200/80">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 border border-brand-200">
-            <Ticket className="size-5" />
-          </div>
-          <div className="text-left">
-            <span className="block text-xs font-bold text-ink">Decentralized Ticketing</span>
-            <span className="text-[10px] text-ink-muted">MFS & Card Settlements</span>
-          </div>
-        </div>
+            <h1 className="text-[clamp(2rem,1.25rem+2.6vw,3.35rem)] font-bold tracking-tight leading-[1.1] text-ink text-balance">
+              The modern platform for{" "}
+              <span className="text-festive-gradient">events, tickets, and venues</span>{" "}
+              in Bangladesh.
+            </h1>
 
-        <div className="absolute right-[5%] top-20 hidden xl:flex items-center gap-3 rounded-2xl glass-card px-4 py-3 shadow-pop animate-float-delayed border border-indigo-200/80">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-200">
-            <Building2 className="size-5" />
-          </div>
-          <div className="text-left">
-            <span className="block text-xs font-bold text-ink">250+ Certified Venues</span>
-            <span className="text-[10px] text-ink-muted">Acoustics & Generator Specs</span>
-          </div>
-        </div>
-      </div>
+            <p className="mt-5 max-w-[58ch] text-base sm:text-lg leading-relaxed text-ink-muted text-pretty">
+              Aayojon connects attendees, university clubs, independent organizers, and venue partners on one transparent platform. Discover live experiences in BDT and run every check-in and RFQ from one studio.
+            </p>
 
-      <div className="relative mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-24 text-center">
-        {/* Subtitle badge */}
-        <div className="flex justify-center mb-5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-surface/90 px-4 py-1.5 shadow-xs backdrop-blur-sm animate-pulse-subtle">
-            <Sparkles className="size-4 text-brand-600" />
-            <span className="text-xs font-bold text-brand-700">
-              Unified Event & Venue Platform
-            </span>
-          </div>
-        </div>
-
-        {/* Main headline */}
-        <h1 className="text-4xl font-extrabold tracking-tight text-ink sm:text-5xl lg:text-6xl max-w-3xl mx-auto leading-[1.15]">
-          Event Discovery, Verified Ticketing & Venue Marketplace.
-        </h1>
-
-        {/* Supporting text */}
-        <p className="mx-auto mt-6 max-w-2xl text-base text-ink-muted sm:text-lg leading-relaxed">
-          Aayojon is Bangladesh&apos;s unified event discovery, ticketing, and venue procurement ecosystem. Built with care for university campus organizers, creative communities, and cultural festivals.
-        </p>
-
-        {/* Hero CTAs */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            href="/events"
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 text-sm font-bold text-white hover:bg-brand-700 shadow-md hover:shadow-lg transition-all group"
-          >
-            <Compass className="size-4" />
-            <span>Explore Events</span>
-            <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform" />
-          </Link>
-          <Link
-            href="/organizer"
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-6 text-sm font-semibold text-ink hover:bg-canvas-alt shadow-xs transition"
-          >
-            <Sparkles className="size-4 text-brand-600" />
-            <span>Host an Event</span>
-          </Link>
-        </div>
-
-        {/* TRUST & IMPACT STATS COUNTER */}
-        <div className="mt-14 pt-10 border-t border-line/80 grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
-          {stats.map((s) => {
-            const Icon = s.icon;
-            return (
-              <div
-                key={s.label}
-                className="rounded-2xl border border-line bg-surface p-4 shadow-xs text-center hover:-translate-y-0.5 hover:shadow-sm transition-all"
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link
+                href="/events"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-btn bg-festive-cta px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:brightness-[1.06] transition-all"
               >
-                <div className="mx-auto mb-2 flex size-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
-                  <Icon className="size-4" />
+                <span>Explore Events</span>
+                <ArrowRight className="size-4" />
+              </Link>
+              <Link
+                href="/organizer"
+                className="inline-flex min-h-11 items-center justify-center rounded-btn border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink hover:border-brand-200 hover:bg-canvas-alt transition-colors"
+              >
+                Host an Event
+              </Link>
+              <Link
+                href="/venues"
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-btn px-3 py-2.5 text-sm font-semibold text-brand-700 hover:text-brand-600 transition-colors"
+              >
+                <span>Browse Venues</span>
+                <ArrowRight className="size-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Right Ecosystem Snapshot Card */}
+          <div className="lg:col-span-5">
+            <div className="rounded-2xl border border-line bg-surface shadow-pop overflow-hidden">
+              <div aria-hidden className="h-[3px] w-full bg-festive-ribbon" />
+
+              <div className="p-6 space-y-5">
+                <div className="flex items-center justify-between gap-3 border-b border-line pb-4">
+                  <div>
+                    <p className="text-xs font-medium text-ink-muted">Platform Overview</p>
+                    <h2 className="text-lg font-bold text-ink">One Connected Lifecycle</h2>
+                  </div>
+                  <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-[11px] font-semibold text-brand-700">
+                    BDT Native
+                  </span>
                 </div>
-                <div className="text-2xl font-black text-ink tracking-tight">{s.value}</div>
-                <div className="text-[11px] font-medium text-ink-muted mt-0.5">{s.label}</div>
+
+                <div className="space-y-3">
+                  {LIFECYCLE_ROWS.map((row) => {
+                    const Icon = row.icon;
+                    return (
+                      <div
+                        key={row.title}
+                        className="flex items-start gap-3 rounded-xl border border-line bg-canvas/70 p-3.5"
+                      >
+                        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-brand-200 bg-brand-50 text-brand-700">
+                          <Icon className="size-4" aria-hidden />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-xs font-bold text-ink truncate">{row.title}</p>
+                            <span
+                              className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${row.statusCls}`}
+                            >
+                              {row.status}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs leading-relaxed text-ink-muted text-pretty">
+                            {row.detail}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <Link
+                  href="/ai-event-assistant"
+                  className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-brand-200/80 bg-brand-50/70 px-4 py-2.5 text-xs font-semibold text-brand-700 hover:bg-brand-100/70 transition-colors group"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Sparkles className="size-4 shrink-0" aria-hidden />
+                    <span>Plan budgets &amp; RFQs with Aayojon AI</span>
+                  </span>
+                  <ArrowRight className="size-3.5 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom 4-Column Highlight Strip */}
+        <dl className="mt-14 pt-8 border-t border-line grid grid-cols-2 sm:grid-cols-4 gap-6">
+          {HIGHLIGHTS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div key={item.label} className="flex items-start gap-3">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-brand-200 bg-surface text-brand-700">
+                  <Icon className="size-4" aria-hidden />
+                </div>
+                <div>
+                  <dt className="text-sm font-bold text-ink">{item.label}</dt>
+                  <dd className="mt-0.5 text-xs leading-relaxed text-ink-muted text-pretty">
+                    {item.detail}
+                  </dd>
+                </div>
               </div>
             );
           })}
-        </div>
+        </dl>
       </div>
     </section>
   );
 }
-

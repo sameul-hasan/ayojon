@@ -38,6 +38,10 @@ import {
   Zap,
   FileText,
   Trash2,
+  Copy,
+  Check,
+  Pencil,
+  RotateCcw,
 } from "lucide-react";
 import {
   DatabaseState,
@@ -50,6 +54,23 @@ import {
 } from "@/lib/types";
 import { formatBDT } from "@/lib/seed";
 import { formatBDT as formatWholeBDT } from "@/lib/public-events-shared";
+import {
+  PLATFORM_CNAME_TARGET,
+  defaultEventCname,
+  isPlatformSubdomain,
+  normalizeCustomCname,
+  resolveLiveDnsCname,
+  formatOrgRoleLabel,
+  formatDomainStatusLabel,
+} from "@/lib/domain-routing";
+import {
+  COMMISSION_BPS_BY_PLAN,
+  PLATFORM_PAYMENT_ACCOUNTS,
+  computeOrganizerNetPayout,
+  formatCommissionRate,
+  getCommissionBpsForPackage,
+  summarizeTicketCommissionLedger,
+} from "@/lib/commission";
 import { PARTNER_VENUES } from "@/lib/venues-catalog";
 import { RfqBuilderWizard } from "@/components/venue/RfqBuilderWizard";
 import { QuotationComparisonView } from "@/components/venue/QuotationComparisonView";
@@ -177,14 +198,26 @@ export function OrganizerWorkspaceView({
   );
 
   const [selectedEventId, setSelectedEventId] = useState<string>(
-    orgEvents[0]?.id || "evt-dhaka-ai-summit"
+    orgEvents[0]?.id || ""
   );
 
-  // Package checkout modal state for existing Draft events
+  useEffect(() => {
+    if (orgEvents.length > 0 && !orgEvents.some((e) => e.id === selectedEventId)) {
+      setSelectedEventId(orgEvents[0].id);
+    } else if (orgEvents.length === 0 && selectedEventId !== "") {
+      setSelectedEventId("");
+    }
+  }, [orgEvents, selectedEventId]);
+
+  // Package & Commission checkout modal state
   const [pkgTargetEventId, setPkgTargetEventId] = useState<string | null>(null);
+  const [pkgPaymentMode, setPkgPaymentMode] = useState<"PLAN" | "COMMISSION_5">("PLAN");
   const [chosenPkg, setChosenPkg] = useState<PackageCode>("BASIC");
   const [pkgProvider, setPkgProvider] =
     useState<PaymentProvider>("BKASH_SANDBOX");
+  const [pkgSenderNumber, setPkgSenderNumber] = useState(currentUser.phone || "");
+  const [pkgTrxId, setPkgTrxId] = useState("");
+  const [pkgSubmitting, setPkgSubmitting] = useState(false);
   const [statusBanner, setStatusBanner] = useState<{
     type: "success" | "warning" | "error";
     text: string;
@@ -209,6 +242,7 @@ export function OrganizerWorkspaceView({
   const [wizTicketPriceBDT, setWizTicketPriceBDT] = useState(500);
   const [wizThemeColor, setWizThemeColor] = useState("#0D9488");
   const [wizCoverImageUrl, setWizCoverImageUrl] = useState("");
+  const [wizCustomCname, setWizCustomCname] = useState("");
   const [wizPackageChoice, setWizPackageChoice] = useState<
     "DRAFT_ONLY" | PackageCode
   >("DRAFT_ONLY");
@@ -219,11 +253,17 @@ export function OrganizerWorkspaceView({
   const [cmpMedium, setCmpMedium] = useState("campus_group");
   const [cmpName, setCmpName] = useState("du_ambassador_drive");
 
-  // Custom domain DNS state
+  // Custom domain & per-event CNAME state
   const [domainInput, setDomainInput] = useState(
-    activeOrg.custom_domain || "events.buetcs.org"
+    activeOrg.custom_domain || ""
   );
-  const [dnsCnameInput, setDnsCnameInput] = useState("cname.aayojon.bd");
+  useEffect(() => {
+    setDomainInput(activeOrg.custom_domain || "");
+  }, [activeOrg.id, activeOrg.custom_domain]);
+  const [domainBusy, setDomainBusy] = useState(false);
+  const [copiedCnameTarget, setCopiedCnameTarget] = useState(false);
+  const [eventCnameInputs, setEventCnameInputs] = useState<Record<string, string>>({});
+  const [eventCnameBusyId, setEventCnameBusyId] = useState<string | null>(null);
 
   // Aggregate KPI metrics for active organization
   const totalViews = orgEvents.reduce((acc, e) => acc + e.views_count, 0);
@@ -234,23 +274,30 @@ export function OrganizerWorkspaceView({
   const orgTicketsSold = db.ticket_types
     .filter((t) => orgEventIds.has(t.event_id))
     .reduce((acc, t) => acc + t.sold_count, 0);
-  const orgTicketRevenueMinor = db.orders
-    .filter(
-      (o) =>
-        orgEventIds.has(o.event_id) &&
-        o.order_type === "TICKET" &&
-        o.status === "PAID"
-    )
-    .reduce((acc, o) => acc + o.subtotal_minor, 0);
-
   const orgOrders = useMemo(
     () => db.orders.filter((o) => orgEventIds.has(o.event_id)),
     [db.orders, orgEventIds]
   );
 
+  const orgLedger = useMemo(
+    () => summarizeTicketCommissionLedger(orgOrders, orgEvents),
+    [orgOrders, orgEvents]
+  );
+  const orgTicketRevenueMinor = orgLedger.grossTicketSalesMinor;
+  const orgCommissionCutMinor = orgLedger.platformCommissionMinor;
+  const orgNetPayoutMinor = orgLedger.organizerNetPayoutMinor;
+
   const orgSponsors = useMemo(
     () => (db.sponsor_inquiries || []).filter((s) => orgEventIds.has(s.event_id)),
     [db.sponsor_inquiries, orgEventIds]
+  );
+
+  const orgCampaignLinks = useMemo(
+    () =>
+      (db.campaign_links || []).filter(
+        (c) => orgEventIds.has(c.event_id) || c.created_by === currentUser.id
+      ),
+    [db.campaign_links, orgEventIds, currentUser.id]
   );
 
   const recentOrders = useMemo(
@@ -265,58 +312,207 @@ export function OrganizerWorkspaceView({
 
   const actorForOrg = currentUser?.id || "";
 
-  const handleUnpaidPublishAttempt = async (eventId: string) => {
+  const canManageOrgSettings =
+    activeOrg.owner_id === currentUser.id || isPlatformAdmin;
+
+  const handleSaveOrgCustomDomain = async (clear = false) => {
+    setDomainBusy(true);
     setStatusBanner(null);
     try {
-      await onAction("PUBLISH_EVENT", { eventId }, actorForOrg);
+      let verifiedViaDns = false;
+      let dnsChecked = false;
+      let nextDomain = domainInput.trim();
+
+      if (!clear) {
+        const checked = normalizeCustomCname(nextDomain);
+        if (!checked.valid) {
+          setStatusBanner({
+            type: "error",
+            text: checked.error || "Please enter a valid custom domain or subdomain.",
+          });
+          return;
+        }
+        nextDomain = checked.value;
+        setDomainInput(nextDomain);
+        if (isPlatformSubdomain(nextDomain)) {
+          verifiedViaDns = true;
+        } else {
+          dnsChecked = true;
+          const res = await resolveLiveDnsCname(nextDomain);
+          verifiedViaDns = res.matched;
+        }
+      }
+
+      await onAction(
+        "VERIFY_CUSTOM_DOMAIN",
+        {
+          organizationId: activeOrg.id,
+          customDomain: clear ? "" : nextDomain,
+          clear,
+          verifiedViaDns,
+          dnsChecked,
+        },
+        actorForOrg
+      );
+
+      if (clear) {
+        setDomainInput("");
+        setStatusBanner({
+          type: "success",
+          text: `Custom domain removed. Your default portal https://ayojon.select/org/${activeOrg.slug} stays active.`,
+        });
+      } else if (verifiedViaDns) {
+        setStatusBanner({
+          type: "success",
+          text: `Custom domain ${nextDomain} is verified and routed via ${PLATFORM_CNAME_TARGET}.`,
+        });
+      } else {
+        setStatusBanner({
+          type: "warning",
+          text: `Saved ${nextDomain}. Point its DNS CNAME record to ${PLATFORM_CNAME_TARGET} and re-verify. Meanwhile, https://ayojon.select/org/${activeOrg.slug} stays live.`,
+        });
+      }
+    } catch (err) {
+      setStatusBanner({
+        type: "error",
+        text: err instanceof Error ? err.message : "Failed to update organization domain.",
+      });
+    } finally {
+      setDomainBusy(false);
+    }
+  };
+
+  const handleSaveEventCustomCname = async (eventId: string, resetToDefault = false) => {
+    setEventCnameBusyId(eventId);
+    setStatusBanner(null);
+    try {
+      const evt = orgEvents.find((e) => e.id === eventId);
+      const rawDraft = (
+        eventCnameInputs[eventId] ??
+        evt?.custom_cname ??
+        defaultEventCname(evt?.slug || "event")
+      ).trim();
+
+      let verifiedViaDns = false;
+      let dnsChecked = false;
+      let resolvedValue = rawDraft;
+
+      if (!resetToDefault) {
+        const checked = normalizeCustomCname(rawDraft);
+        if (!checked.valid) {
+          setStatusBanner({
+            type: "error",
+            text: checked.error || "Invalid event CNAME hostname.",
+          });
+          return;
+        }
+        resolvedValue = checked.value;
+        if (isPlatformSubdomain(resolvedValue)) {
+          verifiedViaDns = true;
+        } else {
+          dnsChecked = true;
+          const dnsRes = await resolveLiveDnsCname(resolvedValue);
+          verifiedViaDns = dnsRes.matched;
+        }
+      }
+
+      const res = (await onAction(
+        "UPDATE_EVENT_CNAME",
+        {
+          eventId,
+          customCname: resolvedValue,
+          resetToDefault,
+          verifiedViaDns,
+          dnsChecked,
+        },
+        actorForOrg
+      )) as { result?: { custom_cname?: string } };
+
+      const savedHost = res?.result?.custom_cname || resolvedValue;
+      setEventCnameInputs((prev) => ({ ...prev, [eventId]: savedHost }));
       setStatusBanner({
         type: "success",
-        text: "Event published to public marketplace!",
+        text: resetToDefault
+          ? `Reset event CNAME to ${savedHost} (routed via ${PLATFORM_CNAME_TARGET}).`
+          : `Saved event CNAME ${savedHost} (routed via ${PLATFORM_CNAME_TARGET}).`,
       });
     } catch (err) {
       setStatusBanner({
         type: "error",
-        text:
-          err instanceof Error
-            ? `QA-004 Verified: ${err.message}`
-            : "Publication blocked",
+        text: err instanceof Error ? err.message : "Failed to update event CNAME.",
       });
+    } finally {
+      setEventCnameBusyId(null);
     }
   };
 
-  const handlePackagePurchaseAndPublish = async (
+  const openHostingModal = (
     eventId: string,
-    packageCode: PackageCode,
-    autoPublish = true
+    mode: "PLAN" | "COMMISSION_5" = "PLAN",
+    pkgCode: PackageCode = "BASIC"
   ) => {
+    setPkgTargetEventId(eventId);
+    setPkgPaymentMode(mode);
+    setChosenPkg(pkgCode);
+    setPkgSenderNumber((prev) => prev || currentUser.phone || "");
+    setPkgTrxId("");
+  };
+
+  const handlePublishWithCommission = async (eventId: string) => {
+    setPkgSubmitting(true);
     setStatusBanner(null);
     try {
-      await onAction(
-        "PURCHASE_PACKAGE_AND_VERIFY",
+      await onAction("PUBLISH_WITH_COMMISSION", { eventId }, actorForOrg);
+      setPkgTargetEventId(null);
+      setStatusBanner({
+        type: "success",
+        text: "Event published under ৳0 upfront Pay-As-You-Go mode (5% commission on paid ticket sales). You can upgrade to a lower-fee hosting plan anytime.",
+      });
+    } catch (err) {
+      setStatusBanner({
+        type: "error",
+        text: err instanceof Error ? err.message : "Failed to publish event",
+      });
+    } finally {
+      setPkgSubmitting(false);
+    }
+  };
+
+  const handleSubmitHostingPayment = async (
+    eventId: string,
+    packageCode: PackageCode
+  ) => {
+    setPkgSubmitting(true);
+    setStatusBanner(null);
+    try {
+      const res = (await onAction(
+        "SUBMIT_PACKAGE_PAYMENT",
         {
           eventId,
           packageCode,
           provider: pkgProvider,
-          autoPublish,
+          trxId: pkgTrxId.trim(),
+          senderNumber: pkgSenderNumber.trim(),
         },
         actorForOrg
-      );
+      )) as { result?: { payment_reference?: string } };
+      const ref = res?.result?.payment_reference || pkgTrxId.trim().toUpperCase();
       setPkgTargetEventId(null);
+      setPkgTrxId("");
       setStatusBanner({
-        type: "success",
+        type: "warning",
         text:
           packageCode === "FEATURED_ADDON"
-            ? "Verified +৳500 Featured Placement Add-on! Event is now spotlighted on the Marketplace."
-            : `Verified ${packageCode} package payment via ${pkgProvider.replace(
-                "_SANDBOX",
-                ""
-              )}! Entitlement activated and event PUBLISHED.`,
+            ? `Featured Placement payment proof (${ref}) submitted! Spotlight activates automatically once verified by a Platform Admin.`
+            : `Hosting plan payment proof (${ref}) submitted! Your event will go live as soon as a Platform Admin verifies your payment.`,
       });
     } catch (err) {
       setStatusBanner({
         type: "error",
-        text: err instanceof Error ? err.message : "Package purchase failed",
+        text: err instanceof Error ? err.message : "Failed to submit payment proof",
       });
+    } finally {
+      setPkgSubmitting(false);
     }
   };
 
@@ -340,6 +536,7 @@ export function OrganizerWorkspaceView({
           venueCity: wizIsOnline ? "Online" : wizVenueCity,
           brandTheme: wizThemeColor,
           coverImageUrl: wizCoverImageUrl.trim() || undefined,
+          customCname: wizCustomCname.trim() || undefined,
           ticketTypes: [
             {
               name: wizTicketName,
@@ -356,26 +553,24 @@ export function OrganizerWorkspaceView({
       if (createdEventId) {
         setSelectedEventId(createdEventId);
       }
+      setWizCustomCname("");
 
-      if (wizPackageChoice !== "DRAFT_ONLY" && createdEventId) {
-        await onAction(
-          "PURCHASE_PACKAGE_AND_VERIFY",
-          {
-            eventId: createdEventId,
-            packageCode: wizPackageChoice,
-            provider: "BKASH_SANDBOX",
-            autoPublish: true,
-          },
-          actorForOrg
-        );
+      if (wizPackageChoice === "COMMISSION_5" && createdEventId) {
+        await onAction("PUBLISH_WITH_COMMISSION", { eventId: createdEventId }, actorForOrg);
         setStatusBanner({
           type: "success",
-          text: `US-02 Complete: Created "${wizTitle}", verified ${wizPackageChoice} package payment, and published live!`,
+          text: `Published "${wizTitle}" live under ৳0 upfront mode (5% ticket commission)!`,
+        });
+      } else if (wizPackageChoice !== "DRAFT_ONLY" && createdEventId) {
+        openHostingModal(createdEventId, "PLAN", wizPackageChoice);
+        setStatusBanner({
+          type: "warning",
+          text: `Draft "${wizTitle}" created! Complete the ${wizPackageChoice} payment popup below to submit for Admin verification.`,
         });
       } else {
         setStatusBanner({
           type: "success",
-          text: `US-01 / QA-001 Complete: Saved "${wizTitle}" as a private DRAFT for ৳0. Select a package anytime to publish.`,
+          text: `Saved "${wizTitle}" as a free draft for ৳0. Choose a hosting plan or 5% commission mode anytime to publish.`,
         });
       }
       setSubTab("EVENTS");
@@ -387,65 +582,6 @@ export function OrganizerWorkspaceView({
     }
   };
 
-  const handleTestCrossTenantLeak = async () => {
-    setStatusBanner(null);
-    // Organizer A (Nusrat, BUET CC) attempts to read Organizer B's (NSU YES!) attendee list
-    try {
-      await onAction(
-        "CHECK_ATTENDEE_ACCESS",
-        { eventId: "evt-nsu-startup-pitch" },
-        "usr-org-nusrat"
-      );
-    } catch (err) {
-      setStatusBanner({
-        type: "error",
-        text: `QA-010 Cross-Tenant Security Verified (403 FORBIDDEN): ${
-          err instanceof Error ? err.message : "Denied"
-        }`,
-      });
-    }
-  };
-
-  const handleTestMediaGuard = async (isValid: boolean) => {
-    setStatusBanner(null);
-    try {
-      if (isValid) {
-        await onAction(
-          "UPLOAD_MEDIA_CHECK",
-          {
-            eventId: orgEvents[0]?.id || "evt-dhaka-ai-summit",
-            filename: "stage-backdrop.webp",
-            mimeType: "image/webp",
-            sizeBytes: 380000,
-          },
-          actorForOrg
-        );
-        setStatusBanner({
-          type: "success",
-          text: "Valid WebP cover image (380 KB) verified and stored in object storage.",
-        });
-      } else {
-        await onAction(
-          "UPLOAD_MEDIA_CHECK",
-          {
-            eventId: orgEvents[0]?.id || "evt-dhaka-ai-summit",
-            filename: "malicious-shell.exe",
-            mimeType: "application/x-msdownload",
-            sizeBytes: 9500000,
-          },
-          actorForOrg
-        );
-      }
-    } catch (err) {
-      setStatusBanner({
-        type: "error",
-        text: `QA-011 Upload Guard Verified: ${
-          err instanceof Error ? err.message : "Rejected"
-        }`,
-      });
-    }
-  };
-
   return (
     <div className="space-y-6">
       {/* Top Organization Bar & Switcher */}
@@ -453,7 +589,7 @@ export function OrganizerWorkspaceView({
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-semibold text-brand-700">
             <LayoutDashboard className="h-4 w-4 text-brand-600" />
-            <span>ORGANIZER WORKSPACE & MONETIZATION ENGINE</span>
+            <span>ORGANIZER WORKSPACE &amp; MONETIZATION ENGINE</span>
           </div>
           <h1 className="text-2xl font-extrabold text-ink">
             {activeOrg.name}
@@ -461,7 +597,9 @@ export function OrganizerWorkspaceView({
           <p className="text-xs text-ink-muted">
             Slug: <span className="font-mono font-medium text-ink">/{activeOrg.slug}</span> • Custom Domain:{" "}
             <span className="font-mono font-medium text-brand-700">
-              {activeOrg.custom_domain || "Not set"} ({activeOrg.custom_domain_status})
+              {activeOrg.custom_domain
+                ? `${activeOrg.custom_domain} · ${formatDomainStatusLabel(activeOrg.custom_domain_status)}`
+                : "Not configured"}
             </span>
           </p>
         </div>
@@ -512,7 +650,7 @@ export function OrganizerWorkspaceView({
         </div>
       </div>
 
-      {/* KPI Summary Cards (05_UI_UX_Wireframes.docx) */}
+      {/* KPI Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-card border border-line bg-surface p-4 shadow-sm">
           <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
@@ -553,20 +691,21 @@ export function OrganizerWorkspaceView({
             {orgTicketsSold}
           </p>
           <p className="text-[11px] text-ink-muted mt-1">
-            Zero duplicate paid tickets (idempotent)
+            Verified single-use QR tickets
           </p>
         </div>
 
         <div className="rounded-card border border-line bg-surface p-4 shadow-sm">
           <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
-            <span>Ticket Sales Revenue</span>
+            <span>Gross Ticket Sales</span>
             <Banknote className="h-4 w-4 text-brand-600" />
           </div>
           <p className="mt-2 text-2xl font-extrabold text-brand-600">
             {formatBDT(orgTicketRevenueMinor)}
           </p>
           <p className="text-[11px] text-ink-muted mt-1">
-            Stored in integer paisa (`BDT`)
+            Cut: <span className="font-semibold text-ink">-{formatBDT(orgCommissionCutMinor)}</span> · Net:{" "}
+            <strong className="text-emerald-700">{formatBDT(orgNetPayoutMinor)}</strong>
           </p>
         </div>
       </div>
@@ -779,9 +918,10 @@ export function OrganizerWorkspaceView({
                     <th className="py-2.5 px-3">Event Title</th>
                     <th className="py-2.5 px-3">Status</th>
                     <th className="py-2.5 px-3 text-right">Views</th>
-                    <th className="py-2.5 px-3 text-right">Saves</th>
                     <th className="py-2.5 px-3 text-right">Sold / Cap</th>
-                    <th className="py-2.5 px-3 text-right">Revenue</th>
+                    <th className="py-2.5 px-3 text-right">Gross</th>
+                    <th className="py-2.5 px-3 text-right">Plan Cut</th>
+                    <th className="py-2.5 px-3 text-right">Net Payout</th>
                     <th className="py-2.5 px-3 text-center">Action</th>
                   </tr>
                 </thead>
@@ -789,9 +929,13 @@ export function OrganizerWorkspaceView({
                   {orgEvents.map((evt) => {
                     const tts = db.ticket_types.filter((t) => t.event_id === evt.id);
                     const sold = tts.reduce((a, b) => a + b.sold_count, 0);
-                    const rev = db.orders
-                      .filter((o) => o.event_id === evt.id && o.order_type === "TICKET" && o.status === "PAID")
-                      .reduce((sum, o) => sum + o.subtotal_minor, 0);
+                    const evtOrders = db.orders.filter(
+                      (o) => o.event_id === evt.id && o.order_type === "TICKET" && o.status === "PAID"
+                    );
+                    const evtLedger = summarizeTicketCommissionLedger(evtOrders, [evt]);
+                    const activeRate = formatCommissionRate(
+                      getCommissionBpsForPackage(evt.package_code, evt.commission_bps)
+                    );
 
                     return (
                       <tr key={evt.id} className="hover:bg-canvas-alt/60 transition">
@@ -812,12 +956,18 @@ export function OrganizerWorkspaceView({
                           </span>
                         </td>
                         <td className="py-2.5 px-3 text-right font-mono text-ink-muted">{evt.views_count}</td>
-                        <td className="py-2.5 px-3 text-right font-mono text-ink-muted">{evt.saves_count}</td>
                         <td className="py-2.5 px-3 text-right font-mono text-ink">
                           {sold} / {evt.capacity}
                         </td>
-                        <td className="py-2.5 px-3 text-right font-mono font-bold text-brand-700">
-                          {formatBDT(rev)}
+                        <td className="py-2.5 px-3 text-right font-mono font-semibold text-ink">
+                          {formatBDT(evtLedger.grossTicketSalesMinor)}
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-mono text-ink-muted whitespace-nowrap">
+                          -{formatBDT(evtLedger.platformCommissionMinor)}{" "}
+                          <span className="text-[10px] text-brand-700">({activeRate})</span>
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-mono font-bold text-emerald-700">
+                          {formatBDT(evtLedger.organizerNetPayoutMinor)}
                         </td>
                         <td className="py-2.5 px-3 text-center">
                           <Link
@@ -964,12 +1114,46 @@ export function OrganizerWorkspaceView({
                     (t) => t.event_id === evt.id
                   );
                   const sold = tts.reduce((a, b) => a + b.sold_count, 0);
+                  const pendingPkgOrder = (db.orders || []).find(
+                    (o) =>
+                      o.event_id === evt.id &&
+                      o.order_type === "PACKAGE" &&
+                      o.status === "AWAITING_VERIFICATION"
+                  );
+                  const pendingPromoOrder = (db.orders || []).find(
+                    (o) =>
+                      o.event_id === evt.id &&
+                      o.order_type === "PROMOTION" &&
+                      o.status === "AWAITING_VERIFICATION"
+                  );
+                  const activeFeeRate = formatCommissionRate(
+                    getCommissionBpsForPackage(evt.package_code, evt.commission_bps)
+                  );
                   return (
                     <tr key={evt.id} className="hover:bg-canvas-alt/80 transition-colors">
                       <td className="px-4 py-3.5">
                         <div className="font-semibold text-ink">{evt.title}</div>
                         <div className="text-[11px] font-mono text-ink-muted">
                           /{evt.slug}
+                        </div>
+                        <div className="mt-1 flex items-center gap-1.5 text-[11px]">
+                          <span className="font-mono text-brand-700 font-medium">
+                            {evt.custom_cname || defaultEventCname(evt.slug)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEventCnameInputs((prev) => ({
+                                ...prev,
+                                [evt.id]: evt.custom_cname || defaultEventCname(evt.slug),
+                              }));
+                              setSubTab("SETTINGS");
+                            }}
+                            className="inline-flex items-center gap-1 rounded border border-line bg-canvas-alt px-1.5 py-0.5 text-[10px] font-semibold text-ink hover:border-brand-300 cursor-pointer"
+                          >
+                            <Pencil className="size-2.5" />
+                            <span>Edit CNAME</span>
+                          </button>
                         </div>
                       </td>
                       <td className="px-4 py-3.5">
@@ -984,22 +1168,36 @@ export function OrganizerWorkspaceView({
                         >
                           {evt.status}
                         </span>
+                        {pendingPkgOrder && (
+                          <div className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                            Awaiting Admin Verification (TrxID: {pendingPkgOrder.payment_reference || "Pending"})
+                          </div>
+                        )}
                       </td>
                       <td className="px-4 py-3.5">
-                        {evt.package_code ? (
-                          <span className="rounded-lg bg-brand-50 border border-brand-200 px-2.5 py-1 text-[11px] font-bold text-brand-700">
-                            {evt.package_code}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {evt.package_code === "COMMISSION_5" ? (
+                            <span className="rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-1 text-[11px] font-bold text-amber-800">
+                              Pay-As-You-Go
+                            </span>
+                          ) : evt.package_code ? (
+                            <span className="rounded-lg bg-brand-50 border border-brand-200 px-2.5 py-1 text-[11px] font-bold text-brand-700">
+                              {evt.package_code}
+                            </span>
+                          ) : (
+                            <span className="text-ink-muted italic">
+                              Free Draft (৳0)
+                            </span>
+                          )}
+                          <span className="rounded-md border border-brand-200/80 bg-canvas-alt px-2 py-0.5 text-[10px] font-bold text-brand-700 whitespace-nowrap">
+                            {activeFeeRate} org cut
                           </span>
-                        ) : (
-                          <span className="text-ink-muted italic">
-                            Unpaid (Free Draft)
-                          </span>
-                        )}
-                        {evt.is_featured && (
-                          <span className="ml-1.5 rounded bg-amber-100 border border-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
-                            Featured
-                          </span>
-                        )}
+                          {evt.is_featured && (
+                            <span className="rounded bg-amber-100 border border-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                              Featured
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td className="px-4 py-3.5 text-ink-muted">
                         {new Date(evt.starts_at).toLocaleDateString("en-GB", {
@@ -1014,41 +1212,38 @@ export function OrganizerWorkspaceView({
                       <td className="px-4 py-3.5">
                         <div className="flex flex-wrap items-center gap-2">
                           {evt.status === "DRAFT" && (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setPkgTargetEventId(evt.id);
-                                  setChosenPkg("BASIC");
-                                }}
-                                className="rounded-lg bg-brand-600 hover:bg-brand-700 px-3 py-1.5 text-[11px] font-semibold text-white shadow-xs transition cursor-pointer"
-                              >
-                                Buy Package & Publish
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleUnpaidPublishAttempt(evt.id)
-                                }
-                                className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800 hover:bg-amber-100 transition cursor-pointer"
-                              >
-                                Test Unpaid Publish (QA-004)
-                              </button>
-                            </>
+                            <button
+                              type="button"
+                              disabled={Boolean(pendingPkgOrder)}
+                              onClick={() => openHostingModal(evt.id, "PLAN", "BASIC")}
+                              className="rounded-lg bg-brand-600 hover:bg-brand-700 px-3 py-1.5 text-[11px] font-semibold text-white shadow-xs transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              {pendingPkgOrder ? "Payment Under Review" : "Publish / Choose Plan"}
+                            </button>
                           )}
+                          {evt.status === "PUBLISHED" &&
+                            (!evt.package_code || evt.package_code === "COMMISSION_5") && (
+                              <button
+                                type="button"
+                                disabled={Boolean(pendingPkgOrder)}
+                                onClick={() => openHostingModal(evt.id, "PLAN", "BASIC")}
+                                className="rounded-lg border border-brand-200 bg-brand-50 hover:bg-brand-100 px-2.5 py-1.5 text-[11px] font-bold text-brand-700 transition cursor-pointer disabled:opacity-50"
+                              >
+                                {pendingPkgOrder
+                                  ? "Upgrade Under Review"
+                                  : "Upgrade Plan (2.5%–0.5% cut)"}
+                              </button>
+                            )}
                           {evt.status === "PUBLISHED" && !evt.is_featured && (
                             <button
                               type="button"
-                              onClick={() =>
-                                handlePackagePurchaseAndPublish(
-                                  evt.id,
-                                  "FEATURED_ADDON",
-                                  false
-                                )
-                              }
-                              className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] font-bold text-amber-800 hover:bg-amber-100 transition cursor-pointer"
+                              disabled={Boolean(pendingPromoOrder)}
+                              onClick={() => openHostingModal(evt.id, "PLAN", "FEATURED_ADDON")}
+                              className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] font-bold text-amber-800 hover:bg-amber-100 transition cursor-pointer disabled:opacity-50"
                             >
-                              +৳500 Featured Placement Add-on
+                              {pendingPromoOrder
+                                ? `Spotlight Pending (${pendingPromoOrder.payment_reference || "Review"})`
+                                : "+৳500 Featured Placement Add-on"}
                             </button>
                           )}
                         </div>
@@ -1060,147 +1255,300 @@ export function OrganizerWorkspaceView({
             </table>
           </div>
 
-          {/* Package Pricing Reference Cards (Section 6 of PRD) */}
+          {/* Package Pricing Reference Cards */}
           <div className="space-y-3">
             <h3 className="text-sm font-bold uppercase tracking-wider text-ink-muted">
-              Per-Event Package Tiers & Entitlements (Draft Creation is Free)
+              Per-Event Package Tiers &amp; Ticket Commission Rates (Drafts are Free)
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              {db.packages.map((pkg) => (
-                <div
-                  key={pkg.id}
-                  className={`rounded-card border p-4 flex flex-col justify-between shadow-sm ${
-                    pkg.code === "PREMIUM"
-                      ? "border-2 border-amber-400 bg-amber-50/20"
-                      : "border-line bg-surface"
-                  }`}
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold uppercase text-brand-700">
-                        {pkg.name} ({pkg.name_bn})
-                      </span>
-                      {pkg.is_addon && (
-                        <span className="rounded bg-amber-100 border border-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
-                          Add-On
+              {db.packages.map((pkg) => {
+                const pkgFeeRate = !pkg.is_addon
+                  ? formatCommissionRate(getCommissionBpsForPackage(pkg.code))
+                  : null;
+                return (
+                  <div
+                    key={pkg.id}
+                    className={`rounded-card border p-4 flex flex-col justify-between shadow-sm ${
+                      pkg.code === "PREMIUM"
+                        ? "border-2 border-amber-400 bg-amber-50/20"
+                        : "border-line bg-surface"
+                    }`}
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-1.5">
+                        <span className="text-xs font-bold uppercase text-brand-700">
+                          {pkg.name} ({pkg.name_bn})
                         </span>
-                      )}
+                        {pkg.is_addon ? (
+                          <span className="rounded bg-amber-100 border border-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                            Add-On
+                          </span>
+                        ) : (
+                          <span className="rounded bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                            {pkgFeeRate} fee
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-2xl font-extrabold text-ink">
+                        {pkg.is_addon ? `+${formatBDT(pkg.price_minor)}` : formatBDT(pkg.price_minor)}
+                        <span className="text-[11px] font-normal text-ink-muted">
+                          {" "}
+                          / event
+                        </span>
+                      </p>
+                      <p className="text-[11px] text-ink-muted font-medium">
+                        {pkg.summary}
+                      </p>
+                      <ul className="space-y-1 pt-2 border-t border-line text-[11px] text-ink-muted">
+                        {pkg.features.map((feat, i) => (
+                          <li key={i} className="flex items-start gap-1.5">
+                            <CheckCircle2 className="h-3.5 w-3.5 text-brand-600 shrink-0 mt-0.5" />
+                            <span>{feat}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                    <p className="text-2xl font-extrabold text-ink">
-                      {pkg.is_addon ? `+${formatBDT(pkg.price_minor)}` : formatBDT(pkg.price_minor)}
-                      <span className="text-[11px] font-normal text-ink-muted">
-                        {" "}
-                        / event
-                      </span>
-                    </p>
-                    <p className="text-[11px] text-ink-muted font-medium">
-                      {pkg.summary}
-                    </p>
-                    <ul className="space-y-1 pt-2 border-t border-line text-[11px] text-ink-muted">
-                      {pkg.features.map((feat, i) => (
-                        <li key={i} className="flex items-start gap-1.5">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-brand-600 shrink-0 mt-0.5" />
-                          <span>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
-          {/* Package Purchase Modal for Draft Event */}
+          {/* Hosting Plan, Payment Verification & 5% Commission Modal */}
           {pkgTargetEventId && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-              <div className="w-full max-w-xl rounded-3xl border border-line bg-surface p-6 space-y-4 shadow-2xl">
-                <h3 className="text-lg font-extrabold text-ink">
-                  Select Per-Event Package & Activate Publication
-                </h3>
-                <p className="text-xs text-ink-muted">
-                  Target Event:{" "}
-                  <strong className="text-ink">
-                    {db.events.find((e) => e.id === pkgTargetEventId)?.title}
-                  </strong>
-                </p>
-
-                <div className="grid grid-cols-2 gap-2.5">
-                  {db.packages
-                    .filter((p) => !p.is_addon)
-                    .map((p) => (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => setChosenPkg(p.code)}
-                        className={`rounded-btn border p-3 text-left transition cursor-pointer ${
-                          chosenPkg === p.code
-                            ? "border-emerald-600 bg-brand-50/70 ring-1 ring-emerald-600 shadow-xs"
-                            : "border-line bg-surface hover:border-line hover:bg-canvas-alt shadow-xs"
-                        }`}
-                      >
-                        <div className="flex justify-between items-center">
-                          <span className="text-xs font-bold text-ink">
-                            {p.name}
-                          </span>
-                          <span className="text-sm font-extrabold text-brand-700">
-                            {formatBDT(p.price_minor)}
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-ink-muted mt-1">
-                          {p.summary}
-                        </p>
-                      </button>
-                    ))}
-                </div>
-
-                <div className="flex items-center justify-between text-xs pt-2">
-                  <span className="text-ink-muted font-medium">Payment Gateway:</span>
-                  <div className="flex gap-2">
-                    {(
-                      ["BKASH_SANDBOX", "SSLCOMMERZ_SANDBOX", "NAGAD_SANDBOX"] as const
-                    ).map((gw) => (
-                      <button
-                        key={gw}
-                        type="button"
-                        onClick={() => setPkgProvider(gw)}
-                        className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold cursor-pointer transition ${
-                          pkgProvider === gw
-                            ? "border-emerald-600 bg-brand-50 text-brand-700 font-bold"
-                            : "border-line bg-surface text-ink hover:bg-canvas-alt"
-                        }`}
-                      >
-                        {gw.replace("_SANDBOX", "")}
-                      </button>
-                    ))}
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="hosting-payment-modal-title"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 overflow-y-auto"
+            >
+              <div className="w-full max-w-2xl rounded-3xl border border-line bg-surface p-6 space-y-5 shadow-2xl my-auto">
+                <div className="flex items-start justify-between gap-3 border-b border-line pb-3">
+                  <div>
+                    <h3 id="hosting-payment-modal-title" className="text-lg font-extrabold text-ink">
+                      {chosenPkg === "FEATURED_ADDON"
+                        ? "Featured Placement Payment Verification (+৳500)"
+                        : "Publish Event: Choose Hosting Plan or 5% Commission"}
+                    </h3>
+                    <p className="text-xs text-ink-muted mt-0.5">
+                      Target Event:{" "}
+                      <strong className="text-ink">
+                        {db.events.find((e) => e.id === pkgTargetEventId)?.title}
+                      </strong>
+                    </p>
                   </div>
-                </div>
-
-                <div className="flex justify-end gap-2 pt-3 border-t border-line">
                   <button
                     type="button"
                     onClick={() => setPkgTargetEventId(null)}
-                    className="rounded-btn border border-line bg-surface px-4 py-2 text-xs text-ink hover:bg-canvas-alt cursor-pointer shadow-xs"
+                    className="rounded-lg p-1.5 text-ink-muted hover:bg-canvas-alt hover:text-ink cursor-pointer"
+                    aria-label="Close modal"
+                  >
+                    <X className="size-4" />
+                  </button>
+                </div>
+
+                {chosenPkg !== "FEATURED_ADDON" && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => setPkgPaymentMode("PLAN")}
+                      className={`rounded-xl border p-3.5 text-left transition cursor-pointer ${
+                        pkgPaymentMode === "PLAN"
+                          ? "border-brand-600 bg-brand-50/70 ring-1 ring-brand-600 shadow-xs"
+                          : "border-line bg-surface hover:bg-canvas-alt"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-ink">Upfront Hosting Plan</span>
+                        <span className="rounded-full bg-brand-50 border border-brand-200 px-2 py-0.5 text-[10px] font-bold text-brand-700 whitespace-nowrap shrink-0">
+                          2.5%–0.5% cut
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-ink-muted mt-1">
+                        Lower organizer commission by paying once (৳799–৳4,999). Attendees pay ৳0 extra; Admin verifies your TrxID.
+                      </p>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setPkgPaymentMode("COMMISSION_5")}
+                      className={`rounded-xl border p-3.5 text-left transition cursor-pointer ${
+                        pkgPaymentMode === "COMMISSION_5"
+                          ? "border-amber-600 bg-amber-50/60 ring-1 ring-amber-600 shadow-xs"
+                          : "border-line bg-surface hover:bg-canvas-alt"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-ink">Publish Without Upfront Pay</span>
+                        <span className="rounded-full bg-amber-100 border border-amber-300 px-2 py-0.5 text-[10px] font-bold text-amber-900 whitespace-nowrap shrink-0">
+                          ৳0 · 5% cut
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-ink-muted mt-1">
+                        Go live immediately for ৳0 upfront; ৳0 attendee surcharge, 5% cut from organizer paid ticket sales.
+                      </p>
+                    </button>
+                  </div>
+                )}
+
+                {pkgPaymentMode === "COMMISSION_5" && chosenPkg !== "FEATURED_ADDON" ? (
+                  <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4 space-y-2 text-xs">
+                    <p className="font-bold text-ink">Pay-As-You-Go Publishing Terms (5% Organizer Cut)</p>
+                    <p className="text-ink-muted leading-relaxed">
+                      Your event publishes immediately with <strong>৳0 upfront fee</strong> and <strong>৳0 extra fee for attendees</strong>. For paid ticket sales, <strong>5% platform commission</strong> is deducted from organizer payouts (free registration events remain ৳0). You can upgrade to Basic (2.5%), Promoted (1.5%), Plus (1%), or Premium (0.5%) anytime.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {chosenPkg !== "FEATURED_ADDON" && (
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        {db.packages
+                          .filter((p) => !p.is_addon)
+                          .map((p) => {
+                            const feeText = formatCommissionRate(
+                              getCommissionBpsForPackage(p.code)
+                            );
+                            return (
+                              <button
+                                key={p.id}
+                                type="button"
+                                onClick={() => setChosenPkg(p.code)}
+                                className={`flex flex-col justify-between gap-2 rounded-xl border p-3 text-left transition cursor-pointer ${
+                                  chosenPkg === p.code
+                                    ? "border-brand-600 bg-brand-50/70 ring-1 ring-brand-600 shadow-xs"
+                                    : "border-line bg-surface hover:bg-canvas-alt shadow-xs"
+                                }`}
+                              >
+                                <div>
+                                  <span className="block text-xs font-bold text-ink">
+                                    {p.name}
+                                  </span>
+                                  <span className="block text-base font-extrabold text-brand-700 mt-0.5 whitespace-nowrap">
+                                    {formatBDT(p.price_minor)}
+                                  </span>
+                                </div>
+                                <span className="inline-flex w-fit items-center rounded-md border border-brand-200 bg-brand-50 px-2 py-0.5 font-mono text-[10px] font-bold text-brand-700 whitespace-nowrap">
+                                  {feeText} org cut
+                                </span>
+                              </button>
+                            );
+                          })}
+                      </div>
+                    )}
+
+                    {/* Payment Gateway & Account Details */}
+                    <div className="rounded-2xl border border-line bg-canvas-alt p-4 space-y-3 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-bold text-ink">1. Select Payment Method</span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {(
+                            ["BKASH_SANDBOX", "NAGAD_SANDBOX", "SSLCOMMERZ_SANDBOX"] as const
+                          ).map((gw) => (
+                            <button
+                              key={gw}
+                              type="button"
+                              onClick={() => setPkgProvider(gw)}
+                              className={`rounded-lg border px-3 py-1 text-[11px] font-semibold cursor-pointer transition ${
+                                pkgProvider === gw
+                                  ? "border-brand-600 bg-brand-600 text-white shadow-2xs"
+                                  : "border-line bg-surface text-ink hover:bg-canvas"
+                              }`}
+                            >
+                              {PLATFORM_PAYMENT_ACCOUNTS[gw].label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="rounded-xl border border-brand-200 bg-surface p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                          <p className="text-[11px] text-ink-muted">
+                            {PLATFORM_PAYMENT_ACCOUNTS[pkgProvider].accountLabel}
+                          </p>
+                          <p className="font-mono text-sm font-bold text-brand-700">
+                            {PLATFORM_PAYMENT_ACCOUNTS[pkgProvider].accountNumber}
+                          </p>
+                          <p className="text-[11px] text-ink-muted mt-0.5">
+                            {PLATFORM_PAYMENT_ACCOUNTS[pkgProvider].instructions}
+                          </p>
+                        </div>
+                        <div className="text-left sm:text-right shrink-0">
+                          <span className="text-[10px] uppercase tracking-wider text-ink-muted block">
+                            Payable Total
+                          </span>
+                          <span className="text-lg font-extrabold text-ink">
+                            {formatBDT(
+                              db.packages.find((p) => p.code === chosenPkg)?.price_minor ||
+                                (chosenPkg === "FEATURED_ADDON" ? 50000 : 79900)
+                            )}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div>
+                          <label className="block font-semibold text-ink mb-1">
+                            Sender Number / Account *
+                          </label>
+                          <input
+                            type="text"
+                            value={pkgSenderNumber}
+                            onChange={(e) => setPkgSenderNumber(e.target.value)}
+                            placeholder="e.g. 017XXXXXXXX"
+                            className="w-full h-9 rounded-btn border border-line bg-surface px-3 font-mono text-xs text-ink focus:border-brand-600 focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-semibold text-ink mb-1">
+                            Transaction ID (TrxID) *
+                          </label>
+                          <input
+                            type="text"
+                            value={pkgTrxId}
+                            onChange={(e) => setPkgTrxId(e.target.value)}
+                            placeholder="e.g. BKS84K92LM"
+                            className="w-full h-9 rounded-btn border border-line bg-surface px-3 font-mono text-xs uppercase text-ink focus:border-brand-600 focus:outline-none"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-line">
+                  <button
+                    type="button"
+                    disabled={pkgSubmitting}
+                    onClick={() => setPkgTargetEventId(null)}
+                    className="rounded-btn border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink hover:bg-canvas-alt cursor-pointer shadow-xs"
                   >
                     Cancel
                   </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handlePackagePurchaseAndPublish(
-                        pkgTargetEventId,
-                        chosenPkg,
-                        true
-                      )
-                    }
-                    className="rounded-btn bg-brand-600 hover:bg-brand-700 px-5 py-2 text-xs font-semibold text-white shadow-sm transition cursor-pointer"
-                  >
-                    Pay{" "}
-                    {formatBDT(
-                      db.packages.find((p) => p.code === chosenPkg)
-                        ?.price_minor || 79900
-                    )}{" "}
-                    & Publish Event
-                  </button>
+                  {pkgPaymentMode === "COMMISSION_5" && chosenPkg !== "FEATURED_ADDON" ? (
+                    <button
+                      type="button"
+                      disabled={pkgSubmitting}
+                      onClick={() => handlePublishWithCommission(pkgTargetEventId)}
+                      className="rounded-btn bg-amber-600 hover:bg-amber-700 px-5 py-2 text-xs font-bold text-white shadow-sm transition cursor-pointer disabled:opacity-50"
+                    >
+                      {pkgSubmitting
+                        ? "Publishing..."
+                        : "Publish Now (৳0 Upfront · 5% Fee)"}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={pkgSubmitting}
+                      onClick={() =>
+                        handleSubmitHostingPayment(pkgTargetEventId, chosenPkg)
+                      }
+                      className="rounded-btn bg-brand-600 hover:bg-brand-700 px-5 py-2 text-xs font-bold text-white shadow-sm transition cursor-pointer disabled:opacity-50"
+                    >
+                      {pkgSubmitting
+                        ? "Submitting Proof..."
+                        : "Submit Payment for Admin Verification"}
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -1242,7 +1590,7 @@ export function OrganizerWorkspaceView({
             {wizardStep === 1 && (
               <div className="space-y-4">
                 <h3 className="text-sm font-bold text-brand-700">
-                  Step 1 of 6: Event Basics & Media Upload Security
+                  Step 1 of 6: Event Basics &amp; Custom CNAME
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
@@ -1286,33 +1634,33 @@ export function OrganizerWorkspaceView({
                   />
                 </div>
 
-                {/* QA-011 Media Upload Security Test Box */}
-                <div className="rounded-card border border-line bg-canvas-alt p-4 flex flex-wrap items-center justify-between gap-3">
-                  <div className="space-y-0.5">
-                    <p className="font-bold text-ink flex items-center gap-1.5">
-                      <Upload className="h-4 w-4 text-brand-600" />
-                      Cover Image Upload Validator (QA-011 Security Gate)
-                    </p>
-                    <p className="text-[11px] text-ink-muted">
-                      Allows JPEG/PNG/WebP up to 5 MB. Blocks `.exe`, `.sh`, `.php` and oversized files.
-                    </p>
+                {/* Per-event Custom CNAME Configuration */}
+                <div className="rounded-card border border-line bg-canvas-alt p-4 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="font-bold text-ink flex items-center gap-1.5">
+                      <Globe className="h-4 w-4 text-brand-600" />
+                      <span>Custom Event CNAME Hostname (Optional)</span>
+                    </label>
+                    <span className="rounded-full bg-surface border border-line px-2.5 py-0.5 font-mono text-[10px] font-semibold text-brand-700">
+                      Target: {PLATFORM_CNAME_TARGET}
+                    </span>
                   </div>
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleTestMediaGuard(true)}
-                      className="rounded-lg bg-brand-50 border border-brand-200 px-3 py-1.5 font-semibold text-brand-700 hover:bg-emerald-100 transition cursor-pointer"
-                    >
-                      Test Valid WebP (380 KB)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleTestMediaGuard(false)}
-                      className="rounded-lg bg-rose-50 border border-rose-200 px-3 py-1.5 font-semibold text-rose-700 hover:bg-rose-100 transition cursor-pointer"
-                    >
-                      Test Malicious .exe Upload (QA-011)
-                    </button>
-                  </div>
+                  <input
+                    type="text"
+                    value={wizCustomCname}
+                    onChange={(e) => setWizCustomCname(e.target.value)}
+                    placeholder={`Leave blank for ${defaultEventCname(wizTitle)} (or type custom subdomain/domain)`}
+                    className="w-full rounded-btn border border-line bg-surface px-3.5 py-2 text-ink font-mono text-xs focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 shadow-xs"
+                  />
+                  <p className="text-[11px] text-ink-muted">
+                    Every event receives a <code className="font-mono text-brand-700">{PLATFORM_CNAME_TARGET}</code> CNAME binding (default:{" "}
+                    <code className="font-mono text-ink">
+                      {wizCustomCname.trim()
+                        ? normalizeCustomCname(wizCustomCname).value
+                        : defaultEventCname(wizTitle)}
+                    </code>
+                    ), editable anytime in Organizer Studio or Admin Panel.
+                  </p>
                 </div>
               </div>
             )}
@@ -1597,47 +1945,79 @@ export function OrganizerWorkspaceView({
             {wizardStep === 6 && (
               <div className="space-y-4">
                 <h3 className="text-sm font-bold text-brand-700">
-                  Step 6 of 6: Save Free Draft or Select Package to Publish
+                  Step 6 of 6: Choose Draft, 5% Pay-As-You-Go, or Hosting Plan
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
                   <div
                     onClick={() => setWizPackageChoice("DRAFT_ONLY")}
                     className={`rounded-card border p-3.5 cursor-pointer transition ${
                       wizPackageChoice === "DRAFT_ONLY"
-                        ? "border-emerald-600 bg-brand-50/70 ring-1 ring-emerald-600 shadow-xs"
-                        : "border-line bg-surface hover:border-line hover:bg-canvas-alt shadow-xs"
+                        ? "border-brand-600 bg-brand-50/70 ring-1 ring-brand-600 shadow-xs"
+                        : "border-line bg-surface hover:bg-canvas-alt shadow-xs"
                     }`}
                   >
-                    <p className="font-bold text-ink">Save as Draft Only</p>
+                    <p className="font-bold text-ink">Save Draft Only</p>
                     <p className="text-lg font-extrabold text-brand-700 mt-1">
                       Free (৳0)
                     </p>
                     <p className="text-[11px] text-ink-muted mt-1">
-                      Private draft; pay package later to publish (US-01)
+                      Private draft; publish anytime later
+                    </p>
+                  </div>
+
+                  <div
+                    onClick={() => setWizPackageChoice("COMMISSION_5")}
+                    className={`rounded-card border p-3.5 cursor-pointer transition ${
+                      wizPackageChoice === "COMMISSION_5"
+                        ? "border-amber-600 bg-amber-50/70 ring-1 ring-amber-600 shadow-xs"
+                        : "border-line bg-surface hover:bg-canvas-alt shadow-xs"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <p className="font-bold text-ink">Pay-As-You-Go</p>
+                      <span className="rounded bg-amber-100 border border-amber-300 px-1.5 py-0.5 text-[10px] font-bold text-amber-900">
+                        5% fee
+                      </span>
+                    </div>
+                    <p className="text-lg font-extrabold text-amber-800 mt-1">
+                      ৳0 Upfront
+                    </p>
+                    <p className="text-[11px] text-ink-muted mt-1">
+                      Go live now; 5% deducted from paid tickets
                     </p>
                   </div>
 
                   {db.packages
                     .filter((p) => !p.is_addon)
-                    .map((p) => (
-                      <div
-                        key={p.id}
-                        onClick={() => setWizPackageChoice(p.code)}
-                        className={`rounded-card border p-3.5 cursor-pointer transition ${
-                          wizPackageChoice === p.code
-                            ? "border-emerald-600 bg-brand-50/70 ring-1 ring-emerald-600 shadow-xs"
-                            : "border-line bg-surface hover:border-line hover:bg-canvas-alt shadow-xs"
-                        }`}
-                      >
-                        <p className="font-bold text-ink">{p.name} Package</p>
-                        <p className="text-lg font-extrabold text-brand-700 mt-1">
-                          {formatBDT(p.price_minor)}
-                        </p>
-                        <p className="text-[11px] text-ink-muted mt-1">
-                          {p.summary}
-                        </p>
-                      </div>
-                    ))}
+                    .map((p) => {
+                      const feeText = formatCommissionRate(
+                        getCommissionBpsForPackage(p.code)
+                      );
+                      return (
+                        <div
+                          key={p.id}
+                          onClick={() => setWizPackageChoice(p.code)}
+                          className={`rounded-card border p-3.5 cursor-pointer transition ${
+                            wizPackageChoice === p.code
+                              ? "border-brand-600 bg-brand-50/70 ring-1 ring-brand-600 shadow-xs"
+                              : "border-line bg-surface hover:bg-canvas-alt shadow-xs"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <p className="font-bold text-ink">{p.name}</p>
+                            <span className="rounded bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                              {feeText} fee
+                            </span>
+                          </div>
+                          <p className="text-lg font-extrabold text-brand-700 mt-1">
+                            {formatBDT(p.price_minor)}
+                          </p>
+                          <p className="text-[11px] text-ink-muted mt-1">
+                            Admin verifies TrxID to publish
+                          </p>
+                        </div>
+                      );
+                    })}
                 </div>
               </div>
             )}
@@ -1666,10 +2046,12 @@ export function OrganizerWorkspaceView({
                 >
                   {wizPackageChoice === "DRAFT_ONLY"
                     ? "Save Private Event Draft (৳0)"
-                    : `Pay ${formatBDT(
+                    : wizPackageChoice === "COMMISSION_5"
+                    ? "Publish Event Now (৳0 Upfront · 5% Fee)"
+                    : `Create Draft & Pay ${formatBDT(
                         db.packages.find((p) => p.code === wizPackageChoice)
                           ?.price_minor || 79900
-                      )} & Publish Event`}
+                      )}`}
                 </button>
               )}
             </div>
@@ -1759,20 +2141,11 @@ export function OrganizerWorkspaceView({
                     text: "Attendee CSV exported successfully!",
                   });
                 }}
-                className="inline-flex items-center gap-1.5 rounded-btn bg-brand-50 border border-emerald-300 px-3.5 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition cursor-pointer shadow-sm"
+                className="inline-flex items-center gap-1.5 rounded-btn bg-brand-50 border border-brand-200 px-3.5 py-2 text-xs font-bold text-brand-700 hover:bg-brand-100 transition cursor-pointer shadow-sm"
               >
                 <Download className="h-3.5 w-3.5" />
-                <span>Export Attendee CSV (Audited)</span>
+                <span>Export Attendee CSV</span>
               </a>
-
-              <button
-                type="button"
-                onClick={handleTestCrossTenantLeak}
-                className="inline-flex items-center gap-1.5 rounded-btn bg-rose-50 border border-rose-300 px-3.5 py-2 text-xs font-bold text-rose-800 hover:bg-rose-100 transition cursor-pointer shadow-sm"
-              >
-                <ShieldAlert className="h-3.5 w-3.5" />
-                <span>Simulate Cross-Tenant Leak Attempt (QA-010)</span>
-              </button>
             </div>
           </div>
 
@@ -1867,15 +2240,34 @@ export function OrganizerWorkspaceView({
             </div>
           </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="rounded-card border border-line bg-surface p-4 shadow-xs">
+              <span className="text-[11px] font-medium text-ink-muted">Gross Ticket Sales</span>
+              <p className="mt-1 text-xl font-extrabold text-ink">{formatBDT(orgTicketRevenueMinor)}</p>
+              <span className="text-[11px] text-emerald-700 font-medium">৳0 extra fee charged to attendees</span>
+            </div>
+            <div className="rounded-card border border-brand-200 bg-brand-50/60 p-4 shadow-xs">
+              <span className="text-[11px] font-medium text-brand-700">Platform Commission Cut</span>
+              <p className="mt-1 text-xl font-extrabold text-brand-700">-{formatBDT(orgCommissionCutMinor)}</p>
+              <span className="text-[11px] text-ink-muted">Deducted by event hosting tier</span>
+            </div>
+            <div className="rounded-card border border-emerald-200 bg-emerald-50/60 p-4 shadow-xs">
+              <span className="text-[11px] font-medium text-emerald-800">Organizer Net Payout</span>
+              <p className="mt-1 text-xl font-extrabold text-emerald-700">{formatBDT(orgNetPayoutMinor)}</p>
+              <span className="text-[11px] text-emerald-800/80">Net payout after platform cut</span>
+            </div>
+          </div>
+
           <div className="overflow-x-auto rounded-card border border-line bg-surface shadow-sm">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-line bg-canvas-alt text-[11px] uppercase font-semibold text-ink-muted">
                 <tr>
                   <th className="px-4 py-3">Order Ref</th>
-                  <th className="px-4 py-3">Buyer Name & Email</th>
+                  <th className="px-4 py-3">Buyer Name &amp; Email</th>
                   <th className="px-4 py-3">Target Event</th>
                   <th className="px-4 py-3">Payment / TrxID</th>
                   <th className="px-4 py-3 text-right">Amount</th>
+                  <th className="px-4 py-3 text-right">Platform Cut / Net</th>
                   <th className="px-4 py-3 text-center">Status</th>
                   <th className="px-4 py-3 text-right">Verification</th>
                 </tr>
@@ -1886,6 +2278,14 @@ export function OrganizerWorkspaceView({
                   .map((o) => {
                     const evt = db.events.find((e) => e.id === o.event_id);
                     const needsVerify = o.status === "AWAITING_VERIFICATION" || o.status === "PENDING";
+                    const ticketCut =
+                      o.order_type === "TICKET" && (o.subtotal_minor > 0 || o.total_minor > 0)
+                        ? computeOrganizerNetPayout(
+                            o.subtotal_minor || o.total_minor,
+                            evt?.package_code,
+                            evt?.commission_bps
+                          )
+                        : null;
                     return (
                       <tr key={o.id} className="hover:bg-canvas-alt/60 transition">
                         <td className="px-4 py-3 font-mono font-bold text-brand-700">#{o.id}</td>
@@ -1915,6 +2315,25 @@ export function OrganizerWorkspaceView({
                         <td className="px-4 py-3 text-right font-mono font-bold text-ink">
                           {formatBDT(o.total_minor)}
                         </td>
+                        <td className="px-4 py-3 text-right">
+                          {ticketCut ? (
+                            <div className="font-mono">
+                              <div className="text-[11px] font-semibold text-brand-700">
+                                Cut: -{formatBDT(ticketCut.commissionMinor)} ({ticketCut.commissionLabel})
+                              </div>
+                              <div className="text-[11px] font-bold text-emerald-700">
+                                Net: {formatBDT(ticketCut.netPayoutMinor)}
+                              </div>
+                            </div>
+                          ) : o.order_type !== "TICKET" ? (
+                            <div className="text-[11px] text-ink-muted">
+                              <div className="font-semibold text-ink">Platform Hosting Fee</div>
+                              <div>No ticket cut</div>
+                            </div>
+                          ) : (
+                            <span className="text-[11px] text-ink-muted">Free pass (৳0)</span>
+                          )}
+                        </td>
                         <td className="px-4 py-3 text-center">
                           <span
                             className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
@@ -1929,7 +2348,15 @@ export function OrganizerWorkspaceView({
                           </span>
                         </td>
                         <td className="px-4 py-3 text-right">
-                          {needsVerify ? (
+                          {o.order_type !== "TICKET" ? (
+                            <span className="text-[11px] font-medium text-ink-muted">
+                              {o.status === "PAID"
+                                ? "Verified by Platform Admin"
+                                : o.status === "AWAITING_VERIFICATION" || o.status === "PENDING"
+                                ? "Awaiting Platform Admin Review"
+                                : "Closed"}
+                            </span>
+                          ) : needsVerify ? (
                             <div className="inline-flex items-center gap-1.5">
                               <button
                                 type="button"
@@ -1999,13 +2426,13 @@ export function OrganizerWorkspaceView({
             </div>
             <div className="rounded-card border border-line bg-surface p-4 shadow-sm">
               <span className="text-xs text-ink-muted font-medium">Campaign Links</span>
-              <p className="text-2xl font-extrabold text-ink mt-1">{db.campaign_links.length}</p>
+              <p className="text-2xl font-extrabold text-ink mt-1">{orgCampaignLinks.length}</p>
               <p className="text-[11px] text-ink-muted mt-0.5">Active referral URLs</p>
             </div>
             <div className="rounded-card border border-line bg-surface p-4 shadow-sm">
               <span className="text-xs text-ink-muted font-medium">Attributed Revenue</span>
               <p className="text-2xl font-extrabold text-brand-700 mt-1">
-                {formatBDT(db.campaign_links.reduce((sum, c) => sum + c.revenue_minor, 0))}
+                {formatBDT(orgCampaignLinks.reduce((sum, c) => sum + c.revenue_minor, 0))}
               </p>
               <p className="text-[11px] text-ink-muted mt-0.5">Tracked via last-touch</p>
             </div>
@@ -2023,13 +2450,18 @@ export function OrganizerWorkspaceView({
                   <select
                     value={selectedEventId}
                     onChange={(e) => setSelectedEventId(e.target.value)}
-                    className="w-full rounded-btn border border-line bg-surface px-3 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 shadow-sm"
+                    disabled={orgEvents.length === 0}
+                    className="w-full rounded-btn border border-line bg-surface px-3 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 shadow-sm disabled:opacity-50"
                   >
-                    {orgEvents.map((e) => (
-                      <option key={e.id} value={e.id}>
-                        {e.title}
-                      </option>
-                    ))}
+                    {orgEvents.length === 0 ? (
+                      <option value="">Create an event first to generate tracking links</option>
+                    ) : (
+                      orgEvents.map((e) => (
+                        <option key={e.id} value={e.id}>
+                          {e.title}
+                        </option>
+                      ))
+                    )}
                   </select>
                 </div>
                 <div>
@@ -2065,7 +2497,9 @@ export function OrganizerWorkspaceView({
                 </div>
                 <button
                   type="button"
+                  disabled={!selectedEventId}
                   onClick={async () => {
+                    if (!selectedEventId) return;
                     await onAction(
                       "CREATE_CAMPAIGN_LINK",
                       {
@@ -2082,7 +2516,7 @@ export function OrganizerWorkspaceView({
                       text: `Created tracking link: https://ayojon.select/e/${selectedEventId}?ref=${cmpCode}`,
                     });
                   }}
-                  className="w-full rounded-btn bg-brand-600 py-2.5 font-bold text-white hover:bg-brand-700 transition shadow-sm cursor-pointer"
+                  className="w-full rounded-btn bg-brand-600 py-2.5 font-bold text-white hover:bg-brand-700 transition shadow-sm cursor-pointer disabled:opacity-50"
                 >
                   Generate Attribution Link
                 </button>
@@ -2106,23 +2540,31 @@ export function OrganizerWorkspaceView({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200">
-                    {db.campaign_links.map((c) => (
-                      <tr key={c.id} className="hover:bg-canvas-alt/75 transition-colors">
-                        <td className="py-2.5 px-3 font-mono font-bold text-brand-700">
-                          {c.code}
-                        </td>
-                        <td className="py-2.5 px-3 text-ink-muted">
-                          {c.source} / {c.medium}
-                        </td>
-                        <td className="py-2.5 px-3 text-ink">{c.clicks}</td>
-                        <td className="py-2.5 px-3 font-bold text-ink">
-                          {c.conversions}
-                        </td>
-                        <td className="py-2.5 px-3 font-bold text-brand-700">
-                          {formatBDT(c.revenue_minor)}
+                    {orgCampaignLinks.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="py-6 text-center text-ink-muted">
+                          No campaign attribution links created for {activeOrg.name} yet.
                         </td>
                       </tr>
-                    ))}
+                    ) : (
+                      orgCampaignLinks.map((c) => (
+                        <tr key={c.id} className="hover:bg-canvas-alt/75 transition-colors">
+                          <td className="py-2.5 px-3 font-mono font-bold text-brand-700">
+                            {c.code}
+                          </td>
+                          <td className="py-2.5 px-3 text-ink-muted">
+                            {c.source} / {c.medium}
+                          </td>
+                          <td className="py-2.5 px-3 text-ink">{c.clicks}</td>
+                          <td className="py-2.5 px-3 font-bold text-ink">
+                            {c.conversions}
+                          </td>
+                          <td className="py-2.5 px-3 font-bold text-brand-700">
+                            {formatBDT(c.revenue_minor)}
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -2636,7 +3078,10 @@ export function OrganizerWorkspaceView({
                 </button>
                 <RfqMessageThread
                   rfqId={activeChatRfq.id}
-                  providerName="Krishibid Institution Bangladesh (KIB)"
+                  providerName={
+                    quotationList.find((q) => q.rfq_id === activeChatRfq.id)?.provider_name ||
+                    "Matched Venue & Vendor Partners"
+                  }
                   currentRole="ORGANIZER"
                 />
               </div>
@@ -2660,185 +3105,207 @@ export function OrganizerWorkspaceView({
         </div>
       )}
 
-      {/* TAB 5: CUSTOM DOMAIN DNS (QA-013) & TEAM RBAC */}
+      {/* TAB 5: CUSTOM DOMAIN, PER-EVENT CNAMEs & TEAM RBAC */}
       {subTab === "SETTINGS" && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Card 1: Organization Custom Domain */}
           <div className="rounded-card border border-line bg-surface p-5 space-y-4 text-xs shadow-sm">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-ink flex items-center gap-2">
                 <Globe className="h-4 w-4 text-brand-600" />
-                Custom Domain DNS Verification (QA-013)
+                <span>Organization Custom Domain</span>
               </h3>
               <span
                 className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${
                   activeOrg.custom_domain_status === "VERIFIED"
-                    ? "bg-brand-50 border-brand-200 text-brand-700"
-                    : "bg-rose-50 border-rose-200 text-rose-700"
+                    ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                    : activeOrg.custom_domain_status === "ERROR"
+                    ? "bg-rose-50 border-rose-200 text-rose-700"
+                    : "bg-canvas-alt border-line text-ink-muted"
                 }`}
               >
-                {activeOrg.custom_domain_status}
+                {formatDomainStatusLabel(activeOrg.custom_domain_status)}
               </span>
             </div>
+
             <p className="text-ink-muted leading-relaxed">
-              Organizers on Plus/Premium packages can bind their own domain. Point your DNS <code className="rounded bg-slate-100 border border-line px-1 py-0.5 font-mono text-[11px] text-ink">CNAME</code> record to{" "}
-              <code className="rounded bg-brand-50 border border-brand-200 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-brand-700">cname.aayojon.bd</code>. If DNS is misconfigured, the default platform URL always works seamlessly.
+              Bind a custom domain or <code className="font-mono text-ink">*.ayojon.select</code> handle to your organization portal. Even while DNS propagates, your default URL{" "}
+              <code className="font-mono text-brand-700">ayojon.select/org/{activeOrg.slug}</code> stays active.
             </p>
 
-            <div className="space-y-3">
-              <div>
-                <label className="block text-ink font-medium mb-1">
-                  Organizer Custom Domain
-                </label>
-                <input
-                  type="text"
-                  value={domainInput}
-                  onChange={(e) => setDomainInput(e.target.value)}
-                  className="w-full rounded-btn border border-line bg-surface px-3 py-2 text-ink font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 shadow-sm"
-                />
+            {/* DNS CNAME Target Setup Box */}
+            <div className="rounded-xl border border-line bg-canvas-alt p-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted block">
+                  DNS Record Setup
+                </span>
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="rounded bg-surface border border-line px-1.5 py-0.5 font-mono font-bold text-ink">
+                    Type: CNAME
+                  </span>
+                  <span className="font-mono font-semibold text-brand-700">
+                    Target: {PLATFORM_CNAME_TARGET}
+                  </span>
+                </div>
               </div>
-              <div>
-                <label className="block text-ink font-medium mb-1">
-                  Simulated DNS CNAME Target Returned by Resolver
-                </label>
-                <input
-                  type="text"
-                  value={dnsCnameInput}
-                  onChange={(e) => setDnsCnameInput(e.target.value)}
-                  className="w-full rounded-btn border border-line bg-surface px-3 py-2 text-brand-700 font-mono font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 shadow-sm"
-                />
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await onAction(
-                      "VERIFY_CUSTOM_DOMAIN",
-                      {
-                        organizationId: activeOrg.id,
-                        customDomain: domainInput,
-                        simulatedDnsCnameRecord: "cname.aayojon.bd",
-                      },
-                      actorForOrg
-                    );
-                    setDnsCnameInput("cname.aayojon.bd");
-                    setStatusBanner({
-                      type: "success",
-                      text: `Custom domain ${domainInput} DNS CNAME verified!`,
-                    });
-                  }}
-                  className="rounded-btn bg-brand-600 px-4 py-2 font-bold text-white hover:bg-brand-700 transition shadow-sm cursor-pointer"
-                >
-                  Verify Valid CNAME (\`cname.aayojon.bd\`)
-                </button>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await onAction(
-                      "VERIFY_CUSTOM_DOMAIN",
-                      {
-                        organizationId: activeOrg.id,
-                        customDomain: domainInput,
-                        simulatedDnsCnameRecord: "broken-dns.invalid.org",
-                      },
-                      actorForOrg
-                    );
-                    setDnsCnameInput("broken-dns.invalid.org");
-                    setStatusBanner({
-                      type: "warning",
-                      text: `QA-013 Verified: DNS CNAME mismatch flagged as ERROR. Default URL https://ayojon.select/org/${activeOrg.slug} remains active!`,
-                    });
-                  }}
-                  className="rounded-btn border border-amber-300 bg-amber-50 px-4 py-2 font-bold text-amber-800 hover:bg-amber-100 transition shadow-sm cursor-pointer"
-                >
-                  Simulate Broken DNS (QA-013)
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(PLATFORM_CNAME_TARGET);
+                    setCopiedCnameTarget(true);
+                    setTimeout(() => setCopiedCnameTarget(false), 2000);
+                  } catch {
+                    // Clipboard permission ignored
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-btn border border-line bg-surface px-3 py-1.5 text-[11px] font-semibold text-ink hover:border-brand-300 cursor-pointer shadow-2xs"
+              >
+                {copiedCnameTarget ? (
+                  <>
+                    <Check className="size-3.5 text-emerald-600" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="size-3.5 text-brand-600" />
+                    <span>Copy Target</span>
+                  </>
+                )}
+              </button>
             </div>
+
+            {canManageOrgSettings ? (
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-ink font-medium mb-1">
+                    Organization Custom Domain
+                  </label>
+                  <input
+                    type="text"
+                    value={domainInput}
+                    onChange={(e) => setDomainInput(e.target.value)}
+                    placeholder="e.g. events.yourclub.org or yourclub.ayojon.select"
+                    className="w-full rounded-btn border border-line bg-surface px-3 py-2 text-ink font-mono focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 shadow-xs"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={domainBusy}
+                    onClick={() => handleSaveOrgCustomDomain(false)}
+                    className="rounded-btn bg-brand-600 px-4 py-2 font-bold text-white hover:bg-brand-700 transition shadow-sm cursor-pointer disabled:opacity-50"
+                  >
+                    {domainBusy ? "Checking DNS..." : "Save & Verify DNS"}
+                  </button>
+                  {activeOrg.custom_domain && (
+                    <button
+                      type="button"
+                      disabled={domainBusy}
+                      onClick={() => handleSaveOrgCustomDomain(true)}
+                      className="rounded-btn border border-rose-200 bg-rose-50 px-4 py-2 font-bold text-rose-700 hover:bg-rose-100 transition cursor-pointer disabled:opacity-50"
+                    >
+                      Remove Domain
+                    </button>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <p className="rounded-xl border border-line bg-canvas-alt p-3 text-[11px] text-ink-muted">
+                Only the Organization Owner can modify custom domain settings.
+              </p>
+            )}
           </div>
 
+          {/* Card 2: Organization Employees & Role Access */}
           <div className="rounded-card border border-line bg-surface p-5 space-y-4 text-xs shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-bold text-ink flex items-center gap-2">
                   <Lock className="h-4 w-4 text-brand-600" />
-                  Organization Employees &amp; Least-Privilege RBAC ({orgMembers.length})
+                  <span>Organization Employees &amp; Role Access ({orgMembers.length})</span>
                 </h3>
                 <p className="text-[11px] text-ink-muted mt-0.5">
-                  One organization can have multiple employees, while each user account can belong to at most one organization.
+                  One organization can have multiple employees, while each user account belongs to at most one organization.
                 </p>
               </div>
             </div>
 
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                if (!newMemberEmail.trim()) return;
-                setMemberActionBusy(true);
-                setStatusBanner(null);
-                try {
-                  await onAction(
-                    "ADD_ORG_MEMBER",
-                    {
-                      organizationId: activeOrg.id,
-                      email: newMemberEmail.trim(),
-                      role: newMemberRole,
-                    },
-                    actorForOrg
-                  );
-                  setNewMemberEmail("");
-                  setStatusBanner({
-                    type: "success",
-                    text: `Added employee to ${activeOrg.name} as ${newMemberRole}.`,
-                  });
-                } catch (err: any) {
-                  setStatusBanner({
-                    type: "error",
-                    text: err?.message || "Failed to add employee to organization.",
-                  });
-                } finally {
-                  setMemberActionBusy(false);
-                }
-              }}
-              className="flex flex-col sm:flex-row gap-2 rounded-xl border border-line bg-canvas-alt p-3"
-            >
-              <input
-                type="email"
-                required
-                value={newMemberEmail}
-                onChange={(e) => setNewMemberEmail(e.target.value)}
-                placeholder="Registered user's email address..."
-                className="h-9 flex-1 rounded-btn border border-line bg-surface px-3 text-xs text-ink placeholder:text-ink-muted focus:border-brand-600 focus:outline-none"
-              />
-              <select
-                value={newMemberRole}
-                onChange={(e) =>
-                  setNewMemberRole(
-                    e.target.value as "EVENT_MANAGER" | "CHECKIN_STAFF" | "FINANCE_VIEWER"
-                  )
-                }
-                className="h-9 rounded-btn border border-line bg-surface px-3 text-xs font-semibold text-ink focus:border-brand-600 focus:outline-none"
+            {canManageOrgSettings ? (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!newMemberEmail.trim()) return;
+                  setMemberActionBusy(true);
+                  setStatusBanner(null);
+                  try {
+                    await onAction(
+                      "ADD_ORG_MEMBER",
+                      {
+                        organizationId: activeOrg.id,
+                        email: newMemberEmail.trim(),
+                        role: newMemberRole,
+                      },
+                      actorForOrg
+                    );
+                    setNewMemberEmail("");
+                    setStatusBanner({
+                      type: "success",
+                      text: `Added employee to ${activeOrg.name} as ${formatOrgRoleLabel(newMemberRole)}.`,
+                    });
+                  } catch (err: any) {
+                    setStatusBanner({
+                      type: "error",
+                      text: err?.message || "Failed to add employee to organization.",
+                    });
+                  } finally {
+                    setMemberActionBusy(false);
+                  }
+                }}
+                className="flex flex-col sm:flex-row gap-2 rounded-xl border border-line bg-canvas-alt p-3"
               >
-                <option value="CHECKIN_STAFF">CHECKIN_STAFF</option>
-                <option value="EVENT_MANAGER">EVENT_MANAGER</option>
-                <option value="FINANCE_VIEWER">FINANCE_VIEWER</option>
-              </select>
-              <button
-                type="submit"
-                disabled={memberActionBusy}
-                className="h-9 rounded-btn bg-brand-600 hover:bg-brand-700 px-4 text-xs font-bold text-white transition disabled:opacity-50 cursor-pointer shrink-0"
-              >
-                {memberActionBusy ? "Adding..." : "+ Add Employee"}
-              </button>
-            </form>
+                <input
+                  type="email"
+                  required
+                  value={newMemberEmail}
+                  onChange={(e) => setNewMemberEmail(e.target.value)}
+                  placeholder="Registered user's email address..."
+                  className="h-9 flex-1 rounded-btn border border-line bg-surface px-3 text-xs text-ink placeholder:text-ink-muted focus:border-brand-600 focus:outline-none"
+                />
+                <select
+                  value={newMemberRole}
+                  onChange={(e) =>
+                    setNewMemberRole(
+                      e.target.value as "EVENT_MANAGER" | "CHECKIN_STAFF" | "FINANCE_VIEWER"
+                    )
+                  }
+                  className="h-9 rounded-btn border border-line bg-surface px-3 text-xs font-semibold text-ink focus:border-brand-600 focus:outline-none"
+                >
+                  <option value="CHECKIN_STAFF">Check-in Staff</option>
+                  <option value="EVENT_MANAGER">Event Manager</option>
+                  <option value="FINANCE_VIEWER">Finance Viewer</option>
+                </select>
+                <button
+                  type="submit"
+                  disabled={memberActionBusy}
+                  className="h-9 rounded-btn bg-brand-600 hover:bg-brand-700 px-4 text-xs font-bold text-white transition disabled:opacity-50 cursor-pointer shrink-0"
+                >
+                  {memberActionBusy ? "Adding..." : "+ Add Employee"}
+                </button>
+              </form>
+            ) : (
+              <p className="rounded-xl border border-line bg-canvas-alt p-3 text-[11px] text-ink-muted">
+                Only the Organization Owner can manage team members.
+              </p>
+            )}
 
             <div className="space-y-2">
               {orgMembers.map((m) => {
                 const prof = db.profiles.find((p) => p.id === m.user_id);
-                const canManageTeam = activeOrg.owner_id === currentUser.id || isPlatformAdmin;
                 return (
                   <div
                     key={m.id}
-                    className="flex items-center justify-between gap-3 rounded-btn border border-line bg-canvas-alt hover:bg-slate-100/70 transition-colors p-3"
+                    className="flex items-center justify-between gap-3 rounded-btn border border-line bg-canvas-alt hover:bg-canvas transition-colors p-3"
                   >
                     <div>
                       <p className="font-bold text-ink">
@@ -2847,10 +3314,10 @@ export function OrganizerWorkspaceView({
                       <p className="text-ink-muted text-xs">{prof?.email || "—"}</p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="rounded-lg bg-brand-50 border border-brand-200 px-2.5 py-1 font-mono text-[11px] font-bold text-brand-700">
-                        {m.role}
+                      <span className="rounded-lg bg-brand-50 border border-brand-200 px-2.5 py-1 text-[11px] font-bold text-brand-700">
+                        {formatOrgRoleLabel(m.role)}
                       </span>
-                      {canManageTeam && m.role !== "OWNER" && (
+                      {canManageOrgSettings && m.role !== "OWNER" && (
                         <button
                           type="button"
                           disabled={memberActionBusy}
@@ -2886,6 +3353,113 @@ export function OrganizerWorkspaceView({
                 );
               })}
             </div>
+          </div>
+
+          {/* Card 3 (Full-Width): Per-Event Custom CNAMEs (cname.ayojon.select) */}
+          <div className="lg:col-span-2 rounded-card border border-line bg-surface p-5 space-y-4 text-xs shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line pb-3">
+              <div>
+                <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+                  <Link2 className="h-4 w-4 text-brand-600" />
+                  <span>Per-Event Custom CNAMEs ({PLATFORM_CNAME_TARGET})</span>
+                </h3>
+                <p className="text-[11px] text-ink-muted mt-0.5">
+                  Every event gets an editable <code className="font-mono text-brand-700">{PLATFORM_CNAME_TARGET}</code> CNAME address. Enter a short handle (e.g. <code className="font-mono">diu-fest</code> → <code className="font-mono">diu-fest.ayojon.select</code>) or your own custom domain.
+                </p>
+              </div>
+              <span className="rounded-full bg-brand-50 border border-brand-200 px-3 py-1 text-[11px] font-bold text-brand-700 self-start sm:self-auto">
+                {orgEvents.length} Event{orgEvents.length === 1 ? "" : "s"}
+              </span>
+            </div>
+
+            {orgEvents.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-line bg-canvas-alt p-6 text-center space-y-3">
+                <p className="text-xs text-ink-muted">
+                  No events created yet. Once you create an event draft, its custom{" "}
+                  <code className="font-mono text-brand-700">{PLATFORM_CNAME_TARGET}</code> hostname will appear here for instant editing.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubTab("WIZARD");
+                    setWizardStep(1);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-btn bg-brand-600 hover:bg-brand-700 px-4 py-2 text-xs font-bold text-white cursor-pointer"
+                >
+                  <PlusCircle className="size-3.5" />
+                  <span>Create Event</span>
+                </button>
+              </div>
+            ) : (
+              <div className="divide-y divide-line">
+                {orgEvents.map((evt) => {
+                  const currentHost = evt.custom_cname || defaultEventCname(evt.slug);
+                  const draftValue = eventCnameInputs[evt.id] ?? currentHost;
+                  const hostStatus =
+                    evt.cname_status || (isPlatformSubdomain(currentHost) ? "ACTIVE" : "PENDING_DNS");
+                  const isBusy = eventCnameBusyId === evt.id;
+
+                  return (
+                    <div
+                      key={evt.id}
+                      className="py-4 first:pt-1 last:pb-1 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                    >
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-bold text-ink text-sm">{evt.title}</span>
+                          <span
+                            className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                              hostStatus === "ACTIVE" || hostStatus === "VERIFIED"
+                                ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                                : hostStatus === "ERROR"
+                                ? "bg-rose-50 border-rose-200 text-rose-700"
+                                : "bg-amber-50 border-amber-200 text-amber-800"
+                            }`}
+                          >
+                            {formatDomainStatusLabel(hostStatus)}
+                          </span>
+                        </div>
+                        <p className="text-[11px] font-mono text-ink-muted truncate">
+                          Active Host: <span className="text-brand-700 font-semibold">{currentHost}</span> → {PLATFORM_CNAME_TARGET}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 lg:w-[460px] shrink-0">
+                        <input
+                          type="text"
+                          value={draftValue}
+                          onChange={(e) =>
+                            setEventCnameInputs((prev) => ({
+                              ...prev,
+                              [evt.id]: e.target.value,
+                            }))
+                          }
+                          placeholder={`${evt.slug}.ayojon.select`}
+                          className="h-9 flex-1 rounded-btn border border-line bg-surface px-3 font-mono text-xs text-ink focus:border-brand-600 focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleSaveEventCustomCname(evt.id, false)}
+                          className="h-9 rounded-btn bg-brand-600 hover:bg-brand-700 px-3.5 text-xs font-bold text-white transition cursor-pointer disabled:opacity-50 shrink-0"
+                        >
+                          {isBusy ? "Saving..." : "Save CNAME"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleSaveEventCustomCname(evt.id, true)}
+                          className="inline-flex h-9 items-center justify-center gap-1 rounded-btn border border-line bg-canvas-alt hover:bg-surface px-3 text-xs font-semibold text-ink transition cursor-pointer disabled:opacity-50 shrink-0"
+                        >
+                          <RotateCcw className="size-3" />
+                          <span>Reset Default</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       )}

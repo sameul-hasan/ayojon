@@ -413,7 +413,7 @@ test("T3-COMBO-16", "Custom domain DNS mismatch flags ERROR; fallback URL remain
   });
   assert.strictEqual(res.dnsValid, false);
   assert.strictEqual(res.organization.custom_domain_status, "ERROR");
-  assert.strictEqual(res.defaultPlatformUrl, "https://aayojon.bd/org/nsu-yes-society");
+  assert.strictEqual(res.defaultPlatformUrl, "https://ayojon.select/org/nsu-yes-society");
 });
 
 // T3-COMBO-17: FEAT-DB-004 + FEAT-TEST-001

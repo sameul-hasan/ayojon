@@ -43,7 +43,7 @@ export function buildIcsContent(input: CalendarEventInput): string {
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",
-    `UID:${escapeIcsText(input.uid)}@aayojon.bd`,
+    `UID:${escapeIcsText(input.uid)}@ayojon.select`,
     `DTSTAMP:${toIcsUtc(new Date().toISOString())}`,
     `DTSTART:${toIcsUtc(input.startsAt)}`,
     `DTEND:${toIcsUtc(input.endsAt)}`,

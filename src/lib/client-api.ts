@@ -10,6 +10,8 @@ import type {
   OrderItem,
   Organization,
   OrganizationMember,
+  PackageCode,
+  PaymentProvider,
   PlatformRole,
   Profile,
   RFQMessage,
@@ -56,6 +58,17 @@ import {
   saveCampaignLinkToFirestore,
 } from "./firebase/firestore";
 import { isFirebaseConfigured } from "./firebase/config";
+import {
+  PLATFORM_CNAME_TARGET,
+  defaultEventCname,
+  isPlatformSubdomain,
+  normalizeCustomCname,
+} from "./domain-routing";
+import {
+  PACKAGE_FALLBACK_PRICE_MINOR,
+  formatCommissionRate,
+  getCommissionBpsForPackage,
+} from "./commission";
 
 let cachedDb: DatabaseState | null = null;
 let dbFetchPromise: Promise<DatabaseState> | null = null;
@@ -344,20 +357,49 @@ export async function dispatchStateAction(
   try {
     if (action === "CREATE_EVENT_DRAFT") {
       const p = payload as any;
+      const dbSnapshot = cachedDb || (await fetchDatabaseState().catch(() => createInitialSeed()));
       const eventId = `evt-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-      const slug = (p.title || "event")
+      const slugBase = (p.title || "event")
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/(^-|-$)/g, "");
+      const finalSlug = `${slugBase || "event"}-${Math.random().toString(36).slice(2, 6)}`;
+
+      const actorOrg =
+        dbSnapshot.organizations.find((o) => o.owner_id === actorUserId) ||
+        dbSnapshot.organizations.find((o) =>
+          dbSnapshot.organization_members.some(
+            (m) => m.organization_id === o.id && m.user_id === actorUserId && m.status === "ACTIVE"
+          )
+        );
+      const resolvedOrgId = p.organizationId || actorOrg?.id || "";
+
+      let resolvedCname = defaultEventCname(finalSlug);
+      if (typeof p.customCname === "string" && p.customCname.trim()) {
+        const checked = normalizeCustomCname(p.customCname);
+        if (!checked.valid) {
+          throw new Error(checked.error || "Invalid custom CNAME.");
+        }
+        const conflict = dbSnapshot.events.some(
+          (e) => (e.custom_cname || defaultEventCname(e.slug)).toLowerCase() === checked.value
+        );
+        if (conflict) {
+          throw new Error(`CNAME ${checked.value} is already assigned to another event.`);
+        }
+        resolvedCname = checked.value;
+      }
 
       const newEvent: EventRecord = {
         id: eventId,
-        organization_id: p.organizationId || "org-buet-cc",
+        organization_id: resolvedOrgId,
         organizer_user_id: p.organizerUserId || actorUserId,
         category_id: p.categoryId || "cat-tech",
         venue_id: null,
         title: p.title || "Untitled Event",
-        slug: `${slug}-${Math.random().toString(36).slice(2, 6)}`,
+        slug: finalSlug,
+        custom_cname: resolvedCname,
+        cname_target: PLATFORM_CNAME_TARGET,
+        cname_status: isPlatformSubdomain(resolvedCname) ? "ACTIVE" : "PENDING_DNS",
         tagline: p.description ? p.description.slice(0, 100) : "",
         description: p.description || "",
         status: "DRAFT",
@@ -377,6 +419,7 @@ export async function dispatchStateAction(
         speakers: [],
         tags: ["tech", "bangladesh"],
         package_code: null,
+        commission_bps: 500,
         is_featured: false,
         views_count: 0,
         saves_count: 0,
@@ -414,28 +457,217 @@ export async function dispatchStateAction(
         data: { ...cachedDb },
         result: { id: eventId, title: newEvent.title, slug: newEvent.slug },
       };
-    } else if (action === "PUBLISH_EVENT" || action === "PURCHASE_PACKAGE_AND_VERIFY") {
+    } else if (action === "PUBLISH_WITH_COMMISSION") {
       const p = payload as any;
-      if (p.eventId) {
-        await updateEventStatusInFirestore(p.eventId, {
-          status: "PUBLISHED",
-          package_code: p.packageCode || "BASIC",
-          updated_at: new Date().toISOString(),
-        });
-        if (!cachedDb) {
-          cachedDb = createInitialSeed();
-        }
-        const ev = cachedDb.events.find((e) => e.id === p.eventId);
-        if (ev) {
-          ev.status = "PUBLISHED";
-          ev.package_code = p.packageCode || "BASIC";
-        }
-        resultData = {
-          success: true,
-          data: { ...cachedDb },
-          result: { id: p.eventId, status: "PUBLISHED" },
-        };
+      const db = await fetchDatabaseState();
+      const ev = db.events.find((e) => e.id === p.eventId);
+      if (!ev) {
+        throw new Error("Event not found.");
       }
+      const actor = db.profiles.find((pr) => pr.id === actorUserId);
+      const isAdminActor = actor?.platform_role === "ADMIN" || actor?.platform_role === "SUPER_ADMIN";
+      const org = db.organizations.find((o) => o.id === ev.organization_id);
+      const isAuthorized =
+        ev.organizer_user_id === actorUserId ||
+        org?.owner_id === actorUserId ||
+        db.organization_members.some(
+          (m) =>
+            m.organization_id === ev.organization_id &&
+            m.user_id === actorUserId &&
+            (m.role === "OWNER" || m.role === "EVENT_MANAGER") &&
+            m.status === "ACTIVE"
+        );
+      if (!isAdminActor && !isAuthorized) {
+        throw new Error("Only the event organizer or Platform Admin can publish this event.");
+      }
+
+      const now = new Date().toISOString();
+      await updateEventStatusInFirestore(ev.id, {
+        status: "PUBLISHED",
+        package_code: "COMMISSION_5",
+        commission_bps: 500,
+        updated_at: now,
+      });
+      ev.status = "PUBLISHED";
+      ev.package_code = "COMMISSION_5";
+      ev.commission_bps = 500;
+      ev.updated_at = now;
+
+      db.audit_logs = db.audit_logs || [];
+      db.audit_logs.unshift({
+        id: `aud-${Date.now().toString(36)}`,
+        actor_id: actorUserId || "",
+        actor_name: actor?.display_name || "Organizer",
+        actor_role: actor?.platform_role || "ORGANIZER_OWNER",
+        action: "EVENT_PUBLISHED_COMMISSION_5",
+        resource_type: "events",
+        resource_id: ev.id,
+        metadata: { package_code: "COMMISSION_5", commission_bps: 500 },
+        created_at: now,
+      });
+
+      cachedDb = db;
+      resultData = {
+        success: true,
+        data: { ...db },
+        result: { id: ev.id, status: "PUBLISHED", package_code: "COMMISSION_5", commission_bps: 500 },
+      };
+    } else if (action === "SUBMIT_PACKAGE_PAYMENT" || action === "PURCHASE_PACKAGE_AND_VERIFY") {
+      const p = payload as any;
+      const db = await fetchDatabaseState();
+      const ev = db.events.find((e) => e.id === p.eventId);
+      if (!ev) {
+        throw new Error("Target event not found.");
+      }
+      const actor = db.profiles.find((pr) => pr.id === actorUserId);
+      const isAdminActor = actor?.platform_role === "ADMIN" || actor?.platform_role === "SUPER_ADMIN";
+      const org = db.organizations.find((o) => o.id === ev.organization_id);
+      const isAuthorized =
+        ev.organizer_user_id === actorUserId ||
+        org?.owner_id === actorUserId ||
+        db.organization_members.some(
+          (m) =>
+            m.organization_id === ev.organization_id &&
+            m.user_id === actorUserId &&
+            (m.role === "OWNER" || m.role === "EVENT_MANAGER") &&
+            m.status === "ACTIVE"
+        );
+      if (!isAdminActor && !isAuthorized) {
+        throw new Error("Only the event organizer or Platform Admin can submit hosting payments.");
+      }
+
+      const packageCode = p.packageCode as PackageCode;
+      if (!["BASIC", "PROMOTED", "PLUS", "PREMIUM", "FEATURED_ADDON"].includes(packageCode)) {
+        throw new Error(`Invalid hosting package code: ${String(packageCode || "")}`);
+      }
+      const trxId = String(p.trxId || "").trim().toUpperCase();
+      if (trxId.length < 4) {
+        throw new Error("Please enter a valid payment Transaction ID (at least 4 characters).");
+      }
+      const provider = (p.provider || "BKASH_SANDBOX") as PaymentProvider;
+      const senderNumber = String(p.senderNumber || "").trim();
+      if ((provider === "BKASH_SANDBOX" || provider === "NAGAD_SANDBOX") && senderNumber.length < 6) {
+        throw new Error(`Please enter the sender wallet number used for ${provider.replace("_SANDBOX", "")}.`);
+      }
+
+      const pkg = db.packages.find((x) => x.code === packageCode);
+      const priceMinor = pkg?.price_minor ?? PACKAGE_FALLBACK_PRICE_MINOR[packageCode] ?? 79900;
+      const isAddon = packageCode === "FEATURED_ADDON" || Boolean(pkg?.is_addon);
+      const now = new Date().toISOString();
+      const orderId = `ord-pkg-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`;
+
+      const order: Order = {
+        id: orderId,
+        buyer_user_id: actorUserId || null,
+        event_id: ev.id,
+        order_type: isAddon ? "PROMOTION" : "PACKAGE",
+        package_code: packageCode,
+        status: "AWAITING_VERIFICATION",
+        subtotal_minor: priceMinor,
+        fee_minor: 0,
+        total_minor: priceMinor,
+        currency: "BDT",
+        idempotency_key: `pkg-${ev.id}-${packageCode}-${Date.now().toString(36)}`,
+        attendee_name: actor?.display_name || org?.name || "Event Organizer",
+        attendee_email: actor?.email || ev.contact_email || "organizer@ayojon.select",
+        attendee_phone: senderNumber || actor?.phone || "",
+        payment_provider: provider,
+        payment_reference: trxId,
+        sender_number: senderNumber || undefined,
+        payment_submitted_at: now,
+        created_at: now,
+      };
+
+      await saveOrderToFirestore(order);
+      db.orders = [order, ...db.orders.filter((o) => o.id !== order.id)];
+
+      // Notify Platform Admins to verify hosting payment
+      const adminProfiles = db.profiles.filter(
+        (pr) => pr.platform_role === "ADMIN" || pr.platform_role === "SUPER_ADMIN"
+      );
+      db.notifications = db.notifications || [];
+      for (const adminProf of adminProfiles) {
+        const adminNotif: NotificationJob = {
+          id: `notif-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
+          user_id: adminProf.id,
+          destination: adminProf.email,
+          channel: "EMAIL",
+          template: "PAYMENT_VERIFICATION_REQUIRED",
+          subject: `Hosting payment proof submitted: ${packageCode} (${trxId}) for "${ev.title}"`,
+          status: "QUEUED",
+          retry_count: 0,
+          idempotency_key: `notif-pkg-${order.id}-${adminProf.id}`,
+          sent_at: null,
+          read_at: null,
+          action_url: "/admin",
+          created_at: now,
+        };
+        db.notifications.unshift(adminNotif);
+        await saveNotificationToFirestore(adminNotif);
+      }
+      saveLocalNotifications(db.notifications);
+
+      db.audit_logs = db.audit_logs || [];
+      db.audit_logs.unshift({
+        id: `aud-${Date.now().toString(36)}`,
+        actor_id: actorUserId || "",
+        actor_name: actor?.display_name || "Organizer",
+        actor_role: actor?.platform_role || "ORGANIZER_OWNER",
+        action: "PACKAGE_PAYMENT_SUBMITTED",
+        resource_type: "orders",
+        resource_id: order.id,
+        metadata: {
+          eventId: ev.id,
+          packageCode,
+          provider,
+          trxId,
+          amountMinor: priceMinor,
+        },
+        created_at: now,
+      });
+
+      cachedDb = db;
+      resultData = {
+        success: true,
+        data: { ...db },
+        result: order,
+      };
+    } else if (action === "PUBLISH_EVENT") {
+      const p = payload as any;
+      const db = await fetchDatabaseState();
+      const ev = db.events.find((e) => e.id === p.eventId);
+      if (!ev) {
+        throw new Error("Event not found.");
+      }
+      const hasPaidEntitlement =
+        (ev.package_code && ["BASIC", "PROMOTED", "PLUS", "PREMIUM", "COMMISSION_5"].includes(ev.package_code)) ||
+        (db.orders || []).some(
+          (o) => o.event_id === ev.id && o.order_type === "PACKAGE" && o.status === "PAID"
+        );
+      if (!hasPaidEntitlement) {
+        throw new Error(
+          "Publication blocked: Please select a hosting plan (with admin payment verification) or choose Pay-As-You-Go 5% commission."
+        );
+      }
+      const pkgToApply = ev.package_code || "BASIC";
+      const bpsToApply = getCommissionBpsForPackage(pkgToApply, ev.commission_bps);
+      const now = new Date().toISOString();
+      await updateEventStatusInFirestore(ev.id, {
+        status: "PUBLISHED",
+        package_code: pkgToApply,
+        commission_bps: bpsToApply,
+        updated_at: now,
+      });
+      ev.status = "PUBLISHED";
+      ev.package_code = pkgToApply;
+      ev.commission_bps = bpsToApply;
+      ev.updated_at = now;
+      cachedDb = db;
+      resultData = {
+        success: true,
+        data: { ...db },
+        result: { id: ev.id, status: "PUBLISHED" },
+      };
     } else if (action === "VERIFY_PENDING_ORDER_WEBHOOK" || action === "PURCHASE_TICKET") {
       const p = payload as any;
       if (p.orderId && cachedDb) {
@@ -470,7 +702,6 @@ export async function dispatchStateAction(
       let newOrder: Order | null = null;
       if (isPaid && orderId) {
         const subtotal = ticketType ? ticketType.price_minor : 0;
-        const fee = Math.round(subtotal * 0.025);
         newOrder = {
           id: orderId,
           buyer_user_id: actorUserId || null,
@@ -478,8 +709,8 @@ export async function dispatchStateAction(
           order_type: "TICKET",
           status: "PAID",
           subtotal_minor: subtotal,
-          fee_minor: fee,
-          total_minor: subtotal + fee,
+          fee_minor: 0,
+          total_minor: subtotal,
           currency: "BDT",
           idempotency_key: `client-${orderId}`,
           attendee_name: attendeeName,
@@ -1337,10 +1568,185 @@ export async function dispatchStateAction(
       saveLocalVenueRequests(updatedLocal);
       cachedDb = db;
       resultData = { success: true, data: { ...db }, result: rfq };
+    } else if (action === "VERIFY_CUSTOM_DOMAIN") {
+      const p = payload as any;
+      const db = await fetchDatabaseState();
+      const org = (db.organizations || []).find((o) => o.id === p.organizationId);
+      if (!org) {
+        throw new Error("Organization not found.");
+      }
+      const actor = (db.profiles || []).find((pr) => pr.id === actorUserId);
+      const isAdminActor =
+        actor?.platform_role === "ADMIN" || actor?.platform_role === "SUPER_ADMIN";
+      const isOrgOwner =
+        org.owner_id === actorUserId ||
+        (db.organization_members || []).some(
+          (m) =>
+            m.organization_id === org.id &&
+            m.user_id === actorUserId &&
+            m.role === "OWNER" &&
+            m.status === "ACTIVE"
+        );
+      if (!isOrgOwner && !isAdminActor) {
+        throw new Error("Only the Organization Owner or Platform Admin can configure the custom domain.");
+      }
+
+      const rawDomain = typeof p.customDomain === "string" ? p.customDomain.trim() : "";
+      if (p.clear === true || !rawDomain) {
+        delete org.custom_domain;
+        org.custom_domain_status = "NONE";
+        org.custom_domain_dns_target = PLATFORM_CNAME_TARGET;
+      } else {
+        const checked = normalizeCustomCname(rawDomain);
+        if (!checked.valid) {
+          throw new Error(checked.error || "Invalid custom domain hostname.");
+        }
+        const duplicateOrg = (db.organizations || []).find(
+          (o) =>
+            o.id !== org.id &&
+            o.custom_domain &&
+            o.custom_domain.toLowerCase() === checked.value
+        );
+        if (duplicateOrg) {
+          throw new Error(`Domain ${checked.value} is already assigned to ${duplicateOrg.name}.`);
+        }
+
+        org.custom_domain = checked.value;
+        org.custom_domain_dns_target = PLATFORM_CNAME_TARGET;
+
+        const simTarget =
+          typeof p.simulatedDnsCnameRecord === "string"
+            ? p.simulatedDnsCnameRecord.trim().toLowerCase()
+            : "";
+
+        if (
+          isPlatformSubdomain(checked.value) ||
+          p.verifiedViaDns === true ||
+          simTarget === PLATFORM_CNAME_TARGET
+        ) {
+          org.custom_domain_status = "VERIFIED";
+        } else if (p.dnsChecked === true) {
+          org.custom_domain_status = "ERROR";
+        } else {
+          org.custom_domain_status = "PENDING_DNS";
+        }
+      }
+
+      await saveOrganizationToFirestore(org);
+      db.audit_logs = db.audit_logs || [];
+      db.audit_logs.unshift({
+        id: `aud-${Date.now().toString(36)}`,
+        actor_id: actorUserId || "",
+        actor_name: actor?.display_name || "Organizer",
+        actor_role: actor?.platform_role || "ORGANIZER_OWNER",
+        action: "CUSTOM_DOMAIN_UPDATED",
+        resource_type: "organizations",
+        resource_id: org.id,
+        metadata: {
+          custom_domain: org.custom_domain || null,
+          cname_target: org.custom_domain_dns_target,
+          status: org.custom_domain_status,
+        },
+        created_at: new Date().toISOString(),
+      });
+
+      cachedDb = db;
+      resultData = { success: true, data: { ...db }, result: org };
+    } else if (action === "UPDATE_EVENT_CNAME") {
+      const p = payload as any;
+      const db = await fetchDatabaseState();
+      const event = (db.events || []).find((e) => e.id === p.eventId);
+      if (!event) {
+        throw new Error("Event not found.");
+      }
+
+      const actor = (db.profiles || []).find((pr) => pr.id === actorUserId);
+      const isAdminActor =
+        actor?.platform_role === "ADMIN" || actor?.platform_role === "SUPER_ADMIN";
+      const org = (db.organizations || []).find((o) => o.id === event.organization_id);
+      const isOrgAuthorized =
+        event.organizer_user_id === actorUserId ||
+        org?.owner_id === actorUserId ||
+        (db.organization_members || []).some(
+          (m) =>
+            m.organization_id === event.organization_id &&
+            m.user_id === actorUserId &&
+            (m.role === "OWNER" || m.role === "EVENT_MANAGER") &&
+            m.status === "ACTIVE"
+        );
+      if (!isAdminActor && !isOrgAuthorized) {
+        throw new Error("Only the event organizer or Platform Admin can update this event CNAME.");
+      }
+
+      let targetCname: string;
+      if (p.resetToDefault === true) {
+        targetCname = defaultEventCname(event.slug);
+      } else {
+        const checked = normalizeCustomCname(typeof p.customCname === "string" ? p.customCname : "");
+        if (!checked.valid) {
+          throw new Error(checked.error || "Invalid event CNAME hostname.");
+        }
+        targetCname = checked.value;
+      }
+
+      const collision = (db.events || []).find(
+        (e) =>
+          e.id !== event.id &&
+          (e.custom_cname || defaultEventCname(e.slug)).toLowerCase() === targetCname
+      );
+      if (collision) {
+        throw new Error(`CNAME ${targetCname} is already assigned to "${collision.title}".`);
+      }
+
+      const now = new Date().toISOString();
+      event.custom_cname = targetCname;
+      event.cname_target = PLATFORM_CNAME_TARGET;
+      if (isPlatformSubdomain(targetCname)) {
+        event.cname_status = "ACTIVE";
+      } else if (p.verifiedViaDns === true) {
+        event.cname_status = "VERIFIED";
+      } else if (p.dnsChecked === true) {
+        event.cname_status = "ERROR";
+      } else {
+        event.cname_status = "PENDING_DNS";
+      }
+      event.updated_at = now;
+
+      await updateEventStatusInFirestore(event.id, {
+        custom_cname: event.custom_cname,
+        cname_target: event.cname_target,
+        cname_status: event.cname_status,
+        updated_at: now,
+      });
+
+      db.audit_logs = db.audit_logs || [];
+      db.audit_logs.unshift({
+        id: `aud-${Date.now().toString(36)}`,
+        actor_id: actorUserId || "",
+        actor_name: actor?.display_name || "Organizer",
+        actor_role: actor?.platform_role || "ORGANIZER_OWNER",
+        action: "EVENT_CNAME_UPDATED",
+        resource_type: "events",
+        resource_id: event.id,
+        metadata: {
+          custom_cname: event.custom_cname,
+          cname_target: event.cname_target,
+          cname_status: event.cname_status,
+        },
+        created_at: now,
+      });
+
+      cachedDb = db;
+      resultData = { success: true, data: { ...db }, result: event };
     }
   } catch (err: any) {
     if (
       [
+        "CREATE_EVENT_DRAFT",
+        "PUBLISH_WITH_COMMISSION",
+        "SUBMIT_PACKAGE_PAYMENT",
+        "PURCHASE_PACKAGE_AND_VERIFY",
+        "PUBLISH_EVENT",
         "REVIEW_ROLE_APPLICATION",
         "UPDATE_USER_ROLE",
         "SUSPEND_USER",
@@ -1349,6 +1755,8 @@ export async function dispatchStateAction(
         "ADD_ORG_MEMBER",
         "REMOVE_ORG_MEMBER",
         "CANCEL_VENUE_RFQ",
+        "VERIFY_CUSTOM_DOMAIN",
+        "UPDATE_EVENT_CNAME",
       ].includes(action)
     ) {
       throw err;
@@ -1660,8 +2068,8 @@ export async function clientCreateTicketOrder(input: {
     discountMinor = Math.round(subtotalMinor * 0.5);
   }
   const discountedSubtotal = Math.max(0, subtotalMinor - discountMinor);
-  const feeMinor = Math.round(discountedSubtotal * 0.025);
-  const totalMinor = discountedSubtotal + feeMinor;
+  const feeMinor = 0;
+  const totalMinor = discountedSubtotal;
   const orderId = `ord-${Date.now().toString(36)}-${browserRandomHex(3).toLowerCase()}`;
   const now = new Date().toISOString();
 
@@ -1671,7 +2079,7 @@ export async function clientCreateTicketOrder(input: {
     event_id: event.id,
     order_type: "TICKET",
     status: "PENDING",
-    subtotal_minor: subtotalMinor,
+    subtotal_minor: discountedSubtotal,
     fee_minor: feeMinor,
     total_minor: totalMinor,
     currency: "BDT",
@@ -1973,6 +2381,10 @@ export async function clientVerifyOrderPayment(input: {
         (m.role === "OWNER" || m.role === "EVENT_MANAGER" || m.role === "CHECKIN_STAFF")
     );
 
+  if (!isAdmin && (order.order_type === "PACKAGE" || order.order_type === "PROMOTION")) {
+    throw new Error("Only Platform Admins can verify event hosting package payments.");
+  }
+
   if (!isAdmin && !isOrgStaffOrOwner) {
     throw new Error("Only the event organizer, dedicated staff, or platform admin can verify payments.");
   }
@@ -1981,6 +2393,90 @@ export async function clientVerifyOrderPayment(input: {
   if (input.approve) {
     order.verified_by_user_id = input.actorUserId;
     order.verified_at = now;
+
+    if (order.order_type === "PACKAGE" || order.order_type === "PROMOTION") {
+      order.status = "PAID";
+      await saveOrderToFirestore(order);
+
+      const targetPkg: PackageCode =
+        order.package_code ||
+        (order.order_type === "PROMOTION" ? "FEATURED_ADDON" : "BASIC");
+      const commissionBps = getCommissionBpsForPackage(targetPkg, event?.commission_bps);
+
+      if (event) {
+        if (order.order_type === "PACKAGE") {
+          const eventUpdates: Partial<EventRecord> = {
+            status: "PUBLISHED",
+            package_code: targetPkg,
+            commission_bps: commissionBps,
+            is_featured: targetPkg === "PREMIUM" ? true : event.is_featured,
+            updated_at: now,
+          };
+          await updateEventStatusInFirestore(event.id, eventUpdates);
+          event.status = "PUBLISHED";
+          event.package_code = targetPkg;
+          event.commission_bps = commissionBps;
+          if (targetPkg === "PREMIUM") event.is_featured = true;
+          event.updated_at = now;
+        } else {
+          await updateEventStatusInFirestore(event.id, {
+            is_featured: true,
+            updated_at: now,
+          });
+          event.is_featured = true;
+          event.updated_at = now;
+        }
+      }
+
+      db.notifications = db.notifications || [];
+      const orgNotif: NotificationJob = {
+        id: `notif-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
+        user_id: order.buyer_user_id,
+        destination: order.attendee_email || event?.contact_email || "",
+        channel: "EMAIL",
+        template: "PACKAGE_RECEIPT_CONFIRMATION",
+        subject:
+          order.order_type === "PACKAGE"
+            ? `Payment verified! "${event?.title || order.event_id}" is now published (${targetPkg}, ${formatCommissionRate(commissionBps)} ticket fee).`
+            : `Featured add-on verified! "${event?.title || order.event_id}" is now spotlighted.`,
+        status: "QUEUED",
+        retry_count: 0,
+        idempotency_key: `notif-pkg-verified-${order.id}`,
+        sent_at: null,
+        read_at: null,
+        action_url: "/organizer",
+        created_at: now,
+      };
+      db.notifications.unshift(orgNotif);
+      saveLocalNotifications(db.notifications);
+      await saveNotificationToFirestore(orgNotif);
+
+      db.audit_logs = db.audit_logs || [];
+      db.audit_logs.unshift({
+        id: `aud-${Date.now().toString(36)}`,
+        actor_id: input.actorUserId,
+        actor_name: actor?.display_name || input.actorUserId,
+        actor_role: actor?.platform_role || "ADMIN",
+        action: "PACKAGE_PAYMENT_VERIFIED_AND_PUBLISHED",
+        resource_type: "orders",
+        resource_id: order.id,
+        metadata: {
+          eventId: order.event_id,
+          orderType: order.order_type,
+          packageCode: targetPkg,
+          commissionBps,
+          trxId: order.payment_reference || "SANDBOX",
+          provider: order.payment_provider || "MFS",
+          amountMinor: order.total_minor,
+        },
+        created_at: now,
+      });
+
+      cachedDb = db;
+      emitDbUpdated();
+      return { order, db };
+    }
+
     const paidOrder = await clientSandboxConfirmPayment({
       orderId: order.id,
       provider: order.payment_provider,
@@ -2025,15 +2521,37 @@ export async function clientVerifyOrderPayment(input: {
     return { order: paidOrder, db };
   }
 
-  // Reject payment & release reserved inventory
+  // Reject payment & release reserved inventory (for tickets) or notify organizer (for hosting)
   order.status = "FAILED";
   order.rejection_reason = input.reason?.trim() || "Transaction ID could not be verified.";
-  const items = db.order_items.filter((oi) => oi.order_id === order.id);
-  for (const item of items) {
-    const tt = db.ticket_types.find((t) => t.id === item.ticket_type_id);
-    if (tt) {
-      tt.sold_count = Math.max(0, tt.sold_count - item.quantity);
+  if (order.order_type === "TICKET") {
+    const items = db.order_items.filter((oi) => oi.order_id === order.id);
+    for (const item of items) {
+      const tt = db.ticket_types.find((t) => t.id === item.ticket_type_id);
+      if (tt) {
+        tt.sold_count = Math.max(0, tt.sold_count - item.quantity);
+      }
     }
+  } else {
+    db.notifications = db.notifications || [];
+    const rejNotif: NotificationJob = {
+      id: `notif-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
+      user_id: order.buyer_user_id,
+      destination: order.attendee_email || event?.contact_email || "",
+      channel: "EMAIL",
+      template: "PACKAGE_RECEIPT_CONFIRMATION",
+      subject: `Hosting payment rejected for "${event?.title || order.event_id}" — please check your TrxID.`,
+      status: "QUEUED",
+      retry_count: 0,
+      idempotency_key: `notif-pkg-rej-${order.id}`,
+      sent_at: null,
+      read_at: null,
+      action_url: "/organizer",
+      created_at: now,
+    };
+    db.notifications.unshift(rejNotif);
+    saveLocalNotifications(db.notifications);
+    await saveNotificationToFirestore(rejNotif);
   }
   db.audit_logs = db.audit_logs || [];
   db.audit_logs.unshift({
@@ -2041,10 +2559,10 @@ export async function clientVerifyOrderPayment(input: {
     actor_id: input.actorUserId,
     actor_name: actor?.display_name || input.actorUserId,
     actor_role: actor?.platform_role || "STAFF",
-    action: "PAYMENT_REJECTED",
+    action: order.order_type === "TICKET" ? "PAYMENT_REJECTED" : "PACKAGE_PAYMENT_REJECTED",
     resource_type: "orders",
     resource_id: order.id,
-    metadata: { reason: order.rejection_reason },
+    metadata: { reason: order.rejection_reason, orderType: order.order_type },
     created_at: now,
   });
   cachedDb = db;

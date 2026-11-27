@@ -60,7 +60,7 @@ export function PublicFooter() {
           {/* Brand Identity Column */}
           <div className="lg:col-span-2 space-y-4">
             <Logo size="xl" variant="full" showText={false} href="/" />
-            <p className="text-sm text-ink-muted max-w-sm leading-relaxed">
+            <p className="text-sm text-ink-muted max-w-sm leading-relaxed text-pretty">
               Aayojon is a modern Bangladesh-focused event discovery, ticketing, and event management platform. Discover experiences, book tickets, and organize events seamlessly.
             </p>
           </div>
@@ -68,7 +68,7 @@ export function PublicFooter() {
           {/* Navigation Columns */}
           {FOOTER_SECTIONS.map((sec) => (
             <div key={sec.title} className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-ink">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-ink">
                 {sec.title}
               </h4>
               <ul className="space-y-2.5 text-sm">

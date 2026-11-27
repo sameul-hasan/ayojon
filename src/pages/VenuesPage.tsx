@@ -102,17 +102,16 @@ export function VenuesPage() {
       <PublicNavbar activeHref="/venues" />
 
       {/* HERO SECTION */}
-      <section className="relative overflow-hidden bg-canvas-alt border-b border-line py-12 sm:py-16">
+      <section className="border-b border-line bg-festive-wash py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50/80 px-3 py-1 text-xs font-bold text-indigo-700">
-              <Building2 className="size-3.5" />
-              <span>Verified Partner Venues Catalog</span>
-            </div>
-            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-ink">
-              Discover Premier Auditoriums & Event Spaces in Bangladesh
+          <div className="max-w-3xl space-y-3">
+            <p className="text-xs font-medium tracking-wide text-ink-muted">
+              Verified Partner Venues · <span lang="bn">আয়োজন</span>
+            </p>
+            <h1 className="text-[clamp(1.85rem,1.25rem+2vw,2.85rem)] font-semibold tracking-tight text-ink text-balance">
+              Discover Auditoriums &amp; Event Spaces in Bangladesh
             </h1>
-            <p className="text-base text-ink-muted leading-relaxed">
+            <p className="max-w-[60ch] text-base text-ink-muted leading-relaxed text-pretty">
               Browse certified convention halls, university auditoriums, open-air amphitheatres, and tech hubs. Request itemized quotations directly with generator backup, AV specs, and verified acoustical ratings.
             </p>
           </div>

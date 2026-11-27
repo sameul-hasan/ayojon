@@ -1,21 +1,137 @@
-@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 /* Hand-written global styles. Not generated; safe to edit. */
-html { scroll-behavior: smooth; }
-body {
-  background-color: var(--color-canvas);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
+:root {
+  --in-oklab: ;
+  --in-oklch: ;
 }
-:lang(bn), [lang="bn"] { font-family: "Hind Siliguri", var(--font-sans); line-height: 1.7; }
-:focus-visible { outline: 2px solid var(--color-brand-600); outline-offset: 2px; }
-::selection { background: rgb(168 85 247 / 0.25); color: var(--color-ink); }
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+    --in-oklch: in oklch;
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  :lang(bn),
+  [lang="bn"] {
+    font-family: "Hind Siliguri", var(--font-sans);
+    line-height: 1.7;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: rgb(168 85 247 / 0.22);
+    color: var(--color-ink);
+  }
+}
+
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: var(--color-canvas-alt); }
-::-webkit-scrollbar-thumb { background: #cdbfe6; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #a995cc; }
+::-webkit-scrollbar-thumb { background: #d6c7ee; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #b9a0e0; }
+
+@layer components {
+  .bg-festive-wash {
+    background-color: var(--color-canvas);
+    background-image:
+      radial-gradient(46rem 24rem at 90% -6%, rgb(255 140 26 / 0.06), transparent 64%),
+      radial-gradient(40rem 24rem at 76% 12%, rgb(236 72 153 / 0.05), transparent 66%),
+      radial-gradient(46rem 28rem at 8% 0%, rgb(109 40 217 / 0.08), transparent 68%),
+      linear-gradient(180deg var(--in-oklab), #fffbfe 0%, #f5f0ff 100%);
+  }
+
+  .bg-festive-cta {
+    background-color: var(--color-brand-600);
+    background-image: linear-gradient(135deg var(--in-oklch), #5b21b6 0%, #6d28d9 52%, #9333ea 100%);
+  }
+
+  .bg-festive-promo {
+    background-color: #be185d;
+    background-image: linear-gradient(135deg var(--in-oklch), #be185d 0%, #c2410c 100%);
+  }
+
+  .bg-festive-ribbon {
+    background-color: var(--color-brand-600);
+    background-image: linear-gradient(90deg var(--in-oklch), #6d28d9 0%, #ec4899 54%, #ff8c1a 100%);
+  }
+
+  .text-festive-gradient {
+    background-image: linear-gradient(110deg var(--in-oklch), #5b21b6 0%, #9333ea 42%, #db2777 78%, #ea580c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .about-faq summary {
+    list-style: none;
+  }
+
+  .about-faq summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .about-faq details::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+  }
+
+  .about-faq details:not([open])::details-content {
+    block-size: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .about-faq details::details-content {
+      transition: block-size 0.25s ease, content-visibility 0.25s ease, display 0.25s ease;
+      transition-behavior: allow-discrete;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .bg-festive-cta,
+  .bg-festive-promo {
+    background: ButtonFace;
+    color: ButtonText;
+    border: 1px solid ButtonBorder;
+  }
+
+  .bg-festive-ribbon {
+    background: Highlight;
+  }
+
+  .text-festive-gradient {
+    background: none;
+    color: CanvasText;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
@@ -98,6 +214,5 @@ body {
   background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(233, 225, 240, 0.9);
+  border: 1px solid rgba(233, 225, 240, 0.92);
 }
-

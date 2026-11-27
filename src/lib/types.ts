@@ -19,7 +19,13 @@ export type OrgMemberRole = "OWNER" | "EVENT_MANAGER" | "CHECKIN_STAFF";
 export type EventStatus = "DRAFT" | "PUBLISHED" | "CANCELLED" | "SUSPENDED";
 export type EventVisibility = "PUBLIC" | "UNLISTED" | "PRIVATE";
 
-export type PackageCode = "BASIC" | "PROMOTED" | "PLUS" | "PREMIUM" | "FEATURED_ADDON";
+export type PackageCode =
+  | "COMMISSION_5"
+  | "BASIC"
+  | "PROMOTED"
+  | "PLUS"
+  | "PREMIUM"
+  | "FEATURED_ADDON";
 
 export type OrderType = "TICKET" | "PACKAGE" | "PROMOTION" | "VENUE_BOOKING_DEPOSIT";
 export type OrderStatus = "PENDING" | "AWAITING_VERIFICATION" | "PAID" | "FAILED" | "REFUNDED" | "CANCELLED";
@@ -115,6 +121,9 @@ export interface EventRecord {
   venue_id: string | null;
   title: string;
   slug: string;
+  custom_cname?: string;
+  cname_target?: string;
+  cname_status?: "ACTIVE" | "PENDING_DNS" | "VERIFIED" | "ERROR";
   tagline: string;
   description: string;
   status: EventStatus;
@@ -132,6 +141,7 @@ export interface EventRecord {
   speakers: SpeakerItem[];
   tags: string[];
   package_code: PackageCode | null;
+  commission_bps?: number;
   is_featured: boolean;
   views_count: number;
   saves_count: number;
@@ -210,6 +220,7 @@ export interface Order {
   buyer_user_id: string | null;
   event_id: string;
   order_type: OrderType;
+  package_code?: PackageCode | null;
   status: OrderStatus;
   subtotal_minor: number;
   fee_minor: number;

@@ -29,7 +29,7 @@ export function AttendeeWalletPage() {
     return subscribeToDbChanges(refresh);
   }, []);
 
-  const activeUserId = authUser?.uid || authUser?.id || "usr-attendee-rafiq";
+  const activeUserId = authUser?.uid || authUser?.id || "";
   const currentUser: Profile = React.useMemo(() => {
     if (authUser) {
       const found = db.profiles.find(

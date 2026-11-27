@@ -60,17 +60,27 @@ export function EventsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas text-ink">
+    <div className="min-h-screen flex flex-col bg-canvas text-ink">
       <PublicNavbar activeHref="/events" />
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-ink">Explore Events in Bangladesh</h1>
-          <p className="mt-1 text-sm text-ink-muted">Concerts, tech summits, cultural festivals & student gatherings</p>
+      <section className="border-b border-line bg-festive-wash py-10 sm:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-5">
+          <div className="max-w-3xl">
+            <p className="text-xs font-medium tracking-wide text-ink-muted mb-2">
+              Live Discovery · <span lang="bn">আয়োজন</span>
+            </p>
+            <h1 className="text-[clamp(1.85rem,1.25rem+2vw,2.75rem)] font-semibold tracking-tight text-ink text-balance">
+              Explore Events in Bangladesh
+            </h1>
+            <p className="mt-2 max-w-[60ch] text-sm sm:text-base text-ink-muted text-pretty">
+              Concerts, tech summits, cultural festivals, and university campus gatherings with instant MFS ticketing.
+            </p>
+          </div>
+          <EventSearch cities={catalog?.cities || []} defaults={{ q, city, category, from }} />
         </div>
+      </section>
 
-        <EventSearch cities={catalog?.cities || []} defaults={{ q, city, category, from }} />
-
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8 space-y-8">
         {/* PILL FILTERS & SORT */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -78,8 +88,8 @@ export function EventsPage() {
             <Link
               to={priceHref(undefined)}
               className={cn(
-                "rounded-pill px-3 py-1 text-xs font-semibold transition",
-                !price ? "bg-brand-600 text-white" : "bg-surface border border-line text-ink hover:bg-canvas-alt"
+                "rounded-full px-3.5 py-1.5 text-xs font-semibold transition",
+                !price ? "bg-festive-cta text-white shadow-xs" : "bg-surface border border-line text-ink hover:bg-canvas-alt"
               )}
             >
               All
@@ -87,8 +97,8 @@ export function EventsPage() {
             <Link
               to={priceHref("free")}
               className={cn(
-                "rounded-pill px-3 py-1 text-xs font-semibold transition",
-                price === "free" ? "bg-brand-600 text-white" : "bg-surface border border-line text-ink hover:bg-canvas-alt"
+                "rounded-full px-3.5 py-1.5 text-xs font-semibold transition",
+                price === "free" ? "bg-festive-cta text-white shadow-xs" : "bg-surface border border-line text-ink hover:bg-canvas-alt"
               )}
             >
               Free
@@ -96,8 +106,8 @@ export function EventsPage() {
             <Link
               to={priceHref("paid")}
               className={cn(
-                "rounded-pill px-3 py-1 text-xs font-semibold transition",
-                price === "paid" ? "bg-brand-600 text-white" : "bg-surface border border-line text-ink hover:bg-canvas-alt"
+                "rounded-full px-3.5 py-1.5 text-xs font-semibold transition",
+                price === "paid" ? "bg-festive-cta text-white shadow-xs" : "bg-surface border border-line text-ink hover:bg-canvas-alt"
               )}
             >
               Paid

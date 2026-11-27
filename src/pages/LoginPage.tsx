@@ -100,19 +100,21 @@ export function LoginPage() {
 
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-10">
         <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* LEFT ENGAGING BRAND SHOWCASE (Desktop only, light brand theme) */}
-          <div className="hidden lg:flex lg:col-span-6 rounded-3xl border border-line bg-gradient-to-br from-brand-50 via-surface to-purple-50/70 text-ink p-10 flex-col justify-between shadow-card relative overflow-hidden">
-            <div className="absolute -top-24 -right-24 size-64 rounded-full bg-violet/15 blur-3xl pointer-events-none" />
-            <div className="absolute -bottom-24 -left-24 size-64 rounded-full bg-pink/15 blur-3xl pointer-events-none" />
+          {/* LEFT ENGAGING BRAND SHOWCASE (Desktop only, festive minimal theme) */}
+          <div className="hidden lg:flex lg:col-span-6 rounded-3xl border border-line bg-festive-wash text-ink flex-col justify-between shadow-card relative overflow-hidden">
+            <div aria-hidden className="h-[3px] w-full bg-festive-ribbon shrink-0" />
 
-            <div className="relative space-y-6">
+            <div className="relative flex flex-1 flex-col justify-between p-10 space-y-6">
               <div className="space-y-3">
-                <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight text-ink">
+                <p className="text-xs font-medium tracking-wide text-ink-muted">
+                  Aayojon · <span lang="bn">আয়োজন</span>
+                </p>
+                <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight leading-tight text-ink text-balance">
                   {mode === "signin"
                     ? "Your next unforgettable event starts here."
                     : "One account for every live experience in Bangladesh."}
-                </h2>
-                <p className="text-sm text-ink-muted leading-relaxed">
+                </h1>
+                <p className="max-w-[54ch] text-sm text-ink-muted leading-relaxed text-pretty">
                   Discover concerts, tech summits, and workshops across Bangladesh. Manage instant QR passes, or apply from your Profile to host events, list venues, and partner with brands.
                 </p>
               </div>
@@ -139,14 +141,14 @@ export function LoginPage() {
                   return (
                     <div
                       key={item.title}
-                      className="flex items-start gap-3 rounded-2xl border border-line bg-surface/90 p-3.5 shadow-2xs"
+                      className="flex items-start gap-3 rounded-2xl border border-line bg-surface/95 p-3.5"
                     >
                       <div className="size-9 rounded-xl bg-brand-50 border border-brand-200 flex items-center justify-center shrink-0">
-                        <Icon className="size-4 text-brand-600" />
+                        <Icon className="size-4 text-brand-700" />
                       </div>
                       <div>
                         <p className="text-xs font-bold text-ink">{item.title}</p>
-                        <p className="text-[11px] text-ink-muted leading-relaxed mt-0.5">
+                        <p className="text-[11px] text-ink-muted leading-relaxed mt-0.5 text-pretty">
                           {item.desc}
                         </p>
                       </div>

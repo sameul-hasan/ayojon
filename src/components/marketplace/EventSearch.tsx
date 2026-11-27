@@ -19,7 +19,7 @@ export function EventSearch({
       method="get"
       role="search"
       aria-label="Search events"
-      className={`grid gap-2 rounded-card border border-line bg-surface p-2 shadow-pop ${compact ? "lg:grid-cols-[1.6fr_1fr_1fr_auto]" : "md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_auto]"}`}
+      className={`grid gap-2 rounded-2xl border border-line bg-surface p-2 shadow-pop ${compact ? "lg:grid-cols-[1.6fr_1fr_1fr_auto]" : "md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_auto]"}`}
     >
       {defaults?.category && <input type="hidden" name="category" value={defaults.category} />}
       <div className="relative">
@@ -52,7 +52,7 @@ export function EventSearch({
       </div>
       <button
         type="submit"
-        className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-btn bg-brand-600 px-6 text-sm font-semibold text-white hover:bg-brand-700 md:col-span-2 lg:col-span-1"
+        className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-btn bg-festive-cta px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:brightness-[1.06] transition-all md:col-span-2 lg:col-span-1"
       >
         <Search className="size-4" aria-hidden />
         Search

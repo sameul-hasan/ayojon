@@ -26,36 +26,11 @@ interface RfqMessageThreadProps {
   currentRole: "ORGANIZER" | "PROVIDER";
 }
 
-const DEFAULT_SEED_MESSAGES: RFQMessage[] = [
-  {
-    id: "msg-1",
-    rfq_id: "rfq-hackathon-2026",
-    quotation_id: "qt-kib-001",
-    sender_user_id: "usr-org-nusrat",
-    sender_role: "ORGANIZER",
-    message_text:
-      "Assalamu Alaikum Kamal Bhai. Can we enter at 07:00 AM for stage backdrop setup instead of 08:00 AM?",
-    read: true,
-    created_at: "2026-11-07T10:15:00Z",
-  },
-  {
-    id: "msg-2",
-    rfq_id: "rfq-hackathon-2026",
-    quotation_id: "qt-kib-001",
-    sender_user_id: "usr-venue-kamal",
-    sender_role: "PROVIDER",
-    message_text:
-      "Walaikum Assalam Nusrat Apa. Yes, 07:00 AM entry for production crew is approved without extra charge.",
-    read: true,
-    created_at: "2026-11-07T11:00:00Z",
-  },
-];
-
 export function RfqMessageThread({
   rfqId,
   quotationId,
   providerName,
-  initialMessages = DEFAULT_SEED_MESSAGES,
+  initialMessages = [],
   currentRole = "ORGANIZER",
 }: RfqMessageThreadProps) {
   const { currentUser } = useAuth();
@@ -85,9 +60,7 @@ export function RfqMessageThread({
     const text = (textToSend || inputText).trim();
     if (!text) return;
 
-    const senderId =
-      currentUser?.uid ||
-      (currentRole === "ORGANIZER" ? "usr-org-nusrat" : "usr-venue-kamal");
+    const senderId = currentUser?.uid || "";
 
     const newMsg: RFQMessage = {
       id: `msg-${Date.now().toString(36)}`,
@@ -154,34 +127,40 @@ export function RfqMessageThread({
 
       {/* MESSAGES LIST */}
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
-        {messages.map((m) => {
-          const isMe = m.sender_role === currentRole;
-          return (
-            <div
-              key={m.id}
-              className={`flex flex-col max-w-[80%] ${
-                isMe ? "ml-auto items-end" : "mr-auto items-start"
-              }`}
-            >
-              <div className="flex items-center gap-1 mb-1 text-[10px] text-ink-muted">
-                <span className="font-semibold text-ink">
-                  {m.sender_role === "ORGANIZER" ? "Organizer (Nusrat)" : providerName}
-                </span>
-                <span>&bull;</span>
-                <span>{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
-              </div>
+        {messages.length === 0 ? (
+          <div className="flex h-full items-center justify-center text-center text-xs text-ink-muted">
+            No clarification messages yet. Send a note below to coordinate venue logistics or concessions.
+          </div>
+        ) : (
+          messages.map((m) => {
+            const isMe = m.sender_role === currentRole;
+            return (
               <div
-                className={`rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
-                  isMe
-                    ? "bg-brand-600 text-white rounded-br-xs shadow-sm"
-                    : "bg-canvas-alt border border-line text-ink rounded-bl-xs shadow-sm"
+                key={m.id}
+                className={`flex flex-col max-w-[80%] ${
+                  isMe ? "ml-auto items-end" : "mr-auto items-start"
                 }`}
               >
-                {m.message_text}
+                <div className="flex items-center gap-1 mb-1 text-[10px] text-ink-muted">
+                  <span className="font-semibold text-ink">
+                    {m.sender_role === "ORGANIZER" ? "Organizer" : providerName}
+                  </span>
+                  <span>&bull;</span>
+                  <span>{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+                </div>
+                <div
+                  className={`rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
+                    isMe
+                      ? "bg-brand-600 text-white rounded-br-xs shadow-sm"
+                      : "bg-canvas-alt border border-line text-ink rounded-bl-xs shadow-sm"
+                  }`}
+                >
+                  {m.message_text}
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </div>
 
       {/* FOOTER INPUT */}

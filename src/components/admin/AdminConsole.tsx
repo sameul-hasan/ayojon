@@ -20,6 +20,9 @@ import {
   DollarSign,
   Layers,
   Store,
+  Globe,
+  Pencil,
+  RotateCcw,
 } from "lucide-react";
 import type { DatabaseState, EventRecord } from "@/lib/types";
 import { useAuth } from "@/lib/firebase/auth-context";
@@ -27,6 +30,22 @@ import { Button } from "@/components/ui/Button";
 import { Card, StatCard } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { formatBDT } from "@/lib/seed";
+import { formatBDT as formatWholeBDT } from "@/lib/public-events-shared";
+import { PARTNER_VENUES } from "@/lib/venues-catalog";
+import {
+  PLATFORM_CNAME_TARGET,
+  defaultEventCname,
+  isPlatformSubdomain,
+  normalizeCustomCname,
+  resolveLiveDnsCname,
+  formatDomainStatusLabel,
+} from "@/lib/domain-routing";
+import {
+  computeOrganizerNetPayout,
+  formatCommissionRate,
+  getCommissionBpsForPackage,
+  summarizeTicketCommissionLedger,
+} from "@/lib/commission";
 
 const QA_MATRIX = [
   {
@@ -119,6 +138,108 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
   const [adminNotice, setAdminNotice] = useState<string | null>(null);
   const [verifyingOrderId, setVerifyingOrderId] = useState<string | null>(null);
   const [reviewingAppId, setReviewingAppId] = useState<string | null>(null);
+  const [editingEventCnameId, setEditingEventCnameId] = useState<string | null>(null);
+  const [eventCnameDraft, setEventCnameDraft] = useState<string>("");
+  const [cnameBusyId, setCnameBusyId] = useState<string | null>(null);
+  const [editingOrgDomainId, setEditingOrgDomainId] = useState<string | null>(null);
+  const [orgDomainDraft, setOrgDomainDraft] = useState<string>("");
+  const [orgDomainBusyId, setOrgDomainBusyId] = useState<string | null>(null);
+
+  const handleSaveEventCname = async (eventId: string, resetToDefault = false) => {
+    setCnameBusyId(eventId);
+    try {
+      let verifiedViaDns = false;
+      let dnsChecked = false;
+      let payloadCname = eventCnameDraft.trim();
+
+      if (!resetToDefault) {
+        const checked = normalizeCustomCname(payloadCname);
+        if (!checked.valid) {
+          setAdminNotice(checked.error || "Invalid custom CNAME hostname.");
+          return;
+        }
+        payloadCname = checked.value;
+        if (!isPlatformSubdomain(payloadCname)) {
+          dnsChecked = true;
+          const dnsRes = await resolveLiveDnsCname(payloadCname);
+          verifiedViaDns = dnsRes.matched;
+        } else {
+          verifiedViaDns = true;
+        }
+      }
+
+      await onAction(
+        "UPDATE_EVENT_CNAME",
+        {
+          eventId,
+          customCname: payloadCname,
+          resetToDefault,
+          verifiedViaDns,
+          dnsChecked,
+        },
+        adminActorId
+      );
+      setEditingEventCnameId(null);
+      setAdminNotice(
+        resetToDefault
+          ? `Event CNAME reset to default *.ayojon.select hostname.`
+          : `Event CNAME updated to ${payloadCname} (target: ${PLATFORM_CNAME_TARGET}).`
+      );
+    } catch (err: unknown) {
+      setAdminNotice(err instanceof Error ? err.message : "Failed to update event CNAME.");
+    } finally {
+      setCnameBusyId(null);
+    }
+  };
+
+  const handleSaveOrgCustomDomain = async (orgId: string, clear = false) => {
+    setOrgDomainBusyId(orgId);
+    try {
+      let verifiedViaDns = false;
+      let dnsChecked = false;
+      let domainVal = orgDomainDraft.trim();
+
+      if (!clear) {
+        const checked = normalizeCustomCname(domainVal);
+        if (!checked.valid) {
+          setAdminNotice(checked.error || "Invalid organization domain.");
+          return;
+        }
+        domainVal = checked.value;
+        if (!isPlatformSubdomain(domainVal)) {
+          dnsChecked = true;
+          const dnsRes = await resolveLiveDnsCname(domainVal);
+          verifiedViaDns = dnsRes.matched;
+        } else {
+          verifiedViaDns = true;
+        }
+      }
+
+      await onAction(
+        "VERIFY_CUSTOM_DOMAIN",
+        {
+          organizationId: orgId,
+          customDomain: clear ? "" : domainVal,
+          clear,
+          verifiedViaDns,
+          dnsChecked,
+        },
+        adminActorId
+      );
+      setEditingOrgDomainId(null);
+      setAdminNotice(
+        clear
+          ? "Cleared organization custom domain."
+          : verifiedViaDns
+          ? `Organization domain ${domainVal} verified cleanly against ${PLATFORM_CNAME_TARGET}.`
+          : `Saved ${domainVal} — point DNS CNAME to ${PLATFORM_CNAME_TARGET} to complete verification.`
+      );
+    } catch (err: unknown) {
+      setAdminNotice(err instanceof Error ? err.message : "Failed to update organization domain.");
+    } finally {
+      setOrgDomainBusyId(null);
+    }
+  };
 
   const handleModerate = async (
     eventId: string,
@@ -156,6 +277,7 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
 
   const handleVerifyOrder = async (orderId: string, approve: boolean) => {
     setVerifyingOrderId(orderId);
+    const targetOrder = db.orders.find((o) => o.id === orderId);
     try {
       await onAction(
         "VERIFY_ORDER_PAYMENT",
@@ -168,11 +290,25 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
         },
         adminActorId
       );
-      setAdminNotice(
-        approve
-          ? `Order ${orderId} verified and QR tickets issued to the attendee.`
-          : `Order ${orderId} rejected and ticket inventory released.`
-      );
+      if (targetOrder?.order_type === "PACKAGE") {
+        setAdminNotice(
+          approve
+            ? `Hosting plan payment ${orderId} verified and event published live!`
+            : `Hosting plan payment ${orderId} rejected.`
+        );
+      } else if (targetOrder?.order_type === "PROMOTION") {
+        setAdminNotice(
+          approve
+            ? `Featured add-on payment ${orderId} verified and spotlight activated!`
+            : `Featured add-on payment ${orderId} rejected.`
+        );
+      } else {
+        setAdminNotice(
+          approve
+            ? `Order ${orderId} verified and QR tickets issued to the attendee.`
+            : `Order ${orderId} rejected and ticket inventory released.`
+        );
+      }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Verification failed";
       setAdminNotice(`Failed to update order ${orderId}: ${msg}`);
@@ -217,9 +353,7 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
     (o) => o.status === "AWAITING_VERIFICATION"
   );
 
-  const totalRevenue = db.orders
-    .filter((o) => o.status === "PAID")
-    .reduce((sum, o) => sum + o.total_minor, 0);
+  const ledger = summarizeTicketCommissionLedger(db.orders, db.events);
 
   return (
     <div className="space-y-6">
@@ -262,16 +396,16 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
           hint={`${db.events.filter((e) => e.status === "PUBLISHED").length} Published / ${db.events.filter((e) => e.status === "SUSPENDED").length} Suspended`}
         />
         <StatCard
-          label="Total Platform Revenue"
-          value={formatBDT(totalRevenue)}
+          label="Platform Earnings"
+          value={formatBDT(ledger.totalPlatformEarningsMinor)}
           icon={<Database className="size-5 text-success" />}
-          hint={`${db.orders.length} Total orders`}
+          hint={`Cuts: ${formatBDT(ledger.platformCommissionMinor)} · Plans: ${formatBDT(ledger.hostingPackageRevenueMinor)}`}
         />
         <StatCard
-          label="Security Invariants"
-          value="14 / 14 Verified"
+          label="Pending Approvals"
+          value={pendingRoleApplications.length + pendingVerificationOrders.length}
           icon={<Lock className="size-5 text-brand-600" />}
-          hint="Automated QA suite passing"
+          hint={`${pendingRoleApplications.length} roles / ${pendingVerificationOrders.length} payments`}
         />
       </div>
 
@@ -376,7 +510,8 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-line bg-canvas-alt text-[11px] uppercase tracking-wider font-semibold text-ink-muted">
                   <tr>
-                    <th className="px-4 py-3">Event Title</th>
+                    <th className="px-4 py-3">Event Title &amp; Slug</th>
+                    <th className="px-4 py-3">Custom CNAME ({PLATFORM_CNAME_TARGET})</th>
                     <th className="px-4 py-3">Host Org</th>
                     <th className="px-4 py-3">Status</th>
                     <th className="px-4 py-3">Visibility</th>
@@ -386,11 +521,89 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
                 <tbody className="divide-y divide-line">
                   {db.events.map((evt) => {
                     const org = db.organizations.find((o) => o.id === evt.organization_id);
+                    const effectiveCname = evt.custom_cname || defaultEventCname(evt.slug);
+                    const effectiveCnameStatus =
+                      evt.cname_status || (isPlatformSubdomain(effectiveCname) ? "ACTIVE" : "PENDING_DNS");
+                    const isEditingCname = editingEventCnameId === evt.id;
+
                     return (
-                      <tr key={evt.id} className="hover:bg-canvas-alt/50 transition">
+                      <tr key={evt.id} className="hover:bg-canvas-alt/50 transition align-top">
                         <td className="px-4 py-3">
                           <span className="font-bold text-ink">{evt.title}</span>
                           <p className="text-[11px] text-ink-muted font-mono">/{evt.slug}</p>
+                        </td>
+                        <td className="px-4 py-3 min-w-[230px]">
+                          {isEditingCname ? (
+                            <div className="space-y-1.5">
+                              <input
+                                type="text"
+                                value={eventCnameDraft}
+                                onChange={(e) => setEventCnameDraft(e.target.value)}
+                                placeholder="slug or custom.domain.com"
+                                className="w-full rounded-btn border border-line bg-surface px-2.5 py-1.5 font-mono text-[11px] text-ink focus:border-brand-600 focus:outline-none"
+                              />
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  disabled={cnameBusyId === evt.id}
+                                  onClick={() => handleSaveEventCname(evt.id, false)}
+                                  className="rounded-md bg-brand-600 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-brand-700 cursor-pointer disabled:opacity-50"
+                                >
+                                  {cnameBusyId === evt.id ? "Saving..." : "Save"}
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={cnameBusyId === evt.id}
+                                  onClick={() => handleSaveEventCname(evt.id, true)}
+                                  className="inline-flex items-center gap-1 rounded-md border border-line bg-canvas-alt px-2 py-1 text-[10px] font-semibold text-ink hover:bg-surface cursor-pointer disabled:opacity-50"
+                                >
+                                  <RotateCcw className="size-2.5" />
+                                  <span>Reset</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setEditingEventCnameId(null)}
+                                  className="rounded-md px-2 py-1 text-[10px] font-medium text-ink-muted hover:text-ink cursor-pointer"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="space-y-1">
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-mono text-[11px] font-semibold text-brand-700 break-all">
+                                  {effectiveCname}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingEventCnameId(evt.id);
+                                    setEventCnameDraft(effectiveCname);
+                                  }}
+                                  className="inline-flex items-center gap-1 rounded border border-line bg-canvas-alt px-1.5 py-0.5 text-[10px] font-semibold text-ink hover:border-brand-300 cursor-pointer"
+                                  title="Edit Event Custom CNAME"
+                                >
+                                  <Pencil className="size-2.5" />
+                                  <span>Edit</span>
+                                </button>
+                              </div>
+                              <div className="flex items-center gap-1.5 text-[10px] text-ink-muted">
+                                <span
+                                  className={`rounded-full border px-2 py-0.5 font-semibold ${
+                                    effectiveCnameStatus === "ACTIVE" || effectiveCnameStatus === "VERIFIED"
+                                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                      : effectiveCnameStatus === "ERROR"
+                                      ? "bg-rose-50 text-rose-700 border-rose-200"
+                                      : "bg-amber-50 text-amber-800 border-amber-200"
+                                  }`}
+                                >
+                                  {formatDomainStatusLabel(effectiveCnameStatus)}
+                                </span>
+                                <span className="font-mono">→ {PLATFORM_CNAME_TARGET}</span>
+                              </div>
+                            </div>
+                          )}
                         </td>
                         <td className="px-4 py-3 text-ink-muted">{org?.name}</td>
                         <td className="px-4 py-3">
@@ -423,10 +636,123 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
                               variant="danger"
                               size="sm"
                               leftIcon={<Ban className="size-3.5" />}
-                              onClick={() => handleModerate(evt.id, "SUSPENDED" as any)}
+                              onClick={() => handleModerate(evt.id, "SUSPEND")}
                             >
                               Suspend
                             </Button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+
+          <Card className="p-5 shadow-card space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-bold text-ink flex items-center gap-2">
+                  <Globe className="size-4 text-brand-600" />
+                  <span>Organization Custom Domains ({PLATFORM_CNAME_TARGET})</span>
+                </h2>
+                <p className="text-xs text-ink-muted">
+                  Manage organization-level CNAME bindings routed to {PLATFORM_CNAME_TARGET}.
+                </p>
+              </div>
+              <Badge tone="brand">{db.organizations.length} Organizations</Badge>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-line bg-canvas-alt text-[11px] uppercase tracking-wider font-semibold text-ink-muted">
+                  <tr>
+                    <th className="px-4 py-3">Organization</th>
+                    <th className="px-4 py-3">Custom Domain</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Admin Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {db.organizations.map((org) => {
+                    const isEditingOrg = editingOrgDomainId === org.id;
+                    return (
+                      <tr key={org.id} className="hover:bg-canvas-alt/50 transition">
+                        <td className="px-4 py-3">
+                          <span className="font-bold text-ink">{org.name}</span>
+                          <p className="text-[11px] font-mono text-ink-muted">/{org.slug}</p>
+                        </td>
+                        <td className="px-4 py-3 font-mono text-[11px]">
+                          {isEditingOrg ? (
+                            <input
+                              type="text"
+                              value={orgDomainDraft}
+                              onChange={(e) => setOrgDomainDraft(e.target.value)}
+                              placeholder="events.orgdomain.com or org.ayojon.select"
+                              className="w-full max-w-xs rounded-btn border border-line bg-surface px-2.5 py-1.5 text-ink focus:border-brand-600 focus:outline-none"
+                            />
+                          ) : (
+                            <span className={org.custom_domain ? "font-semibold text-brand-700" : "text-ink-muted"}>
+                              {org.custom_domain || "Not configured"}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3">
+                          <Badge
+                            tone={
+                              org.custom_domain_status === "VERIFIED"
+                                ? "success"
+                                : org.custom_domain_status === "ERROR"
+                                ? "danger"
+                                : "neutral"
+                            }
+                            className="text-[10px]"
+                          >
+                            {formatDomainStatusLabel(org.custom_domain_status)}
+                          </Badge>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          {isEditingOrg ? (
+                            <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                              <button
+                                type="button"
+                                disabled={orgDomainBusyId === org.id}
+                                onClick={() => handleSaveOrgCustomDomain(org.id, false)}
+                                className="rounded-md bg-brand-600 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-brand-700 cursor-pointer disabled:opacity-50"
+                              >
+                                {orgDomainBusyId === org.id ? "Verifying..." : "Save & Verify"}
+                              </button>
+                              {org.custom_domain && (
+                                <button
+                                  type="button"
+                                  disabled={orgDomainBusyId === org.id}
+                                  onClick={() => handleSaveOrgCustomDomain(org.id, true)}
+                                  className="rounded-md border border-rose-200 bg-rose-50 px-2 py-1 text-[10px] font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer"
+                                >
+                                  Clear
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => setEditingOrgDomainId(null)}
+                                className="rounded-md px-2 py-1 text-[10px] font-medium text-ink-muted hover:text-ink cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingOrgDomainId(org.id);
+                                setOrgDomainDraft(org.custom_domain || `${org.slug}.ayojon.select`);
+                              }}
+                              className="inline-flex items-center gap-1 rounded-btn border border-line bg-canvas-alt px-2.5 py-1 text-[11px] font-semibold text-ink hover:border-brand-300 cursor-pointer"
+                            >
+                              <Pencil className="size-3" />
+                              <span>Edit Domain</span>
+                            </button>
                           )}
                         </td>
                       </tr>
@@ -540,44 +866,32 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
                 </thead>
                 <tbody className="divide-y divide-line text-ink">
                   {[
-                    {
-                      name: "Krishibid Institution Bangladesh (KIB) Auditorium",
-                      owner: "Kamal Hossain (Farmgate)",
-                      cat: "AUDITORIUM",
-                      city: "Dhaka",
-                      cap: "1,200 Seats",
-                      rate: "৳85,000/day",
-                      status: "VERIFIED",
-                    },
-                    {
-                      name: "BUET ECE Building Auditorium",
-                      owner: "Nusrat Jahan (Palashi)",
-                      cat: "UNIVERSITY_VENUE",
-                      city: "Dhaka",
-                      cap: "450 Seats",
-                      rate: "৳35,000/day",
-                      status: "VERIFIED",
-                    },
-                    {
-                      name: "SoundCraft BD Pro Audio & Stage Rig",
-                      owner: "Tariqul Islam (Tejgaon)",
-                      cat: "SOUND_SYSTEM",
-                      city: "Dhaka",
-                      cap: "Concert PA",
-                      rate: "৳25,000/event",
-                      status: "VERIFIED",
-                    },
-                    {
-                      name: "Chittagong Club Banquet & Garden",
-                      owner: "SS Khaled Rd, Lalkhan Bazar",
-                      cat: "BANQUET_HALL",
-                      city: "Chattogram",
-                      cap: "800 Seats",
-                      rate: "৳110,000/day",
-                      status: "PENDING_AUDIT",
-                    },
-                  ].map((p, idx) => (
-                    <tr key={idx} className="hover:bg-canvas-alt/50">
+                    ...(db.venue_profiles || []).map((vp) => ({
+                      id: vp.id,
+                      name: vp.name,
+                      owner: vp.area || vp.address || vp.city,
+                      cat: vp.category,
+                      city: vp.city,
+                      cap: `${vp.capacity?.max || 0} Seats`,
+                      rate: `${formatWholeBDT(vp.indicative_pricing?.daily_rate_bdt || 0)}/day`,
+                      status: vp.verification_status === "VERIFIED" ? "VERIFIED" : vp.verification_status || "PENDING",
+                    })),
+                    ...(db.vendor_services || []).map((vs) => ({
+                      id: vs.id,
+                      name: vs.title,
+                      owner: vs.cities_served.join(", "),
+                      cat: vs.category,
+                      city: vs.cities_served[0] || "Dhaka",
+                      cap: vs.category,
+                      rate: vs.packages?.[0]?.price_bdt
+                        ? `${formatWholeBDT(vs.packages[0].price_bdt)}/pkg`
+                        : vs.base_price_bdt
+                          ? `${formatWholeBDT(vs.base_price_bdt)}`
+                          : "Custom",
+                      status: vs.verification_status === "VERIFIED" ? "VERIFIED" : vs.verification_status || "PENDING",
+                    })),
+                  ].map((p) => (
+                    <tr key={p.id} className="hover:bg-canvas-alt/50">
                       <td className="py-2.5 px-3 font-semibold">
                         <div>{p.name}</div>
                         <span className="text-[10px] text-ink-muted">{p.owner}</span>
@@ -623,37 +937,72 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
             <Card className="p-5 shadow-card space-y-3">
               <h3 className="text-sm font-bold text-ink flex items-center gap-2">
                 <FileText className="size-4 text-brand-600" />
-                <span>Marketplace RFQs & Quotations Stream</span>
+                <span>Marketplace RFQs &amp; Quotations Stream</span>
               </h3>
               <div className="space-y-2 text-xs">
-                <div className="rounded-btn border border-line bg-canvas-alt p-3 space-y-1">
-                  <div className="flex justify-between items-center">
-                    <span className="font-bold text-ink">rfq-hackathon-2026</span>
-                    <Badge tone="success">2 Active Quotations</Badge>
-                  </div>
-                  <p className="text-ink-muted">Dhaka Tech Hackathon 2026 (400 Guests, Feb 15)</p>
-                  <p className="text-[11px] text-brand-700 font-semibold">Budget: ৳150,000 BDT &bull; Organizer: Nusrat Jahan</p>
-                </div>
+                {(db.venue_requests || []).filter((r) => r.status !== "CANCELLED").length === 0 ? (
+                  <p className="text-ink-muted py-4 text-center">No active RFQs submitted yet.</p>
+                ) : (
+                  (db.venue_requests || [])
+                    .filter((r) => r.status !== "CANCELLED")
+                    .slice(0, 6)
+                    .map((rfq) => {
+                      const quotesCount = (db.quotations || []).filter((q) => q.rfq_id === rfq.id).length;
+                      const orgProf = db.profiles.find((p) => p.id === rfq.organizer_user_id);
+                      return (
+                        <div key={rfq.id} className="rounded-btn border border-line bg-canvas-alt p-3 space-y-1">
+                          <div className="flex justify-between items-center gap-2">
+                            <span className="font-bold text-ink truncate">{rfq.id}</span>
+                            <Badge tone={quotesCount > 0 ? "success" : "neutral"}>
+                              {quotesCount} Quotation{quotesCount === 1 ? "" : "s"}
+                            </Badge>
+                          </div>
+                          <p className="text-ink-muted">
+                            {rfq.event_title} ({rfq.expected_guests} Guests, {rfq.event_date || "Date TBD"})
+                          </p>
+                          <p className="text-[11px] text-brand-700 font-semibold">
+                            Budget: {formatWholeBDT(rfq.budget?.total_budget_bdt || 0)} &bull; Organizer:{" "}
+                            {orgProf?.display_name || rfq.organizer_user_id || "Organizer"}
+                          </p>
+                        </div>
+                      );
+                    })
+                )}
               </div>
             </Card>
 
             <Card className="p-5 shadow-card space-y-3">
               <h3 className="text-sm font-bold text-ink flex items-center gap-2">
                 <ShieldAlert className="size-4 text-emerald-600" />
-                <span>Escrow Booking & Dispute Resolution Log</span>
+                <span>Escrow Booking &amp; Dispute Resolution Log</span>
               </h3>
               <div className="space-y-2 text-xs">
-                <div className="rounded-btn border border-emerald-200 bg-emerald-50/40 p-3 space-y-1">
-                  <div className="flex justify-between items-center">
-                    <span className="font-bold text-ink">vb-kib-demo-1</span>
-                    <Badge tone="success">Escrow Locked</Badge>
-                  </div>
-                  <p className="text-ink-muted">Event: Feb 15, 2027 at KIB Auditorium</p>
-                  <div className="flex justify-between text-[11px] pt-1">
-                    <span>Deposit Held: <strong>৳42,500</strong></span>
-                    <span className="text-emerald-700 font-semibold">No Disputes Logged</span>
-                  </div>
-                </div>
+                {(db.venue_bookings || []).length === 0 ? (
+                  <p className="text-ink-muted py-4 text-center">No confirmed venue escrow bookings yet.</p>
+                ) : (
+                  (db.venue_bookings || []).slice(0, 6).map((b) => {
+                    const matchedVp =
+                      (db.venue_profiles || []).find((v) => v.id === b.venue_id) ||
+                      PARTNER_VENUES.find((v) => v.id === b.venue_id);
+                    return (
+                      <div key={b.id} className="rounded-btn border border-emerald-200 bg-emerald-50/40 p-3 space-y-1">
+                        <div className="flex justify-between items-center">
+                          <span className="font-bold text-ink">{b.id}</span>
+                          <Badge tone="success">{b.status}</Badge>
+                        </div>
+                        <p className="text-ink-muted">
+                          Event: {b.event_date} at {matchedVp?.name || b.venue_id || "Verified Venue"}
+                        </p>
+                        <div className="flex justify-between text-[11px] pt-1">
+                          <span>
+                            Deposit Held: <strong>{formatWholeBDT(b.deposit_paid_bdt || 0)}</strong>
+                          </span>
+                          <span className="text-emerald-700 font-semibold">Escrow Verified</span>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
               </div>
             </Card>
           </div>
@@ -729,8 +1078,9 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
         </Card>
       )}
 
-      {/* TAB: PAYMENT VERIFICATIONS */}
+      {/* TAB: PAYMENT VERIFICATIONS & COMMISSION LEDGER */}
       {activeTab === "PAYMENTS" && (
+        <div className="space-y-6">
         <Card className="p-5 shadow-card space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
@@ -759,8 +1109,8 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
-                    <th className="py-2 pr-3">Order &amp; Event</th>
-                    <th className="py-2 pr-3">Attendee</th>
+                    <th className="py-2 pr-3">Order &amp; Type</th>
+                    <th className="py-2 pr-3">Payer (Organizer / Attendee)</th>
                     <th className="py-2 pr-3">Payment Proof</th>
                     <th className="py-2 pr-3">Amount</th>
                     <th className="py-2 text-right">Action</th>
@@ -773,10 +1123,32 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
                       ? db.profiles.find((p) => p.id === order.buyer_user_id)
                       : undefined;
                     const isBusy = verifyingOrderId === order.id;
+                    const isPkgOrder = order.order_type === "PACKAGE";
+                    const isPromoOrder = order.order_type === "PROMOTION";
+                    const targetPkgCode = order.package_code || "BASIC";
+                    const feeRateText = isPkgOrder
+                      ? formatCommissionRate(getCommissionBpsForPackage(targetPkgCode))
+                      : null;
+
                     return (
                       <tr key={order.id} className="hover:bg-canvas-alt/60">
-                        <td className="py-3 pr-3 align-top">
-                          <p className="font-mono font-bold text-ink">{order.id}</p>
+                        <td className="py-3 pr-3 align-top space-y-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <p className="font-mono font-bold text-ink">{order.id}</p>
+                            {isPkgOrder ? (
+                              <Badge tone="brand" className="text-[10px]">
+                                Hosting Plan: {targetPkgCode} ({feeRateText} fee)
+                              </Badge>
+                            ) : isPromoOrder ? (
+                              <Badge tone="warning" className="text-[10px]">
+                                Featured Add-on
+                              </Badge>
+                            ) : (
+                              <Badge tone="neutral" className="text-[10px]">
+                                Ticket Order
+                              </Badge>
+                            )}
+                          </div>
                           <p className="text-[11px] text-ink-muted">
                             {ev?.title || order.event_id}
                           </p>
@@ -804,8 +1176,20 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
                             </p>
                           )}
                         </td>
-                        <td className="py-3 pr-3 align-top font-bold text-ink">
-                          {formatBDT(order.total_minor)}
+                        <td className="py-3 pr-3 align-top">
+                          <p className="font-bold text-ink">{formatBDT(order.total_minor)}</p>
+                          {order.order_type === "TICKET" && order.total_minor > 0 && (() => {
+                            const ticketCalc = computeOrganizerNetPayout(
+                              order.subtotal_minor || order.total_minor,
+                              ev?.package_code,
+                              ev?.commission_bps
+                            );
+                            return (
+                              <p className="text-[11px] text-ink-muted">
+                                Cut: -{formatBDT(ticketCalc.commissionMinor)} ({ticketCalc.commissionLabel}) · Org Net: {formatBDT(ticketCalc.netPayoutMinor)}
+                              </p>
+                            );
+                          })()}
                         </td>
                         <td className="py-3 text-right align-top">
                           <div className="inline-flex items-center gap-2">
@@ -816,7 +1200,11 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
                               onClick={() => handleVerifyOrder(order.id, true)}
                             >
                               <Check className="size-3.5 mr-1" />
-                              Accept &amp; Verify
+                              {isPkgOrder
+                                ? "Approve & Publish"
+                                : isPromoOrder
+                                ? "Approve Featured"
+                                : "Accept & Issue QR"}
                             </Button>
                             <Button
                               variant="outline"
@@ -838,6 +1226,113 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
             </div>
           )}
         </Card>
+
+        {/* Platform Cuts & Organizer Payout Ledger */}
+        <Card className="p-5 shadow-card space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-bold text-ink">
+                Platform Commission Cuts &amp; Organizer Payout Ledger
+              </h2>
+              <p className="text-xs text-ink-muted">
+                Attendees pay ৳0 extra service fees. Platform cuts are deducted strictly from organizer paid ticket settlements based on each event&apos;s hosting tier.
+              </p>
+            </div>
+            <Badge tone="brand">
+              {ledger.paidTicketOrderCount} Paid Ticket Orders
+            </Badge>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="rounded-xl border border-line bg-canvas-alt/60 p-3.5">
+              <span className="text-[11px] font-medium text-ink-muted">Attendee Ticket Volume (Gross)</span>
+              <p className="mt-1 text-lg font-extrabold text-ink">{formatBDT(ledger.grossTicketSalesMinor)}</p>
+              <span className="text-[11px] text-emerald-700 font-medium">৳0 extra fee charged to attendees</span>
+            </div>
+            <div className="rounded-xl border border-brand-200 bg-brand-50/70 p-3.5">
+              <span className="text-[11px] font-medium text-brand-700">Platform Ticket Cuts</span>
+              <p className="mt-1 text-lg font-extrabold text-brand-700">{formatBDT(ledger.platformCommissionMinor)}</p>
+              <span className="text-[11px] text-ink-muted">{ledger.paidTicketOrderCount} paid ticket orders</span>
+            </div>
+            <div className="rounded-xl border border-line bg-canvas-alt/60 p-3.5">
+              <span className="text-[11px] font-medium text-ink-muted">Hosting Plan Revenue</span>
+              <p className="mt-1 text-lg font-extrabold text-ink">{formatBDT(ledger.hostingPackageRevenueMinor)}</p>
+              <span className="text-[11px] text-ink-muted">{ledger.paidPackageOrderCount} verified plans &amp; promos</span>
+            </div>
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5">
+              <span className="text-[11px] font-medium text-emerald-800">Organizer Net Payouts</span>
+              <p className="mt-1 text-lg font-extrabold text-emerald-700">{formatBDT(ledger.organizerNetPayoutMinor)}</p>
+              <span className="text-[11px] text-emerald-800/80">Gross sales minus platform cuts</span>
+            </div>
+          </div>
+
+          {(() => {
+            const eventRows = db.events
+              .map((ev) => {
+                const paidOrders = db.orders.filter(
+                  (o) => o.event_id === ev.id && o.order_type === "TICKET" && o.status === "PAID"
+                );
+                if (paidOrders.length === 0) return null;
+                const evLedger = summarizeTicketCommissionLedger(paidOrders, [ev]);
+                const org = db.organizations.find((o) => o.id === ev.organization_id);
+                const rateLabel = formatCommissionRate(
+                  getCommissionBpsForPackage(ev.package_code, ev.commission_bps)
+                );
+                return { ev, org, rateLabel, count: paidOrders.length, evLedger };
+              })
+              .filter((r): r is NonNullable<typeof r> => Boolean(r));
+
+            if (eventRows.length === 0) {
+              return (
+                <p className="text-xs text-ink-muted py-4 text-center rounded-btn border border-line bg-canvas-alt">
+                  No settled paid ticket orders yet. Organizer payouts and platform cuts will appear here as orders are verified.
+                </p>
+              );
+            }
+
+            return (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
+                      <th className="py-2 pr-3">Event</th>
+                      <th className="py-2 pr-3">Organizer</th>
+                      <th className="py-2 pr-3">Plan &amp; Cut Rate</th>
+                      <th className="py-2 pr-3 text-right">Paid Orders</th>
+                      <th className="py-2 pr-3 text-right">Gross Sales</th>
+                      <th className="py-2 pr-3 text-right">Platform Cut</th>
+                      <th className="py-2 text-right">Organizer Net</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {eventRows.map(({ ev, org, rateLabel, count, evLedger }) => (
+                      <tr key={ev.id} className="hover:bg-canvas-alt/60">
+                        <td className="py-2.5 pr-3 font-semibold text-ink max-w-[200px] truncate">{ev.title}</td>
+                        <td className="py-2.5 pr-3 text-ink-muted">{org?.name || ev.organization_id}</td>
+                        <td className="py-2.5 pr-3">
+                          <span className="inline-flex items-center gap-1 rounded-md border border-brand-200 bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand-700 whitespace-nowrap">
+                            {ev.package_code === "COMMISSION_5" ? "Pay-As-You-Go" : ev.package_code || "Pay-As-You-Go"} · {rateLabel}
+                          </span>
+                        </td>
+                        <td className="py-2.5 pr-3 text-right font-mono text-ink-muted">{count}</td>
+                        <td className="py-2.5 pr-3 text-right font-mono font-semibold text-ink">
+                          {formatBDT(evLedger.grossTicketSalesMinor)}
+                        </td>
+                        <td className="py-2.5 pr-3 text-right font-mono font-bold text-brand-700">
+                          -{formatBDT(evLedger.platformCommissionMinor)}
+                        </td>
+                        <td className="py-2.5 text-right font-mono font-bold text-emerald-700">
+                          {formatBDT(evLedger.organizerNetPayoutMinor)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            );
+          })()}
+        </Card>
+        </div>
       )}
 
       {/* TAB: ROLE APPLICATIONS */}

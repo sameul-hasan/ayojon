@@ -62,7 +62,30 @@ export function CheckInScanner({
   onAction,
 }: CheckInScannerProps) {
   const { currentUser } = useAuth();
-  const staffActorId = currentUser?.uid || "usr-staff-tanvir";
+  const staffActorId = currentUser?.uid || "";
+  const isAdminActor =
+    currentUser?.platform_role === "ADMIN" || currentUser?.platform_role === "SUPER_ADMIN";
+
+  const staffOrgIds = new Set(
+    [
+      ...(db.organizations || [])
+        .filter((o) => o.owner_id === staffActorId)
+        .map((o) => o.id),
+      ...(db.organization_members || [])
+        .filter((m) => m.user_id === staffActorId && m.status === "ACTIVE")
+        .map((m) => m.organization_id),
+    ].filter(Boolean)
+  );
+
+  const scopedEvents = (db.events || []).filter(
+    (e) =>
+      isAdminActor ||
+      e.organizer_user_id === staffActorId ||
+      staffOrgIds.has(e.organization_id)
+  );
+  const scopedEventIds = new Set(scopedEvents.map((e) => e.id));
+  const scopedTickets = (db.tickets || []).filter((t) => scopedEventIds.has(t.event_id));
+  const scopedCheckIns = (db.check_ins || []).filter((c) => scopedEventIds.has(c.event_id));
   const [selectedEventId, setSelectedEventId] = useState<string>(
     initialEventId || "ALL"
   );
@@ -235,6 +258,7 @@ export function CheckInScanner({
   const pendingStaffOrders = db.orders.filter(
     (o) =>
       o.status === "AWAITING_VERIFICATION" &&
+      scopedEventIds.has(o.event_id) &&
       (selectedEventId === "ALL" || o.event_id === selectedEventId)
   );
 
@@ -266,10 +290,10 @@ export function CheckInScanner({
     }
   };
 
-  const totalCheckIns = db.check_ins.length;
-  const targetEvent = db.events.find((e) => e.id === selectedEventId);
+  const totalCheckIns = scopedCheckIns.length;
+  const targetEvent = scopedEvents.find((e) => e.id === selectedEventId);
   const eventCheckIns = targetEvent
-    ? db.check_ins.filter((c) => c.event_id === targetEvent.id).length
+    ? scopedCheckIns.filter((c) => c.event_id === targetEvent.id).length
     : totalCheckIns;
 
   return (
@@ -400,10 +424,10 @@ export function CheckInScanner({
           hint={targetEvent ? `For ${targetEvent.title}` : "Across all active events"}
         />
         <StatCard
-          label="Total Issued Database Passes"
-          value={db.tickets.length}
+          label="Total Issued Event Passes"
+          value={scopedTickets.length}
           icon={<QrCode className="size-5 text-brand-600" />}
-          hint={`${db.tickets.filter((t) => t.status === "VALID").length} valid / ${db.tickets.filter((t) => t.status === "USED").length} used`}
+          hint={`${scopedTickets.filter((t) => t.status === "VALID").length} valid / ${scopedTickets.filter((t) => t.status === "USED").length} used`}
         />
         <StatCard
           label="Security Protocol"
@@ -480,8 +504,8 @@ export function CheckInScanner({
                 value={selectedEventId}
                 onChange={(e) => setSelectedEventId(e.target.value)}
               >
-                <option value="ALL">Any Event (Universal Gate Scanner)</option>
-                {db.events.map((evt) => (
+                <option value="ALL">All Assigned Events</option>
+                {scopedEvents.map((evt) => (
                   <option key={evt.id} value={evt.id}>
                     {evt.title} ({evt.status})
                   </option>
@@ -580,33 +604,39 @@ export function CheckInScanner({
               Issued Event Passes (Quick Gate Lookup)
             </h3>
             <div className="space-y-2">
-              {db.tickets.slice(0, 4).map((tkt) => {
-                const evt = db.events.find((e) => e.id === tkt.event_id);
-                return (
-                  <div
-                    key={tkt.id}
-                    onClick={() => handleScan(tkt.qr_token)}
-                    className="rounded-btn border border-line bg-canvas-alt p-2.5 text-xs hover:border-brand-600 transition cursor-pointer flex items-center justify-between"
-                  >
-                    <div className="truncate pr-2">
-                      <span className="font-bold text-ink">{tkt.attendee_name}</span>
-                      <p className="text-[11px] text-ink-muted truncate">{evt?.title}</p>
-                    </div>
-                    <Badge
-                      tone={
-                        tkt.status === "VALID"
-                          ? "success"
-                          : tkt.status === "USED"
-                          ? "warning"
-                          : "danger"
-                      }
-                      className="text-[10px]"
+              {scopedTickets.length === 0 ? (
+                <p className="text-xs text-ink-muted text-center py-4">
+                  No issued passes for your organization&apos;s events yet.
+                </p>
+              ) : (
+                scopedTickets.slice(0, 4).map((tkt) => {
+                  const evt = scopedEvents.find((e) => e.id === tkt.event_id);
+                  return (
+                    <div
+                      key={tkt.id}
+                      onClick={() => handleScan(tkt.qr_token)}
+                      className="rounded-btn border border-line bg-canvas-alt p-2.5 text-xs hover:border-brand-600 transition cursor-pointer flex items-center justify-between"
                     >
-                      {tkt.status}
-                    </Badge>
-                  </div>
-                );
-              })}
+                      <div className="truncate pr-2">
+                        <span className="font-bold text-ink">{tkt.attendee_name}</span>
+                        <p className="text-[11px] text-ink-muted truncate">{evt?.title}</p>
+                      </div>
+                      <Badge
+                        tone={
+                          tkt.status === "VALID"
+                            ? "success"
+                            : tkt.status === "USED"
+                            ? "warning"
+                            : "danger"
+                        }
+                        className="text-[10px]"
+                      >
+                        {tkt.status}
+                      </Badge>
+                    </div>
+                  );
+                })
+              )}
             </div>
           </Card>
 
@@ -615,17 +645,17 @@ export function CheckInScanner({
             <div className="flex items-center justify-between border-b border-line pb-2">
               <h3 className="text-sm font-bold text-ink flex items-center gap-1.5">
                 <History className="size-4 text-brand-600" />
-                <span>Recent Gate Check-Ins ({db.check_ins.length})</span>
+                <span>Recent Gate Check-Ins ({scopedCheckIns.length})</span>
               </h3>
             </div>
 
-            {db.check_ins.length === 0 ? (
+            {scopedCheckIns.length === 0 ? (
               <p className="text-xs text-ink-muted text-center py-4">No check-ins logged yet today.</p>
             ) : (
               <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-                {db.check_ins.map((chk) => {
-                  const tkt = db.tickets.find((t) => t.id === chk.ticket_id);
-                  const evt = db.events.find((e) => e.id === chk.event_id);
+                {scopedCheckIns.map((chk) => {
+                  const tkt = scopedTickets.find((t) => t.id === chk.ticket_id);
+                  const evt = scopedEvents.find((e) => e.id === chk.event_id);
                   return (
                     <div
                       key={chk.id}

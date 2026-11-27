@@ -80,7 +80,7 @@ export function eventHref(e: Pick<PublicEvent, "slug">): string {
   return `/events/${encodeURIComponent(e.slug)}`;
 }
 
-export const TICKET_SERVICE_FEE_BPS = 250; // mirrors TICKET_SERVICE_FEE_BPS in src/lib/db.ts
+export const TICKET_SERVICE_FEE_BPS = 0; // Attendees pay ৳0 extra fee; commission is deducted from organizer payouts
 export const MAX_TICKETS_PER_ORDER = 10; // mirrors the backend limit
 
 export interface PublicTicketType {
@@ -115,8 +115,7 @@ export interface PublicEventDetail extends PublicEvent {
 
 export function computeTotals(priceMinor: number, quantity: number) {
   const subtotalMinor = priceMinor * quantity;
-  const feeMinor = subtotalMinor > 0 ? Math.round((subtotalMinor * TICKET_SERVICE_FEE_BPS) / 10000) : 0;
-  return { subtotalMinor, feeMinor, totalMinor: subtotalMinor + feeMinor };
+  return { subtotalMinor, feeMinor: 0, totalMinor: subtotalMinor };
 }
 
 export function formatBDT(amount: number): string {

@@ -74,7 +74,7 @@ export function SponsorMarketplace({
 
   const [activeTab, setActiveTab] = useState<SponsorTab>("OVERVIEW");
   const [selectedEventId, setSelectedEventId] = useState<string>(
-    publishedEvents[0]?.id || "evt-dhaka-ai-summit"
+    publishedEvents[0]?.id || ""
   );
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
   const [modalEvent, setModalEvent] = useState<EventRecord | undefined>(undefined);
@@ -85,10 +85,10 @@ export function SponsorMarketplace({
 
   // Profile preferences
   const [companyName, setCompanyName] = useState(
-    currentUser.organization_label || "Pathao Ventures"
+    currentUser.organization_label || ""
   );
-  const [industry, setIndustry] = useState("Venture Capital & Tech Ecosystem");
-  const [website, setWebsite] = useState("https://pathao.com");
+  const [industry, setIndustry] = useState("Technology & Corporate Sponsorships");
+  const [website, setWebsite] = useState("");
   const [profileSaved, setProfileSaved] = useState(false);
 
   // Filter proposals belonging to current sponsor

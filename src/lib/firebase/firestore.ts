@@ -157,55 +157,40 @@ export async function loadFirestoreState(): Promise<DatabaseState | null> {
       // Use fallback
     }
 
-    // 6. Tickets from Firestore
+    // 6. Tickets from Firestore (strictly live user/event tickets; no demo overlay)
     try {
       const ticketsSnapshot = await getDocs(collection(fs, "tickets"));
       const liveTickets: TicketRecord[] = [];
       ticketsSnapshot.forEach((d) => {
         liveTickets.push(d.data() as TicketRecord);
       });
-      if (liveTickets.length > 0) {
-        const ticketMap = new Map<string, TicketRecord>();
-        seed.tickets.forEach((t) => ticketMap.set(t.id, t));
-        liveTickets.forEach((t) => ticketMap.set(t.id, t));
-        seed.tickets = Array.from(ticketMap.values());
-      }
+      seed.tickets = liveTickets;
     } catch {
-      // Use fallback
+      seed.tickets = [];
     }
 
-    // 7. Orders from Firestore
+    // 7. Orders from Firestore (strictly live orders; no demo overlay)
     try {
       const ordersSnapshot = await getDocs(collection(fs, "orders"));
       const liveOrders: Order[] = [];
       ordersSnapshot.forEach((d) => {
         liveOrders.push(d.data() as Order);
       });
-      if (liveOrders.length > 0) {
-        const orderMap = new Map<string, Order>();
-        seed.orders.forEach((o) => orderMap.set(o.id, o));
-        liveOrders.forEach((o) => orderMap.set(o.id, o));
-        seed.orders = Array.from(orderMap.values());
-      }
+      seed.orders = liveOrders;
     } catch {
-      // Use fallback
+      seed.orders = [];
     }
 
-    // 8. Registrations from Firestore
+    // 8. Registrations from Firestore (strictly live registrations; no demo overlay)
     try {
       const regsSnapshot = await getDocs(collection(fs, "registrations"));
       const liveRegs: Registration[] = [];
       regsSnapshot.forEach((d) => {
         liveRegs.push(d.data() as Registration);
       });
-      if (liveRegs.length > 0) {
-        const regMap = new Map<string, Registration>();
-        seed.registrations.forEach((r) => regMap.set(r.id, r));
-        liveRegs.forEach((r) => regMap.set(r.id, r));
-        seed.registrations = Array.from(regMap.values());
-      }
+      seed.registrations = liveRegs;
     } catch {
-      // Use fallback
+      seed.registrations = [];
     }
 
     // 9. Venue Profiles from Firestore
@@ -225,67 +210,56 @@ export async function loadFirestoreState(): Promise<DatabaseState | null> {
       // Use fallback
     }
 
-    // 10. Venue Requests (RFQs) from Firestore
+    // 10. Venue Requests (RFQs) from Firestore (strictly live RFQs; no demo overlay)
     try {
       const rfqSnapshot = await getDocs(collection(fs, "venue_requests"));
       const liveRfqs: VenueRequest[] = [];
       rfqSnapshot.forEach((d) => {
         liveRfqs.push(d.data() as VenueRequest);
       });
-      if (liveRfqs.length > 0) {
-        const rfqMap = new Map<string, VenueRequest>();
-        seed.venue_requests.forEach((r) => rfqMap.set(r.id, r));
-        liveRfqs.forEach((r) => rfqMap.set(r.id, r));
-        seed.venue_requests = Array.from(rfqMap.values());
-      }
+      seed.venue_requests = liveRfqs.sort((a, b) =>
+        String(b.created_at || "").localeCompare(String(a.created_at || ""))
+      );
     } catch {
-      // Use fallback
+      seed.venue_requests = [];
     }
 
-    // 11. Quotations from Firestore
+    // 11. Quotations from Firestore (strictly live quotations; no demo overlay)
     try {
       const quotesSnapshot = await getDocs(collection(fs, "quotations"));
       const liveQuotes: Quotation[] = [];
       quotesSnapshot.forEach((d) => {
         liveQuotes.push(d.data() as Quotation);
       });
-      if (liveQuotes.length > 0) {
-        const quoteMap = new Map<string, Quotation>();
-        seed.quotations.forEach((q) => quoteMap.set(q.id, q));
-        liveQuotes.forEach((q) => quoteMap.set(q.id, q));
-        seed.quotations = Array.from(quoteMap.values());
-      }
+      seed.quotations = liveQuotes.sort((a, b) =>
+        String(b.created_at || "").localeCompare(String(a.created_at || ""))
+      );
     } catch {
-      // Use fallback
+      seed.quotations = [];
     }
 
-    // 12. Venue Bookings from Firestore
+    // 12. Venue Bookings from Firestore (strictly live bookings; no demo overlay)
     try {
       const bookingsSnapshot = await getDocs(collection(fs, "venue_bookings"));
       const liveBookings: VenueBooking[] = [];
       bookingsSnapshot.forEach((d) => {
         liveBookings.push(d.data() as VenueBooking);
       });
-      if (liveBookings.length > 0) {
-        const bookingMap = new Map<string, VenueBooking>();
-        seed.venue_bookings.forEach((b) => bookingMap.set(b.id, b));
-        liveBookings.forEach((b) => bookingMap.set(b.id, b));
-        seed.venue_bookings = Array.from(bookingMap.values());
-      }
+      seed.venue_bookings = liveBookings.sort((a, b) =>
+        String(b.created_at || "").localeCompare(String(a.created_at || ""))
+      );
     } catch {
-      // Use fallback
+      seed.venue_bookings = [];
     }
 
     // 13. Role Applications from Firestore (admin gets all; non-admin queries own)
     try {
       const appsSnapshot = await getDocs(collection(fs, "role_applications"));
-      const appMap = new Map<string, RoleApplication>();
-      (seed.role_applications || []).forEach((a) => appMap.set(a.id, a));
+      const liveApps: RoleApplication[] = [];
       appsSnapshot.forEach((d) => {
-        const a = d.data() as RoleApplication;
-        appMap.set(a.id, a);
+        liveApps.push(d.data() as RoleApplication);
       });
-      seed.role_applications = Array.from(appMap.values()).sort((a, b) =>
+      seed.role_applications = liveApps.sort((a, b) =>
         b.created_at.localeCompare(a.created_at)
       );
     } catch {
@@ -295,31 +269,29 @@ export async function loadFirestoreState(): Promise<DatabaseState | null> {
           const ownAppsSnap = await getDocs(
             query(collection(fs, "role_applications"), where("user_id", "==", uid))
           );
-          const appMap = new Map<string, RoleApplication>();
-          (seed.role_applications || []).forEach((a) => appMap.set(a.id, a));
+          const ownApps: RoleApplication[] = [];
           ownAppsSnap.forEach((d) => {
-            const a = d.data() as RoleApplication;
-            appMap.set(a.id, a);
+            ownApps.push(d.data() as RoleApplication);
           });
-          seed.role_applications = Array.from(appMap.values()).sort((a, b) =>
+          seed.role_applications = ownApps.sort((a, b) =>
             b.created_at.localeCompare(a.created_at)
           );
+        } else {
+          seed.role_applications = [];
         }
       } catch {
-        // Fallback to seed/local cache
+        seed.role_applications = [];
       }
     }
 
     // 14. Notifications from Firestore (admin gets all; non-admin queries own)
     try {
       const notifSnapshot = await getDocs(collection(fs, "notifications"));
-      const notifMap = new Map<string, NotificationJob>();
-      (seed.notifications || []).forEach((n) => notifMap.set(n.id, n));
+      const liveNotifs: NotificationJob[] = [];
       notifSnapshot.forEach((d) => {
-        const n = d.data() as NotificationJob;
-        notifMap.set(n.id, n);
+        liveNotifs.push(d.data() as NotificationJob);
       });
-      seed.notifications = Array.from(notifMap.values()).sort((a, b) =>
+      seed.notifications = liveNotifs.sort((a, b) =>
         b.created_at.localeCompare(a.created_at)
       );
     } catch {
@@ -329,35 +301,33 @@ export async function loadFirestoreState(): Promise<DatabaseState | null> {
           const ownNotifSnap = await getDocs(
             query(collection(fs, "notifications"), where("user_id", "==", uid))
           );
-          const notifMap = new Map<string, NotificationJob>();
-          (seed.notifications || []).forEach((n) => notifMap.set(n.id, n));
+          const ownNotifs: NotificationJob[] = [];
           ownNotifSnap.forEach((d) => {
-            const n = d.data() as NotificationJob;
-            notifMap.set(n.id, n);
+            ownNotifs.push(d.data() as NotificationJob);
           });
-          seed.notifications = Array.from(notifMap.values()).sort((a, b) =>
+          seed.notifications = ownNotifs.sort((a, b) =>
             b.created_at.localeCompare(a.created_at)
           );
+        } else {
+          seed.notifications = [];
         }
       } catch {
-        // Fallback to seed/local cache
+        seed.notifications = [];
       }
     }
 
-    // 15. Check-Ins from Firestore
+    // 15. Check-Ins from Firestore (strictly live check-ins; no demo overlay)
     try {
       const checkInsSnapshot = await getDocs(collection(fs, "check_ins"));
-      const checkInMap = new Map<string, CheckInRecord>();
-      (seed.check_ins || []).forEach((c) => checkInMap.set(c.id, c));
+      const liveCheckIns: CheckInRecord[] = [];
       checkInsSnapshot.forEach((d) => {
-        const c = d.data() as CheckInRecord;
-        checkInMap.set(c.id, c);
+        liveCheckIns.push(d.data() as CheckInRecord);
       });
-      seed.check_ins = Array.from(checkInMap.values()).sort((a, b) =>
+      seed.check_ins = liveCheckIns.sort((a, b) =>
         b.checked_in_at.localeCompare(a.checked_in_at)
       );
     } catch {
-      // Use fallback
+      seed.check_ins = [];
     }
 
     // 16. Organizations from Firestore
@@ -374,34 +344,30 @@ export async function loadFirestoreState(): Promise<DatabaseState | null> {
       // Use fallback
     }
 
-    // 17. Organization Members from Firestore
+    // 17. Organization Members from Firestore (strictly live org members)
     try {
       const membersSnapshot = await getDocs(collection(fs, "organization_members"));
-      const memMap = new Map<string, OrganizationMember>();
-      (seed.organization_members || []).forEach((m) => memMap.set(m.id, m));
+      const liveMembers: OrganizationMember[] = [];
       membersSnapshot.forEach((d) => {
-        const m = d.data() as OrganizationMember;
-        memMap.set(m.id, m);
+        liveMembers.push(d.data() as OrganizationMember);
       });
-      seed.organization_members = Array.from(memMap.values());
+      seed.organization_members = liveMembers;
     } catch {
-      // Use fallback
+      seed.organization_members = [];
     }
 
-    // 18. Sponsor Inquiries from Firestore
+    // 18. Sponsor Inquiries from Firestore (strictly live sponsor bids)
     try {
       const sponsorSnapshot = await getDocs(collection(fs, "sponsor_inquiries"));
-      const sponsorMap = new Map<string, SponsorInquiry>();
-      (seed.sponsor_inquiries || []).forEach((s) => sponsorMap.set(s.id, s));
+      const liveSponsors: SponsorInquiry[] = [];
       sponsorSnapshot.forEach((d) => {
-        const s = d.data() as SponsorInquiry;
-        sponsorMap.set(s.id, s);
+        liveSponsors.push(d.data() as SponsorInquiry);
       });
-      seed.sponsor_inquiries = Array.from(sponsorMap.values()).sort((a, b) =>
+      seed.sponsor_inquiries = liveSponsors.sort((a, b) =>
         b.created_at.localeCompare(a.created_at)
       );
     } catch {
-      // Use fallback
+      seed.sponsor_inquiries = [];
     }
 
     // 19. Vendor Services from Firestore
@@ -418,51 +384,47 @@ export async function loadFirestoreState(): Promise<DatabaseState | null> {
       // Use fallback
     }
 
-    // 20. RFQ Messages from Firestore
+    // 20. RFQ Messages from Firestore (strictly live messages)
     try {
       const msgSnapshot = await getDocs(collection(fs, "rfq_messages"));
-      const msgMap = new Map<string, RFQMessage>();
-      (seed.rfq_messages || []).forEach((m) => msgMap.set(m.id, m));
+      const liveMsgs: RFQMessage[] = [];
       msgSnapshot.forEach((d) => {
-        const m = d.data() as RFQMessage;
-        msgMap.set(m.id, m);
+        liveMsgs.push(d.data() as RFQMessage);
       });
-      seed.rfq_messages = Array.from(msgMap.values()).sort((a, b) =>
+      seed.rfq_messages = liveMsgs.sort((a, b) =>
         a.created_at.localeCompare(b.created_at)
       );
     } catch {
-      // Use fallback
+      seed.rfq_messages = [];
     }
 
-    // 21. Campaign Links from Firestore
+    // 21. Campaign Links from Firestore (strictly live UTM links)
     try {
       const linksSnapshot = await getDocs(collection(fs, "campaign_links"));
-      const linkMap = new Map<string, CampaignLink>();
-      (seed.campaign_links || []).forEach((l) => linkMap.set(l.id, l));
+      const liveLinks: CampaignLink[] = [];
       linksSnapshot.forEach((d) => {
-        const l = d.data() as CampaignLink;
-        linkMap.set(l.id, l);
+        liveLinks.push(d.data() as CampaignLink);
       });
-      seed.campaign_links = Array.from(linkMap.values());
+      seed.campaign_links = liveLinks;
     } catch {
-      // Use fallback
+      seed.campaign_links = [];
     }
 
-    // 22. Abuse Reports from Firestore (admin-readable only; gracefully ignored for non-admins)
+    // 22. Abuse Reports from Firestore (admin-readable only; strictly live)
     try {
       const reportsSnapshot = await getDocs(collection(fs, "reports"));
-      const repMap = new Map<string, AbuseReport>();
-      (seed.reports || []).forEach((r) => repMap.set(r.id, r));
+      const liveReports: AbuseReport[] = [];
       reportsSnapshot.forEach((d) => {
-        const r = d.data() as AbuseReport;
-        repMap.set(r.id, r);
+        liveReports.push(d.data() as AbuseReport);
       });
-      seed.reports = Array.from(repMap.values()).sort((a, b) =>
+      seed.reports = liveReports.sort((a, b) =>
         b.created_at.localeCompare(a.created_at)
       );
     } catch {
-      // Non-admin read rejected by rules; fall back cleanly
+      seed.reports = [];
     }
+
+    seed.audit_logs = [];
 
     return {
       ...seed,
@@ -930,21 +892,7 @@ export async function seedFirestore(fs: Firestore, seed: DatabaseState): Promise
       }
     }
 
-    // 6. Seed venue requests
-    if (seed.venue_requests && seed.venue_requests.length > 0) {
-      for (const rfq of seed.venue_requests) {
-        await setDoc(doc(fs, "venue_requests", rfq.id), rfq);
-      }
-    }
-
-    // 7. Seed quotations
-    if (seed.quotations && seed.quotations.length > 0) {
-      for (const q of seed.quotations) {
-        await setDoc(doc(fs, "quotations", q.id), q);
-      }
-    }
-
-    console.info("[Firestore] Seed data written to Cloud Firestore successfully.");
+    console.info("[Firestore] Public catalog seed data written to Cloud Firestore successfully.");
   } catch (err: any) {
     console.warn("[Firestore] Error seeding initial data:", err?.message);
   }

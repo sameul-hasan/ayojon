@@ -28,7 +28,7 @@ export function CheckInScannerPage() {
       .catch(() => setLoading(false));
   }, []);
 
-  const activeUserId = authUser?.uid || authUser?.id || "usr-staff-tanvir";
+  const activeUserId = authUser?.uid || authUser?.id || "";
 
   const handleAction = async (action: string, payload: Record<string, unknown>, overrideActorId?: string) => {
     const res = await dispatchStateAction(action, payload, overrideActorId || activeUserId);

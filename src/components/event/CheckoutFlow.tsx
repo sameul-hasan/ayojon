@@ -50,8 +50,6 @@ function isStaticHostingFallback(res: Response): boolean {
   return res.status === 404 || res.status === 405 || (res.ok && !ct.includes("application/json"));
 }
 
-const DEMO_BUYER_ID = "usr-attendee-rafiq";
-
 const STEPS = ["Tickets", "Your Details", "Review", "Payment", "Confirmation"];
 
 interface CheckoutEvent {
@@ -116,7 +114,7 @@ export function CheckoutFlow({
   ended: boolean;
 }) {
   const { currentUser: authUser } = useAuth();
-  const buyerId = authUser?.uid || DEMO_BUYER_ID;
+  const buyerId = authUser?.uid || "";
 
   const firstAvailable = tickets.find((t) => t.remaining > 0);
   const preferred = tickets.find((t) => t.id === initialTicketId && t.remaining > 0);
@@ -169,13 +167,13 @@ export function CheckoutFlow({
   const discountMinor =
     baseTotals && appliedPromo === "HALF50" ? Math.round(baseTotals.subtotalMinor * 0.5) : 0;
   const discountedSubtotal = baseTotals ? Math.max(0, baseTotals.subtotalMinor - discountMinor) : 0;
-  const effectiveFeeMinor = isFree ? 0 : Math.round(discountedSubtotal * 0.025);
+  const effectiveFeeMinor = 0;
   const totals = baseTotals
     ? {
         subtotalMinor: baseTotals.subtotalMinor,
         discountMinor,
         feeMinor: effectiveFeeMinor,
-        totalMinor: isFree ? 0 : discountedSubtotal + effectiveFeeMinor,
+        totalMinor: isFree ? 0 : discountedSubtotal,
       }
     : null;
 
@@ -547,10 +545,10 @@ export function CheckoutFlow({
                 <dd className="font-semibold">- {formatBDT(totals.discountMinor)}</dd>
               </div>
             )}
-            {totals.feeMinor > 0 && (
+            {!isFree && (
               <div className="flex justify-between text-ink-muted">
-                <dt>Platform Service Fee (2.5%)</dt>
-                <dd className="font-semibold text-ink">{formatBDT(totals.feeMinor)}</dd>
+                <dt>Booking / Service Fee</dt>
+                <dd className="text-emerald-700 font-semibold">৳ 0</dd>
               </div>
             )}
             <div className="flex justify-between border-t border-line pt-2 text-sm font-bold text-ink">

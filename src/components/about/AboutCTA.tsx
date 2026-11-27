@@ -1,7 +1,26 @@
 import React from "react";
 import Link from "@/components/ui/Link";
-import { Compass, Sparkles, Mail, MapPin } from "lucide-react";
+import { ArrowRight, ChevronRight } from "lucide-react";
 import { useAuth } from "@/lib/firebase/auth-context";
+
+const FAQ_ITEMS = [
+  {
+    q: "Is creating an event draft on Aayojon really free?",
+    a: "Yes. Creating your organization profile, setting up ticket tiers, drafting event schedules, and planning budgets with Aayojon AI cost ৳0. You only select a hosting package when you are ready to publish publicly.",
+  },
+  {
+    q: "Which local payment methods are supported for ticket buyers?",
+    a: "Attendees pay in Bangladeshi Taka (BDT) through bKash, Nagad, Rocket, and local or international debit/credit cards powered by verified payment webhooks.",
+  },
+  {
+    q: "How does Aayojon stop duplicate tickets or screenshot fraud at the gate?",
+    a: "Every issued ticket contains a unique high-entropy QR credential. Once scanned by your gate staff terminal, that pass locks immediately as USED—and passes stay cached offline in the attendee wallet.",
+  },
+  {
+    q: "How can our auditorium, catering team, or brand join Aayojon?",
+    a: "Sign in with a free account and submit a role application from your Profile page for Venue Partner, Vendor, Organizer, or Sponsor access. Reviewed applications unlock dedicated Studio tools.",
+  },
+];
 
 export function AboutCTA() {
   const { currentUser } = useAuth();
@@ -9,7 +28,11 @@ export function AboutCTA() {
     currentUser?.role === "organizer" ||
     currentUser?.role === "admin" ||
     currentUser?.role === "super_admin";
-  const secondaryHref = canOrganize ? "/organizer" : currentUser ? "/profile" : "/login";
+  const secondaryHref = canOrganize
+    ? "/organizer"
+    : currentUser
+    ? "/profile"
+    : "/login";
   const secondaryLabel = canOrganize
     ? "Open Organizer Studio"
     : currentUser
@@ -17,84 +40,111 @@ export function AboutCTA() {
     : "Sign In / Join";
 
   return (
-    <section className="relative overflow-hidden border-y border-line bg-gradient-to-br from-brand-50 via-surface to-purple-50/60 py-16 sm:py-20 text-ink">
-      {/* Decorative ambient gradients */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-20 top-0 size-80 rounded-full bg-violet/15 blur-3xl" />
-        <div className="absolute right-0 bottom-0 size-96 rounded-full bg-pink/15 blur-3xl" />
-      </div>
-
-      <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center">
-        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl max-w-3xl mx-auto leading-tight text-ink">
-          Ready to Host or Attend Your Next Event?
-        </h2>
-
-        <p className="mx-auto mt-4 max-w-xl text-base text-ink-muted sm:text-lg">
-          Join thousands of attendees and verified event organizers across Bangladesh on Aayojon.
-        </p>
-
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            href="/events"
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-btn bg-brand-600 px-6 text-sm font-semibold text-white hover:bg-brand-700 shadow-md transition"
-          >
-            <Compass className="size-4 text-white" />
-            <span>Explore Events</span>
-          </Link>
-          <Link
-            href={secondaryHref}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-btn border border-line bg-surface px-6 text-sm font-semibold text-ink hover:bg-canvas-alt shadow-xs transition"
-          >
-            <Sparkles className="size-4 text-brand-600" />
-            <span>{secondaryLabel}</span>
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function AboutContactSection() {
-  return (
-    <section id="contact" className="scroll-mt-20 py-16 sm:py-20 bg-canvas">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <div className="rounded-card border border-line bg-surface p-8 sm:p-10 shadow-xs">
-          <div className="text-center max-w-xl mx-auto mb-8">
-            <span className="text-xs font-bold uppercase tracking-wider text-brand-600 block mb-1">
-              Get in Touch
+    <>
+      <section
+        aria-labelledby="about-faq-heading"
+        className="about-faq border-t border-line py-16 sm:py-22 bg-canvas"
+      >
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mb-10">
+            <span className="text-xs font-semibold uppercase tracking-wider text-brand-700 block mb-2">
+              Common Questions
             </span>
-            <h3 className="text-2xl font-bold text-ink">Contact the Aayojon Team</h3>
-            <p className="mt-2 text-sm text-ink-muted">
-              Have questions about organizing an event, listing your venue, or partner inquiries?
-            </p>
+            <h2
+              id="about-faq-heading"
+              className="text-2xl sm:text-3xl font-bold tracking-tight text-ink text-balance"
+            >
+              Frequently Asked Questions
+            </h2>
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2">
-            <div className="rounded-btn border border-line bg-canvas-alt p-5 flex items-start gap-4">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-btn bg-brand-50 text-brand-600 border border-brand-200">
-                <Mail className="size-5" />
-              </div>
-              <div>
-                <h4 className="text-sm font-bold text-ink">General & Partnerships</h4>
-                <p className="text-xs text-ink-muted mt-1">support@ayojon.select</p>
-                <p className="text-xs text-ink-muted mt-0.5">partners@ayojon.select</p>
-              </div>
-            </div>
+          <div className="divide-y divide-line rounded-2xl border border-line bg-surface shadow-xs overflow-hidden">
+            {FAQ_ITEMS.map((item) => (
+              <details key={item.q} className="group">
+                <summary className="flex min-h-12 cursor-pointer items-center gap-3 px-5 py-4 text-sm font-semibold text-ink hover:bg-canvas-alt/60 transition-colors">
+                  <ChevronRight
+                    className="faq-chevron size-4 shrink-0 text-brand-600 transition-transform duration-200 group-open:rotate-90"
+                    aria-hidden
+                  />
+                  <span>{item.q}</span>
+                </summary>
+                <div className="px-5 pb-5 pl-12 text-sm leading-relaxed text-ink-muted text-pretty">
+                  {item.a}
+                </div>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
 
-            <div className="rounded-btn border border-line bg-canvas-alt p-5 flex items-start gap-4">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-btn bg-purple-50 text-purple-600 border border-purple-200">
-                <MapPin className="size-5" />
+      <section id="contact" className="scroll-mt-24 pb-16 sm:pb-24 bg-canvas">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="rounded-3xl border border-line bg-festive-wash shadow-card overflow-hidden">
+            <div aria-hidden className="h-[3px] w-full bg-festive-ribbon" />
+            <div className="p-8 sm:p-12 grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
+              <div className="md:col-span-7">
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink text-balance">
+                  Ready for your next gathering?
+                </h2>
+                <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-ink-muted text-pretty">
+                  Explore upcoming events across Bangladesh or step into Organizer Studio to plan, ticket, and book spaces without unnecessary complexity.
+                </p>
+
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <Link
+                    href="/events"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-btn bg-festive-cta px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:brightness-[1.06] transition-all"
+                  >
+                    <span>Explore Events</span>
+                    <ArrowRight className="size-4" />
+                  </Link>
+                  <Link
+                    href={secondaryHref}
+                    className="inline-flex min-h-11 items-center justify-center rounded-btn border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink hover:border-brand-200 hover:bg-canvas-alt transition-colors"
+                  >
+                    {secondaryLabel}
+                  </Link>
+                </div>
               </div>
-              <div>
-                <h4 className="text-sm font-bold text-ink">Headquarters</h4>
-                <p className="text-xs text-ink-muted mt-1">Banani Commercial Area</p>
-                <p className="text-xs text-ink-muted mt-0.5">Dhaka 1213, Bangladesh</p>
+
+              <div className="md:col-span-5 md:border-l md:border-line md:pl-10 space-y-5">
+                <div>
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                    General &amp; Partnerships
+                  </h3>
+                  <div className="mt-2 space-y-1.5 text-sm">
+                    <p>
+                      <a
+                        href="mailto:support@ayojon.select"
+                        className="font-semibold text-ink hover:text-brand-700 break-words transition-colors"
+                      >
+                        support@ayojon.select
+                      </a>
+                    </p>
+                    <p>
+                      <a
+                        href="mailto:partners@ayojon.select"
+                        className="font-semibold text-ink hover:text-brand-700 break-words transition-colors"
+                      >
+                        partners@ayojon.select
+                      </a>
+                    </p>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                    Coverage
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-ink text-pretty">
+                    Online platform serving events across Bangladesh
+                  </p>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
-
