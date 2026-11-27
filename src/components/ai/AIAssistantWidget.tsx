@@ -716,12 +716,28 @@ export function AIAssistantWidget({
 
     setBroadcastingMsgId(msgId);
     try {
+      const defaultDate = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+      const rfqCity = target.structuredRfq.location_requirements?.city?.trim() || "Dhaka";
       const rfqPayload = {
         ...target.structuredRfq,
+        event_date: target.structuredRfq.event_date?.trim() || defaultDate,
+        start_time: target.structuredRfq.start_time?.trim() || "09:00",
+        end_time: target.structuredRfq.end_time?.trim() || "21:00",
         organizer_user_id: currentUser.uid,
         additional_services: target.structuredRfq.additional_services || [],
         target_provider_ids: target.structuredRfq.target_provider_ids || [],
         attachments: target.structuredRfq.attachments || [],
+        location_requirements: {
+          ...(target.structuredRfq.location_requirements || {}),
+          city: rfqCity,
+          preferred_areas: target.structuredRfq.location_requirements?.preferred_areas?.length
+            ? target.structuredRfq.location_requirements.preferred_areas
+            : [rfqCity],
+          indoor_outdoor: target.structuredRfq.location_requirements?.indoor_outdoor || "INDOOR",
+          required_facilities: target.structuredRfq.location_requirements?.required_facilities?.length
+            ? target.structuredRfq.location_requirements.required_facilities
+            : ["AC", "GENERATOR"],
+        },
         status: "SUBMITTED",
       };
       const res = (await dispatchStateAction(
@@ -1350,6 +1366,9 @@ export function AIAssistantWidget({
                                     updateMessageRfq(msg.id, (rfq) => ({
                                       ...rfq,
                                       expected_guests: val,
+                                      event_title: rfq.event_title
+                                        ? rfq.event_title.replace(/\(\d+\s+Guests\)/i, `(${val} Guests)`)
+                                        : rfq.event_title,
                                     }));
                                   }}
                                   className="h-9 w-full rounded-xl border border-line bg-canvas-alt px-2.5 text-xs font-semibold text-ink focus:border-brand-600 focus:outline-none"
@@ -1390,10 +1409,14 @@ export function AIAssistantWidget({
                                 </span>
                               </div>
                               <div>
-                                <span className="block text-[10px] text-ink-muted">Date / City</span>
+                                <span className="block text-[10px] text-ink-muted">Date · City</span>
                                 <span className="font-bold text-ink truncate block px-1">
-                                  {msg.structuredRfq.event_date ||
-                                    msg.structuredRfq.location_requirements?.city}
+                                  {[
+                                    msg.structuredRfq.event_date,
+                                    msg.structuredRfq.location_requirements?.city,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" · ") || "Dhaka"}
                                 </span>
                               </div>
                               <div>

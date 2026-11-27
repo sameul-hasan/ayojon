@@ -453,12 +453,20 @@ function needsRagLookup(query: string): boolean {
 
 function wantsRfqSynthesis(query: string, mode: RagMode = "auto"): boolean {
   if (mode === "explorer" || mode === "coach") return false;
+  if (isCoachTopic(query) && !/\b(?:create|send|submit|broadcast|generate)\s+(?:an?\s+)?rfq\b/i.test(query)) {
+    return false;
+  }
   const hasAction = /(plan|organize|host|create|send|generate|draft|book|need a venue|looking for a venue|rfq|quotation|quote|move|switch|change|update|make)/i.test(
     query
   );
-  const hasDetails =
-    /\d{2,}/.test(query) ||
-    /(hackathon|conference|workshop|concert|demo day|wedding|gala|summit)/i.test(query);
+  const hasExplicitGuestsOrBudget =
+    /\b\d{2,5}[\s-]*(?:guests?|people|persons?|attendees?|pax|delegates?)\b/i.test(query) ||
+    /(?:৳|bdt|taka)\s*\d/i.test(query);
+  const hasEventType =
+    /\b(hackathon|conference|workshop|concert|demo day|wedding|gala|summit|meetup|seminar|fest)\b/i.test(
+      query
+    );
+  const hasDetails = hasExplicitGuestsOrBudget || hasEventType;
   if (mode === "planner") {
     return hasDetails || hasAction;
   }
@@ -471,8 +479,8 @@ function isOffTopic(query: string): boolean {
   );
 }
 
-function isCoachTopic(query: string): boolean {
-  return /(negotiation|discount|concession|script|sound|generator|diesel|line item|exclusion|curfew|deposit)/i.test(
+export function isCoachTopic(query: string): boolean {
+  return /\b(negotiation|negotiate|discount|concession|script|email template|audit|exclusion|exclusions|curfew|deposit|meal cost|catering cost|cost breakdown|per head|per person cost|how much|average price|checklist|tips|advice)\b/i.test(
     query
   );
 }
@@ -531,7 +539,13 @@ export function buildFallbackRagResponse(
   combinedContext?: string,
   mode: RagMode = "auto"
 ) {
-  const effectiveQuery = combinedContext || query;
+  const isPlanModify = Boolean(
+    combinedContext &&
+      combinedContext !== query &&
+      /\b(move|switch|change|update|make|adjust|increase|reduce|same)\b/i.test(query)
+  );
+  const effectiveQuery = isPlanModify ? combinedContext || query : query;
+
   if (isOffTopic(query)) {
     return {
       source: "guardrail",
@@ -566,13 +580,20 @@ export function buildFallbackRagResponse(
     };
   }
 
-  if (mode === "coach" || (!wantsRfqSynthesis(effectiveQuery, mode) && isCoachTopic(query))) {
-    const isScript = /(negotiation|discount|concession|script)/i.test(query);
+  if (mode === "coach" || (mode !== "planner" && isCoachTopic(query))) {
+    const isMealCost = /\b(meal|catering|food|buffet|lunch|dinner|snacks)\b/i.test(query);
+    const isScript = /\b(negotiation|negotiate|discount|concession|script|email template)\b/i.test(query);
     return {
       source: "live-db-rag",
       retrievedCount: retrieved.length,
       sources: toSources(retrieved, 3),
-      followUps: isScript
+      followUps: isMealCost
+        ? [
+            "Compare catering cost for 200 vs 400 guests",
+            "Draft a 10% student catering discount script",
+            "Plan a 400-person tech hackathon in Dhaka",
+          ]
+        : isScript
         ? [
             "Audit sound & generator hidden charges in Dhaka",
             "Plan a 300-guest university summit in Dhaka",
@@ -583,8 +604,10 @@ export function buildFallbackRagResponse(
             "Plan a 400-person tech hackathon in Dhaka",
             "Compare Farmgate vs Gulshan venue rates",
           ],
-      replyText: isScript
-        ? `### Professional Educational / Partner Negotiation Script\n\nSend this concise note inside your Aayojon RFQ Clarification Thread:\n\n> *"Assalamu Alaikum,\n>\n> Thank you for your detailed quotation. We appreciate the full AC, standby generator, and hall facilities included.\n>\n> As our initiative brings university & startup community delegates together under a fixed institutional budget, could you consider a 10% partnership concession on the base hall rental (or waive late-night technical overtime)?\n>\n> In exchange, we will highlight your space as an Official Venue Partner on all Aayojon event passes and stage branding.\n>\n> Looking forward to your confirmation!"*`
+      replyText: isMealCost
+        ? `### Bangladesh Event Meal & Catering Cost Breakdown (Per Delegate)\n\nTypical catering benchmarks across Dhaka, Chattogram & Sylhet partner kitchens:\n\n- **Tea & Morning/Evening Snacks:** **৳180 – ৳250 / person** (singara/pastry, sandwich, tea/coffee)\n- **Boxed Biryani / Morog Polao Lunch:** **৳320 – ৳450 / person** (standard university fest & hackathon pack)\n- **Corporate Plated / Buffet Lunch or Dinner:** **৳750 – ৳1,200 / person** (2 mains, salads, dessert, mineral water)\n- **400-Guest Example (Hackathon):** ৳350/head meal pack = **৳140,000** (~৳180,000 total including evening coffee + service trays)\n\n*Tip:* Always lock **minimum guaranteed headcount** and ask whether serving plates, mineral water, and chafing dish waiters are included.`
+        : isScript
+        ? `### Professional Student / Partner Concession Script\n\nSend this concise note inside your Aayojon RFQ Clarification Thread:\n\n> *"Assalamu Alaikum,\n>\n> Thank you for your detailed quotation. We appreciate the full AC, standby generator, and hall facilities included.\n>\n> As our initiative brings university & startup community delegates together under a fixed student/non-profit budget, could you kindly extend a 10% educational partnership discount on the base rental (or include generator overtime within the base package)?\n>\n> In return, we will credit your organization as an Official Venue Partner on all Aayojon digital passes and stage branding.\n>\n> Looking forward to confirming dates with you!"*`
         : `### Audit Checklist: Sound, Generator & Venue Line Items\n\nBefore accepting any quotation in Dhaka, Chattogram, or Sylhet, double-check:\n\n1. **Standby Generator Diesel Policy:** Many halls include generator hardware for free but charge fuel extra after 2 hours of grid outage. Confirm **"Fuel included"** in writing.\n2. **Sound Clarity vs Live Concert PA:** Standard speech PA (৳12k–৳18k) fits keynotes; hackathons or cultural nights need dual subwoofers + wireless mics + dedicated engineer standby (৳25k–৳45k).\n3. **Curfew & Overtime:** Standard bookings run **08:00–22:00**; overtime past **23:00** often adds ৳3,000–৳5,000/hr.\n4. **MFS Deposit Escrow Practice:** Standard venue lock deposits range **30%–50%** prior to event day.`,
       budgetBreakdown: undefined,
       structuredRfq: undefined,
@@ -751,6 +774,111 @@ function parseJsonResponseText(rawText: string): any {
   return JSON.parse(cleaned);
 }
 
+export function normalizeStructuredRfq(rawRfq: any, fallbackRfq: any, query: string): any | undefined {
+  if (!rawRfq || typeof rawRfq !== "object") return undefined;
+  const defaultDate = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+  const city =
+    String(
+      rawRfq.location_requirements?.city ||
+        fallbackRfq?.location_requirements?.city ||
+        detectCityInText(query) ||
+        "Dhaka"
+    ).trim() || "Dhaka";
+  const guests = Math.max(
+    10,
+    Number(rawRfq.expected_guests || fallbackRfq?.expected_guests || 200) || 200
+  );
+  const totalBudgetBdt = Math.max(
+    1000,
+    Number(rawRfq.budget?.total_budget_bdt || fallbackRfq?.budget?.total_budget_bdt || 100000) || 100000
+  );
+  const rawFacilities = rawRfq.location_requirements?.required_facilities;
+  const facilities =
+    Array.isArray(rawFacilities) && rawFacilities.length > 0
+      ? rawFacilities.filter(Boolean)
+      : fallbackRfq?.location_requirements?.required_facilities || ["AC", "GENERATOR", "PARKING", "WIFI"];
+
+  return {
+    ...(fallbackRfq || {}),
+    ...rawRfq,
+    event_title: String(rawRfq.event_title || fallbackRfq?.event_title || `${city} Event (${guests} Guests)`).trim(),
+    event_type: String(rawRfq.event_type || fallbackRfq?.event_type || "Corporate Conference & Summit").trim(),
+    description: String(rawRfq.description || fallbackRfq?.description || query.slice(0, 260)).trim(),
+    event_date: String(rawRfq.event_date || fallbackRfq?.event_date || defaultDate).trim() || defaultDate,
+    start_time: String(rawRfq.start_time || fallbackRfq?.start_time || "09:00").trim() || "09:00",
+    end_time: String(rawRfq.end_time || fallbackRfq?.end_time || "21:00").trim() || "21:00",
+    expected_guests: guests,
+    additional_services: Array.isArray(rawRfq.additional_services)
+      ? rawRfq.additional_services
+      : fallbackRfq?.additional_services || [],
+    target_provider_ids: fallbackRfq?.target_provider_ids || rawRfq.target_provider_ids || [],
+    location_requirements: {
+      ...(fallbackRfq?.location_requirements || {}),
+      ...(rawRfq.location_requirements || {}),
+      city,
+      preferred_areas:
+        Array.isArray(rawRfq.location_requirements?.preferred_areas) &&
+        rawRfq.location_requirements.preferred_areas.length > 0
+          ? rawRfq.location_requirements.preferred_areas
+          : [city],
+      venue_category:
+        rawRfq.location_requirements?.venue_category ||
+        fallbackRfq?.location_requirements?.venue_category ||
+        "AUDITORIUM",
+      indoor_outdoor:
+        rawRfq.location_requirements?.indoor_outdoor ||
+        fallbackRfq?.location_requirements?.indoor_outdoor ||
+        "INDOOR",
+      required_facilities: facilities,
+    },
+    budget: {
+      ...(fallbackRfq?.budget || {}),
+      ...(rawRfq.budget || {}),
+      total_budget_bdt: totalBudgetBdt,
+      venue_only_budget_bdt: Number(
+        rawRfq.budget?.venue_only_budget_bdt ||
+          fallbackRfq?.budget?.venue_only_budget_bdt ||
+          Math.round(totalBudgetBdt * 0.4)
+      ),
+      services_budget_bdt: Number(
+        rawRfq.budget?.services_budget_bdt ||
+          fallbackRfq?.budget?.services_budget_bdt ||
+          Math.round(totalBudgetBdt * 0.6)
+      ),
+      flexible: rawRfq.budget?.flexible ?? fallbackRfq?.budget?.flexible ?? true,
+    },
+  };
+}
+
+function finalizeLlmJsonResponse(
+  source: "gemini-live-rag" | "groq-live-rag",
+  model: string,
+  parsed: any,
+  fallback: ReturnType<typeof buildFallbackRagResponse>,
+  query: string,
+  retrievedCount: number,
+  mode: RagMode
+) {
+  const suppressRfq =
+    mode === "coach" ||
+    mode === "explorer" ||
+    (mode !== "planner" && isCoachTopic(query)) ||
+    isGreetingOrChitchat(query);
+
+  return {
+    source,
+    model,
+    retrievedCount,
+    sources: fallback.sources,
+    followUps: Array.isArray(parsed.followUps) ? parsed.followUps.slice(0, 3) : fallback.followUps,
+    replyText: parsed.replyText || fallback.replyText,
+    budgetBreakdown: suppressRfq ? undefined : parsed.budgetBreakdown || undefined,
+    structuredRfq: suppressRfq
+      ? undefined
+      : normalizeStructuredRfq(parsed.structuredRfq, fallback.structuredRfq, query),
+  };
+}
+
 export default async function handler(req: any, res: any) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -819,13 +947,13 @@ export default async function handler(req: any, res: any) {
     }));
 
     const modeHint =
-      mode === "explorer"
+      mode === "coach" || (mode !== "planner" && isCoachTopic(query))
+        ? "Answer the user's specific advisory, negotiation script, catering/meal cost breakdown, or sound/generator audit question directly. Do NOT recommend auditorium venues or generate an RFQ unless explicitly requested. Keep budgetBreakdown and structuredRfq null."
+        : mode === "explorer"
         ? "Focus on answering with live retrieved events/venues/vendors and exact ticket prices. Keep budgetBreakdown and structuredRfq null unless explicitly asked."
         : mode === "planner"
         ? "Focus on detailed Bangladesh event budgeting and structured RFQ planning in the user's exact requested city."
-        : mode === "coach"
-        ? "Focus on vendor negotiation scripts, generator fuel clauses, PA vs line-array sound audits, and MFS payment terms. Keep structuredRfq null."
-        : "Balance conversational guidance, live RAG answers, and RFQ synthesis when planning details exist.";
+        : "Balance conversational guidance, live RAG answers, and RFQ synthesis only when the latest message asks to plan or modify an event.";
 
     const systemPrompt = `You are Aayojon AI, a helpful conversational assistant for the Aayojon Bangladesh event & venue platform.
 Mode Instruction: ${modeHint}
@@ -889,22 +1017,19 @@ Return strict JSON with keys:
               const rawText = answerPart?.text;
               if (rawText) {
                 const parsed = parseJsonResponseText(rawText);
-                return res.status(200).json({
-                  source: "gemini-live-rag",
-                  model,
-                  retrievedCount: retrieved.length,
-                  sources: fallback.sources,
-                  followUps: Array.isArray(parsed.followUps) ? parsed.followUps.slice(0, 3) : fallback.followUps,
-                  replyText: parsed.replyText || fallback.replyText,
-                  budgetBreakdown: parsed.budgetBreakdown || undefined,
-                  structuredRfq: parsed.structuredRfq
-                    ? {
-                        ...(fallback.structuredRfq || {}),
-                        ...parsed.structuredRfq,
-                        target_provider_ids: fallback.structuredRfq?.target_provider_ids || [],
-                      }
-                    : undefined,
-                });
+                return res
+                  .status(200)
+                  .json(
+                    finalizeLlmJsonResponse(
+                      "gemini-live-rag",
+                      model,
+                      parsed,
+                      fallback,
+                      query,
+                      retrieved.length,
+                      mode
+                    )
+                  );
               }
             } else {
               if (endpoint.includes("aiplatform.googleapis.com") && geminiResp.status === 403) {
@@ -952,23 +1077,20 @@ Return strict JSON with keys:
           const gData = (await groqResp.json()) as any;
           const rawText = gData?.choices?.[0]?.message?.content;
           if (rawText) {
-            const parsed = JSON.parse(rawText);
-            return res.status(200).json({
-              source: "groq-live-rag",
-              model: "llama-3.3-70b-versatile",
-              retrievedCount: retrieved.length,
-              sources: fallback.sources,
-              followUps: Array.isArray(parsed.followUps) ? parsed.followUps.slice(0, 3) : fallback.followUps,
-              replyText: parsed.replyText || fallback.replyText,
-              budgetBreakdown: parsed.budgetBreakdown || undefined,
-              structuredRfq: parsed.structuredRfq
-                ? {
-                    ...(fallback.structuredRfq || {}),
-                    ...parsed.structuredRfq,
-                    target_provider_ids: fallback.structuredRfq?.target_provider_ids || [],
-                  }
-                : undefined,
-            });
+            const parsed = parseJsonResponseText(rawText);
+            return res
+              .status(200)
+              .json(
+                finalizeLlmJsonResponse(
+                  "groq-live-rag",
+                  "llama-3.3-70b-versatile",
+                  parsed,
+                  fallback,
+                  query,
+                  retrieved.length,
+                  mode
+                )
+              );
           }
         }
       } catch {

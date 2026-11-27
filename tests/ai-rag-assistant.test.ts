@@ -11,9 +11,11 @@ import handler, {
   GEMINI_MODELS,
   buildFallbackRagResponse,
   mapDocsToRagItems,
+  normalizeStructuredRfq,
   resolveGeminiEndpoints,
   retrieveTopContext,
 } from "../api/rag-chat";
+import { formatBDT as formatWholeBDT } from "../src/lib/public-events-shared";
 
 function createMockRes() {
   let statusCode = 200;
@@ -225,6 +227,51 @@ export async function runAiRagAssistantSuite(): Promise<boolean> {
         aqEndpoints[1],
         "https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-3-flash-preview:generateContent"
       );
+    }
+  );
+
+  await runCase(
+    "AI-010",
+    "Coach & cost queries never emit unsolicited RFQs even with prior planning history",
+    () => {
+      const priorPlan = "Plan a 400-person tech hackathon in Dhaka";
+      const q1 = "Draft a polite 10% student discount script";
+      const out1 = buildFallbackRagResponse(q1, catalogItems, `${priorPlan} ${q1}`, "auto");
+      assert.strictEqual(out1.structuredRfq, undefined);
+      assert.strictEqual(out1.budgetBreakdown, undefined);
+      assert(out1.replyText.toLowerCase().includes("10%"));
+
+      const q2 = "give me meal cost breakdown";
+      const out2 = buildFallbackRagResponse(q2, catalogItems, `${priorPlan} ${q2}`, "auto");
+      assert.strictEqual(out2.structuredRfq, undefined);
+      assert.strictEqual(out2.budgetBreakdown, undefined);
+      assert(out2.replyText.includes("৳"));
+    }
+  );
+
+  await runCase(
+    "AI-011",
+    "Whole-BDT currency formatter renders ৳100,000 cleanly & normalizeStructuredRfq fills date/city defaults",
+    () => {
+      const formatted = formatWholeBDT(100000);
+      assert(formatted.includes("100,000"), `Expected 100,000, got ${formatted}`);
+      assert(!formatted.includes("1,000") || formatted.includes("100,000"));
+
+      const normalized = normalizeStructuredRfq(
+        {
+          event_title: "Corporate Event",
+          expected_guests: 150,
+          location_requirements: { city: "", required_facilities: [] },
+          budget: { total_budget_bdt: 100000 },
+        },
+        undefined,
+        "Plan a 150-guest demo day in Gulshan"
+      );
+      assert(Boolean(normalized.event_date), "event_date must default cleanly");
+      assert.strictEqual(normalized.start_time, "09:00");
+      assert.strictEqual(normalized.end_time, "21:00");
+      assert.strictEqual(normalized.location_requirements.city, "Dhaka");
+      assert(normalized.location_requirements.required_facilities.length > 0);
     }
   );
 

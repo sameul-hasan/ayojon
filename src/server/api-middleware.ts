@@ -409,13 +409,14 @@ function createApiMiddleware() {
               const org = db.organizations.find((o) => o.id === e.organization_id);
               const venue = db.venues.find((v) => v.id === e.venue_id);
               const ticketTypes = db.ticket_types.filter((t) => t.event_id === e.id);
-              const minPrice = ticketTypes.length > 0 ? Math.min(...ticketTypes.map((t) => t.price_minor / 100)) : 0;
+              const minPriceMinor =
+                ticketTypes.length > 0 ? Math.min(...ticketTypes.map((t) => t.price_minor)) : 0;
               return {
                 ...e,
                 organization: org,
                 venue,
                 ticket_types: ticketTypes,
-                formatted_price: formatBDT(minPrice),
+                formatted_price: formatBDT(minPriceMinor),
               };
             }),
           });

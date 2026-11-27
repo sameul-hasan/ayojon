@@ -49,6 +49,7 @@ import {
   saveCheckInToFirestore,
   saveOrganizationToFirestore,
   saveOrgMemberToFirestore,
+  deleteOrgMemberFromFirestore,
   saveSponsorInquiryToFirestore,
   saveRfqMessageToFirestore,
   saveAbuseReportToFirestore,
@@ -267,9 +268,18 @@ export async function fetchDatabaseState(): Promise<DatabaseState> {
         }
         const localRfqs = loadLocalVenueRequests();
         if (localRfqs.length > 0) {
+          const cancelledIds = new Set(
+            (cachedDb.venue_requests || [])
+              .filter((r) => r.status === "CANCELLED")
+              .map((r) => r.id)
+          );
           const rfqMap = new Map<string, any>();
           for (const r of cachedDb.venue_requests || []) rfqMap.set(r.id, r);
-          for (const r of localRfqs) rfqMap.set(r.id, r);
+          for (const r of localRfqs) {
+            if (!cancelledIds.has(r.id) && r.status !== "CANCELLED") {
+              rfqMap.set(r.id, r);
+            }
+          }
           cachedDb.venue_requests = Array.from(rfqMap.values()).sort((a, b) =>
             String(b.created_at || "").localeCompare(String(a.created_at || ""))
           );
@@ -1166,6 +1176,167 @@ export async function dispatchStateAction(
       });
       cachedDb = db;
       resultData = { success: true, data: { ...db }, result: { deletedId: target.id } };
+    } else if (action === "ADD_ORG_MEMBER") {
+      const p = payload as any;
+      const db = await fetchDatabaseState();
+      const org = db.organizations.find((o) => o.id === p.organizationId);
+      if (!org) {
+        throw new Error("Organization not found.");
+      }
+      const actor = db.profiles.find((pr) => pr.id === actorUserId);
+      const isAdminActor = actor?.platform_role === "ADMIN" || actor?.platform_role === "SUPER_ADMIN";
+      const isOrgOwner =
+        org.owner_id === actorUserId ||
+        db.organization_members.some(
+          (m) =>
+            m.organization_id === org.id &&
+            m.user_id === actorUserId &&
+            m.role === "OWNER" &&
+            m.status === "ACTIVE"
+        );
+      if (!isOrgOwner && !isAdminActor) {
+        throw new Error("Only the Organization Owner or Platform Admin can add employees.");
+      }
+
+      const normEmail = String(p.email || "").trim().toLowerCase();
+      if (!normEmail) {
+        throw new Error("Please enter the team member's registered email address.");
+      }
+      const targetUser = db.profiles.find((pr) => (pr.email || "").toLowerCase() === normEmail);
+      if (!targetUser) {
+        throw new Error(`No registered Aayojon user found with email ${normEmail}.`);
+      }
+
+      const alreadyInThisOrg =
+        org.owner_id === targetUser.id ||
+        db.organization_members.some(
+          (m) =>
+            m.organization_id === org.id &&
+            m.user_id === targetUser.id &&
+            m.status === "ACTIVE"
+        );
+      if (alreadyInThisOrg) {
+        throw new Error("This user is already a member of your organization.");
+      }
+
+      const ownsAnotherOrg = db.organizations.some(
+        (o) => o.owner_id === targetUser.id && o.id !== org.id
+      );
+      const activeInAnotherOrg = db.organization_members.some(
+        (m) =>
+          m.user_id === targetUser.id &&
+          m.status === "ACTIVE" &&
+          m.organization_id !== org.id
+      );
+      if (ownsAnotherOrg || activeInAnotherOrg) {
+        throw new Error(
+          "This user already belongs to another organization. One user cannot belong to multiple organizations."
+        );
+      }
+
+      const allowedRoles = ["EVENT_MANAGER", "CHECKIN_STAFF", "FINANCE_VIEWER"] as const;
+      const memberRole = allowedRoles.includes(p.role) ? p.role : "CHECKIN_STAFF";
+      const now = new Date().toISOString();
+      const newMember: OrganizationMember = {
+        id: `mem-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
+        organization_id: org.id,
+        user_id: targetUser.id,
+        role: memberRole,
+        status: "ACTIVE",
+        created_at: now,
+      };
+      db.organization_members = [...db.organization_members, newMember];
+      await saveOrgMemberToFirestore(newMember, true);
+
+      if (targetUser.platform_role === "ATTENDEE") {
+        const nextPlatformRole: PlatformRole =
+          memberRole === "CHECKIN_STAFF" ? "CHECKIN_STAFF" : "EVENT_MANAGER";
+        await updateUserProfileInFirestore(targetUser.id, {
+          id: targetUser.id,
+          email: targetUser.email,
+          platform_role: nextPlatformRole,
+          organization_label: org.name,
+        });
+        targetUser.platform_role = nextPlatformRole;
+        targetUser.organization_label = org.name;
+      }
+
+      db.audit_logs = db.audit_logs || [];
+      db.audit_logs.unshift({
+        id: `aud-${Date.now().toString(36)}`,
+        actor_id: actorUserId || "",
+        actor_name: actor?.display_name || "Organizer",
+        actor_role: actor?.platform_role || "ORGANIZER_OWNER",
+        action: "ORG_MEMBER_ADDED",
+        resource_type: "organization_members",
+        resource_id: newMember.id,
+        metadata: { organizationId: org.id, memberUserId: targetUser.id, email: targetUser.email, role: memberRole },
+        created_at: now,
+      });
+      cachedDb = db;
+      resultData = { success: true, data: { ...db }, result: newMember };
+    } else if (action === "REMOVE_ORG_MEMBER") {
+      const p = payload as any;
+      const db = await fetchDatabaseState();
+      const member = db.organization_members.find(
+        (m) => m.id === p.memberId && (!p.organizationId || m.organization_id === p.organizationId)
+      );
+      if (!member) {
+        throw new Error("Organization member record not found.");
+      }
+      if (member.role === "OWNER") {
+        throw new Error("Cannot remove the primary Organization Owner.");
+      }
+      const org = db.organizations.find((o) => o.id === member.organization_id);
+      const actor = db.profiles.find((pr) => pr.id === actorUserId);
+      const isAdminActor = actor?.platform_role === "ADMIN" || actor?.platform_role === "SUPER_ADMIN";
+      const isOrgOwner =
+        org?.owner_id === actorUserId ||
+        db.organization_members.some(
+          (m) =>
+            m.organization_id === member.organization_id &&
+            m.user_id === actorUserId &&
+            m.role === "OWNER" &&
+            m.status === "ACTIVE"
+        );
+      if (!isOrgOwner && !isAdminActor) {
+        throw new Error("Only the Organization Owner or Platform Admin can remove employees.");
+      }
+      await deleteOrgMemberFromFirestore(member.id);
+      db.organization_members = db.organization_members.filter((m) => m.id !== member.id);
+      db.audit_logs = db.audit_logs || [];
+      db.audit_logs.unshift({
+        id: `aud-${Date.now().toString(36)}`,
+        actor_id: actorUserId || "",
+        actor_name: actor?.display_name || "Organizer",
+        actor_role: actor?.platform_role || "ORGANIZER_OWNER",
+        action: "ORG_MEMBER_REMOVED",
+        resource_type: "organization_members",
+        resource_id: member.id,
+        metadata: { organizationId: member.organization_id, memberUserId: member.user_id },
+        created_at: new Date().toISOString(),
+      });
+      cachedDb = db;
+      resultData = { success: true, data: { ...db }, result: { removedId: member.id } };
+    } else if (action === "CANCEL_VENUE_RFQ") {
+      const p = payload as any;
+      const db = await fetchDatabaseState();
+      const rfq = (db.venue_requests || []).find((r) => r.id === p.rfqId);
+      if (!rfq) {
+        throw new Error("RFQ requirement not found.");
+      }
+      const actor = db.profiles.find((pr) => pr.id === actorUserId);
+      const isAdminActor = actor?.platform_role === "ADMIN" || actor?.platform_role === "SUPER_ADMIN";
+      if (rfq.organizer_user_id !== actorUserId && !isAdminActor) {
+        throw new Error("Only the RFQ owner or Platform Admin can withdraw this requirement.");
+      }
+      rfq.status = "CANCELLED";
+      rfq.updated_at = new Date().toISOString();
+      await saveVenueRequestToFirestore(rfq);
+      const updatedLocal = loadLocalVenueRequests().filter((r) => r.id !== rfq.id);
+      saveLocalVenueRequests(updatedLocal);
+      cachedDb = db;
+      resultData = { success: true, data: { ...db }, result: rfq };
     }
   } catch (err: any) {
     if (
@@ -1175,6 +1346,9 @@ export async function dispatchStateAction(
         "SUSPEND_USER",
         "DELETE_USER_PROFILE",
         "VERIFY_ORDER_PAYMENT",
+        "ADD_ORG_MEMBER",
+        "REMOVE_ORG_MEMBER",
+        "CANCEL_VENUE_RFQ",
       ].includes(action)
     ) {
       throw err;
@@ -2088,10 +2262,12 @@ export async function clientReviewRoleApplication(input: {
     });
 
     // Auto-provision Organization & OrganizationMember on Organizer / Staff approval
-    if (
-      app.requested_role === "ORGANIZER_OWNER" &&
-      !db.organizations.some((o) => o.owner_id === app.user_id)
-    ) {
+    // Enforces 1 user -> max 1 organization invariant
+    const hasExistingOrgMembership =
+      db.organizations.some((o) => o.owner_id === app.user_id) ||
+      db.organization_members.some((m) => m.user_id === app.user_id && m.status === "ACTIVE");
+
+    if (app.requested_role === "ORGANIZER_OWNER" && !hasExistingOrgMembership) {
       const slugBase = app.organization_name
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
@@ -2121,10 +2297,7 @@ export async function clientReviewRoleApplication(input: {
       db.organization_members.push(ownerMember);
       await saveOrganizationToFirestore(newOrg);
       await saveOrgMemberToFirestore(ownerMember);
-    } else if (
-      app.requested_role === "CHECKIN_STAFF" &&
-      !db.organization_members.some((m) => m.user_id === app.user_id && m.status === "ACTIVE")
-    ) {
+    } else if (app.requested_role === "CHECKIN_STAFF" && !hasExistingOrgMembership) {
       const matchedOrg =
         db.organizations.find(
           (o) => o.name.toLowerCase() === app.organization_name.toLowerCase()

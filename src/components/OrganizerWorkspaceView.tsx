@@ -37,6 +37,7 @@ import {
   Bot,
   Zap,
   FileText,
+  Trash2,
 } from "lucide-react";
 import {
   DatabaseState,
@@ -48,6 +49,8 @@ import {
   VenueBooking,
 } from "@/lib/types";
 import { formatBDT } from "@/lib/seed";
+import { formatBDT as formatWholeBDT } from "@/lib/public-events-shared";
+import { PARTNER_VENUES } from "@/lib/venues-catalog";
 import { RfqBuilderWizard } from "@/components/venue/RfqBuilderWizard";
 import { QuotationComparisonView } from "@/components/venue/QuotationComparisonView";
 import { BookingConfirmationModal } from "@/components/venue/BookingConfirmationModal";
@@ -69,6 +72,9 @@ export function OrganizerWorkspaceView({
   currentUser,
   onAction,
 }: OrganizerWorkspaceViewProps) {
+  const isPlatformAdmin =
+    currentUser.platform_role === "ADMIN" || currentUser.platform_role === "SUPER_ADMIN";
+
   const preferredOrgId = useMemo(() => {
     const owned = db.organizations.find((o) => o.owner_id === currentUser.id);
     if (owned) return owned.id;
@@ -76,17 +82,16 @@ export function OrganizerWorkspaceView({
       (m) => m.user_id === currentUser.id && m.status === "ACTIVE"
     );
     if (member) return member.organization_id;
-    return currentUser.id === "usr-org-tanvir" ? "org-nsu-yes" : "org-buet-cc";
+    return db.organizations[0]?.id || "";
   }, [db.organizations, db.organization_members, currentUser.id]);
 
   const [selectedOrgId, setSelectedOrgId] = useState<string>(preferredOrgId);
 
   useEffect(() => {
-    if (db.organizations.some((o) => o.owner_id === currentUser.id && o.id !== selectedOrgId)) {
-      const owned = db.organizations.find((o) => o.owner_id === currentUser.id);
-      if (owned) setSelectedOrgId(owned.id);
+    if (!isPlatformAdmin && preferredOrgId && selectedOrgId !== preferredOrgId) {
+      setSelectedOrgId(preferredOrgId);
     }
-  }, [db.organizations, currentUser.id, selectedOrgId]);
+  }, [isPlatformAdmin, preferredOrgId, selectedOrgId]);
   const [subTab, setSubTab] = useState<
     | "OVERVIEW"
     | "EVENTS"
@@ -99,84 +104,6 @@ export function OrganizerWorkspaceView({
     | "SETTINGS"
   >("OVERVIEW");
 
-  // Venue & RFQ marketplace states
-  const [rfqList, setRfqList] = useState<VenueRequest[]>(() => {
-    return (db.venue_requests && db.venue_requests.length > 0)
-      ? db.venue_requests
-      : [
-          {
-            id: "rfq-hackathon-2026",
-            organizer_user_id: currentUser.id,
-            linked_event_id: "evt-buet-cse-fest",
-            event_title: "Dhaka Tech Hackathon 2026",
-            event_type: "Tech Hackathon & Exhibition",
-            description: "36-hour national collegiate hackathon with 400 attendees, judging panel, and opening ceremony.",
-            event_date: "2027-02-15",
-            alternative_date: "2027-02-22",
-            start_time: "08:00",
-            end_time: "22:00",
-            expected_guests: 400,
-            location_requirements: {
-              city: "Dhaka",
-              preferred_areas: ["Farmgate", "Palashi", "Gulshan"],
-              venue_category: "AUDITORIUM",
-              indoor_outdoor: "INDOOR",
-              required_facilities: ["AC", "PARKING", "GENERATOR", "WIFI"],
-            },
-            budget: {
-              total_budget_bdt: 150000,
-              venue_only_budget_bdt: 85000,
-              services_budget_bdt: 65000,
-              flexible: true,
-            },
-            additional_services: [
-              {
-                category: "SOUND_SYSTEM",
-                description: "Auditorium sound system with podium mics and ambient speech clarity.",
-                quantity: 1,
-                estimated_budget_bdt: 25000,
-              },
-              {
-                category: "CATERING",
-                description: "Evening dinner buffet for 400 delegates and student innovators.",
-                quantity: 400,
-                estimated_budget_bdt: 40000,
-              },
-            ],
-            target_provider_ids: ["usr-venue-kamal", "usr-vendor-tariq"],
-            attachments: [],
-            status: "SUBMITTED",
-            created_at: "2026-11-05T10:00:00Z",
-            updated_at: "2026-11-05T10:00:00Z",
-          },
-        ];
-  });
-  const [quotationList, setQuotationList] = useState<Quotation[]>(() => {
-    return (db.quotations && db.quotations.length > 0) ? db.quotations : [];
-  });
-  const [bookingList, setBookingList] = useState<VenueBooking[]>(() => {
-    return (db.venue_bookings && db.venue_bookings.length > 0)
-      ? db.venue_bookings
-      : [
-          {
-            id: "vb-kib-demo-1",
-            rfq_id: "rfq-hackathon-2026",
-            accepted_quotation_id: "qt-kib-001",
-            organizer_user_id: currentUser.id,
-            provider_user_id: "usr-venue-kamal",
-            venue_id: "vp-kib",
-            event_date: "2027-02-15",
-            total_agreed_bdt: 85000,
-            deposit_required_bdt: 42500,
-            deposit_paid_bdt: 42500,
-            status: "CONFIRMED",
-            payment_reference_id: "MFS-DEP-884920",
-            notes: "Deposit verified via bKash escrow.",
-            created_at: "2026-11-08T12:00:00Z",
-            updated_at: "2026-11-08T12:00:00Z",
-          },
-        ];
-  });
   const [isCreatingRfq, setIsCreatingRfq] = useState(false);
   const [prefilledRfqData, setPrefilledRfqData] = useState<Partial<VenueRequest> | undefined>(undefined);
   const [comparingRfq, setComparingRfq] = useState<VenueRequest | null>(null);
@@ -187,9 +114,21 @@ export function OrganizerWorkspaceView({
     "ALL" | "AWAITING_VERIFICATION" | "PAID" | "PENDING" | "FAILED"
   >("ALL");
   const [attendeeSearchQuery, setAttendeeSearchQuery] = useState("");
+  const [newMemberEmail, setNewMemberEmail] = useState("");
+  const [newMemberRole, setNewMemberRole] = useState<
+    "EVENT_MANAGER" | "CHECKIN_STAFF" | "FINANCE_VIEWER"
+  >("CHECKIN_STAFF");
+  const [memberActionBusy, setMemberActionBusy] = useState(false);
 
   const activeOrg =
     db.organizations.find((o) => o.id === selectedOrgId) || db.organizations[0];
+  const orgMembers = useMemo(
+    () =>
+      db.organization_members.filter(
+        (m) => m.organization_id === activeOrg.id && m.status === "ACTIVE"
+      ),
+    [db.organization_members, activeOrg.id]
+  );
   const orgEvents = useMemo(
     () =>
       db.events.filter(
@@ -198,6 +137,43 @@ export function OrganizerWorkspaceView({
           (e as any).organizer_user_id === currentUser.id
       ),
     [db.events, activeOrg.id, currentUser.id]
+  );
+
+  // Strict tenant-isolated RFQs, quotations, and venue bookings for this organizer/org
+  const rfqList = useMemo(() => {
+    const orgEvIds = new Set(orgEvents.map((e) => e.id));
+    return (db.venue_requests || []).filter(
+      (r) =>
+        r.status !== "CANCELLED" &&
+        (isPlatformAdmin ||
+          r.organizer_user_id === currentUser.id ||
+          (r.linked_event_id && orgEvIds.has(r.linked_event_id)))
+    );
+  }, [db.venue_requests, orgEvents, isPlatformAdmin, currentUser.id]);
+
+  const quotationList = useMemo(() => {
+    const ownedRfqIds = new Set(rfqList.map((r) => r.id));
+    return (db.quotations || []).filter((q) => ownedRfqIds.has(q.rfq_id));
+  }, [db.quotations, rfqList]);
+
+  const bookingList = useMemo(
+    () =>
+      (db.venue_bookings || []).filter(
+        (b) => isPlatformAdmin || b.organizer_user_id === currentUser.id
+      ),
+    [db.venue_bookings, isPlatformAdmin, currentUser.id]
+  );
+
+  const totalBudgetCommitmentBdt = useMemo(() => {
+    if (bookingList.length > 0) {
+      return bookingList.reduce((sum, b) => sum + Number(b.total_agreed_bdt || 0), 0);
+    }
+    return rfqList.reduce((sum, r) => sum + Number(r.budget?.total_budget_bdt || 0), 0);
+  }, [bookingList, rfqList]);
+
+  const totalDepositPaidBdt = useMemo(
+    () => bookingList.reduce((sum, b) => sum + Number(b.deposit_paid_bdt || 0), 0),
+    [bookingList]
   );
 
   const [selectedEventId, setSelectedEventId] = useState<string>(
@@ -287,9 +263,7 @@ export function OrganizerWorkspaceView({
 
   const activeEventsCount = orgEvents.filter((e) => e.status === "PUBLISHED").length;
 
-  const actorForOrg =
-    currentUser?.id ||
-    (activeOrg.id === "org-nsu-yes" ? "usr-org-tanvir" : "usr-org-nusrat");
+  const actorForOrg = currentUser?.id || "";
 
   const handleUnpaidPublishAttempt = async (eventId: string) => {
     setStatusBanner(null);
@@ -493,25 +467,36 @@ export function OrganizerWorkspaceView({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div>
-            <label className="block text-[10px] uppercase tracking-wider font-semibold text-ink-muted mb-1">
-              Switch Tenant Workspace
-            </label>
-            <select
-              value={selectedOrgId}
-              onChange={(e) => {
-                setSelectedOrgId(e.target.value);
-                setStatusBanner(null);
-              }}
-              className="rounded-btn border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-ink shadow-sm focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600"
+          {isPlatformAdmin && db.organizations.length > 1 ? (
+            <div>
+              <label className="block text-[10px] uppercase tracking-wider font-semibold text-ink-muted mb-1">
+                Admin Org Inspector
+              </label>
+              <select
+                value={selectedOrgId}
+                onChange={(e) => {
+                  setSelectedOrgId(e.target.value);
+                  setStatusBanner(null);
+                }}
+                className="rounded-btn border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-ink shadow-sm focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600"
+              >
+                {db.organizations.map((o) => (
+                  <option key={o.id} value={o.id} className="bg-surface text-ink">
+                    {o.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setSubTab("SETTINGS")}
+              className="inline-flex items-center gap-2 rounded-btn border border-line bg-canvas-alt px-3.5 py-2 text-xs font-semibold text-ink hover:bg-surface transition cursor-pointer"
             >
-              {db.organizations.map((o) => (
-                <option key={o.id} value={o.id} className="bg-surface text-ink">
-                  {o.name}
-                </option>
-              ))}
-            </select>
-          </div>
+              <Users className="h-3.5 w-3.5 text-brand-600" />
+              <span>Team ({orgMembers.length} member{orgMembers.length === 1 ? "" : "s"})</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -2325,7 +2310,6 @@ export function OrganizerWorkspaceView({
                 setPrefilledRfqData(undefined);
               }}
               onSubmitSuccess={(newRfq) => {
-                setRfqList((prev) => [newRfq, ...prev]);
                 onAction("SUBMIT_VENUE_RFQ", newRfq as unknown as Record<string, unknown>, currentUser?.id);
                 setIsCreatingRfq(false);
                 setPrefilledRfqData(undefined);
@@ -2335,121 +2319,7 @@ export function OrganizerWorkspaceView({
             /* ACTIVE QUOTATION COMPARISON VIEW */
             <QuotationComparisonView
               rfq={comparingRfq}
-              quotations={
-                quotationList.filter((q) => q.rfq_id === comparingRfq.id).length > 0
-                  ? quotationList.filter((q) => q.rfq_id === comparingRfq.id)
-                  : [
-                      {
-                        id: "qt-kib-001",
-                        rfq_id: comparingRfq.id,
-                        provider_user_id: "usr-venue-kamal",
-                        provider_type: "VENUE_OWNER",
-                        provider_name: "Krishibid Institution Bangladesh (KIB)",
-                        venue_id: "vp-kib",
-                        status: "SUBMITTED",
-                        revision_number: 1,
-                        valid_until: "2026-12-31T23:59:59Z",
-                        line_items: [
-                          {
-                            id: "li-1",
-                            description: "Full Day Auditorium Hall Rental (08:00 - 22:00)",
-                            quantity: 1,
-                            unit_price_bdt: 85000,
-                            total_bdt: 85000,
-                            category: "VENUE_RENTAL",
-                          },
-                          {
-                            id: "li-2",
-                            description: "Continuous Heavy Generator Power Backup (200kVA Fuel Included)",
-                            quantity: 1,
-                            unit_price_bdt: 5000,
-                            total_bdt: 5000,
-                            category: "LOGISTICS",
-                          },
-                          {
-                            id: "li-3",
-                            description: "Non-profit Academic University Discount",
-                            quantity: 1,
-                            unit_price_bdt: -5000,
-                            total_bdt: -5000,
-                            category: "DISCOUNT",
-                          },
-                        ],
-                        subtotal_bdt: 90000,
-                        discount_bdt: 5000,
-                        tax_bdt: 0,
-                        grand_total_bdt: 85000,
-                        inclusions: [
-                          "1,200 Tiered Seating Access",
-                          "Central HVAC Air Conditioning",
-                          "Dual Greenroom Access",
-                          "250 Vehicle Parking",
-                        ],
-                        exclusions: ["Outside Stage Fabrication Cleaning (Additional ৳3,000 if debris left)"],
-                        setup_charges_bdt: 0,
-                        transport_charges_bdt: 0,
-                        payment_terms: {
-                          deposit_percentage: 50,
-                          deposit_due_days_before: 14,
-                          final_payment_due: "BEFORE_EVENT",
-                        },
-                        cancellation_policy: "100% refund up to 14 days before event.",
-                        terms_conditions: "Hall must be vacated by 23:00.",
-                        created_at: "2026-11-06T11:00:00Z",
-                        updated_at: "2026-11-06T11:00:00Z",
-                      },
-                      {
-                        id: "qt-soundcraft-001",
-                        rfq_id: comparingRfq.id,
-                        provider_user_id: "usr-vendor-tariq",
-                        provider_type: "SERVICE_VENDOR",
-                        provider_name: "SoundCraft BD Pro Audio",
-                        service_id: "vs-soundcraft",
-                        status: "SUBMITTED",
-                        revision_number: 1,
-                        valid_until: "2026-12-31T23:59:59Z",
-                        line_items: [
-                          {
-                            id: "li-sc-1",
-                            description: "Summit Standard PA Audio System Package",
-                            quantity: 1,
-                            unit_price_bdt: 25000,
-                            total_bdt: 25000,
-                            category: "SERVICE",
-                          },
-                          {
-                            id: "li-sc-2",
-                            description: "Late Night Technician Standby Fee (36h Hackathon Coverage)",
-                            quantity: 1,
-                            unit_price_bdt: 5000,
-                            total_bdt: 5000,
-                            category: "LOGISTICS",
-                          },
-                        ],
-                        subtotal_bdt: 30000,
-                        discount_bdt: 2000,
-                        tax_bdt: 0,
-                        grand_total_bdt: 28000,
-                        inclusions: [
-                          "2 Senior Sound Engineers on Shift",
-                          "Digital Podium Mics & 4 Wireless Handheld Mics",
-                          "Yamaha Digital Console & FOH Speakers",
-                        ],
-                        exclusions: ["Truss lighting (available as add-on for ৳15,000)"],
-                        setup_charges_bdt: 0,
-                        transport_charges_bdt: 0,
-                        payment_terms: {
-                          deposit_percentage: 30,
-                          deposit_due_days_before: 7,
-                          final_payment_due: "EVENT_DAY",
-                        },
-                        cancellation_policy: "Deposit non-refundable if cancelled within 72 hours.",
-                        terms_conditions: "Safe power outlet (220V 15A) must be provided by venue.",
-                        created_at: "2026-11-06T14:30:00Z",
-                        updated_at: "2026-11-06T14:30:00Z",
-                      },
-                    ]
-              }
+              quotations={quotationList.filter((q) => q.rfq_id === comparingRfq.id)}
               onAcceptQuotation={(q) => setActiveConfirmQuote(q)}
               onBack={() => setComparingRfq(null)}
             />
@@ -2463,19 +2333,27 @@ export function OrganizerWorkspaceView({
                   <div className="mt-1 flex items-baseline justify-between">
                     <span className="text-2xl font-bold text-ink">{rfqList.length}</span>
                     <span className="text-xs font-semibold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full border border-brand-200">
-                      Transmitted
+                      {rfqList.length > 0 ? "Transmitted" : "None Yet"}
                     </span>
                   </div>
-                  <span className="mt-2 block text-[11px] text-ink-muted">Broadcasted to partner network</span>
+                  <span className="mt-2 block text-[11px] text-ink-muted">
+                    {rfqList.length > 0 ? "Broadcasted to partner network" : "Create an RFQ or plan via AI"}
+                  </span>
                 </div>
 
                 <div className="rounded-card border border-line bg-surface p-4 shadow-card">
                   <span className="text-xs text-ink-muted">Incoming Quotations</span>
                   <div className="mt-1 flex items-baseline justify-between">
-                    <span className="text-2xl font-bold text-brand-700">2</span>
-                    <span className="text-xs font-semibold text-emerald-600">Active Bids</span>
+                    <span className="text-2xl font-bold text-brand-700">{quotationList.length}</span>
+                    <span className="text-xs font-semibold text-emerald-600">
+                      {quotationList.length > 0 ? "Active Bids" : "Awaiting Bids"}
+                    </span>
                   </div>
-                  <span className="mt-2 block text-[11px] text-ink-muted">KIB Auditorium & SoundCraft</span>
+                  <span className="mt-2 block text-[11px] text-ink-muted truncate">
+                    {quotationList.length > 0
+                      ? Array.from(new Set(quotationList.map((q) => q.provider_name))).join(" & ")
+                      : "Providers respond inside your RFQs"}
+                  </span>
                 </div>
 
                 <div className="rounded-card border border-line bg-surface p-4 shadow-card">
@@ -2483,19 +2361,29 @@ export function OrganizerWorkspaceView({
                   <div className="mt-1 flex items-baseline justify-between">
                     <span className="text-2xl font-bold text-emerald-600">{bookingList.length}</span>
                     <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                      Date Locked
+                      {bookingList.length > 0 ? "Date Locked" : "Unbooked"}
                     </span>
                   </div>
-                  <span className="mt-2 block text-[11px] text-ink-muted">Voucher issued for Feb 15, 2027</span>
+                  <span className="mt-2 block text-[11px] text-ink-muted">
+                    {bookingList[0]?.event_date
+                      ? `Locked for ${bookingList[0].event_date}`
+                      : "Accept a quotation to lock date"}
+                  </span>
                 </div>
 
                 <div className="rounded-card border border-line bg-surface p-4 shadow-card">
                   <span className="text-xs text-ink-muted">Budget Commitment</span>
                   <div className="mt-1 flex items-baseline justify-between">
-                    <span className="text-2xl font-bold text-brand-700">৳150,000</span>
+                    <span className="text-2xl font-bold text-brand-700">
+                      {formatWholeBDT(totalBudgetCommitmentBdt)}
+                    </span>
                     <span className="text-xs font-semibold text-ink-muted">BDT</span>
                   </div>
-                  <span className="mt-2 block text-[11px] text-ink-muted">৳42,500 deposit verified</span>
+                  <span className="mt-2 block text-[11px] text-ink-muted">
+                    {totalDepositPaidBdt > 0
+                      ? `${formatWholeBDT(totalDepositPaidBdt)} deposit verified`
+                      : "Target RFQ allocation"}
+                  </span>
                 </div>
               </div>
 
@@ -2508,90 +2396,134 @@ export function OrganizerWorkspaceView({
                   </h3>
                 </div>
 
-                <div className="space-y-3">
-                  {rfqList.map((rfq) => (
-                    <div
-                      key={rfq.id}
-                      className="rounded-card border border-line bg-surface p-5 shadow-card space-y-4 hover:border-brand-300 transition"
-                    >
-                      <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                          <div className="flex items-center gap-2 mb-1">
-                            <span className="rounded-full bg-brand-50 border border-brand-200 px-2.5 py-0.5 text-[11px] font-bold text-brand-700">
-                              {rfq.location_requirements.venue_category || "AUDITORIUM"}
-                            </span>
-                            <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
-                              Responses Active
-                            </span>
+                {rfqList.length === 0 ? (
+                  <div className="rounded-card border border-dashed border-line bg-surface p-8 text-center space-y-2">
+                    <Building2 className="size-8 text-ink-muted/40 mx-auto" />
+                    <p className="text-sm font-bold text-ink">No active RFQs for {activeOrg.name}</p>
+                    <p className="text-xs text-ink-muted max-w-md mx-auto">
+                      Click Create New RFQ or open Aayojon AI Assistant to generate and broadcast venue &amp; catering requirements.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {rfqList.map((rfq) => {
+                      const rfqQuotes = quotationList.filter((q) => q.rfq_id === rfq.id);
+                      const facilities = rfq.location_requirements?.required_facilities || [];
+                      const services = rfq.additional_services || [];
+                      const cityLabel = rfq.location_requirements?.city?.trim() || "Dhaka";
+                      return (
+                        <div
+                          key={rfq.id}
+                          className="rounded-card border border-line bg-surface p-5 shadow-card space-y-4 hover:border-brand-300 transition"
+                        >
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                              <div className="flex items-center gap-2 mb-1">
+                                <span className="rounded-full bg-brand-50 border border-brand-200 px-2.5 py-0.5 text-[11px] font-bold text-brand-700">
+                                  {rfq.location_requirements?.venue_category || "AUDITORIUM"}
+                                </span>
+                                <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                                  {rfqQuotes.length > 0 ? "Quotations Received" : "Awaiting Quotes"}
+                                </span>
+                              </div>
+                              <h4 className="text-base font-bold text-ink">{rfq.event_title}</h4>
+                              <p className="text-xs text-ink-muted mt-1 max-w-2xl">{rfq.description}</p>
+                            </div>
+
+                            <div className="text-right">
+                              <span className="block text-[11px] text-ink-muted">Target Budget</span>
+                              <span className="text-lg font-bold text-brand-700">
+                                {formatWholeBDT(rfq.budget?.total_budget_bdt || 0)}
+                              </span>
+                              <span className="block text-[10px] text-emerald-600">
+                                {rfq.budget?.flexible !== false ? "Flexible (+/-15%)" : "Strict Cap"}
+                              </span>
+                            </div>
                           </div>
-                          <h4 className="text-base font-bold text-ink">{rfq.event_title}</h4>
-                          <p className="text-xs text-ink-muted mt-1 max-w-2xl">{rfq.description}</p>
-                        </div>
 
-                        <div className="text-right">
-                          <span className="block text-[11px] text-ink-muted">Target Budget</span>
-                          <span className="text-lg font-bold text-brand-700">
-                            {formatBDT(rfq.budget.total_budget_bdt)}
-                          </span>
-                          <span className="block text-[10px] text-emerald-600">
-                            {rfq.budget.flexible ? "Flexible (+/-15%)" : "Strict Cap"}
-                          </span>
-                        </div>
-                      </div>
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-canvas-alt p-3 rounded-btn border border-line">
+                            <div>
+                              <span className="block text-[10px] text-ink-muted">Event Date:</span>
+                              <span className="font-semibold text-ink">
+                                {rfq.event_date ? `${rfq.event_date} (${rfq.start_time || "09:00"} - ${rfq.end_time || "21:00"})` : "Date TBD"}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="block text-[10px] text-ink-muted">Guest Count:</span>
+                              <span className="font-semibold text-ink">{rfq.expected_guests || 200} Attendees</span>
+                            </div>
+                            <div>
+                              <span className="block text-[10px] text-ink-muted">City / Area:</span>
+                              <span className="font-semibold text-ink">{cityLabel}</span>
+                            </div>
+                            <div>
+                              <span className="block text-[10px] text-ink-muted">Additional Services:</span>
+                              <span className="font-semibold text-brand-700">{services.length} requested</span>
+                            </div>
+                          </div>
 
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-canvas-alt p-3 rounded-btn border border-line">
-                        <div>
-                          <span className="block text-[10px] text-ink-muted">Event Date:</span>
-                          <span className="font-semibold text-ink">{rfq.event_date} ({rfq.start_time} - {rfq.end_time})</span>
-                        </div>
-                        <div>
-                          <span className="block text-[10px] text-ink-muted">Guest Count:</span>
-                          <span className="font-semibold text-ink">{rfq.expected_guests} Attendees</span>
-                        </div>
-                        <div>
-                          <span className="block text-[10px] text-ink-muted">City / Area:</span>
-                          <span className="font-semibold text-ink">{rfq.location_requirements.city}</span>
-                        </div>
-                        <div>
-                          <span className="block text-[10px] text-ink-muted">Additional Services:</span>
-                          <span className="font-semibold text-brand-700">{rfq.additional_services.length} requested</span>
-                        </div>
-                      </div>
+                          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-line">
+                            <div className="flex flex-wrap gap-1">
+                              {facilities.map((fac) => (
+                                <span
+                                  key={fac}
+                                  className="rounded-full bg-surface border border-line px-2 py-0.5 text-[10px] text-ink-muted font-medium"
+                                >
+                                  {fac}
+                                </span>
+                              ))}
+                            </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-line">
-                        <div className="flex flex-wrap gap-1">
-                          {rfq.location_requirements.required_facilities.map((fac) => (
-                            <span
-                              key={fac}
-                              className="rounded-full bg-surface border border-line px-2 py-0.5 text-[10px] text-ink-muted font-medium"
-                            >
-                              {fac}
-                            </span>
-                          ))}
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  try {
+                                    await onAction("CANCEL_VENUE_RFQ", { rfqId: rfq.id }, actorForOrg);
+                                    setStatusBanner({
+                                      type: "warning",
+                                      text: `Withdrew RFQ "${rfq.event_title}".`,
+                                    });
+                                  } catch (err: any) {
+                                    setStatusBanner({
+                                      type: "error",
+                                      text: err?.message || "Failed to withdraw RFQ.",
+                                    });
+                                  }
+                                }}
+                                title="Withdraw / remove this RFQ"
+                                className="inline-flex items-center gap-1 rounded-btn border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition cursor-pointer"
+                              >
+                                <Trash2 className="size-3.5" />
+                                <span className="hidden sm:inline">Withdraw</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setActiveChatRfq(rfq)}
+                                className="inline-flex items-center gap-1 rounded-btn border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:bg-canvas-alt transition shadow-xs cursor-pointer"
+                              >
+                                <MessageSquare className="size-3.5 text-brand-600" />
+                                <span>Clarifications</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setComparingRfq(rfq)}
+                                className={`inline-flex items-center gap-1.5 rounded-btn px-3.5 py-1.5 text-xs font-semibold transition shadow-xs cursor-pointer ${
+                                  rfqQuotes.length > 0
+                                    ? "bg-brand-600 text-white hover:bg-brand-700"
+                                    : "border border-line bg-canvas-alt text-ink-muted hover:bg-surface hover:text-ink"
+                                }`}
+                              >
+                                <Layers className="size-3.5" />
+                                <span>Compare Quotations ({rfqQuotes.length})</span>
+                              </button>
+                            </div>
+                          </div>
                         </div>
-
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setActiveChatRfq(rfq)}
-                            className="inline-flex items-center gap-1 rounded-btn border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:bg-canvas-alt transition shadow-xs cursor-pointer"
-                          >
-                            <MessageSquare className="size-3.5 text-brand-600" />
-                            <span>Clarifications</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setComparingRfq(rfq)}
-                            className="inline-flex items-center gap-1.5 rounded-btn bg-brand-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 transition shadow-xs cursor-pointer"
-                          >
-                            <Layers className="size-3.5" />
-                            <span>Compare Quotations (2)</span>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               {/* CONFIRMED BOOKINGS */}
@@ -2603,49 +2535,61 @@ export function OrganizerWorkspaceView({
                   </h3>
                 </div>
 
-                <div className="space-y-3">
-                  {bookingList.map((b) => (
-                    <div
-                      key={b.id}
-                      className="rounded-card border border-emerald-200 bg-emerald-50/30 p-5 shadow-sm space-y-3"
-                    >
-                      <div className="flex flex-wrap justify-between items-start gap-2">
-                        <div>
-                          <span className="rounded-full bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
-                            Calendar Locked
-                          </span>
-                          <h4 className="text-base font-bold text-ink mt-1">
-                            Krishibid Institution Bangladesh (KIB) Auditorium
-                          </h4>
-                          <span className="text-xs text-ink-muted">
-                            Target Date: <strong className="text-ink">{b.event_date}</strong> &bull; Voucher:{" "}
-                            <span className="font-mono font-bold text-brand-700">{b.id}</span>
-                          </span>
-                        </div>
-
-                        <div className="text-right">
-                          <span className="text-xl font-bold text-brand-700">
-                            {formatBDT(b.total_agreed_bdt)}
-                          </span>
-                          <span className="block text-xs font-bold text-emerald-700">
-                            Escrow Deposit Verified: {formatBDT(b.deposit_paid_bdt)}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap items-center justify-between text-xs pt-2 border-t border-emerald-200 text-ink-muted">
-                        <span>Payment Channel: bKash Escrow Ref #{b.payment_reference_id}</span>
-                        <button
-                          type="button"
-                          onClick={() => window.print()}
-                          className="inline-flex items-center gap-1 font-semibold text-brand-700 hover:underline cursor-pointer"
+                {bookingList.length === 0 ? (
+                  <div className="rounded-card border border-dashed border-line bg-surface p-6 text-center text-xs text-ink-muted">
+                    No confirmed venue bookings yet. Compare provider quotations on an active RFQ to lock dates.
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {bookingList.map((b) => {
+                      const matchedVp =
+                        db.venue_profiles.find((vp) => vp.id === b.venue_id) ||
+                        PARTNER_VENUES.find((pv) => pv.id === b.venue_id);
+                      const venueDisplayName = matchedVp?.name || b.venue_id || "Confirmed Venue Space";
+                      return (
+                        <div
+                          key={b.id}
+                          className="rounded-card border border-emerald-200 bg-emerald-50/30 p-5 shadow-sm space-y-3"
                         >
-                          <Printer className="size-3.5" /> Print Agreement Voucher
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                          <div className="flex flex-wrap justify-between items-start gap-2">
+                            <div>
+                              <span className="rounded-full bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
+                                Calendar Locked
+                              </span>
+                              <h4 className="text-base font-bold text-ink mt-1">
+                                {venueDisplayName}
+                              </h4>
+                              <span className="text-xs text-ink-muted">
+                                Target Date: <strong className="text-ink">{b.event_date}</strong> &bull; Voucher:{" "}
+                                <span className="font-mono font-bold text-brand-700">{b.id}</span>
+                              </span>
+                            </div>
+
+                            <div className="text-right">
+                              <span className="text-xl font-bold text-brand-700">
+                                {formatWholeBDT(b.total_agreed_bdt)}
+                              </span>
+                              <span className="block text-xs font-bold text-emerald-700">
+                                Escrow Deposit Verified: {formatWholeBDT(b.deposit_paid_bdt)}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center justify-between text-xs pt-2 border-t border-emerald-200 text-ink-muted">
+                            <span>Payment Channel: bKash Escrow Ref #{b.payment_reference_id}</span>
+                            <button
+                              type="button"
+                              onClick={() => window.print()}
+                              className="inline-flex items-center gap-1 font-semibold text-brand-700 hover:underline cursor-pointer"
+                            >
+                              <Printer className="size-3.5" /> Print Agreement Voucher
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -2707,7 +2651,7 @@ export function OrganizerWorkspaceView({
               open={true}
               onClose={() => setActiveConfirmQuote(null)}
               onBookingConfirmed={(b) => {
-                setBookingList((prev) => [b, ...prev]);
+                onAction("BOOK_VENUE_ESCROW", b as unknown as Record<string, unknown>, actorForOrg);
                 setActiveConfirmQuote(null);
                 setComparingRfq(null);
               }}
@@ -2813,32 +2757,134 @@ export function OrganizerWorkspaceView({
           </div>
 
           <div className="rounded-card border border-line bg-surface p-5 space-y-4 text-xs shadow-sm">
-            <h3 className="text-sm font-bold text-ink flex items-center gap-2">
-              <Lock className="h-4 w-4 text-brand-600" />
-              Organization Members & Least-Privilege RBAC
-            </h3>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+                  <Lock className="h-4 w-4 text-brand-600" />
+                  Organization Employees &amp; Least-Privilege RBAC ({orgMembers.length})
+                </h3>
+                <p className="text-[11px] text-ink-muted mt-0.5">
+                  One organization can have multiple employees, while each user account can belong to at most one organization.
+                </p>
+              </div>
+            </div>
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!newMemberEmail.trim()) return;
+                setMemberActionBusy(true);
+                setStatusBanner(null);
+                try {
+                  await onAction(
+                    "ADD_ORG_MEMBER",
+                    {
+                      organizationId: activeOrg.id,
+                      email: newMemberEmail.trim(),
+                      role: newMemberRole,
+                    },
+                    actorForOrg
+                  );
+                  setNewMemberEmail("");
+                  setStatusBanner({
+                    type: "success",
+                    text: `Added employee to ${activeOrg.name} as ${newMemberRole}.`,
+                  });
+                } catch (err: any) {
+                  setStatusBanner({
+                    type: "error",
+                    text: err?.message || "Failed to add employee to organization.",
+                  });
+                } finally {
+                  setMemberActionBusy(false);
+                }
+              }}
+              className="flex flex-col sm:flex-row gap-2 rounded-xl border border-line bg-canvas-alt p-3"
+            >
+              <input
+                type="email"
+                required
+                value={newMemberEmail}
+                onChange={(e) => setNewMemberEmail(e.target.value)}
+                placeholder="Registered user's email address..."
+                className="h-9 flex-1 rounded-btn border border-line bg-surface px-3 text-xs text-ink placeholder:text-ink-muted focus:border-brand-600 focus:outline-none"
+              />
+              <select
+                value={newMemberRole}
+                onChange={(e) =>
+                  setNewMemberRole(
+                    e.target.value as "EVENT_MANAGER" | "CHECKIN_STAFF" | "FINANCE_VIEWER"
+                  )
+                }
+                className="h-9 rounded-btn border border-line bg-surface px-3 text-xs font-semibold text-ink focus:border-brand-600 focus:outline-none"
+              >
+                <option value="CHECKIN_STAFF">CHECKIN_STAFF</option>
+                <option value="EVENT_MANAGER">EVENT_MANAGER</option>
+                <option value="FINANCE_VIEWER">FINANCE_VIEWER</option>
+              </select>
+              <button
+                type="submit"
+                disabled={memberActionBusy}
+                className="h-9 rounded-btn bg-brand-600 hover:bg-brand-700 px-4 text-xs font-bold text-white transition disabled:opacity-50 cursor-pointer shrink-0"
+              >
+                {memberActionBusy ? "Adding..." : "+ Add Employee"}
+              </button>
+            </form>
+
             <div className="space-y-2">
-              {db.organization_members
-                .filter((m) => m.organization_id === activeOrg.id)
-                .map((m) => {
-                  const prof = db.profiles.find((p) => p.id === m.user_id);
-                  return (
-                    <div
-                      key={m.id}
-                      className="flex items-center justify-between rounded-btn border border-line bg-canvas-alt hover:bg-slate-100/70 transition-colors p-3"
-                    >
-                      <div>
-                        <p className="font-bold text-ink">
-                          {prof?.display_name}
-                        </p>
-                        <p className="text-ink-muted text-xs">{prof?.email}</p>
-                      </div>
+              {orgMembers.map((m) => {
+                const prof = db.profiles.find((p) => p.id === m.user_id);
+                const canManageTeam = activeOrg.owner_id === currentUser.id || isPlatformAdmin;
+                return (
+                  <div
+                    key={m.id}
+                    className="flex items-center justify-between gap-3 rounded-btn border border-line bg-canvas-alt hover:bg-slate-100/70 transition-colors p-3"
+                  >
+                    <div>
+                      <p className="font-bold text-ink">
+                        {prof?.display_name || m.user_id}
+                      </p>
+                      <p className="text-ink-muted text-xs">{prof?.email || "—"}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
                       <span className="rounded-lg bg-brand-50 border border-brand-200 px-2.5 py-1 font-mono text-[11px] font-bold text-brand-700">
                         {m.role}
                       </span>
+                      {canManageTeam && m.role !== "OWNER" && (
+                        <button
+                          type="button"
+                          disabled={memberActionBusy}
+                          onClick={async () => {
+                            setMemberActionBusy(true);
+                            setStatusBanner(null);
+                            try {
+                              await onAction(
+                                "REMOVE_ORG_MEMBER",
+                                { organizationId: activeOrg.id, memberId: m.id },
+                                actorForOrg
+                              );
+                              setStatusBanner({
+                                type: "success",
+                                text: "Removed employee from organization team.",
+                              });
+                            } catch (err: any) {
+                              setStatusBanner({
+                                type: "error",
+                                text: err?.message || "Failed to remove employee.",
+                              });
+                            } finally {
+                              setMemberActionBusy(false);
+                            }
+                          }}
+                          className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-100 transition cursor-pointer disabled:opacity-40"
+                        >
+                          Remove
+                        </button>
+                      )}
                     </div>
-                  );
-                })}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

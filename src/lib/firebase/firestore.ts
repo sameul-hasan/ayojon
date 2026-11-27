@@ -802,7 +802,10 @@ export async function saveOrganizationToFirestore(org: Organization): Promise<vo
 /**
  * Saves or updates an organization membership in Cloud Firestore.
  */
-export async function saveOrgMemberToFirestore(member: OrganizationMember): Promise<void> {
+export async function saveOrgMemberToFirestore(
+  member: OrganizationMember,
+  throwOnError = false
+): Promise<void> {
   const fs = getFirestoreDb();
   if (!fs) return;
 
@@ -810,7 +813,18 @@ export async function saveOrgMemberToFirestore(member: OrganizationMember): Prom
     await setDoc(doc(fs, "organization_members", member.id), stripUndefined(member), { merge: true });
   } catch (err: any) {
     console.warn("[Firestore] Failed to save organization member to Firestore:", err?.message);
+    if (throwOnError) throw err;
   }
+}
+
+/**
+ * Deletes an organization membership document from Cloud Firestore.
+ */
+export async function deleteOrgMemberFromFirestore(memberId: string): Promise<void> {
+  const fs = getFirestoreDb();
+  if (!fs) return;
+
+  await deleteDoc(doc(fs, "organization_members", memberId));
 }
 
 /**
