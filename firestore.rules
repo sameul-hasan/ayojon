@@ -533,5 +533,15 @@ service cloud.firestore {
       allow create: if isAuthenticated() && isNotSuspended() && request.resource.data.user_id == request.auth.uid && request.resource.data.status == 'PENDING' && request.resource.data.requested_role in ['ORGANIZER_OWNER', 'VENUE_OWNER', 'VENDOR', 'SPONSOR', 'CHECKIN_STAFF'];
       allow update, delete: if isAdmin();
     }
+
+    // -------------------------------------------------------------------------
+    // 12. Notifications Queue & In-App Alerts
+    // -------------------------------------------------------------------------
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated() && (resource.data.user_id == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && isNotSuspended();
+      allow update: if isAuthenticated() && (resource.data.user_id == request.auth.uid || isAdmin());
+      allow delete: if isAdmin();
+    }
   }
 }

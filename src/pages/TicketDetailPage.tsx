@@ -133,10 +133,12 @@ export function TicketDetailPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-canvas text-ink">
-      <PublicNavbar />
+      <div className="print:hidden">
+        <PublicNavbar />
+      </div>
 
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8 flex-1 w-full space-y-6">
-        <div className="flex items-center justify-between">
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8 flex-1 w-full space-y-6 print:py-0">
+        <div className="flex items-center justify-between print:hidden">
           <Link
             to="/wallet"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted hover:text-ink transition"
@@ -153,7 +155,7 @@ export function TicketDetailPage() {
         </div>
 
         {/* TICKET CARD PASS */}
-        <div className="rounded-3xl border border-line bg-surface overflow-hidden shadow-card">
+        <div className="rounded-3xl border border-line bg-surface overflow-hidden shadow-card print:shadow-none print:border-slate-300">
           <div className="bg-gradient-to-r from-purple-800 to-indigo-900 p-6 sm:p-8 text-white relative">
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -186,6 +188,9 @@ export function TicketDetailPage() {
                 <QrMatrixSvg tokenHash={ticket.token_hash || ticket.id} size={180} />
               </div>
               <p className="mt-3 text-xs font-mono text-ink font-bold tracking-wider">{ticket.id}</p>
+              {ticket.qr_token && (
+                <p className="mt-1 text-[10px] font-mono text-ink-muted break-all">{ticket.qr_token}</p>
+              )}
               <p className="text-[11px] text-ink-muted mt-0.5">Present this QR at the entrance gate</p>
             </div>
 
@@ -226,7 +231,9 @@ export function TicketDetailPage() {
         </div>
       </main>
 
-      <PublicFooter />
+      <div className="print:hidden">
+        <PublicFooter />
+      </div>
     </div>
   );
 }

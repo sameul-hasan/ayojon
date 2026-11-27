@@ -1,0 +1,22 @@
+{
+  "name": "Aayojon (আয়োজন) — Event & Ticket Platform",
+  "short_name": "Aayojon",
+  "description": "Discover events, book verified venues, and access offline QR ticket passes across Bangladesh.",
+  "start_url": "/wallet",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#faf8fc",
+  "theme_color": "#6d28d9",
+  "icons": [
+    {
+      "src": "/logo-icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

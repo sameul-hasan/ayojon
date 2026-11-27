@@ -217,6 +217,7 @@ export function OrganizerWorkspaceView({
   const [wizTicketName, setWizTicketName] = useState("Delegate Pass");
   const [wizTicketPriceBDT, setWizTicketPriceBDT] = useState(500);
   const [wizThemeColor, setWizThemeColor] = useState("#0D9488");
+  const [wizCoverImageUrl, setWizCoverImageUrl] = useState("");
   const [wizPackageChoice, setWizPackageChoice] = useState<
     "DRAFT_ONLY" | PackageCode
   >("DRAFT_ONLY");
@@ -349,6 +350,7 @@ export function OrganizerWorkspaceView({
           venueName: wizIsOnline ? undefined : wizVenueName,
           venueCity: wizIsOnline ? "Online" : wizVenueCity,
           brandTheme: wizThemeColor,
+          coverImageUrl: wizCoverImageUrl.trim() || undefined,
           ticketTypes: [
             {
               name: wizTicketName,
@@ -1509,6 +1511,63 @@ export function OrganizerWorkspaceView({
                       className="w-full rounded-btn border border-line bg-canvas-alt px-3.5 py-2.5 text-ink-muted font-mono"
                     />
                   </div>
+                </div>
+
+                <div className="space-y-2 pt-1">
+                  <label className="block font-medium text-ink">
+                    Event Cover Banner URL (Optional)
+                  </label>
+                  <input
+                    type="url"
+                    value={wizCoverImageUrl}
+                    onChange={(e) => setWizCoverImageUrl(e.target.value)}
+                    placeholder="https://images.unsplash.com/photo-... (leave blank for category banner)"
+                    className="w-full rounded-btn border border-line bg-surface px-3.5 py-2.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 shadow-xs"
+                  />
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <span className="text-[11px] font-medium text-ink-muted">Quick presets:</span>
+                    {[
+                      {
+                        label: "Conference Hall",
+                        url: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80",
+                      },
+                      {
+                        label: "Live Concert",
+                        url: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=80",
+                      },
+                      {
+                        label: "Startup Stage",
+                        url: "https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=1200&q=80",
+                      },
+                      {
+                        label: "Campus Summit",
+                        url: "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1200&q=80",
+                      },
+                    ].map((preset) => (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        onClick={() => setWizCoverImageUrl(preset.url)}
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                          wizCoverImageUrl === preset.url
+                            ? "border-brand-600 bg-brand-50 text-brand-700"
+                            : "border-line bg-surface text-ink-muted hover:border-brand-300"
+                        }`}
+                      >
+                        <img src={preset.url} alt={preset.label} className="size-4 rounded-full object-cover" />
+                        <span>{preset.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                  {wizCoverImageUrl.trim() && (
+                    <div className="mt-2 overflow-hidden rounded-xl border border-line bg-canvas-alt h-28 w-full sm:w-72">
+                      <img
+                        src={wizCoverImageUrl}
+                        alt="Event cover preview"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
             )}

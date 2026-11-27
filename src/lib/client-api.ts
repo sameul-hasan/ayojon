@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import type {
+  CheckInRecord,
   DatabaseState,
   EventRecord,
+  NotificationJob,
   Order,
   OrderItem,
   Registration,
@@ -31,6 +33,10 @@ import {
   saveQuotationToFirestore,
   saveVenueBookingToFirestore,
   syncUserProfileToFirestore,
+  saveRoleApplicationToFirestore,
+  saveNotificationToFirestore,
+  markNotificationsReadInFirestore,
+  saveCheckInToFirestore,
 } from "./firebase/firestore";
 
 let cachedDb: DatabaseState | null = null;
@@ -39,6 +45,85 @@ let dbFetchPromise: Promise<DatabaseState> | null = null;
 export function invalidateDbCache() {
   cachedDb = null;
   dbFetchPromise = null;
+}
+
+const OFFLINE_DB_SNAPSHOT_KEY = "aayojon_offline_wallet_snapshot_v1";
+
+function loadOfflineWalletSnapshot(): Partial<DatabaseState> | null {
+  if (typeof window === "undefined" || !window.localStorage) return null;
+  try {
+    const raw = window.localStorage.getItem(OFFLINE_DB_SNAPSHOT_KEY);
+    return raw ? (JSON.parse(raw) as Partial<DatabaseState>) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveOfflineWalletSnapshot(db: DatabaseState): void {
+  if (typeof window === "undefined" || !window.localStorage) return;
+  try {
+    const snapshot = {
+      profiles: db.profiles,
+      organizations: db.organizations,
+      categories: db.categories,
+      venues: db.venues,
+      events: db.events,
+      ticket_types: db.ticket_types,
+      registrations: db.registrations,
+      orders: db.orders,
+      tickets: db.tickets,
+      check_ins: db.check_ins,
+    };
+    window.localStorage.setItem(OFFLINE_DB_SNAPSHOT_KEY, JSON.stringify(snapshot));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function emitDbUpdated(): void {
+  if (cachedDb) {
+    saveOfflineWalletSnapshot(cachedDb);
+  }
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("aayojon:db-updated"));
+  }
+}
+
+export function subscribeToDbChanges(listener: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("aayojon:db-updated", listener);
+  return () => window.removeEventListener("aayojon:db-updated", listener);
+}
+
+const NOTIFICATIONS_STORAGE_KEY = "aayojon_notifications_v1";
+
+function loadLocalNotifications(): NotificationJob[] {
+  if (typeof window === "undefined" || !window.localStorage) return [];
+  try {
+    const raw = window.localStorage.getItem(NOTIFICATIONS_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as NotificationJob[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalNotifications(notifications: NotificationJob[]): void {
+  if (typeof window === "undefined" || !window.localStorage) return;
+  try {
+    window.localStorage.setItem(NOTIFICATIONS_STORAGE_KEY, JSON.stringify(notifications.slice(0, 100)));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function resolveEventCoverUrl(e: EventRecord, db: DatabaseState): string | undefined {
+  if (e.cover_image_url && e.cover_image_url.trim()) {
+    return e.cover_image_url.trim();
+  }
+  const media = db.event_media?.find(
+    (m) => m.event_id === e.id && m.media_type === "COVER" && /^https?:\/\//i.test(m.storage_key)
+  );
+  return media?.storage_key;
 }
 
 const VENUE_REQUESTS_STORAGE_KEY = "aayojon_venue_requests_v1";
@@ -89,9 +174,11 @@ export async function fetchDatabaseState(): Promise<DatabaseState> {
         }
       }
 
-      // 3. Fallback to Initial Seed State
+      // 3. Fallback to Offline Wallet Snapshot or Initial Seed State
       if (!cachedDb) {
-        cachedDb = createInitialSeed();
+        const seed = createInitialSeed();
+        const offlineSnap = loadOfflineWalletSnapshot();
+        cachedDb = offlineSnap ? { ...seed, ...offlineSnap } : seed;
       }
 
       // 4. Attach active session profile if present so user is immediately in DB
@@ -146,6 +233,19 @@ export async function fetchDatabaseState(): Promise<DatabaseState> {
             String(b.created_at || "").localeCompare(String(a.created_at || ""))
           );
         }
+        const localNotifs = loadLocalNotifications();
+        if (localNotifs.length > 0) {
+          const notifMap = new Map<string, NotificationJob>();
+          for (const n of cachedDb.notifications || []) notifMap.set(n.id, n);
+          for (const n of localNotifs) notifMap.set(n.id, n);
+          cachedDb.notifications = Array.from(notifMap.values()).sort((a, b) =>
+            b.created_at.localeCompare(a.created_at)
+          );
+        }
+      }
+
+      if (cachedDb) {
+        saveOfflineWalletSnapshot(cachedDb);
       }
 
       dbFetchPromise = null;
@@ -209,6 +309,10 @@ export async function dispatchStateAction(
         capacity: Number(p.capacity) || 100,
         is_online: Boolean(p.isOnline),
         cover_gradient: "from-blue-600 to-indigo-900",
+        cover_image_url:
+          typeof p.coverImageUrl === "string" && p.coverImageUrl.trim()
+            ? p.coverImageUrl.trim()
+            : undefined,
         brand_theme: p.brandTheme || "#2563eb",
         agenda: [],
         speakers: [],
@@ -420,9 +524,10 @@ export async function dispatchStateAction(
 
       // Dispatch notifications directly to matched Venue & Vendor providers
       cachedDb.notifications = cachedDb.notifications || [];
+      const createdRfqNotifs: NotificationJob[] = [];
       for (const providerId of targetProviderIds) {
         const prof = cachedDb.profiles.find((pr) => pr.id === providerId);
-        cachedDb.notifications.unshift({
+        const notif: NotificationJob = {
           id: `notif-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
           user_id: providerId,
           destination: prof?.email || providerId,
@@ -433,11 +538,17 @@ export async function dispatchStateAction(
           retry_count: 0,
           idempotency_key: `notif-rfq-${rfqId}-${providerId}`,
           sent_at: null,
+          read_at: null,
+          action_url: "/provider",
           created_at: now,
-        });
+        };
+        cachedDb.notifications.unshift(notif);
+        createdRfqNotifs.push(notif);
       }
+      saveLocalNotifications(cachedDb.notifications);
 
       await saveVenueRequestToFirestore(newRfq);
+      await Promise.all(createdRfqNotifs.map(saveNotificationToFirestore));
       resultData = {
         success: true,
         data: { ...cachedDb },
@@ -543,15 +654,17 @@ export async function dispatchStateAction(
         const now = new Date().toISOString();
         ticket.status = "USED";
         const staffProfile = cachedDb.profiles.find((pr) => pr.id === actorUserId);
-        cachedDb.check_ins.unshift({
+        const newCheckIn: CheckInRecord = {
           id: `chk-${Date.now().toString(36)}`,
           ticket_id: ticket.id,
           event_id: ticket.event_id,
           staff_user_id: actorUserId || "usr-staff-tanvir",
           staff_name: staffProfile?.display_name || "Gate Staff",
           checked_in_at: now,
-        });
+        };
+        cachedDb.check_ins.unshift(newCheckIn);
         await saveTicketToFirestore(ticket);
+        await saveCheckInToFirestore(newCheckIn);
         resultData = {
           success: true,
           data: { ...cachedDb },
@@ -616,6 +729,7 @@ export async function dispatchStateAction(
   if (resultData?.data) {
     cachedDb = resultData.data;
   }
+  emitDbUpdated();
   return resultData || { success: true };
 }
 
@@ -645,6 +759,7 @@ export function transformDbToCatalog(db: DatabaseState): PublicCatalog {
         organizerVerified: !!org?.verified_badge,
         isFeatured: Boolean(e.is_featured),
         popularity: e.views_count || 100,
+        coverImageUrl: resolveEventCoverUrl(e, db),
       };
     });
 
@@ -739,8 +854,9 @@ export function useEventDetail(slug: string) {
           minPriceMinor: prices.length ? Math.min(...prices) : null,
           organizerName: org?.name ?? "Aayojon Organizer",
           organizerVerified: !!org?.verified_badge,
-          isFeatured: false,
-          popularity: 150,
+          isFeatured: Boolean(event.is_featured),
+          popularity: event.views_count || 150,
+          coverImageUrl: resolveEventCoverUrl(event, db),
           description: event.description,
           address: venue?.address || "Dhaka, Bangladesh",
           agenda: event.agenda || [],
@@ -1154,9 +1270,12 @@ export async function clientSubmitPaymentProof(input: {
   ]);
 
   db.notifications = db.notifications || [];
+  const createdPayNotifs: NotificationJob[] = [];
   for (const uid of recipientIds) {
     const profile = db.profiles.find((p) => p.id === uid);
-    db.notifications.unshift({
+    const isAdminRecipient =
+      profile?.platform_role === "ADMIN" || profile?.platform_role === "SUPER_ADMIN";
+    const notif: NotificationJob = {
       id: `notif-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
       user_id: uid,
       destination: profile?.email || uid,
@@ -1167,12 +1286,19 @@ export async function clientSubmitPaymentProof(input: {
       retry_count: 0,
       idempotency_key: `notif-pay-${order.id}-${uid}`,
       sent_at: null,
+      read_at: null,
+      action_url: isAdminRecipient ? "/admin" : "/organizer",
       created_at: now,
-    });
+    };
+    db.notifications.unshift(notif);
+    createdPayNotifs.push(notif);
   }
+  saveLocalNotifications(db.notifications);
 
   cachedDb = db;
   await saveOrderToFirestore(order);
+  await Promise.all(createdPayNotifs.map(saveNotificationToFirestore));
+  emitDbUpdated();
   return order;
 }
 
@@ -1213,7 +1339,7 @@ export async function clientVerifyOrderPayment(input: {
       provider: order.payment_provider,
     });
     db.notifications = db.notifications || [];
-    db.notifications.unshift({
+    const ticketNotif: NotificationJob = {
       id: `notif-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
       user_id: order.buyer_user_id,
       destination: order.attendee_email,
@@ -1224,8 +1350,13 @@ export async function clientVerifyOrderPayment(input: {
       retry_count: 0,
       idempotency_key: `notif-tkt-${order.id}`,
       sent_at: null,
+      read_at: null,
+      action_url: "/wallet",
       created_at: now,
-    });
+    };
+    db.notifications.unshift(ticketNotif);
+    saveLocalNotifications(db.notifications);
+    await saveNotificationToFirestore(ticketNotif);
     db.audit_logs = db.audit_logs || [];
     db.audit_logs.unshift({
       id: `aud-${Date.now().toString(36)}`,
@@ -1243,6 +1374,7 @@ export async function clientVerifyOrderPayment(input: {
       created_at: now,
     });
     cachedDb = db;
+    emitDbUpdated();
     return { order: paidOrder, db };
   }
 
@@ -1270,6 +1402,7 @@ export async function clientVerifyOrderPayment(input: {
   });
   cachedDb = db;
   await saveOrderToFirestore(order);
+  emitDbUpdated();
   return { order, db };
 }
 
@@ -1374,8 +1507,9 @@ export async function clientSubmitRoleApplication(input: {
     (p) => p.platform_role === "ADMIN" || p.platform_role === "SUPER_ADMIN"
   );
   db.notifications = db.notifications || [];
+  const createdAppNotifs: NotificationJob[] = [];
   for (const admin of admins) {
-    db.notifications.unshift({
+    const notif: NotificationJob = {
       id: `notif-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
       user_id: admin.id,
       destination: admin.email,
@@ -1386,9 +1520,14 @@ export async function clientSubmitRoleApplication(input: {
       retry_count: 0,
       idempotency_key: `notif-rapp-${application.id}-${admin.id}`,
       sent_at: null,
+      read_at: null,
+      action_url: "/admin",
       created_at: now,
-    });
+    };
+    db.notifications.unshift(notif);
+    createdAppNotifs.push(notif);
   }
+  saveLocalNotifications(db.notifications);
 
   db.audit_logs = db.audit_logs || [];
   db.audit_logs.unshift({
@@ -1407,6 +1546,9 @@ export async function clientSubmitRoleApplication(input: {
   });
 
   cachedDb = db;
+  await saveRoleApplicationToFirestore(application);
+  await Promise.all(createdAppNotifs.map(saveNotificationToFirestore));
+  emitDbUpdated();
   return { application, db };
 }
 
@@ -1468,7 +1610,7 @@ export async function clientReviewRoleApplication(input: {
   }
 
   db.notifications = db.notifications || [];
-  db.notifications.unshift({
+  const reviewNotif: NotificationJob = {
     id: `notif-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
     user_id: app.user_id,
     destination: app.applicant_email,
@@ -1481,8 +1623,12 @@ export async function clientReviewRoleApplication(input: {
     retry_count: 0,
     idempotency_key: `notif-rapp-rev-${app.id}`,
     sent_at: null,
+    read_at: null,
+    action_url: "/profile",
     created_at: now,
-  });
+  };
+  db.notifications.unshift(reviewNotif);
+  saveLocalNotifications(db.notifications);
 
   db.audit_logs = db.audit_logs || [];
   db.audit_logs.unshift({
@@ -1504,5 +1650,76 @@ export async function clientReviewRoleApplication(input: {
   db.role_applications = apps;
   saveLocalRoleApplications(apps);
   cachedDb = db;
+  await saveRoleApplicationToFirestore(app);
+  await saveNotificationToFirestore(reviewNotif);
+  emitDbUpdated();
   return { application: app, db };
+}
+
+export async function clientGetUserNotifications(
+  userId: string,
+  userEmail?: string
+): Promise<NotificationJob[]> {
+  if (!userId) return [];
+  const db = await fetchDatabaseState();
+  const local = loadLocalNotifications();
+  const map = new Map<string, NotificationJob>();
+  for (const n of db.notifications || []) map.set(n.id, n);
+  for (const n of local) map.set(n.id, n);
+
+  const normalizedEmail = userEmail?.toLowerCase();
+  const list = Array.from(map.values())
+    .filter(
+      (n) =>
+        n.user_id === userId ||
+        (normalizedEmail && n.destination?.toLowerCase() === normalizedEmail)
+    )
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  return list;
+}
+
+export async function clientMarkNotificationsRead(
+  userId: string,
+  notificationId?: string,
+  userEmail?: string
+): Promise<NotificationJob[]> {
+  const db = await fetchDatabaseState();
+  const local = loadLocalNotifications();
+  const map = new Map<string, NotificationJob>();
+  for (const n of db.notifications || []) map.set(n.id, n);
+  for (const n of local) map.set(n.id, n);
+
+  const now = new Date().toISOString();
+  const normalizedEmail = userEmail?.toLowerCase();
+  const updatedIds: string[] = [];
+
+  for (const n of map.values()) {
+    const belongsToUser =
+      n.user_id === userId ||
+      (normalizedEmail && n.destination?.toLowerCase() === normalizedEmail);
+    if (!belongsToUser) continue;
+    if (notificationId && n.id !== notificationId) continue;
+    if (!n.read_at) {
+      n.read_at = now;
+      updatedIds.push(n.id);
+    }
+  }
+
+  const allMerged = Array.from(map.values()).sort((a, b) =>
+    b.created_at.localeCompare(a.created_at)
+  );
+  db.notifications = allMerged;
+  cachedDb = db;
+  saveLocalNotifications(allMerged);
+
+  if (updatedIds.length > 0) {
+    await markNotificationsReadInFirestore(updatedIds, now);
+    emitDbUpdated();
+  }
+
+  return allMerged.filter(
+    (n) =>
+      n.user_id === userId ||
+      (normalizedEmail && n.destination?.toLowerCase() === normalizedEmail)
+  );
 }

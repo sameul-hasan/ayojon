@@ -21,6 +21,7 @@ export interface PublicEvent {
   organizerVerified: boolean;
   isFeatured: boolean;
   popularity: number;
+  coverImageUrl?: string;
 }
 
 export interface PublicCategory {

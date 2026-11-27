@@ -12,6 +12,16 @@ if (!rootElement) {
   throw new Error("Failed to find the root element");
 }
 
+if (
+  typeof window !== "undefined" &&
+  "serviceWorker" in navigator &&
+  (import.meta as any).env?.PROD
+) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });
+}
+
 ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
     <BrowserRouter>

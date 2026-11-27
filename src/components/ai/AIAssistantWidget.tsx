@@ -258,6 +258,7 @@ export function AIAssistantWidget({ onTransferToRfq, standalone = false }: AIAss
   const [historyLoadedFor, setHistoryLoadedFor] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [broadcastingMsgId, setBroadcastingMsgId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Restore saved chat history per user on mount/login
@@ -325,6 +326,15 @@ export function AIAssistantWidget({ onTransferToRfq, standalone = false }: AIAss
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     };
 
+    const historyPayload = messages
+      .slice(-6)
+      .map((m) => ({ sender: m.sender, text: m.text }));
+    const recentUserContext = [
+      ...messages.filter((m) => m.sender === "user").slice(-3).map((m) => m.text),
+      query,
+    ].join(" ");
+    const hasRecentRfq = messages.some((m) => Boolean(m.structuredRfq));
+
     setMessages((prev) => [...prev, userMsg]);
     if (!textToSend) setInput("");
     setIsTyping(true);
@@ -352,6 +362,7 @@ export function AIAssistantWidget({ onTransferToRfq, standalone = false }: AIAss
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               query,
+              history: historyPayload,
               projectId: (import.meta as any).env?.VITE_FIREBASE_PROJECT_ID || "",
             }),
           });
@@ -454,46 +465,19 @@ export function AIAssistantWidget({ onTransferToRfq, standalone = false }: AIAss
         responseText =
           "Hello! Welcome to **Aayojon AI**.\n\nTell me about the event you are planning — such as the **event type**, **city** (Dhaka, Chattogram, Sylhet, etc.), **expected guests**, and **target budget** — and I will recommend matching venues, break down costs, and prepare an RFQ for you.";
       } else if (
-        !/(plan|organize|host|create|send|generate|draft|book|rfq|quotation|quote)/i.test(query) ||
-        !(/\d{2,}/.test(query) || /(hackathon|conference|workshop|concert|demo day|wedding|gala|summit)/i.test(query))
+        !(
+          /(plan|organize|host|create|send|generate|draft|book|rfq|quotation|quote)/i.test(query) ||
+          (hasRecentRfq && /(change|update|make|move|set|increase|reduce|\d{2,}|dhaka|chattogram|sylhet|rajshahi|khulna)/i.test(query))
+        ) ||
+        !(/\d{2,}/.test(recentUserContext) || /(hackathon|conference|workshop|concert|demo day|wedding|gala|summit)/i.test(recentUserContext))
       ) {
         responseText =
-          "I can help you explore **Aayojon events and partner venues** across Bangladesh.\n\nIf you'd like me to generate a budget breakdown and send an RFQ to matching providers, please share your **event type**, **city**, and **expected guest count** (for example: *Plan a 300-person tech conference in Dhaka*).";
+          "I can help you explore **Aayojon events and partner venues** across Bangladesh.\n\nIf you'd like me to generate a budget breakdown and prepare an RFQ draft, please share your **event type**, **city**, and **expected guest count** (for example: *Plan a 300-person tech conference in Dhaka*).";
       } else {
-        const custom = synthesizeCustomRfq(query);
+        const custom = synthesizeCustomRfq(recentUserContext);
         structuredRfq = custom.rfq;
         budgetBreakdown = custom.budget;
-        responseText = `### Tailored Event & Venue Plan (${custom.city} · ${custom.guests} Guests)\n\nBased on your request, I have prepared a realistic Bangladesh market budget breakdown and synthesized a structured RFQ draft:\n\n- **Recommended Setup:** ${custom.rfq.event_type} in **${custom.city}** with AC, standby generator, Wi-Fi, and parking.\n- **Estimated Total Budget:** **${formatBDT(custom.budget.total)}** (including 8% logistical contingency).\n- **Payment Practice:** Standard venue booking deposits range between 30% and 50%, verified before gate opening.`;
-      }
-
-      let savedRfqId: string | undefined;
-      let savedToAccount = false;
-      let dispatchedCount = 0;
-
-      if (structuredRfq && currentUser?.uid) {
-        try {
-          const rfqPayload = {
-            ...structuredRfq,
-            organizer_user_id: currentUser.uid,
-            additional_services: structuredRfq.additional_services || [],
-            target_provider_ids: structuredRfq.target_provider_ids || [],
-            attachments: structuredRfq.attachments || [],
-            status: "SUBMITTED",
-          };
-          const res = (await dispatchStateAction(
-            "SUBMIT_VENUE_RFQ",
-            rfqPayload,
-            currentUser.uid
-          )) as { result?: VenueRequest };
-          if (res?.result?.id) {
-            savedRfqId = res.result.id;
-            savedToAccount = true;
-            dispatchedCount = res.result.target_provider_ids?.length || 0;
-            structuredRfq = res.result;
-          }
-        } catch (err) {
-          console.warn("[AI Assistant] Auto-save RFQ notice:", err);
-        }
+        responseText = `### Tailored Event & Venue Plan (${custom.city} · ${custom.guests} Guests)\n\nBased on your request, I have prepared a realistic Bangladesh market budget breakdown and an editable RFQ draft below:\n\n- **Recommended Setup:** ${custom.rfq.event_type} in **${custom.city}** with AC, standby generator, Wi-Fi, and parking.\n- **Estimated Total Budget:** **${formatBDT(custom.budget.total)}** (including 8% logistical contingency).\n- **Next Step:** Adjust the date, guests, or budget on the draft card below and click **Confirm & Broadcast to Providers**.`;
       }
 
       const aiMsg: AIMessage = {
@@ -501,9 +485,7 @@ export function AIAssistantWidget({ onTransferToRfq, standalone = false }: AIAss
         sender: "ai",
         text: responseText,
         structuredRfq,
-        savedRfqId,
-        savedToAccount,
-        dispatchedCount,
+        savedToAccount: false,
         budgetBreakdown,
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       };
@@ -511,6 +493,62 @@ export function AIAssistantWidget({ onTransferToRfq, standalone = false }: AIAss
       setMessages((prev) => [...prev, aiMsg]);
       setIsTyping(false);
     }, 650);
+  };
+
+  const updateMessageRfq = (
+    msgId: string,
+    updater: (rfq: Partial<VenueRequest>) => Partial<VenueRequest>
+  ) => {
+    setMessages((prev) =>
+      prev.map((m) =>
+        m.id === msgId && m.structuredRfq
+          ? { ...m, structuredRfq: updater(m.structuredRfq) }
+          : m
+      )
+    );
+  };
+
+  const handleConfirmAndBroadcastRfq = async (msgId: string) => {
+    const target = messages.find((m) => m.id === msgId);
+    if (!target?.structuredRfq || !currentUser?.uid || broadcastingMsgId) return;
+
+    setBroadcastingMsgId(msgId);
+    try {
+      const rfqPayload = {
+        ...target.structuredRfq,
+        organizer_user_id: currentUser.uid,
+        additional_services: target.structuredRfq.additional_services || [],
+        target_provider_ids: target.structuredRfq.target_provider_ids || [],
+        attachments: target.structuredRfq.attachments || [],
+        status: "SUBMITTED",
+      };
+      const res = (await dispatchStateAction(
+        "SUBMIT_VENUE_RFQ",
+        rfqPayload,
+        currentUser.uid
+      )) as { result?: VenueRequest };
+
+      if (res?.result?.id) {
+        const dispatchedCount = res.result.target_provider_ids?.length || 0;
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === msgId
+              ? {
+                  ...m,
+                  savedRfqId: res.result!.id,
+                  savedToAccount: true,
+                  dispatchedCount,
+                  structuredRfq: res.result,
+                }
+              : m
+          )
+        );
+      }
+    } catch (err) {
+      console.warn("[AI Assistant] RFQ broadcast error:", err);
+    } finally {
+      setBroadcastingMsgId(null);
+    }
   };
 
   const handleApplyRfq = (rfqData?: Partial<VenueRequest>) => {
@@ -691,45 +729,122 @@ export function AIAssistantWidget({ onTransferToRfq, standalone = false }: AIAss
                     <Badge tone={msg.savedToAccount ? "success" : "brand"}>
                       {msg.savedToAccount
                         ? `✓ Saved & Sent to ${msg.dispatchedCount || 0} Providers`
-                        : "Synthesized RFQ Draft"}
+                        : "RFQ Draft — Review & Confirm"}
                     </Badge>
                     <span className="text-[11px] text-ink-muted font-mono truncate">
-                      {msg.savedRfqId ? `Ref: ${msg.savedRfqId}` : "Sign in to auto-save"}
+                      {msg.savedRfqId
+                        ? `Ref: ${msg.savedRfqId}`
+                        : msg.structuredRfq.location_requirements?.city || "Dhaka"}
                     </span>
                   </div>
 
                   <div>
                     <h3 className="text-sm font-bold text-ink">{msg.structuredRfq.event_title}</h3>
-                    <p className="text-xs text-ink-muted mt-0.5 line-clamp-1">{msg.structuredRfq.description}</p>
+                    <p className="text-xs text-ink-muted mt-0.5 line-clamp-2">{msg.structuredRfq.description}</p>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 text-center text-xs py-2 bg-canvas-alt rounded-btn border border-line">
-                    <div>
-                      <span className="block text-[10px] text-ink-muted">Guests</span>
-                      <span className="font-bold text-ink">{msg.structuredRfq.expected_guests}</span>
+                  {!msg.savedToAccount ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                      <label className="block space-y-1">
+                        <span className="text-[10px] font-bold uppercase text-ink-muted">Event Date</span>
+                        <input
+                          type="date"
+                          value={msg.structuredRfq.event_date || defaultEventDateIso(30)}
+                          onChange={(e) =>
+                            updateMessageRfq(msg.id, (rfq) => ({ ...rfq, event_date: e.target.value }))
+                          }
+                          className="h-9 w-full rounded-btn border border-line bg-canvas-alt px-2.5 text-xs text-ink focus:border-brand-600 focus:outline-none"
+                        />
+                      </label>
+                      <label className="block space-y-1">
+                        <span className="text-[10px] font-bold uppercase text-ink-muted">Expected Guests</span>
+                        <input
+                          type="number"
+                          min={10}
+                          max={10000}
+                          value={msg.structuredRfq.expected_guests || 200}
+                          onChange={(e) => {
+                            const val = Math.max(10, parseInt(e.target.value || "200", 10) || 200);
+                            updateMessageRfq(msg.id, (rfq) => ({ ...rfq, expected_guests: val }));
+                          }}
+                          className="h-9 w-full rounded-btn border border-line bg-canvas-alt px-2.5 text-xs font-semibold text-ink focus:border-brand-600 focus:outline-none"
+                        />
+                      </label>
+                      <label className="block space-y-1">
+                        <span className="text-[10px] font-bold uppercase text-ink-muted">Target Budget (৳)</span>
+                        <input
+                          type="number"
+                          min={1000}
+                          step={1000}
+                          value={msg.structuredRfq.budget?.total_budget_bdt || 0}
+                          onChange={(e) => {
+                            const totalVal = Math.max(1000, parseInt(e.target.value || "50000", 10) || 50000);
+                            updateMessageRfq(msg.id, (rfq) => ({
+                              ...rfq,
+                              budget: {
+                                ...(rfq.budget || { flexible: true }),
+                                total_budget_bdt: totalVal,
+                              },
+                            }));
+                          }}
+                          className="h-9 w-full rounded-btn border border-line bg-canvas-alt px-2.5 text-xs font-semibold text-brand-700 focus:border-brand-600 focus:outline-none"
+                        />
+                      </label>
                     </div>
-                    <div>
-                      <span className="block text-[10px] text-ink-muted">City</span>
-                      <span className="font-bold text-ink">{msg.structuredRfq.location_requirements?.city}</span>
+                  ) : (
+                    <div className="grid grid-cols-3 gap-2 text-center text-xs py-2 bg-canvas-alt rounded-btn border border-line">
+                      <div>
+                        <span className="block text-[10px] text-ink-muted">Guests</span>
+                        <span className="font-bold text-ink">{msg.structuredRfq.expected_guests}</span>
+                      </div>
+                      <div>
+                        <span className="block text-[10px] text-ink-muted">Date / City</span>
+                        <span className="font-bold text-ink truncate block px-1">
+                          {msg.structuredRfq.event_date || msg.structuredRfq.location_requirements?.city}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="block text-[10px] text-ink-muted">Target Budget</span>
+                        <span className="font-bold text-brand-700">
+                          {formatBDT(msg.structuredRfq.budget?.total_budget_bdt || 0)}
+                        </span>
+                      </div>
                     </div>
-                    <div>
-                      <span className="block text-[10px] text-ink-muted">Target Budget</span>
-                      <span className="font-bold text-brand-700">
-                        {formatBDT(msg.structuredRfq.budget?.total_budget_bdt || 0)}
-                      </span>
-                    </div>
-                  </div>
+                  )}
 
                   {currentUser ? (
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      className="w-full gap-2"
-                      onClick={() => handleApplyRfq(msg.structuredRfq)}
-                    >
-                      <span>{msg.savedToAccount ? "Open Saved RFQ in Studio" : "Send RFQ to Venue Providers"}</span>
-                      <ArrowRight className="size-3.5" />
-                    </Button>
+                    msg.savedToAccount ? (
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        className="w-full gap-2"
+                        onClick={() => handleApplyRfq(msg.structuredRfq)}
+                      >
+                        <span>Open Saved RFQ in Studio</span>
+                        <ArrowRight className="size-3.5" />
+                      </Button>
+                    ) : (
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          loading={broadcastingMsgId === msg.id}
+                          className="flex-1 gap-2"
+                          onClick={() => handleConfirmAndBroadcastRfq(msg.id)}
+                        >
+                          <CheckCircle2 className="size-3.5" />
+                          <span>Confirm &amp; Broadcast to Providers</span>
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="gap-1.5"
+                          onClick={() => handleApplyRfq(msg.structuredRfq)}
+                        >
+                          <span>Edit in Full Builder</span>
+                        </Button>
+                      </div>
+                    )
                   ) : (
                     <Link
                       href="/login?returnUrl=/ai-event-assistant"

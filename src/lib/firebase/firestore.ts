@@ -10,12 +10,14 @@ import {
   doc,
   getDoc,
   getDocs,
+  query,
+  where,
   setDoc,
   updateDoc,
   writeBatch,
   type Firestore,
 } from "firebase/firestore";
-import { getFirebaseApp } from "./client";
+import { getFirebaseApp, getFirebaseAuth } from "./client";
 import { isFirebaseConfigured } from "./config";
 import type {
   DatabaseState,
@@ -31,8 +33,21 @@ import type {
   VenueRequest,
   Quotation,
   VenueBooking,
+  RoleApplication,
+  NotificationJob,
+  CheckInRecord,
 } from "../types";
 import { createInitialSeed } from "../seed";
+
+function stripUndefined<T extends Record<string, any>>(obj: T): T {
+  const out: Record<string, any> = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (v !== undefined) {
+      out[k] = v;
+    }
+  }
+  return out as T;
+}
 
 let cachedFirestore: Firestore | null = null;
 
@@ -257,6 +272,90 @@ export async function loadFirestoreState(): Promise<DatabaseState | null> {
       // Use fallback
     }
 
+    // 13. Role Applications from Firestore (admin gets all; non-admin queries own)
+    try {
+      const appsSnapshot = await getDocs(collection(fs, "role_applications"));
+      const appMap = new Map<string, RoleApplication>();
+      (seed.role_applications || []).forEach((a) => appMap.set(a.id, a));
+      appsSnapshot.forEach((d) => {
+        const a = d.data() as RoleApplication;
+        appMap.set(a.id, a);
+      });
+      seed.role_applications = Array.from(appMap.values()).sort((a, b) =>
+        b.created_at.localeCompare(a.created_at)
+      );
+    } catch {
+      try {
+        const uid = getFirebaseAuth()?.currentUser?.uid;
+        if (uid) {
+          const ownAppsSnap = await getDocs(
+            query(collection(fs, "role_applications"), where("user_id", "==", uid))
+          );
+          const appMap = new Map<string, RoleApplication>();
+          (seed.role_applications || []).forEach((a) => appMap.set(a.id, a));
+          ownAppsSnap.forEach((d) => {
+            const a = d.data() as RoleApplication;
+            appMap.set(a.id, a);
+          });
+          seed.role_applications = Array.from(appMap.values()).sort((a, b) =>
+            b.created_at.localeCompare(a.created_at)
+          );
+        }
+      } catch {
+        // Fallback to seed/local cache
+      }
+    }
+
+    // 14. Notifications from Firestore (admin gets all; non-admin queries own)
+    try {
+      const notifSnapshot = await getDocs(collection(fs, "notifications"));
+      const notifMap = new Map<string, NotificationJob>();
+      (seed.notifications || []).forEach((n) => notifMap.set(n.id, n));
+      notifSnapshot.forEach((d) => {
+        const n = d.data() as NotificationJob;
+        notifMap.set(n.id, n);
+      });
+      seed.notifications = Array.from(notifMap.values()).sort((a, b) =>
+        b.created_at.localeCompare(a.created_at)
+      );
+    } catch {
+      try {
+        const uid = getFirebaseAuth()?.currentUser?.uid;
+        if (uid) {
+          const ownNotifSnap = await getDocs(
+            query(collection(fs, "notifications"), where("user_id", "==", uid))
+          );
+          const notifMap = new Map<string, NotificationJob>();
+          (seed.notifications || []).forEach((n) => notifMap.set(n.id, n));
+          ownNotifSnap.forEach((d) => {
+            const n = d.data() as NotificationJob;
+            notifMap.set(n.id, n);
+          });
+          seed.notifications = Array.from(notifMap.values()).sort((a, b) =>
+            b.created_at.localeCompare(a.created_at)
+          );
+        }
+      } catch {
+        // Fallback to seed/local cache
+      }
+    }
+
+    // 15. Check-Ins from Firestore
+    try {
+      const checkInsSnapshot = await getDocs(collection(fs, "check_ins"));
+      const checkInMap = new Map<string, CheckInRecord>();
+      (seed.check_ins || []).forEach((c) => checkInMap.set(c.id, c));
+      checkInsSnapshot.forEach((d) => {
+        const c = d.data() as CheckInRecord;
+        checkInMap.set(c.id, c);
+      });
+      seed.check_ins = Array.from(checkInMap.values()).sort((a, b) =>
+        b.checked_in_at.localeCompare(a.checked_in_at)
+      );
+    } catch {
+      // Use fallback
+    }
+
     return {
       ...seed,
       events,
@@ -473,6 +572,69 @@ export async function saveVenueBookingToFirestore(booking: VenueBooking): Promis
     console.info(`[Firestore] VenueBooking ${booking.id} saved to Firestore.`);
   } catch (err: any) {
     console.warn("[Firestore] Failed to save venue booking to Firestore:", err?.message);
+  }
+}
+
+/**
+ * Saves or updates a role application in Cloud Firestore.
+ */
+export async function saveRoleApplicationToFirestore(app: RoleApplication): Promise<void> {
+  const fs = getFirestoreDb();
+  if (!fs) return;
+
+  try {
+    await setDoc(doc(fs, "role_applications", app.id), stripUndefined(app), { merge: true });
+  } catch (err: any) {
+    console.warn("[Firestore] Failed to save role application to Firestore:", err?.message);
+  }
+}
+
+/**
+ * Saves or updates a notification job in Cloud Firestore.
+ */
+export async function saveNotificationToFirestore(notif: NotificationJob): Promise<void> {
+  const fs = getFirestoreDb();
+  if (!fs) return;
+
+  try {
+    await setDoc(doc(fs, "notifications", notif.id), stripUndefined(notif), { merge: true });
+  } catch (err: any) {
+    console.warn("[Firestore] Failed to save notification to Firestore:", err?.message);
+  }
+}
+
+/**
+ * Batch-marks notifications as read in Cloud Firestore.
+ */
+export async function markNotificationsReadInFirestore(
+  notifIds: string[],
+  readAt: string
+): Promise<void> {
+  const fs = getFirestoreDb();
+  if (!fs || notifIds.length === 0) return;
+
+  try {
+    const batch = writeBatch(fs);
+    for (const id of notifIds.slice(0, 50)) {
+      batch.set(doc(fs, "notifications", id), { read_at: readAt }, { merge: true });
+    }
+    await batch.commit();
+  } catch (err: any) {
+    console.warn("[Firestore] Failed to mark notifications read in Firestore:", err?.message);
+  }
+}
+
+/**
+ * Saves a check-in scan record in Cloud Firestore.
+ */
+export async function saveCheckInToFirestore(checkIn: CheckInRecord): Promise<void> {
+  const fs = getFirestoreDb();
+  if (!fs) return;
+
+  try {
+    await setDoc(doc(fs, "check_ins", checkIn.id), stripUndefined(checkIn), { merge: true });
+  } catch (err: any) {
+    console.warn("[Firestore] Failed to save check-in to Firestore:", err?.message);
   }
 }
 

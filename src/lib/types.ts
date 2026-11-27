@@ -126,6 +126,7 @@ export interface EventRecord {
   is_online: boolean;
   online_url?: string;
   cover_gradient: string;
+  cover_image_url?: string;
   brand_theme: string;
   agenda: AgendaItem[];
   speakers: SpeakerItem[];
@@ -332,6 +333,8 @@ export interface NotificationJob {
   retry_count: number;
   idempotency_key: string;
   sent_at: string | null;
+  read_at?: string | null;
+  action_url?: string;
   created_at: string;
 }
 

@@ -22,6 +22,7 @@ import {
   Store,
 } from "lucide-react";
 import type { DatabaseState, EventRecord } from "@/lib/types";
+import { useAuth } from "@/lib/firebase/auth-context";
 import { Button } from "@/components/ui/Button";
 import { Card, StatCard } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -110,6 +111,8 @@ export interface AdminConsoleProps {
 }
 
 export function AdminConsole({ db, onAction }: AdminConsoleProps) {
+  const { currentUser } = useAuth();
+  const adminActorId = currentUser?.uid || "usr-admin-salman";
   const [activeTab, setActiveTab] = useState<
     "MODERATION" | "PAYMENTS" | "ROLE_APPLICATIONS" | "AUDIT" | "NOTIFICATIONS" | "QA_SPECS" | "VENUE_MARKETPLACE"
   >("MODERATION");
@@ -131,7 +134,7 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
             ? "Suspended by Platform Safety & Compliance Officer"
             : "Approved after trust review",
       },
-      "usr-admin-salman"
+      adminActorId
     );
     setAdminNotice(
       `Event #${eventId} has been ${
@@ -144,7 +147,7 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
     const res = (await onAction(
       "RETRY_NOTIFICATIONS",
       {},
-      "usr-admin-salman"
+      adminActorId
     )) as { result: { retried: number } };
     setAdminNotice(
       `Dispatched retry queue: ${res.result.retried} notification job(s) processed.`
@@ -163,7 +166,7 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
             ? undefined
             : "Payment proof could not be verified by Platform Admin",
         },
-        "usr-admin-salman"
+        adminActorId
       );
       setAdminNotice(
         approve
@@ -190,7 +193,7 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
             ? "Verified and approved by Platform Admin"
             : "Insufficient verification details; please re-apply with valid credentials.",
         },
-        "usr-admin-salman"
+        adminActorId
       );
       setAdminNotice(
         approve

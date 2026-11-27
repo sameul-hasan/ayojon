@@ -44,7 +44,7 @@ export function EventCard({
         ? "Free Entry"
         : `From ${formatBDT(event.minPriceMinor)}`;
 
-  const imageUrl = demoEventImage(event.categoryId);
+  const imageUrl = event.coverImageUrl || demoEventImage(event.categoryId);
   const { month, day } = getDateParts(event.startsAt);
   const orgInitial = (event.organizerName || "A").charAt(0).toUpperCase();
 

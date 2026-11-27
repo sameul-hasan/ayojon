@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   QrCode,
   CheckCircle2,
@@ -12,14 +12,37 @@ import {
   UserCheck,
   Camera,
   ScanLine,
+  Upload,
 } from "lucide-react";
 import type { CheckInScanResult, DatabaseState, TicketRecord } from "@/lib/types";
+import { useAuth } from "@/lib/firebase/auth-context";
 import { QrMatrixSvg } from "@/components/QrMatrixSvg";
 import { Button } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Input";
 import { Card, StatCard } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { formatBDT } from "@/lib/seed";
+
+function extractGateToken(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  try {
+    if (trimmed.startsWith("{")) {
+      const parsed = JSON.parse(trimmed) as { qr_token?: string; token?: string };
+      if (parsed.qr_token) return parsed.qr_token.trim();
+      if (parsed.token) return parsed.token.trim();
+    }
+    if (/^https?:\/\//i.test(trimmed)) {
+      const u = new URL(trimmed);
+      const qToken = u.searchParams.get("token");
+      if (qToken) return qToken.trim();
+    }
+  } catch {
+    // Fall through to regex/raw extraction
+  }
+  const match = trimmed.match(/(AAYOJON-TKT-[A-Z0-9-]+)/i);
+  return match ? match[1] : trimmed;
+}
 
 export interface CheckInScannerProps {
   db: DatabaseState;
@@ -38,14 +61,18 @@ export function CheckInScanner({
   initialEventId,
   onAction,
 }: CheckInScannerProps) {
+  const { currentUser } = useAuth();
+  const staffActorId = currentUser?.uid || "usr-staff-tanvir";
   const [selectedEventId, setSelectedEventId] = useState<string>(
     initialEventId || "ALL"
   );
-  const [qrInput, setQrInput] = useState<string>(
-    initialToken || "AAYOJON-TKT-2026-BUET-9F4A2C8E1B"
-  );
+  const [qrInput, setQrInput] = useState<string>(initialToken || "");
   const [isScanning, setIsScanning] = useState(false);
   const [cameraActive, setCameraActive] = useState(false);
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const [cameraStatus, setCameraStatus] = useState<string>("");
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [lastScanResult, setLastScanResult] = useState<{
     result: CheckInScanResult;
     message: string;
@@ -60,7 +87,7 @@ export function CheckInScanner({
   }, [initialToken, initialEventId]);
 
   const handleScan = async (tokenToScan?: string) => {
-    const token = (tokenToScan ?? qrInput).trim();
+    const token = extractGateToken(tokenToScan ?? qrInput);
     if (!token) return;
     setQrInput(token);
     setIsScanning(true);
@@ -72,7 +99,7 @@ export function CheckInScanner({
           qrToken: token,
           eventId: selectedEventId === "ALL" ? undefined : selectedEventId,
         },
-        "usr-staff-tanvir"
+        staffActorId
       )) as {
         result: {
           result: CheckInScanResult;
@@ -100,6 +127,108 @@ export function CheckInScanner({
     }
   };
 
+  // Live WebRTC Camera + BarcodeDetector QR Scanner
+  useEffect(() => {
+    if (!cameraActive) {
+      setCameraStatus("");
+      return;
+    }
+
+    let stopped = false;
+    let stream: MediaStream | null = null;
+    let scanInterval: number | undefined;
+    setCameraError(null);
+
+    const startCamera = async () => {
+      if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+        setCameraError("Camera access is not supported in this browser.");
+        return;
+      }
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false,
+        });
+        if (stopped) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          await videoRef.current.play().catch(() => {});
+        }
+
+        const Detector =
+          typeof window !== "undefined" ? (window as any).BarcodeDetector : undefined;
+        if (Detector) {
+          const detector = new Detector({ formats: ["qr_code"] });
+          setCameraStatus("Live optical QR scanner active — point at attendee pass.");
+          scanInterval = window.setInterval(async () => {
+            if (stopped || !videoRef.current || videoRef.current.readyState < 2) return;
+            try {
+              const codes = await detector.detect(videoRef.current);
+              const rawVal = codes?.[0]?.rawValue;
+              if (rawVal) {
+                stopped = true;
+                if (scanInterval) window.clearInterval(scanInterval);
+                stream?.getTracks().forEach((t) => t.stop());
+                setCameraActive(false);
+                handleScan(rawVal);
+              }
+            } catch {
+              // Ignore transient frame decode error
+            }
+          }, 300);
+        } else {
+          setCameraStatus(
+            "Camera preview active. Native BarcodeDetector unavailable here — use Scan QR Image or enter token below."
+          );
+        }
+      } catch (err: any) {
+        if (!stopped) {
+          setCameraError(err?.message || "Camera permission denied or unavailable.");
+        }
+      }
+    };
+
+    startCamera();
+
+    return () => {
+      stopped = true;
+      if (scanInterval) window.clearInterval(scanInterval);
+      if (stream) stream.getTracks().forEach((t) => t.stop());
+    };
+  }, [cameraActive]);
+
+  const handleQrImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setCameraError(null);
+
+    const Detector = typeof window !== "undefined" ? (window as any).BarcodeDetector : undefined;
+    if (!Detector) {
+      setCameraError("QR image decoding requires Chrome/Edge/Android BarcodeDetector support.");
+      return;
+    }
+
+    try {
+      const bitmap = await createImageBitmap(file);
+      const detector = new Detector({ formats: ["qr_code"] });
+      const codes = await detector.detect(bitmap);
+      bitmap.close?.();
+      const rawVal = codes?.[0]?.rawValue;
+      if (!rawVal) {
+        setCameraError("No QR code found in the selected image.");
+        return;
+      }
+      await handleScan(rawVal);
+    } catch (err: any) {
+      setCameraError(err?.message || "Could not decode QR image.");
+    }
+  };
+
   const [verifyingOrderId, setVerifyingOrderId] = useState<string | null>(null);
   const [staffVerifyNotice, setStaffVerifyNotice] = useState<string | null>(null);
 
@@ -122,7 +251,7 @@ export function CheckInScanner({
             ? undefined
             : "Payment proof rejected by dedicated event staff",
         },
-        "usr-staff-tanvir"
+        staffActorId
       );
       setStaffVerifyNotice(
         approve
@@ -163,7 +292,7 @@ export function CheckInScanner({
 
           <div className="flex items-center gap-2">
             <Badge tone="brand" className="px-3 py-1 text-xs">
-              Staff: Tanvir (Gate 1)
+              Staff: {currentUser?.displayName || currentUser?.email?.split("@")[0] || "Gate Operator"}
             </Badge>
           </div>
         </div>
@@ -289,28 +418,58 @@ export function CheckInScanner({
         {/* Left Column: Scanner Terminal */}
         <div className="lg:col-span-7 space-y-6">
           <Card className="p-5 shadow-card space-y-4">
-            <div className="flex items-center justify-between border-b border-line pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
               <h2 className="text-base font-bold text-ink flex items-center gap-2">
                 <ScanLine className="size-4 text-brand-600" />
                 <span>Gate Scan Input</span>
               </h2>
-              <Button
-                variant={cameraActive ? "primary" : "outline"}
-                size="sm"
-                leftIcon={<Camera className="size-3.5" />}
-                onClick={() => setCameraActive(!cameraActive)}
-              >
-                {cameraActive ? "Close Camera" : "Open Camera Scanner"}
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleQrImageUpload}
+                />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  leftIcon={<Upload className="size-3.5" />}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  Scan QR Image
+                </Button>
+                <Button
+                  variant={cameraActive ? "primary" : "outline"}
+                  size="sm"
+                  leftIcon={<Camera className="size-3.5" />}
+                  onClick={() => setCameraActive(!cameraActive)}
+                >
+                  {cameraActive ? "Close Camera" : "Open Camera Scanner"}
+                </Button>
+              </div>
             </div>
 
+            {cameraError && (
+              <div className="rounded-btn border border-red-200 bg-red-50 px-3 py-2 text-xs text-danger">
+                {cameraError}
+              </div>
+            )}
+
             {cameraActive && (
-              <div className="rounded-card border border-brand-200 bg-brand-50/50 p-6 text-center space-y-3">
-                <div className="mx-auto size-48 rounded-btn border-2 border-dashed border-brand-600 flex items-center justify-center bg-surface shadow-inner">
-                  <Camera className="size-10 text-brand-600 animate-pulse" />
+              <div className="rounded-card border border-brand-200 bg-brand-50/50 p-4 text-center space-y-2.5">
+                <div className="relative mx-auto w-full max-w-sm overflow-hidden rounded-xl border-2 border-brand-500 bg-black shadow-inner">
+                  <video
+                    ref={videoRef}
+                    playsInline
+                    muted
+                    autoPlay
+                    className="h-56 w-full object-cover"
+                  />
+                  <div className="pointer-events-none absolute inset-x-6 top-1/2 h-0.5 -translate-y-1/2 bg-brand-400/80 shadow-[0_0_8px_rgba(124,58,237,0.8)] animate-pulse" />
                 </div>
                 <p className="text-xs text-ink-muted">
-                  Point camera at the attendee&apos;s physical pass or phone screen. Automatic QR reader simulation active.
+                  {cameraStatus || "Starting rear camera for QR gate scanning..."}
                 </p>
               </div>
             )}
@@ -418,7 +577,7 @@ export function CheckInScanner({
           {/* Preset Test Passes */}
           <Card className="p-4 shadow-card space-y-3">
             <h3 className="text-sm font-bold text-ink border-b border-line pb-2">
-              Preset Ticket Passes for Rapid Field Testing
+              Issued Event Passes (Quick Gate Lookup)
             </h3>
             <div className="space-y-2">
               {db.tickets.slice(0, 4).map((tkt) => {

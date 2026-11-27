@@ -206,7 +206,12 @@ function isOffTopic(query: string): boolean {
   );
 }
 
-function buildFallbackRagResponse(query: string, retrieved: RagContextItem[]) {
+function buildFallbackRagResponse(
+  query: string,
+  retrieved: RagContextItem[],
+  combinedContext?: string
+) {
+  const effectiveQuery = combinedContext || query;
   if (isOffTopic(query)) {
     return {
       source: "live-db-rag",
@@ -218,7 +223,7 @@ function buildFallbackRagResponse(query: string, retrieved: RagContextItem[]) {
     };
   }
 
-  if (isGreetingOrChitchat(query) || !needsRagLookup(query)) {
+  if (isGreetingOrChitchat(query) && !needsRagLookup(effectiveQuery)) {
     return {
       source: "live-db-rag",
       retrievedCount: 0,
@@ -230,7 +235,7 @@ function buildFallbackRagResponse(query: string, retrieved: RagContextItem[]) {
   }
 
   // If user is just asking about events or venues (without asking to plan/book/create RFQ), answer from RAG without creating an RFQ
-  if (!wantsRfqSynthesis(query)) {
+  if (!wantsRfqSynthesis(effectiveQuery)) {
     const venueItems = retrieved.filter((r) => r.kind === "venue");
     const eventItems = retrieved.filter((r) => r.kind === "event");
     const lines: string[] = ["### Live Aayojon Catalog Results"];
@@ -249,7 +254,7 @@ function buildFallbackRagResponse(query: string, retrieved: RagContextItem[]) {
     if (venueItems.length === 0 && eventItems.length === 0) {
       lines.push("No exact matches found in the live catalog right now. Try specifying a city like **Dhaka**, **Chattogram**, or **Sylhet**.");
     } else {
-      lines.push("\nWant me to calculate a budget and send an RFQ? Just share your guest count and target date.");
+      lines.push("\nWant me to calculate a budget and prepare an RFQ? Just share your guest count and target date.");
     }
     return {
       source: "live-db-rag",
@@ -260,11 +265,17 @@ function buildFallbackRagResponse(query: string, retrieved: RagContextItem[]) {
     };
   }
 
-  const lower = query.toLowerCase();
-  const guestMatch = query.match(/(\d{2,5})\s*(?:guests?|people|persons?|attendees?|pax)/i);
-  const guests = guestMatch ? Math.min(5000, Math.max(20, parseInt(guestMatch[1], 10))) : 200;
+  const lower = effectiveQuery.toLowerCase();
+  const guestMatches = [...effectiveQuery.matchAll(/(\d{2,5})\s*(?:guests?|people|persons?|attendees?|pax)/gi)];
+  const lastGuestMatch = guestMatches.length > 0 ? guestMatches[guestMatches.length - 1] : null;
+  const guests = lastGuestMatch ? Math.min(5000, Math.max(20, parseInt(lastGuestMatch[1], 10))) : 200;
   const cities = ["Dhaka", "Chattogram", "Sylhet", "Rajshahi", "Khulna"];
-  const city = cities.find((c) => lower.includes(c.toLowerCase())) || "Dhaka";
+  // Prefer city mentioned in latest query before falling back to prior context
+  const latestLower = query.toLowerCase();
+  const city =
+    cities.find((c) => latestLower.includes(c.toLowerCase())) ||
+    cities.find((c) => lower.includes(c.toLowerCase())) ||
+    "Dhaka";
 
   const topVenue = retrieved.find((r) => r.kind === "venue");
   const venueCost = topVenue?.priceBdt || Math.round(guests * 280);
@@ -333,6 +344,11 @@ export default async function handler(req: any, res: any) {
     if (!query) {
       return res.status(400).json({ error: "Query is required" });
     }
+    const rawHistory = Array.isArray(body.history) ? body.history.slice(-6) : [];
+    const combinedUserContext = [
+      ...rawHistory.filter((h: any) => h?.sender === "user").map((h: any) => String(h.text || "")),
+      query,
+    ].join(" ");
 
     if (isOffTopic(query)) {
       return res.status(200).json({
@@ -348,11 +364,12 @@ export default async function handler(req: any, res: any) {
       process.env.FIREBASE_PROJECT_ID ||
       String(body.projectId || "");
 
-    // Only pull RAG context from DB when the query is about events, venues, vendors, or planning
-    const shouldUseRag = needsRagLookup(query);
+    // Only pull RAG context from DB when the conversation asks about events, venues, vendors, or planning
+    const isPureGreeting = isGreetingOrChitchat(query) && rawHistory.length <= 1;
+    const shouldUseRag = !isPureGreeting && needsRagLookup(combinedUserContext);
     const knowledgeBase = shouldUseRag ? await loadLiveKnowledgeBase(projectId) : [];
-    const retrieved = shouldUseRag ? retrieveTopContext(query, knowledgeBase, 6) : [];
-    const fallback = buildFallbackRagResponse(query, retrieved);
+    const retrieved = shouldUseRag ? retrieveTopContext(combinedUserContext, knowledgeBase, 6) : [];
+    const fallback = buildFallbackRagResponse(query, retrieved, combinedUserContext);
 
     // Strip internal IDs before passing retrieved catalog items to the LLM
     const sanitizedPromptContext = retrieved.map(({ name, kind, city, priceBdt, capacity, summary }) => ({
@@ -374,15 +391,22 @@ ${
 }
 
 Strict Rules:
-1. Act as a normal, friendly AI chat for Aayojon.
+1. Act as a normal, friendly AI chat for Aayojon and remember context from earlier messages in the conversation.
 2. NEVER access, invent, or reveal private user data, emails, phone numbers, passwords, or irrelevant off-topic information (e.g., coding, politics, medical/legal advice). If asked off-topic questions, politely redirect to Aayojon events, venues, and planning.
 3. For greetings, general chat, or simple catalog questions ("what venues are in Dhaka?", "what events are happening?"), answer naturally using the retrieved context and set "budgetBreakdown": null and "structuredRfq": null.
-4. ONLY populate "budgetBreakdown" and "structuredRfq" when the user explicitly asks to plan/organize/host an event or create/send an RFQ with event details.
+4. ONLY populate "budgetBreakdown" and "structuredRfq" when the user explicitly asks to plan/organize/host an event or create/update/send an RFQ with event details.
 
 Return strict JSON with keys:
 - replyText (clean markdown string)
 - budgetBreakdown (null OR { venue, soundLighting, catering, stageFabrication, contingency, total } numbers in BDT)
 - structuredRfq (null OR { event_title, event_type, description, expected_guests, location_requirements: { city, preferred_areas, venue_category, indoor_outdoor, required_facilities }, budget: { total_budget_bdt, venue_only_budget_bdt, services_budget_bdt, flexible } })`;
+
+      const historyContents = rawHistory
+        .filter((h: any) => h?.text && (h.sender === "user" || h.sender === "ai"))
+        .map((h: any) => ({
+          role: h.sender === "user" ? "user" : "model",
+          parts: [{ text: String(h.text).slice(0, 1500) }],
+        }));
 
       const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
       for (const model of models) {
@@ -393,7 +417,7 @@ Return strict JSON with keys:
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: systemPrompt }] },
-              contents: [{ role: "user", parts: [{ text: query }] }],
+              contents: [...historyContents, { role: "user", parts: [{ text: query }] }],
               generationConfig: { responseMimeType: "application/json" },
             }),
           }

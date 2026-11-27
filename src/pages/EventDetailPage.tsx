@@ -7,6 +7,7 @@ import {
   BadgeCheck,
   Building2,
   CalendarDays,
+  CalendarPlus,
   Clock,
   ExternalLink,
   Mail,
@@ -27,6 +28,7 @@ import { ShareButton } from "@/components/event/ShareButton";
 import { FavoriteButton } from "@/components/marketplace/FavoriteButton";
 import { categoryIcon, demoEventImage } from "@/components/marketplace/categoryStyle";
 import { useEventDetail } from "@/lib/client-api";
+import { buildGoogleCalendarUrl, downloadEventIcs } from "@/lib/calendar";
 import { formatBDT } from "@/lib/ui/cn";
 
 const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) =>
@@ -117,7 +119,7 @@ export function EventDetailPage() {
             {/* HERO BANNER */}
             <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-canvas-alt shadow-card border border-line">
               <img
-                src={demoEventImage(event.slug)}
+                src={event.coverImageUrl || demoEventImage(event.categoryId || "")}
                 alt={event.title}
                 className="size-full object-cover"
               />
@@ -142,6 +144,44 @@ export function EventDetailPage() {
                   <div className="text-xs font-semibold text-ink-muted">Date & Time</div>
                   <div className="text-sm font-bold text-ink mt-0.5">{fullDate}</div>
                   <div className="text-xs text-ink-muted mt-0.5">{timeRange} (BST)</div>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        downloadEventIcs(
+                          {
+                            uid: event.id,
+                            title: event.title,
+                            description: event.tagline,
+                            startsAt: event.startsAt,
+                            endsAt: event.endsAt,
+                            location: `${event.venueName}, ${event.address}`,
+                          },
+                          `${event.slug}.ics`
+                        )
+                      }
+                      className="inline-flex items-center gap-1 text-brand-600 hover:underline cursor-pointer"
+                    >
+                      <CalendarPlus className="size-3" />
+                      <span>Download .ics</span>
+                    </button>
+                    <span className="text-ink-muted">·</span>
+                    <a
+                      href={buildGoogleCalendarUrl({
+                        uid: event.id,
+                        title: event.title,
+                        description: event.tagline,
+                        startsAt: event.startsAt,
+                        endsAt: event.endsAt,
+                        location: `${event.venueName}, ${event.address}`,
+                      })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-brand-600 hover:underline"
+                    >
+                      Google Calendar
+                    </a>
+                  </div>
                 </div>
               </div>
 

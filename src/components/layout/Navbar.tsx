@@ -27,12 +27,20 @@ import {
   Crown,
   QrCode,
   Wrench,
+  Bell,
+  Check,
 } from "lucide-react";
 import { Logo } from "./Logo";
 import { cn } from "@/lib/ui/cn";
 import { useAuth, type UserRole } from "@/lib/firebase/auth-context";
 import { usePermissions } from "@/hooks/usePermissions";
 import { isSuperAdmin as checkIsSuperAdmin, normalizeUserRole } from "@/lib/permissions/rbac";
+import {
+  clientGetUserNotifications,
+  clientMarkNotificationsRead,
+  subscribeToDbChanges,
+} from "@/lib/client-api";
+import type { NotificationJob } from "@/lib/types";
 
 export interface NavbarProps {
   activeHref?: string;
@@ -59,12 +67,15 @@ export function Navbar({
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState<NotificationJob[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isScrolled, setIsScrolled] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const accountMenuRef = useRef<HTMLDivElement>(null);
+  const notifMenuRef = useRef<HTMLDivElement>(null);
 
   const { currentUser, activeRole, signOutUser } = useAuth();
   const { role, isSuperAdmin, dbRoles } = usePermissions();
@@ -100,10 +111,65 @@ export function Navbar({
       if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
         setAccountMenuOpen(false);
       }
+      if (notifMenuRef.current && !notifMenuRef.current.contains(e.target as Node)) {
+        setNotifOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  // Load & subscribe to in-app notifications for signed-in user
+  useEffect(() => {
+    if (!currentUser?.uid) {
+      setNotifications([]);
+      return;
+    }
+    let active = true;
+    const refresh = () => {
+      clientGetUserNotifications(currentUser.uid, currentUser.email)
+        .then((list) => {
+          if (active) setNotifications(list);
+        })
+        .catch(() => {});
+    };
+    refresh();
+    const unsub = subscribeToDbChanges(refresh);
+    const intervalId = window.setInterval(refresh, 15000);
+    return () => {
+      active = false;
+      unsub();
+      window.clearInterval(intervalId);
+    };
+  }, [currentUser?.uid, currentUser?.email]);
+
+  const unreadCount = useMemo(
+    () => notifications.filter((n) => !n.read_at).length,
+    [notifications]
+  );
+
+  const resolveNotifHref = (n: NotificationJob): string => {
+    if (n.action_url) return n.action_url;
+    switch (n.template) {
+      case "TICKET_ISSUED":
+        return "/wallet";
+      case "PAYMENT_VERIFICATION_REQUIRED":
+        return isUserSuperAdmin || role === "admin"
+          ? "/admin"
+          : role === "staff"
+          ? "/scanner"
+          : "/organizer";
+      case "ROLE_APPLICATION_SUBMITTED":
+        return "/admin";
+      case "ROLE_APPLICATION_APPROVED":
+      case "ROLE_APPLICATION_REJECTED":
+        return "/profile";
+      case "NEW_RFQ_RECEIVED":
+        return "/provider";
+      default:
+        return "/profile";
+    }
+  };
 
   // Keyboard shortcut '/' to trigger search
   useEffect(() => {
@@ -115,6 +181,7 @@ export function Navbar({
       } else if (e.key === "Escape") {
         setSearchOpen(false);
         setAccountMenuOpen(false);
+        setNotifOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -355,6 +422,114 @@ export function Navbar({
             >
               <Search className="size-4" />
             </Link>
+
+            {/* IN-APP NOTIFICATION BELL */}
+            {currentUser && role !== "guest" && (
+              <div className="relative" ref={notifMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNotifOpen((prev) => !prev);
+                    setAccountMenuOpen(false);
+                  }}
+                  aria-label="Notifications"
+                  aria-expanded={notifOpen}
+                  className="relative flex size-9 items-center justify-center rounded-btn border border-line bg-surface text-ink hover:bg-canvas-alt transition shadow-xs cursor-pointer"
+                >
+                  <Bell className="size-4 text-ink-muted" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -right-1 -top-1 flex min-w-4 h-4 items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] font-extrabold text-white shadow-xs">
+                      {unreadCount > 9 ? "9+" : unreadCount}
+                    </span>
+                  )}
+                </button>
+
+                {notifOpen && (
+                  <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 rounded-2xl border border-line bg-surface shadow-pop z-50 overflow-hidden animate-in fade-in-50 zoom-in-95">
+                    <div className="flex items-center justify-between border-b border-line bg-canvas-alt px-4 py-3">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-ink">Notifications</span>
+                        {unreadCount > 0 && (
+                          <span className="rounded-full bg-brand-50 border border-brand-200 px-2 py-0.5 text-[10px] font-bold text-brand-700">
+                            {unreadCount} new
+                          </span>
+                        )}
+                      </div>
+                      {unreadCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const updated = await clientMarkNotificationsRead(
+                              currentUser.uid,
+                              undefined,
+                              currentUser.email
+                            );
+                            setNotifications(updated);
+                          }}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-600 hover:underline cursor-pointer"
+                        >
+                          <Check className="size-3" />
+                          <span>Mark all read</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="max-h-80 overflow-y-auto divide-y divide-line/60">
+                      {notifications.length === 0 ? (
+                        <div className="p-6 text-center space-y-1">
+                          <Bell className="size-6 text-ink-muted/60 mx-auto" />
+                          <p className="text-xs font-semibold text-ink">You&apos;re all caught up</p>
+                          <p className="text-[11px] text-ink-muted">
+                            Alerts for tickets, payments, RFQs, and role approvals appear here.
+                          </p>
+                        </div>
+                      ) : (
+                        notifications.slice(0, 20).map((n) => (
+                          <button
+                            key={n.id}
+                            type="button"
+                            onClick={async () => {
+                              const updated = await clientMarkNotificationsRead(
+                                currentUser.uid,
+                                n.id,
+                                currentUser.email
+                              );
+                              setNotifications(updated);
+                              setNotifOpen(false);
+                              navigate(resolveNotifHref(n));
+                            }}
+                            className={cn(
+                              "w-full text-left px-4 py-3 transition hover:bg-canvas-alt flex items-start gap-2.5 cursor-pointer",
+                              !n.read_at && "bg-brand-50/40"
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                "mt-1.5 size-2 rounded-full shrink-0",
+                                n.read_at ? "bg-line-strong" : "bg-brand-600"
+                              )}
+                            />
+                            <div className="min-w-0 flex-1 space-y-0.5">
+                              <p className="text-xs font-semibold text-ink leading-snug">
+                                {n.subject}
+                              </p>
+                              <p className="text-[10px] text-ink-muted">
+                                {new Date(n.created_at).toLocaleString("en-GB", {
+                                  day: "numeric",
+                                  month: "short",
+                                  hour: "numeric",
+                                  minute: "2-digit",
+                                })}
+                              </p>
+                            </div>
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* AUTH & RBAC USER ACCOUNT MENU */}
             {currentUser && role !== "guest" ? (

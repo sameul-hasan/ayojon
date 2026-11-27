@@ -1,16 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { Calendar, Check, Copy, Printer, Share2 } from "lucide-react";
+import { Calendar, Check, Copy, Download, Printer } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-
-function toGCalIso(iso: string): string {
-  try {
-    return new Date(iso).toISOString().replace(/-|:|\.\d\d\d/g, "");
-  } catch {
-    return "";
-  }
-}
+import { buildGoogleCalendarUrl, downloadEventIcs } from "@/lib/calendar";
 
 export function TicketPrintActions({
   ticketId,
@@ -45,9 +38,15 @@ export function TicketPrintActions({
     }
   };
 
-  const gCalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
-    eventTitle
-  )}&dates=${toGCalIso(startsAt)}/${toGCalIso(endsAt)}&location=${encodeURIComponent(location)}`;
+  const calendarPayload = {
+    uid: ticketId,
+    title: eventTitle,
+    startsAt,
+    endsAt,
+    location,
+    description: `Aayojon Official Admission Pass (${ticketId})`,
+  };
+  const gCalUrl = buildGoogleCalendarUrl(calendarPayload);
 
   return (
     <div className="flex flex-wrap items-center gap-2.5 print:hidden">
@@ -60,6 +59,14 @@ export function TicketPrintActions({
         Print / Save PDF
       </Button>
 
+      <Button
+        variant="outline"
+        onClick={() => downloadEventIcs(calendarPayload, `${ticketId}.ics`)}
+        leftIcon={<Download className="size-4 text-brand-600" />}
+      >
+        Download .ics
+      </Button>
+
       <a
         href={gCalUrl}
         target="_blank"
@@ -67,7 +74,7 @@ export function TicketPrintActions({
         className="inline-flex h-10 items-center justify-center gap-2 rounded-btn border border-line bg-surface px-4 text-xs font-semibold text-ink shadow-sm transition hover:border-brand-300 hover:text-brand-700"
       >
         <Calendar className="size-4 text-brand-600" />
-        Add to Calendar
+        Google Calendar
       </a>
 
       <Button
