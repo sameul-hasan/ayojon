@@ -32,7 +32,8 @@ import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { useToast } from "@/components/ui/Toast";
 import { formatBDT } from "@/lib/public-events-shared";
-import { fetchDatabaseState, dispatchStateAction } from "@/lib/client-api";
+import { fetchDatabaseState, dispatchStateAction, subscribeToDbChanges } from "@/lib/client-api";
+import { useAuth } from "@/lib/firebase/auth-context";
 import type {
   Quotation,
   QuotationLineItem,
@@ -164,6 +165,7 @@ const SEED_QUOTATIONS: Quotation[] = [
 
 export function ProviderWorkspaceView() {
   const { toast } = useToast();
+  const { currentUser } = useAuth();
   const [activeTab, setActiveTab] = useState<ProviderSubTab>("OVERVIEW");
 
   // RFQs state
@@ -173,21 +175,26 @@ export function ProviderWorkspaceView() {
 
   useEffect(() => {
     let active = true;
-    fetchDatabaseState().then((db) => {
-      if (!active) return;
-      if (db.venue_requests && db.venue_requests.length > 0) {
-        setRfqs(db.venue_requests);
-        setSelectedRfqForQuote(db.venue_requests[0]);
-      }
-      if (db.quotations && db.quotations.length > 0) {
-        setQuotations(db.quotations);
-      }
-      if (db.venue_bookings && db.venue_bookings.length > 0) {
-        setBookings(db.venue_bookings);
-      }
-    });
+    const loadProviderData = () => {
+      fetchDatabaseState().then((db) => {
+        if (!active) return;
+        if (db.venue_requests && db.venue_requests.length > 0) {
+          setRfqs(db.venue_requests);
+          setSelectedRfqForQuote((prev) => prev || db.venue_requests[0]);
+        }
+        if (db.quotations && db.quotations.length > 0) {
+          setQuotations(db.quotations);
+        }
+        if (db.venue_bookings && db.venue_bookings.length > 0) {
+          setBookings(db.venue_bookings);
+        }
+      });
+    };
+    loadProviderData();
+    const unsub = subscribeToDbChanges(loadProviderData);
     return () => {
       active = false;
+      unsub();
     };
   }, []);
 
@@ -288,12 +295,19 @@ export function ProviderWorkspaceView() {
   const handleSubmitQuotation = () => {
     if (!selectedRfqForQuote) return;
 
+    const actorId = currentUser?.uid || "usr-venue-kamal";
+    const providerType = currentUser?.role === "vendor" ? "SERVICE_VENDOR" : "VENUE_OWNER";
+    const providerDisplayName =
+      currentUser?.organization_label ||
+      currentUser?.displayName ||
+      "Krishibid Institution Bangladesh (KIB)";
+
     const newQuote: Quotation = {
       id: `qt-${Date.now().toString(36)}`,
       rfq_id: selectedRfqForQuote.id,
-      provider_user_id: "usr-venue-kamal",
-      provider_type: "VENUE_OWNER",
-      provider_name: "Krishibid Institution Bangladesh (KIB)",
+      provider_user_id: actorId,
+      provider_type: providerType,
+      provider_name: providerDisplayName,
       venue_id: "vp-kib",
       status: "SUBMITTED",
       revision_number: 1,
@@ -319,7 +333,11 @@ export function ProviderWorkspaceView() {
     };
 
     setQuotations((prev) => [newQuote, ...prev]);
-    dispatchStateAction("SUBMIT_PROVIDER_QUOTATION", newQuote as unknown as Record<string, unknown>);
+    dispatchStateAction(
+      "SUBMIT_PROVIDER_QUOTATION",
+      newQuote as unknown as Record<string, unknown>,
+      actorId
+    );
     toast({
       title: "Itemized Quotation Transmitted!",
       description: `Quotation ${newQuote.id} sent to organizer for ${formatBDT(grandTotalBDT)}.`,

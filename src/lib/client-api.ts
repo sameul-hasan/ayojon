@@ -1,15 +1,21 @@
 import { useState, useEffect } from "react";
 import type {
+  AbuseReport,
+  CampaignLink,
   CheckInRecord,
   DatabaseState,
   EventRecord,
   NotificationJob,
   Order,
   OrderItem,
+  Organization,
+  OrganizationMember,
+  RFQMessage,
   Registration,
   RoleApplication,
   RoleApplicationTarget,
   RoleDefinition,
+  SponsorInquiry,
   TicketRecord,
   TicketType,
   VenueProfile,
@@ -37,6 +43,12 @@ import {
   saveNotificationToFirestore,
   markNotificationsReadInFirestore,
   saveCheckInToFirestore,
+  saveOrganizationToFirestore,
+  saveOrgMemberToFirestore,
+  saveSponsorInquiryToFirestore,
+  saveRfqMessageToFirestore,
+  saveAbuseReportToFirestore,
+  saveCampaignLinkToFirestore,
 } from "./firebase/firestore";
 
 let cachedDb: DatabaseState | null = null;
@@ -558,17 +570,42 @@ export async function dispatchStateAction(
       const p = payload as any;
       if (!cachedDb) cachedDb = createInitialSeed();
       const quoteId = p.id || `qt-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      const now = new Date().toISOString();
       const newQuote: any = {
         ...p,
         id: quoteId,
         provider_user_id: p.provider_user_id || actorUserId || "usr-venue-kamal",
         status: "SUBMITTED",
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
+        created_at: p.created_at || now,
+        updated_at: now,
       };
       cachedDb.quotations = cachedDb.quotations || [];
       cachedDb.quotations = [newQuote, ...cachedDb.quotations.filter((q) => q.id !== quoteId)];
       await saveQuotationToFirestore(newQuote);
+
+      const rfq = (cachedDb.venue_requests || []).find((r) => r.id === newQuote.rfq_id);
+      if (rfq?.organizer_user_id) {
+        const orgProfile = cachedDb.profiles.find((pr) => pr.id === rfq.organizer_user_id);
+        const notif: NotificationJob = {
+          id: `notif-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
+          user_id: rfq.organizer_user_id,
+          destination: orgProfile?.email || rfq.organizer_user_id,
+          channel: "EMAIL",
+          template: "QUOTATION_RECEIVED",
+          subject: `New quotation (${quoteId}) from ${newQuote.provider_name || "Provider"} for ${rfq.event_title}`,
+          status: "QUEUED",
+          retry_count: 0,
+          idempotency_key: `notif-qt-${quoteId}`,
+          sent_at: null,
+          read_at: null,
+          action_url: "/organizer",
+          created_at: now,
+        };
+        cachedDb.notifications = [notif, ...(cachedDb.notifications || [])];
+        saveLocalNotifications(cachedDb.notifications);
+        await saveNotificationToFirestore(notif);
+      }
+
       resultData = {
         success: true,
         data: { ...cachedDb },
@@ -578,21 +615,273 @@ export async function dispatchStateAction(
       const p = payload as any;
       if (!cachedDb) cachedDb = createInitialSeed();
       const bookingId = p.id || `vb-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      const now = new Date().toISOString();
+      const matchedVenue = p.venue_id
+        ? (cachedDb.venue_profiles || []).find((v) => v.id === p.venue_id)
+        : undefined;
+      const resolvedProviderId = p.provider_user_id || matchedVenue?.owner_user_id || "usr-venue-kamal";
       const newBooking: any = {
         ...p,
         id: bookingId,
-        status: "CONFIRMED",
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
+        provider_user_id: resolvedProviderId,
+        status: p.status || "CONFIRMED",
+        created_at: p.created_at || now,
+        updated_at: now,
       };
       cachedDb.venue_bookings = cachedDb.venue_bookings || [];
       cachedDb.venue_bookings = [newBooking, ...cachedDb.venue_bookings.filter((b) => b.id !== bookingId)];
       await saveVenueBookingToFirestore(newBooking);
+
+      if (newBooking.accepted_quotation_id) {
+        const acceptedQuote = (cachedDb.quotations || []).find(
+          (q) => q.id === newBooking.accepted_quotation_id
+        );
+        if (acceptedQuote) {
+          acceptedQuote.status = "ACCEPTED";
+          acceptedQuote.updated_at = now;
+          await saveQuotationToFirestore(acceptedQuote);
+        }
+      }
+
+      if (resolvedProviderId) {
+        const provProfile = cachedDb.profiles.find((pr) => pr.id === resolvedProviderId);
+        const notif: NotificationJob = {
+          id: `notif-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
+          user_id: resolvedProviderId,
+          destination: provProfile?.email || resolvedProviderId,
+          channel: "EMAIL",
+          template: "VENUE_BOOKING_CONFIRMED",
+          subject: `Venue booking ${bookingId} for ${p.venue_name || p.event_title || "your space"} on ${p.booking_date || p.event_date || "selected date"}`,
+          status: "QUEUED",
+          retry_count: 0,
+          idempotency_key: `notif-vb-${bookingId}`,
+          sent_at: null,
+          read_at: null,
+          action_url: "/provider",
+          created_at: now,
+        };
+        cachedDb.notifications = [notif, ...(cachedDb.notifications || [])];
+        saveLocalNotifications(cachedDb.notifications);
+        await saveNotificationToFirestore(notif);
+      }
+
       resultData = {
         success: true,
         data: { ...cachedDb },
         result: newBooking,
       };
+    } else if (action === "SEND_RFQ_MESSAGE") {
+      const p = payload as any;
+      if (!cachedDb) cachedDb = createInitialSeed();
+      const now = new Date().toISOString();
+      const msg: RFQMessage = {
+        id: p.id || `msg-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
+        rfq_id: p.rfq_id,
+        quotation_id: p.quotation_id,
+        sender_user_id: p.sender_user_id || actorUserId || "usr-org-nusrat",
+        sender_role: p.sender_role === "PROVIDER" ? "PROVIDER" : "ORGANIZER",
+        message_text: String(p.message_text || "").trim(),
+        read: false,
+        created_at: p.created_at || now,
+      };
+      if (msg.message_text) {
+        cachedDb.rfq_messages = [...(cachedDb.rfq_messages || []), msg];
+        await saveRfqMessageToFirestore(msg);
+
+        const rfq = (cachedDb.venue_requests || []).find((r) => r.id === msg.rfq_id);
+        const recipientIds =
+          msg.sender_role === "ORGANIZER"
+            ? (rfq?.target_provider_ids || []).slice(0, 3)
+            : rfq?.organizer_user_id
+            ? [rfq.organizer_user_id]
+            : [];
+        const createdMsgNotifs: NotificationJob[] = [];
+        for (const uid of recipientIds) {
+          if (!uid || uid === msg.sender_user_id) continue;
+          const recipient = cachedDb.profiles.find((pr) => pr.id === uid);
+          const notif: NotificationJob = {
+            id: `notif-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
+            user_id: uid,
+            destination: recipient?.email || uid,
+            channel: "EMAIL",
+            template: "RFQ_MESSAGE_RECEIVED",
+            subject: `New RFQ message on ${rfq?.event_title || msg.rfq_id}`,
+            status: "QUEUED",
+            retry_count: 0,
+            idempotency_key: `notif-msg-${msg.id}-${uid}`,
+            sent_at: null,
+            read_at: null,
+            action_url: msg.sender_role === "ORGANIZER" ? "/provider" : "/organizer",
+            created_at: now,
+          };
+          cachedDb.notifications = [notif, ...(cachedDb.notifications || [])];
+          createdMsgNotifs.push(notif);
+        }
+        if (createdMsgNotifs.length > 0) {
+          saveLocalNotifications(cachedDb.notifications);
+          await Promise.all(createdMsgNotifs.map(saveNotificationToFirestore));
+        }
+      }
+      resultData = { success: true, data: { ...cachedDb }, result: msg };
+    } else if (action === "SUBMIT_SPONSOR_INQUIRY") {
+      const p = payload as any;
+      if (!cachedDb) cachedDb = createInitialSeed();
+      const now = new Date().toISOString();
+      const budgetMinor =
+        typeof p.budget_minor === "number"
+          ? p.budget_minor
+          : Math.round(Number(p.budgetBDT || 0) * 100);
+      const inquiry: SponsorInquiry = {
+        id: p.id || `spn-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
+        sponsor_user_id: p.sponsorUserId || actorUserId || "usr-sponsor-farhana",
+        sponsor_name: String(p.sponsorName || "Sponsor Representative"),
+        company_name: String(p.companyName || "Corporate Partner"),
+        contact_email: String(p.contactEmail || "sponsor@ayojon.select"),
+        event_id: String(p.eventId || ""),
+        budget_minor: budgetMinor,
+        placement_tier: (p.placementTier || "GOLD_BOOTH") as SponsorInquiry["placement_tier"],
+        message: String(p.message || ""),
+        status: "PENDING",
+        created_at: now,
+      };
+      cachedDb.sponsor_inquiries = [
+        inquiry,
+        ...(cachedDb.sponsor_inquiries || []).filter((s) => s.id !== inquiry.id),
+      ];
+      await saveSponsorInquiryToFirestore(inquiry);
+
+      const ev = cachedDb.events.find((e) => e.id === inquiry.event_id);
+      const org = ev ? cachedDb.organizations.find((o) => o.id === ev.organization_id) : undefined;
+      const recipientIds = new Set<string>();
+      if (ev?.organizer_user_id) recipientIds.add(ev.organizer_user_id);
+      if (org?.owner_id) recipientIds.add(org.owner_id);
+      const createdSpnNotifs: NotificationJob[] = [];
+      for (const uid of recipientIds) {
+        const prof = cachedDb.profiles.find((pr) => pr.id === uid);
+        const notif: NotificationJob = {
+          id: `notif-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
+          user_id: uid,
+          destination: prof?.email || uid,
+          channel: "EMAIL",
+          template: "SPONSOR_INQUIRY_RECEIVED",
+          subject: `New sponsorship bid (${inquiry.company_name}) for ${ev?.title || inquiry.event_id}`,
+          status: "QUEUED",
+          retry_count: 0,
+          idempotency_key: `notif-spn-${inquiry.id}-${uid}`,
+          sent_at: null,
+          read_at: null,
+          action_url: "/organizer",
+          created_at: now,
+        };
+        cachedDb.notifications = [notif, ...(cachedDb.notifications || [])];
+        createdSpnNotifs.push(notif);
+      }
+      if (createdSpnNotifs.length > 0) {
+        saveLocalNotifications(cachedDb.notifications);
+        await Promise.all(createdSpnNotifs.map(saveNotificationToFirestore));
+      }
+      resultData = { success: true, data: { ...cachedDb }, result: inquiry };
+    } else if (action === "REVIEW_SPONSOR_INQUIRY") {
+      const p = payload as any;
+      if (!cachedDb) cachedDb = createInitialSeed();
+      const inquiry = (cachedDb.sponsor_inquiries || []).find((s) => s.id === p.inquiryId);
+      if (inquiry) {
+        const now = new Date().toISOString();
+        inquiry.status = p.status === "APPROVED" ? "APPROVED" : "DECLINED";
+        await saveSponsorInquiryToFirestore(inquiry);
+        const ev = cachedDb.events.find((e) => e.id === inquiry.event_id);
+        const notif: NotificationJob = {
+          id: `notif-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
+          user_id: inquiry.sponsor_user_id,
+          destination: inquiry.contact_email,
+          channel: "EMAIL",
+          template: "SPONSOR_INQUIRY_REVIEWED",
+          subject: `Your sponsorship proposal for ${ev?.title || inquiry.event_id} was ${inquiry.status.toLowerCase()}.`,
+          status: "QUEUED",
+          retry_count: 0,
+          idempotency_key: `notif-spn-rev-${inquiry.id}-${inquiry.status}`,
+          sent_at: null,
+          read_at: null,
+          action_url: "/sponsor",
+          created_at: now,
+        };
+        cachedDb.notifications = [notif, ...(cachedDb.notifications || [])];
+        saveLocalNotifications(cachedDb.notifications);
+        await saveNotificationToFirestore(notif);
+      }
+      resultData = { success: true, data: { ...cachedDb }, result: inquiry };
+    } else if (action === "CREATE_CAMPAIGN_LINK") {
+      const p = payload as any;
+      if (!cachedDb) cachedDb = createInitialSeed();
+      const link: CampaignLink = {
+        id: `cmp-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
+        event_id: p.eventId || "",
+        code: String(p.code || "REF").trim().toUpperCase(),
+        source: String(p.source || "direct"),
+        medium: String(p.medium || "social"),
+        campaign: String(p.campaign || "promo"),
+        clicks: 0,
+        conversions: 0,
+        revenue_minor: 0,
+        created_by: actorUserId || "usr-org-nusrat",
+        created_at: new Date().toISOString(),
+      };
+      cachedDb.campaign_links = [link, ...(cachedDb.campaign_links || [])];
+      await saveCampaignLinkToFirestore(link);
+      resultData = { success: true, data: { ...cachedDb }, result: link };
+    } else if (action === "TRANSFER_TICKET") {
+      const p = payload as any;
+      const transferred = await clientTransferTicket({
+        ticketId: p.ticketId,
+        actorUserId: actorUserId || "",
+        actorEmail: p.actorEmail,
+        recipientName: p.recipientName,
+        recipientEmail: p.recipientEmail,
+        recipientPhone: p.recipientPhone,
+      });
+      resultData = { success: true, data: { ...(cachedDb || createInitialSeed()) }, result: transferred };
+    } else if (action === "JOIN_WAITLIST") {
+      const p = payload as any;
+      const reg = await clientJoinEventWaitlist({
+        eventId: p.eventId,
+        ticketTypeId: p.ticketTypeId,
+        userId: p.userId || actorUserId || null,
+        attendeeName: p.attendeeName,
+        attendeeEmail: p.attendeeEmail,
+        attendeePhone: p.attendeePhone,
+      });
+      resultData = { success: true, data: { ...(cachedDb || createInitialSeed()) }, result: reg };
+    } else if (action === "SUBMIT_ABUSE_REPORT") {
+      const p = payload as any;
+      const rep = await clientSubmitAbuseReport({
+        eventId: p.eventId,
+        reporterId: actorUserId || p.reporterId || "",
+        reporterEmail: p.reporterEmail || "",
+        reason: p.reason || "Misleading or fraudulent event",
+        details: p.details || "",
+      });
+      resultData = { success: true, data: { ...(cachedDb || createInitialSeed()) }, result: rep };
+    } else if (action === "RESOLVE_ABUSE_REPORT") {
+      const p = payload as any;
+      if (!cachedDb) cachedDb = createInitialSeed();
+      const rep = (cachedDb.reports || []).find((r) => r.id === p.reportId);
+      if (rep) {
+        rep.status = p.status === "RESOLVED" ? "RESOLVED" : "DISMISSED";
+        rep.resolution_note = p.note || undefined;
+        await saveAbuseReportToFirestore(rep);
+      }
+      resultData = { success: true, data: { ...cachedDb }, result: rep };
+    } else if (action === "MODERATE_EVENT") {
+      const p = payload as any;
+      if (!cachedDb) cachedDb = createInitialSeed();
+      const ev = cachedDb.events.find((e) => e.id === p.eventId);
+      if (ev) {
+        const nextStatus = p.moderationAction === "APPROVE" ? "PUBLISHED" : "SUSPENDED";
+        ev.status = nextStatus;
+        ev.updated_at = new Date().toISOString();
+        await updateEventStatusInFirestore(ev.id, { status: nextStatus });
+      }
+      resultData = { success: true, data: { ...cachedDb }, result: ev };
     } else if (action === "SAVE_VENUE_PROFILE") {
       const p = payload as any;
       if (!cachedDb) cachedDb = createInitialSeed();
@@ -837,6 +1126,23 @@ export function useEventDetail(slug: string) {
         const ticketTypes = db.ticket_types.filter((t) => t.event_id === event.id);
         const prices = ticketTypes.map((t) => t.price_minor);
 
+        const relatedEvents = transformDbToCatalog(db)
+          .events.filter(
+            (e) =>
+              e.id !== event.id &&
+              (e.categoryId === event.category_id || e.city === (venue?.city || "Dhaka"))
+          )
+          .slice(0, 3);
+
+        const approvedSponsors = (db.sponsor_inquiries || [])
+          .filter((s) => s.event_id === event.id && s.status === "APPROVED")
+          .map((s) => ({
+            id: s.id,
+            name: s.sponsor_name,
+            companyName: s.company_name,
+            tier: s.placement_tier.replace(/_/g, " "),
+          }));
+
         const detail: PublicEventDetail = {
           id: event.id,
           slug: event.slug,
@@ -860,10 +1166,10 @@ export function useEventDetail(slug: string) {
           description: event.description,
           address: venue?.address || "Dhaka, Bangladesh",
           agenda: event.agenda || [],
-          speakers: [],
-          sponsors: [],
+          speakers: event.speakers || [],
+          sponsors: approvedSponsors,
           tags: event.tags || [],
-          refundPolicy: "Full refund up to 48 hours before the event starts.",
+          refundPolicy: event.refund_policy || "Full refund up to 48 hours before the event starts.",
           contactEmail: event.contact_email || "support@ayojon.select",
           organizerDescription: org?.description || "Verified Organizer on Aayojon",
           tickets: ticketTypes.map((tt) => ({
@@ -874,7 +1180,7 @@ export function useEventDetail(slug: string) {
             remaining: Math.max(0, tt.capacity - tt.sold_count),
           })),
           hasEnded: new Date(event.ends_at).getTime() < Date.now(),
-          related: [],
+          related: relatedEvents,
         };
 
         setEventDetail(detail);
@@ -1607,6 +1913,62 @@ export async function clientReviewRoleApplication(input: {
     }
 
     await syncUserProfileToFirestore(profile);
+
+    // Auto-provision Organization & OrganizationMember on Organizer / Staff approval
+    if (
+      app.requested_role === "ORGANIZER_OWNER" &&
+      !db.organizations.some((o) => o.owner_id === app.user_id)
+    ) {
+      const slugBase = app.organization_name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "");
+      const newOrg: Organization = {
+        id: `org-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
+        owner_id: app.user_id,
+        name: app.organization_name,
+        slug: slugBase || `org-${app.user_id.slice(0, 6)}`,
+        description: app.justification || "Verified Organizer on Aayojon",
+        verified_badge: true,
+        brand_color: "#0D9488",
+        custom_domain_status: "NONE",
+        custom_domain_dns_target: "cname.ayojon.select",
+        status: "ACTIVE",
+        created_at: now,
+      };
+      const ownerMember: OrganizationMember = {
+        id: `mem-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
+        organization_id: newOrg.id,
+        user_id: app.user_id,
+        role: "OWNER",
+        status: "ACTIVE",
+        created_at: now,
+      };
+      db.organizations.push(newOrg);
+      db.organization_members.push(ownerMember);
+      await saveOrganizationToFirestore(newOrg);
+      await saveOrgMemberToFirestore(ownerMember);
+    } else if (
+      app.requested_role === "CHECKIN_STAFF" &&
+      !db.organization_members.some((m) => m.user_id === app.user_id && m.status === "ACTIVE")
+    ) {
+      const matchedOrg =
+        db.organizations.find(
+          (o) => o.name.toLowerCase() === app.organization_name.toLowerCase()
+        ) || db.organizations[0];
+      if (matchedOrg) {
+        const staffMember: OrganizationMember = {
+          id: `mem-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
+          organization_id: matchedOrg.id,
+          user_id: app.user_id,
+          role: "CHECKIN_STAFF",
+          status: "ACTIVE",
+          created_at: now,
+        };
+        db.organization_members.push(staffMember);
+        await saveOrgMemberToFirestore(staffMember);
+      }
+    }
   }
 
   db.notifications = db.notifications || [];
@@ -1722,4 +2084,233 @@ export async function clientMarkNotificationsRead(
       n.user_id === userId ||
       (normalizedEmail && n.destination?.toLowerCase() === normalizedEmail)
   );
+}
+
+export async function clientTransferTicket(input: {
+  ticketId: string;
+  actorUserId: string;
+  actorEmail?: string;
+  recipientName: string;
+  recipientEmail: string;
+  recipientPhone?: string;
+}): Promise<{ oldTicket: TicketRecord; newTicket: TicketRecord }> {
+  const db = await fetchDatabaseState();
+  const ticket = db.tickets.find((t) => t.id === input.ticketId);
+  if (!ticket) {
+    throw new Error("Ticket not found.");
+  }
+
+  const reg = db.registrations.find((r) => r.id === ticket.registration_id);
+  const ownsTicket =
+    (reg?.user_id && reg.user_id === input.actorUserId) ||
+    (input.actorEmail && ticket.attendee_email.toLowerCase() === input.actorEmail.toLowerCase()) ||
+    (!reg?.user_id && ticket.attendee_email.toLowerCase() === (input.actorEmail || "").toLowerCase());
+
+  if (!ownsTicket) {
+    throw new Error("You do not own this ticket and cannot transfer it.");
+  }
+  if (ticket.status !== "VALID") {
+    throw new Error(`Ticket is ${ticket.status.toLowerCase()} and cannot be transferred.`);
+  }
+
+  const cleanName = input.recipientName.trim();
+  const cleanEmail = input.recipientEmail.trim().toLowerCase();
+  if (!cleanName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    throw new Error("Please enter a valid recipient name and email address.");
+  }
+
+  const now = new Date().toISOString();
+  ticket.status = "TRANSFERRED";
+
+  const recipientProfile = db.profiles.find(
+    (p) => p.email?.toLowerCase() === cleanEmail
+  );
+
+  const newRegId = `reg-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`;
+  const newReg: Registration = {
+    id: newRegId,
+    event_id: ticket.event_id,
+    user_id: recipientProfile?.id || null,
+    order_id: reg?.order_id || null,
+    ticket_type_id: ticket.ticket_type_id,
+    attendee_name: cleanName,
+    attendee_email: cleanEmail,
+    attendee_phone: input.recipientPhone?.trim() || "",
+    institute_or_company: "",
+    marketing_consent: false,
+    status: "CONFIRMED",
+    created_at: now,
+  };
+
+  const newRawToken = `AAYOJON-TKT-${ticket.event_id.toUpperCase()}-${browserRandomHex(6)}`;
+  const newTicket: TicketRecord = {
+    id: `tkt-${Date.now().toString(36)}-${browserRandomHex(3).toLowerCase()}`,
+    registration_id: newRegId,
+    event_id: ticket.event_id,
+    ticket_type_id: ticket.ticket_type_id,
+    attendee_name: cleanName,
+    attendee_email: cleanEmail,
+    ticket_type_name: ticket.ticket_type_name,
+    qr_token: newRawToken,
+    token_hash: await browserSha256(newRawToken),
+    status: "VALID",
+    issued_at: now,
+  };
+
+  db.registrations.unshift(newReg);
+  db.tickets.unshift(newTicket);
+
+  const event = db.events.find((e) => e.id === ticket.event_id);
+  const transferNotif: NotificationJob = {
+    id: `notif-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
+    user_id: recipientProfile?.id || null,
+    destination: cleanEmail,
+    channel: "EMAIL",
+    template: "TICKET_ISSUED",
+    subject: `${ticket.attendee_name} transferred a pass for ${event?.title || ticket.event_id} to you!`,
+    status: "QUEUED",
+    retry_count: 0,
+    idempotency_key: `notif-xfer-${newTicket.id}`,
+    sent_at: null,
+    read_at: null,
+    action_url: "/wallet",
+    created_at: now,
+  };
+  db.notifications = [transferNotif, ...(db.notifications || [])];
+  saveLocalNotifications(db.notifications);
+
+  cachedDb = db;
+  await saveTicketToFirestore(ticket);
+  await saveRegistrationToFirestore(newReg);
+  await saveTicketToFirestore(newTicket);
+  await saveNotificationToFirestore(transferNotif);
+  emitDbUpdated();
+
+  return { oldTicket: ticket, newTicket };
+}
+
+export async function clientJoinEventWaitlist(input: {
+  eventId: string;
+  ticketTypeId: string;
+  userId?: string | null;
+  attendeeName: string;
+  attendeeEmail: string;
+  attendeePhone?: string;
+}): Promise<Registration> {
+  const db = await fetchDatabaseState();
+  const cleanEmail = input.attendeeEmail.trim().toLowerCase();
+  const cleanName = input.attendeeName.trim();
+  if (!cleanName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    throw new Error("Please enter a valid name and email address to join the waitlist.");
+  }
+
+  const duplicate = db.registrations.find(
+    (r) =>
+      r.event_id === input.eventId &&
+      r.attendee_email.toLowerCase() === cleanEmail &&
+      (r.status === "CONFIRMED" || r.status === "WAITLISTED")
+  );
+  if (duplicate) {
+    throw new Error(
+      duplicate.status === "CONFIRMED"
+        ? "You already have a confirmed registration for this event."
+        : "This email is already on the priority waitlist for this event."
+    );
+  }
+
+  const reg: Registration = {
+    id: `reg-wl-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
+    event_id: input.eventId,
+    user_id: input.userId || null,
+    order_id: null,
+    ticket_type_id: input.ticketTypeId,
+    attendee_name: cleanName,
+    attendee_email: cleanEmail,
+    attendee_phone: input.attendeePhone?.trim() || "",
+    institute_or_company: "",
+    marketing_consent: true,
+    status: "WAITLISTED",
+    created_at: new Date().toISOString(),
+  };
+
+  db.registrations.unshift(reg);
+  cachedDb = db;
+  await saveRegistrationToFirestore(reg);
+  emitDbUpdated();
+  return reg;
+}
+
+export async function clientSubmitAbuseReport(input: {
+  eventId: string;
+  reporterId: string;
+  reporterEmail: string;
+  reason: string;
+  details: string;
+}): Promise<AbuseReport> {
+  if (!input.reporterId) {
+    throw new Error("Please sign in to submit an event safety report.");
+  }
+  const db = await fetchDatabaseState();
+  const now = new Date().toISOString();
+  const report: AbuseReport = {
+    id: `rep-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
+    reporter_id: input.reporterId,
+    reporter_email: input.reporterEmail,
+    event_id: input.eventId,
+    reason: input.reason.trim(),
+    details: input.details.trim(),
+    status: "OPEN",
+    created_at: now,
+  };
+
+  db.reports = [report, ...(db.reports || [])];
+
+  const ev = db.events.find((e) => e.id === input.eventId);
+  const admins = db.profiles.filter(
+    (p) => p.platform_role === "ADMIN" || p.platform_role === "SUPER_ADMIN"
+  );
+  const notifs: NotificationJob[] = [];
+  db.notifications = db.notifications || [];
+  for (const admin of admins) {
+    const notif: NotificationJob = {
+      id: `notif-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
+      user_id: admin.id,
+      destination: admin.email,
+      channel: "EMAIL",
+      template: "ABUSE_REPORT_SUBMITTED",
+      subject: `Trust Report (${report.reason}) on ${ev?.title || input.eventId}`,
+      status: "QUEUED",
+      retry_count: 0,
+      idempotency_key: `notif-rep-${report.id}-${admin.id}`,
+      sent_at: null,
+      read_at: null,
+      action_url: "/admin",
+      created_at: now,
+    };
+    db.notifications.unshift(notif);
+    notifs.push(notif);
+  }
+  saveLocalNotifications(db.notifications);
+
+  cachedDb = db;
+  await saveAbuseReportToFirestore(report);
+  await Promise.all(notifs.map(saveNotificationToFirestore));
+  emitDbUpdated();
+  return report;
+}
+
+export async function clientUpdateProfilePreferences(input: {
+  userId: string;
+  preferredCity: string;
+  interests: string[];
+}): Promise<void> {
+  const db = await fetchDatabaseState();
+  const profile = db.profiles.find((p) => p.id === input.userId);
+  if (profile) {
+    profile.preferred_city = input.preferredCity;
+    profile.interests = input.interests;
+    cachedDb = db;
+    await syncUserProfileToFirestore(profile);
+    emitDbUpdated();
+  }
 }

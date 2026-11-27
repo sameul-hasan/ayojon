@@ -11,6 +11,7 @@ import {
   MapPin,
   QrCode,
   ScanLine,
+  Send,
   ShieldCheck,
   Ticket as TicketIcon,
 } from "lucide-react";
@@ -42,11 +43,13 @@ export function TicketCard({
   db,
   onOpenQr,
   onSendToScanner,
+  onTransferTicket,
 }: {
   ticket: TicketRecord;
   db: DatabaseState;
   onOpenQr: (t: TicketRecord) => void;
   onSendToScanner?: (qrToken: string, eventId: string) => void;
+  onTransferTicket?: (t: TicketRecord) => void;
 }) {
   const event = db.events.find((e) => e.id === ticket.event_id);
   const venue = db.venues.find((v) => v.id === event?.venue_id);
@@ -130,6 +133,18 @@ export function TicketCard({
               <TicketIcon className="size-3.5 text-brand-600" />
               <span>Full Pass</span>
             </Link>
+
+            {onTransferTicket && ticket.status === "VALID" && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-full text-xs text-brand-700 hover:bg-brand-50"
+                leftIcon={<Send className="size-3.5" />}
+                onClick={() => onTransferTicket(ticket)}
+              >
+                Transfer Pass
+              </Button>
+            )}
 
             {onSendToScanner && (
               <Button

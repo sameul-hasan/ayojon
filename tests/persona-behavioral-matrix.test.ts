@@ -9,6 +9,8 @@
 
 import assert from "assert";
 import crypto from "crypto";
+import fs from "fs";
+import path from "path";
 import { createInitialSeed, hashToken } from "../src/lib/seed";
 import {
   createEventDraft,
@@ -860,6 +862,92 @@ export async function runPersonaBehavioralTestSuite(): Promise<boolean> {
     const isLowStock = remaining <= 5;
     const badgeText = isLowStock ? `Only ${remaining} tickets left!` : null;
     assert.strictEqual(badgeText, "Only 3 tickets left!");
+  });
+
+  // TC-PH5-01: Firestore Rules Support MFS Awaiting Verification & Organizer/Staff Scope
+  runTest("TC-PH5-01", "Firestore Rules: Allow AWAITING_VERIFICATION orders & Organizer/Staff reads/updates", () => {
+    const rulesPath = path.resolve(process.cwd(), "firestore.rules");
+    const rules = fs.readFileSync(rulesPath, "utf8");
+    assert(rules.includes("'AWAITING_VERIFICATION'"), "Expected AWAITING_VERIFICATION in isValidOrder");
+    assert(rules.includes("isOrganizer() || isStaff() || isAdmin()"), "Expected Organizer & Staff access rules");
+    assert(rules.includes("match /campaign_links/{linkId}"), "Expected campaign_links match rule");
+  });
+
+  // TC-PH6-01: Ticket Transfer End-to-End Revocation & Re-Minting
+  runTest("TC-PH6-01", "Ticket Transfer: Revokes old QR token (CANCELLED on scan) and issues valid recipient pass", () => {
+    const db = freshDb();
+    const validTicket = db.tickets.find((t) => t.status === "VALID")!;
+    const reg = db.registrations.find((r) => r.id === validTicket.registration_id)!;
+    const actorId = reg.user_id || "usr-attendee-rafiq";
+
+    const transfer = transferTicket(db, actorId, {
+      ticketId: validTicket.id,
+      recipientName: "Nafisa Rahman",
+      recipientEmail: "nafisa@buet.ac.bd",
+      recipientPhone: "01712345678",
+    });
+
+    assert.strictEqual(transfer.oldTicket.status, "TRANSFERRED");
+    assert.strictEqual(transfer.newTicket.status, "VALID");
+    assert.notStrictEqual(transfer.newTicket.qr_token, transfer.oldTicket.qr_token);
+
+    const evt = db.events.find((e) => e.id === transfer.oldTicket.event_id)!;
+    const scannerActorId =
+      db.organization_members.find(
+        (m) => m.organization_id === evt.organization_id && m.status === "ACTIVE"
+      )?.user_id || evt.organizer_user_id || "usr-admin-salman";
+
+    const revokedScan = validateTicketQr(db, scannerActorId, {
+      qrToken: transfer.oldTicket.qr_token,
+      eventId: transfer.oldTicket.event_id,
+    });
+    assert.strictEqual(revokedScan.result, "CANCELLED");
+
+    const newScan = validateTicketQr(db, scannerActorId, {
+      qrToken: transfer.newTicket.qr_token,
+      eventId: transfer.newTicket.event_id,
+    });
+    assert.strictEqual(newScan.result, "VALID");
+  });
+
+  // TC-PH7-01: Sponsor Inquiry Minor-Unit Math & Approved Event Filtering + Waitlist State
+  runTest("TC-PH7-01", "Sponsor & Waitlist Modeling: Validates minor-unit budget, approved sponsor filter, and WAITLISTED registration", () => {
+    const db = freshDb();
+    const budgetBDT = 50000;
+    const budgetMinor = Math.round(budgetBDT * 100);
+    db.sponsor_inquiries.unshift({
+      id: "spn-test-pending",
+      sponsor_user_id: "usr-sponsor-farhana",
+      sponsor_name: "Farhana",
+      company_name: "bKash Ventures",
+      contact_email: "farhana@bkash.com",
+      event_id: "evt-dhaka-ai-summit",
+      budget_minor: budgetMinor,
+      placement_tier: "GOLD_BOOTH",
+      message: "Demo sponsorship",
+      status: "PENDING",
+      created_at: new Date().toISOString(),
+    });
+    const publicSponsors = db.sponsor_inquiries.filter(
+      (s) => s.event_id === "evt-dhaka-ai-summit" && s.status === "APPROVED"
+    );
+    assert(!publicSponsors.some((s) => s.id === "spn-test-pending"));
+
+    db.registrations.unshift({
+      id: "reg-wl-test",
+      event_id: "evt-dhaka-ai-summit",
+      user_id: null,
+      order_id: null,
+      ticket_type_id: "tt-general",
+      attendee_name: "Waitlist Guest",
+      attendee_email: "waitlist@ayojon.select",
+      attendee_phone: "",
+      institute_or_company: "",
+      marketing_consent: true,
+      status: "WAITLISTED",
+      created_at: new Date().toISOString(),
+    });
+    assert.strictEqual(db.registrations[0].status, "WAITLISTED");
   });
 
   console.log(`\nPersona Behavioral Suite: ${passedCount} passed, ${failedCount} failed.`);

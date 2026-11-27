@@ -4,7 +4,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AttendeeWalletView } from "@/components/AttendeeWalletView";
 import { useAuth } from "@/lib/firebase/auth-context";
-import { fetchDatabaseState, dispatchStateAction } from "@/lib/client-api";
+import { fetchDatabaseState, dispatchStateAction, subscribeToDbChanges } from "@/lib/client-api";
 import type { DatabaseState, Profile } from "@/lib/types";
 import { createInitialSeed } from "@/lib/seed";
 import { Ticket, Sparkles } from "lucide-react";
@@ -16,12 +16,17 @@ export function AttendeeWalletPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchDatabaseState()
-      .then((data) => {
-        setDb(data);
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
+    document.title = "My Ticket Wallet | Aayojon";
+    const refresh = () => {
+      fetchDatabaseState()
+        .then((data) => {
+          setDb({ ...data });
+          setLoading(false);
+        })
+        .catch(() => setLoading(false));
+    };
+    refresh();
+    return subscribeToDbChanges(refresh);
   }, []);
 
   const activeUserId = authUser?.uid || authUser?.id || "usr-attendee-rafiq";

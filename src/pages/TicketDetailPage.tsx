@@ -9,17 +9,19 @@ import {
   CheckCircle2,
   Clock,
   MapPin,
+  Send,
   ShieldCheck,
   Ticket,
   User,
   AlertCircle,
+  X,
 } from "lucide-react";
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
 import { PublicFooter } from "@/components/layout/PublicFooter";
 import { Badge } from "@/components/ui/Badge";
 import { QrMatrixSvg } from "@/components/QrMatrixSvg";
 import { TicketPrintActions } from "@/components/attendee/TicketPrintActions";
-import { fetchDatabaseState } from "@/lib/client-api";
+import { clientTransferTicket, fetchDatabaseState, subscribeToDbChanges } from "@/lib/client-api";
 import { coverGradient } from "@/components/marketplace/categoryStyle";
 import { useAuth } from "@/lib/firebase/auth-context";
 
@@ -31,43 +33,57 @@ export function TicketDetailPage() {
   const [ticketData, setTicketData] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [transferOpen, setTransferOpen] = useState(false);
+  const [transferName, setTransferName] = useState("");
+  const [transferEmail, setTransferEmail] = useState("");
+  const [transferErr, setTransferErr] = useState<string | null>(null);
+  const [transferring, setTransferring] = useState(false);
 
   useEffect(() => {
-    fetchDatabaseState()
-      .then((db) => {
-        const ticket = db.tickets.find((t) => t.id === id);
-        if (!ticket) {
-          setError("Ticket not found");
+    document.title = "Admission Pass | Aayojon";
+    const loadPass = () => {
+      fetchDatabaseState()
+        .then((db) => {
+          const ticket = db.tickets.find((t) => t.id === id);
+          if (!ticket) {
+            setError("Ticket not found");
+            setLoading(false);
+            return;
+          }
+
+          const event = db.events.find((e) => e.id === ticket.event_id);
+          const venue = db.venues.find((v) => v.id === event?.venue_id);
+          const reg = db.registrations.find((r) => r.id === ticket.registration_id);
+          const order = reg?.order_id ? db.orders.find((o) => o.id === reg.order_id) : null;
+          const org = db.organizations.find((o) => o.id === event?.organization_id);
+          const checkIn = db.check_ins.find((c) => c.ticket_id === ticket.id);
+          const phone = reg?.attendee_phone || order?.attendee_phone || "";
+          const orderRef = order?.id ? `#${order.id}` : `#${ticket.registration_id}`;
+
+          if (event?.title) {
+            document.title = `${event.title} — Admission Pass | Aayojon`;
+          }
+
+          setTicketData({
+            ticket,
+            event,
+            venue,
+            reg,
+            order,
+            org,
+            checkIn,
+            phone,
+            orderRef,
+          });
           setLoading(false);
-          return;
-        }
-
-        const event = db.events.find((e) => e.id === ticket.event_id);
-        const venue = db.venues.find((v) => v.id === event?.venue_id);
-        const reg = db.registrations.find((r) => r.id === ticket.registration_id);
-        const order = reg?.order_id ? db.orders.find((o) => o.id === reg.order_id) : null;
-        const org = db.organizations.find((o) => o.id === event?.organization_id);
-        const checkIn = db.check_ins.find((c) => c.ticket_id === ticket.id);
-        const phone = reg?.attendee_phone || order?.attendee_phone || "";
-        const orderRef = order?.id ? `#${order.id}` : `#${ticket.registration_id}`;
-
-        setTicketData({
-          ticket,
-          event,
-          venue,
-          reg,
-          order,
-          org,
-          checkIn,
-          phone,
-          orderRef,
+        })
+        .catch((err) => {
+          setError(err.message);
+          setLoading(false);
         });
-        setLoading(false);
-      })
-      .catch((err) => {
-        setError(err.message);
-        setLoading(false);
-      });
+    };
+    loadPass();
+    return subscribeToDbChanges(loadPass);
   }, [id]);
 
   if (loading) {
@@ -145,13 +161,28 @@ export function TicketDetailPage() {
           >
             <ArrowLeft className="size-3.5" /> Back to My Ticket Wallet
           </Link>
-          <TicketPrintActions
-            ticketId={ticket.id}
-            eventTitle={event?.title || "Aayojon Event"}
-            startsAt={event?.starts_at || ""}
-            endsAt={event?.ends_at || ""}
-            location={venue?.name || "Dhaka, Bangladesh"}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            {isValid && (
+              <button
+                type="button"
+                onClick={() => {
+                  setTransferErr(null);
+                  setTransferOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-btn border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-100 transition cursor-pointer"
+              >
+                <Send className="size-3.5" />
+                <span>Transfer Pass</span>
+              </button>
+            )}
+            <TicketPrintActions
+              ticketId={ticket.id}
+              eventTitle={event?.title || "Aayojon Event"}
+              startsAt={event?.starts_at || ""}
+              endsAt={event?.ends_at || ""}
+              location={venue?.name || "Dhaka, Bangladesh"}
+            />
+          </div>
         </div>
 
         {/* TICKET CARD PASS */}
@@ -230,6 +261,92 @@ export function TicketDetailPage() {
           </div>
         </div>
       </main>
+
+      {transferOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs print:hidden"
+        >
+          <div className="relative w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-pop space-y-4">
+            <button
+              type="button"
+              onClick={() => setTransferOpen(false)}
+              className="absolute right-4 top-4 rounded-lg p-1 text-ink-muted hover:bg-canvas-alt hover:text-ink cursor-pointer"
+              aria-label="Close transfer dialog"
+            >
+              <X className="size-4" />
+            </button>
+            <div>
+              <h3 className="text-lg font-bold text-ink">Transfer Admission Pass</h3>
+              <p className="text-xs text-ink-muted mt-0.5">
+                Revokes this QR credential and issues a new pass to your recipient.
+              </p>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setTransferring(true);
+                setTransferErr(null);
+                try {
+                  const res = await clientTransferTicket({
+                    ticketId: ticket.id,
+                    actorUserId: currentUser?.uid || reg?.user_id || "",
+                    actorEmail: currentUser?.email || ticket.attendee_email,
+                    recipientName: transferName,
+                    recipientEmail: transferEmail,
+                  });
+                  setTransferOpen(false);
+                  navigate(`/tickets/${res.newTicket.id}`);
+                } catch (err: any) {
+                  setTransferErr(err?.message || "Transfer failed.");
+                } finally {
+                  setTransferring(false);
+                }
+              }}
+              className="space-y-3 text-xs"
+            >
+              <input
+                type="text"
+                required
+                value={transferName}
+                onChange={(e) => setTransferName(e.target.value)}
+                placeholder="Recipient full name"
+                className="w-full rounded-btn border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-brand-600 focus:outline-none"
+              />
+              <input
+                type="email"
+                required
+                value={transferEmail}
+                onChange={(e) => setTransferEmail(e.target.value)}
+                placeholder="recipient@example.com"
+                className="w-full rounded-btn border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-brand-600 focus:outline-none"
+              />
+              {transferErr && (
+                <p className="rounded-lg bg-rose-50 border border-rose-200 p-2 text-rose-700 font-medium">
+                  {transferErr}
+                </p>
+              )}
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setTransferOpen(false)}
+                  className="rounded-btn border border-line px-3.5 py-2 font-semibold text-ink-muted hover:bg-canvas-alt cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={transferring}
+                  className="rounded-btn bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700 disabled:opacity-50 cursor-pointer"
+                >
+                  {transferring ? "Transferring..." : "Confirm Transfer"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       <div className="print:hidden">
         <PublicFooter />

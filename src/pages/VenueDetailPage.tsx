@@ -88,6 +88,10 @@ export function VenueDetailPage() {
     return PARTNER_VENUES.find((v) => v.slug === slug || v.id === slug) || dbVenue || null;
   }, [slug, dbVenue]);
 
+  useEffect(() => {
+    document.title = venue ? `${venue.name} | Aayojon Venues` : "Venue Details | Aayojon";
+  }, [venue?.name]);
+
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState(0);
 

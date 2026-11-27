@@ -30,6 +30,7 @@ export function FavoriteButton({ eventId, title }: { eventId: string; title: str
     const next = cur.includes(eventId) ? cur.filter((x) => x !== eventId) : [...cur, eventId];
     try {
       window.localStorage.setItem(KEY, JSON.stringify(next));
+      window.dispatchEvent(new Event("aayojon-favorites-updated"));
     } catch {
       /* storage unavailable */
     }

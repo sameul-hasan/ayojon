@@ -1,11 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "@/components/ui/Link";
-import { ArrowRight, CheckCircle2, CreditCard, Minus, Plus, ShieldCheck, Ticket } from "lucide-react";
+import { ArrowRight, BellRing, CheckCircle2, CreditCard, Minus, Plus, ShieldCheck, Ticket } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { computeTotals, MAX_TICKETS_PER_ORDER, type PublicTicketType } from "@/lib/public-events-shared";
+import { clientJoinEventWaitlist } from "@/lib/client-api";
+import { useAuth } from "@/lib/firebase/auth-context";
 import { cn, formatBDT } from "@/lib/ui/cn";
 
 /**
@@ -16,14 +18,53 @@ export function BookingPanel({
   tickets,
   checkoutHref,
   ended,
+  eventId,
 }: {
   tickets: PublicTicketType[];
   checkoutHref: string;
   ended: boolean;
+  eventId?: string;
 }) {
+  const { currentUser } = useAuth();
   const firstAvailable = tickets.find((t) => t.remaining > 0);
   const [ticketId, setTicketId] = useState(firstAvailable?.id ?? "");
   const [qty, setQty] = useState(1);
+
+  const [waitlistTier, setWaitlistTier] = useState<PublicTicketType | null>(null);
+  const [wlName, setWlName] = useState(currentUser?.displayName || "");
+  const [wlEmail, setWlEmail] = useState(currentUser?.email || "");
+  const [wlStatus, setWlStatus] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [wlSubmitting, setWlSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (currentUser?.displayName && !wlName) setWlName(currentUser.displayName);
+    if (currentUser?.email && !wlEmail) setWlEmail(currentUser.email);
+  }, [currentUser?.displayName, currentUser?.email]);
+
+  const handleJoinWaitlist = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!eventId || !waitlistTier) return;
+    setWlSubmitting(true);
+    setWlStatus(null);
+    try {
+      await clientJoinEventWaitlist({
+        eventId,
+        ticketTypeId: waitlistTier.id,
+        userId: currentUser?.uid || null,
+        attendeeName: wlName,
+        attendeeEmail: wlEmail,
+      });
+      setWlStatus({
+        type: "success",
+        text: `Added to waitlist for ${waitlistTier.name}! We will notify ${wlEmail} if seats open.`,
+      });
+      setWaitlistTier(null);
+    } catch (err: any) {
+      setWlStatus({ type: "error", text: err?.message || "Could not join waitlist." });
+    } finally {
+      setWlSubmitting(false);
+    }
+  };
 
   const selected = tickets.find((t) => t.id === ticketId);
   const maxQty = selected ? Math.max(1, Math.min(MAX_TICKETS_PER_ORDER, selected.remaining)) : 1;
@@ -100,9 +141,25 @@ export function BookingPanel({
                       </span>
                     </span>
                     {t.description && <span className="mt-0.5 block text-xs leading-relaxed text-ink-muted">{t.description}</span>}
-                    <span className="mt-2 flex items-center gap-2">
+                    <span className="mt-2 flex flex-wrap items-center justify-between gap-2">
                       {soldOut ? (
-                        <Badge tone="danger">Sold out</Badge>
+                        <>
+                          <Badge tone="danger">Sold out</Badge>
+                          {eventId && !ended && (
+                            <button
+                              type="button"
+                              onClick={(ev) => {
+                                ev.preventDefault();
+                                setWlStatus(null);
+                                setWaitlistTier(t);
+                              }}
+                              className="inline-flex items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-[11px] font-semibold text-brand-700 hover:bg-brand-100 cursor-pointer"
+                            >
+                              <BellRing className="size-3" />
+                              <span>Join Waitlist</span>
+                            </button>
+                          )}
+                        </>
                       ) : isUrgent ? (
                         <Badge tone="warning">Only {t.remaining} left</Badge>
                       ) : (
@@ -191,6 +248,60 @@ export function BookingPanel({
           ) : (
             <div className="mt-4 rounded-xl bg-red-50 p-3.5 text-center text-sm font-medium text-danger">
               All tickets for this event are sold out.
+            </div>
+          )}
+
+          {waitlistTier && eventId && !ended && (
+            <form
+              onSubmit={handleJoinWaitlist}
+              className="mt-4 rounded-xl border border-brand-200 bg-brand-50/70 p-3.5 space-y-2.5 text-xs"
+            >
+              <div className="flex items-center justify-between">
+                <p className="font-bold text-ink">Waitlist: {waitlistTier.name}</p>
+                <button
+                  type="button"
+                  onClick={() => setWaitlistTier(null)}
+                  className="text-ink-muted hover:text-ink underline cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+              <input
+                type="text"
+                required
+                value={wlName}
+                onChange={(e) => setWlName(e.target.value)}
+                placeholder="Your full name"
+                className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-brand-600 focus:outline-none"
+              />
+              <input
+                type="email"
+                required
+                value={wlEmail}
+                onChange={(e) => setWlEmail(e.target.value)}
+                placeholder="Email for priority seat alert"
+                className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-brand-600 focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={wlSubmitting}
+                className="w-full rounded-btn bg-brand-600 py-2 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50 cursor-pointer"
+              >
+                {wlSubmitting ? "Joining..." : "Confirm Priority Waitlist"}
+              </button>
+            </form>
+          )}
+
+          {wlStatus && (
+            <div
+              className={cn(
+                "mt-3 rounded-xl border p-3 text-xs font-medium",
+                wlStatus.type === "success"
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                  : "border-rose-200 bg-rose-50 text-rose-700"
+              )}
+            >
+              {wlStatus.text}
             </div>
           )}
 

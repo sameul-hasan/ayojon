@@ -5,13 +5,13 @@ import { aayojonApiPlugin } from "./src/server/api-middleware";
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
 
-  const firebaseApiKey = env.VITE_FIREBASE_API_KEY || "AIzaSyCMkAcVKZoH9_tp7L0Gv83Vh7MM_aLsWXA";
-  const firebaseAuthDomain = env.VITE_FIREBASE_AUTH_DOMAIN || "ayojon-d3350.firebaseapp.com";
-  const firebaseProjectId = env.VITE_FIREBASE_PROJECT_ID || "ayojon-d3350";
-  const firebaseStorageBucket = env.VITE_FIREBASE_STORAGE_BUCKET || "ayojon-d3350.firebasestorage.app";
-  const firebaseMessagingSenderId = env.VITE_FIREBASE_MESSAGING_SENDER_ID || "369049072152";
-  const firebaseAppId = env.VITE_FIREBASE_APP_ID || "1:369049072152:web:647eb9367406df443d896d";
-  const firebaseMeasurementId = env.VITE_FIREBASE_MEASUREMENT_ID || "G-CQS0CX9KZ9";
+  const firebaseApiKey = env.VITE_FIREBASE_API_KEY || "";
+  const firebaseAuthDomain = env.VITE_FIREBASE_AUTH_DOMAIN || "";
+  const firebaseProjectId = env.VITE_FIREBASE_PROJECT_ID || "";
+  const firebaseStorageBucket = env.VITE_FIREBASE_STORAGE_BUCKET || "";
+  const firebaseMessagingSenderId = env.VITE_FIREBASE_MESSAGING_SENDER_ID || "";
+  const firebaseAppId = env.VITE_FIREBASE_APP_ID || "";
+  const firebaseMeasurementId = env.VITE_FIREBASE_MEASUREMENT_ID || "";
 
   return {
     esbuild: {

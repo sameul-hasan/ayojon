@@ -22,6 +22,7 @@ import {
   Ticket,
   Trash2,
   User,
+  X,
 } from "lucide-react";
 import type { DatabaseState, Profile, TicketRecord, EventRecord } from "@/lib/types";
 import { Badge } from "@/components/ui/Badge";
@@ -32,6 +33,7 @@ import { TicketCard, TicketQrModal } from "./TicketCard";
 import { BookingHistory } from "./BookingHistory";
 import { formatBDT } from "@/lib/ui/cn";
 import { coverGradient, demoEventImage } from "@/components/marketplace/categoryStyle";
+import { clientTransferTicket, clientUpdateProfilePreferences } from "@/lib/client-api";
 
 export type WalletSection =
   | "overview"
@@ -74,19 +76,37 @@ export function AttendeeWallet({
   );
   const [profileSaved, setProfileSaved] = useState(false);
 
+  // Ticket transfer modal state
+  const [transferTicketTarget, setTransferTicketTarget] = useState<TicketRecord | null>(null);
+  const [transferName, setTransferName] = useState("");
+  const [transferEmail, setTransferEmail] = useState("");
+  const [transferPhone, setTransferPhone] = useState("");
+  const [transferError, setTransferError] = useState<string | null>(null);
+  const [transferSuccess, setTransferSuccess] = useState<string | null>(null);
+  const [transferring, setTransferring] = useState(false);
+
   // Saved events state from localStorage
   const [savedEventIds, setSavedEventIds] = useState<string[]>([]);
 
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem("aayojon:favorites");
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) setSavedEventIds(parsed);
+    const syncFavs = () => {
+      try {
+        const raw = window.localStorage.getItem("aayojon:favorites");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) setSavedEventIds(parsed);
+        }
+      } catch {
+        /* ignore */
       }
-    } catch {
-      /* ignore */
-    }
+    };
+    syncFavs();
+    window.addEventListener("aayojon-favorites-updated", syncFavs);
+    window.addEventListener("storage", syncFavs);
+    return () => {
+      window.removeEventListener("aayojon-favorites-updated", syncFavs);
+      window.removeEventListener("storage", syncFavs);
+    };
   }, []);
 
   const handleRemoveFavorite = (eventId: string) => {
@@ -94,14 +114,54 @@ export function AttendeeWallet({
     setSavedEventIds(updated);
     try {
       window.localStorage.setItem("aayojon:favorites", JSON.stringify(updated));
+      window.dispatchEvent(new Event("aayojon-favorites-updated"));
     } catch {
       /* ignore */
     }
   };
 
-  const handleSavePreferences = () => {
+  const handleSavePreferences = async () => {
+    await clientUpdateProfilePreferences({
+      userId: currentUser.id,
+      preferredCity,
+      interests: selectedInterests,
+    });
     setProfileSaved(true);
     setTimeout(() => setProfileSaved(false), 3000);
+  };
+
+  const handleOpenTransfer = (t: TicketRecord) => {
+    setTransferTicketTarget(t);
+    setTransferName("");
+    setTransferEmail("");
+    setTransferPhone("");
+    setTransferError(null);
+  };
+
+  const handleTransferSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!transferTicketTarget) return;
+    setTransferring(true);
+    setTransferError(null);
+    try {
+      const res = await clientTransferTicket({
+        ticketId: transferTicketTarget.id,
+        actorUserId: currentUser.id,
+        actorEmail: currentUser.email,
+        recipientName: transferName,
+        recipientEmail: transferEmail,
+        recipientPhone: transferPhone,
+      });
+      setTransferSuccess(
+        `Ticket transferred to ${transferEmail}. New pass #${res.newTicket.id.slice(0, 12)} issued and previous QR revoked.`
+      );
+      setTransferTicketTarget(null);
+      setTimeout(() => setTransferSuccess(null), 6000);
+    } catch (err: any) {
+      setTransferError(err?.message || "Transfer failed.");
+    } finally {
+      setTransferring(false);
+    }
   };
 
   // Tickets belonging to current user
@@ -287,6 +347,7 @@ export function AttendeeWallet({
                     db={db}
                     onOpenQr={handleOpenQr}
                     onSendToScanner={onSendToScanner}
+                    onTransferTicket={handleOpenTransfer}
                   />
                 ))}
               </div>
@@ -448,6 +509,7 @@ export function AttendeeWallet({
                   db={db}
                   onOpenQr={handleOpenQr}
                   onSendToScanner={onSendToScanner}
+                  onTransferTicket={handleOpenTransfer}
                 />
               ))}
             </div>
@@ -486,6 +548,7 @@ export function AttendeeWallet({
                   db={db}
                   onOpenQr={handleOpenQr}
                   onSendToScanner={onSendToScanner}
+                  onTransferTicket={handleOpenTransfer}
                 />
               ))}
             </div>
@@ -826,6 +889,84 @@ export function AttendeeWallet({
           setSelectedTicket(null);
         }}
       />
+
+      {transferSuccess && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-semibold text-emerald-800 shadow-xs">
+          {transferSuccess}
+        </div>
+      )}
+
+      {transferTicketTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+        >
+          <div className="relative w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-pop space-y-4">
+            <button
+              type="button"
+              onClick={() => setTransferTicketTarget(null)}
+              className="absolute right-4 top-4 rounded-lg p-1 text-ink-muted hover:bg-canvas-alt hover:text-ink cursor-pointer"
+              aria-label="Close transfer modal"
+            >
+              <X className="size-4" />
+            </button>
+            <div>
+              <h3 className="text-lg font-bold text-ink">Transfer Admission Pass</h3>
+              <p className="text-xs text-ink-muted mt-0.5">
+                Revokes your current QR credential and mints a fresh pass for the recipient.
+              </p>
+            </div>
+            <form onSubmit={handleTransferSubmit} className="space-y-3 text-xs">
+              <div>
+                <label className="block font-semibold text-ink mb-1">Recipient Full Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={transferName}
+                  onChange={(e) => setTransferName(e.target.value)}
+                  placeholder="e.g., Nafisa Rahman"
+                  className="w-full rounded-btn border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-brand-600 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-ink mb-1">Recipient Email *</label>
+                <input
+                  type="email"
+                  required
+                  value={transferEmail}
+                  onChange={(e) => setTransferEmail(e.target.value)}
+                  placeholder="recipient@example.com"
+                  className="w-full rounded-btn border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-brand-600 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-ink mb-1">Recipient Phone (Optional)</label>
+                <input
+                  type="tel"
+                  value={transferPhone}
+                  onChange={(e) => setTransferPhone(e.target.value)}
+                  placeholder="01XXXXXXXXX"
+                  className="w-full rounded-btn border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-brand-600 focus:outline-none"
+                />
+              </div>
+              {transferError && (
+                <p className="rounded-lg bg-rose-50 border border-rose-200 p-2.5 text-xs font-medium text-rose-700">
+                  {transferError}
+                </p>
+              )}
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <Button type="button" variant="secondary" size="sm" onClick={() => setTransferTicketTarget(null)}>
+                  Cancel
+                </Button>
+                <Button type="submit" variant="primary" size="sm" disabled={transferring}>
+                  {transferring ? "Transferring..." : "Confirm Transfer"}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

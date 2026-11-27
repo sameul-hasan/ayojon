@@ -165,7 +165,17 @@ export function Navbar({
       case "ROLE_APPLICATION_REJECTED":
         return "/profile";
       case "NEW_RFQ_RECEIVED":
+      case "VENUE_BOOKING_CONFIRMED":
         return "/provider";
+      case "QUOTATION_RECEIVED":
+      case "SPONSOR_INQUIRY_RECEIVED":
+        return "/organizer";
+      case "SPONSOR_INQUIRY_REVIEWED":
+        return "/sponsor";
+      case "ABUSE_REPORT_SUBMITTED":
+        return "/admin";
+      case "RFQ_MESSAGE_RECEIVED":
+        return role === "venue_owner" || role === "vendor" ? "/provider" : "/organizer";
       default:
         return "/profile";
     }

@@ -33,6 +33,7 @@ export function VenuesPage() {
   const [allVenues, setAllVenues] = useState<PartnerVenue[]>(PARTNER_VENUES);
 
   useEffect(() => {
+    document.title = "Partner Venues | Aayojon";
     let active = true;
     fetchDatabaseState().then((db) => {
       if (!active) return;

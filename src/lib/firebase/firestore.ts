@@ -36,6 +36,13 @@ import type {
   RoleApplication,
   NotificationJob,
   CheckInRecord,
+  Organization,
+  OrganizationMember,
+  SponsorInquiry,
+  VendorServiceListing,
+  RFQMessage,
+  AbuseReport,
+  CampaignLink,
 } from "../types";
 import { createInitialSeed } from "../seed";
 
@@ -356,6 +363,110 @@ export async function loadFirestoreState(): Promise<DatabaseState | null> {
       // Use fallback
     }
 
+    // 16. Organizations from Firestore
+    try {
+      const orgsSnapshot = await getDocs(collection(fs, "organizations"));
+      const orgMap = new Map<string, Organization>();
+      (seed.organizations || []).forEach((o) => orgMap.set(o.id, o));
+      orgsSnapshot.forEach((d) => {
+        const o = d.data() as Organization;
+        orgMap.set(o.id, o);
+      });
+      seed.organizations = Array.from(orgMap.values());
+    } catch {
+      // Use fallback
+    }
+
+    // 17. Organization Members from Firestore
+    try {
+      const membersSnapshot = await getDocs(collection(fs, "organization_members"));
+      const memMap = new Map<string, OrganizationMember>();
+      (seed.organization_members || []).forEach((m) => memMap.set(m.id, m));
+      membersSnapshot.forEach((d) => {
+        const m = d.data() as OrganizationMember;
+        memMap.set(m.id, m);
+      });
+      seed.organization_members = Array.from(memMap.values());
+    } catch {
+      // Use fallback
+    }
+
+    // 18. Sponsor Inquiries from Firestore
+    try {
+      const sponsorSnapshot = await getDocs(collection(fs, "sponsor_inquiries"));
+      const sponsorMap = new Map<string, SponsorInquiry>();
+      (seed.sponsor_inquiries || []).forEach((s) => sponsorMap.set(s.id, s));
+      sponsorSnapshot.forEach((d) => {
+        const s = d.data() as SponsorInquiry;
+        sponsorMap.set(s.id, s);
+      });
+      seed.sponsor_inquiries = Array.from(sponsorMap.values()).sort((a, b) =>
+        b.created_at.localeCompare(a.created_at)
+      );
+    } catch {
+      // Use fallback
+    }
+
+    // 19. Vendor Services from Firestore
+    try {
+      const vsSnapshot = await getDocs(collection(fs, "vendor_services"));
+      const vsMap = new Map<string, VendorServiceListing>();
+      (seed.vendor_services || []).forEach((v) => vsMap.set(v.id, v));
+      vsSnapshot.forEach((d) => {
+        const v = d.data() as VendorServiceListing;
+        vsMap.set(v.id, v);
+      });
+      seed.vendor_services = Array.from(vsMap.values());
+    } catch {
+      // Use fallback
+    }
+
+    // 20. RFQ Messages from Firestore
+    try {
+      const msgSnapshot = await getDocs(collection(fs, "rfq_messages"));
+      const msgMap = new Map<string, RFQMessage>();
+      (seed.rfq_messages || []).forEach((m) => msgMap.set(m.id, m));
+      msgSnapshot.forEach((d) => {
+        const m = d.data() as RFQMessage;
+        msgMap.set(m.id, m);
+      });
+      seed.rfq_messages = Array.from(msgMap.values()).sort((a, b) =>
+        a.created_at.localeCompare(b.created_at)
+      );
+    } catch {
+      // Use fallback
+    }
+
+    // 21. Campaign Links from Firestore
+    try {
+      const linksSnapshot = await getDocs(collection(fs, "campaign_links"));
+      const linkMap = new Map<string, CampaignLink>();
+      (seed.campaign_links || []).forEach((l) => linkMap.set(l.id, l));
+      linksSnapshot.forEach((d) => {
+        const l = d.data() as CampaignLink;
+        linkMap.set(l.id, l);
+      });
+      seed.campaign_links = Array.from(linkMap.values());
+    } catch {
+      // Use fallback
+    }
+
+    // 22. Abuse Reports from Firestore (admin-readable only; gracefully ignored for non-admins)
+    try {
+      const reportsSnapshot = await getDocs(collection(fs, "reports"));
+      const repMap = new Map<string, AbuseReport>();
+      (seed.reports || []).forEach((r) => repMap.set(r.id, r));
+      reportsSnapshot.forEach((d) => {
+        const r = d.data() as AbuseReport;
+        repMap.set(r.id, r);
+      });
+      seed.reports = Array.from(repMap.values()).sort((a, b) =>
+        b.created_at.localeCompare(a.created_at)
+      );
+    } catch {
+      // Non-admin read rejected by rules; fall back cleanly
+    }
+
     return {
       ...seed,
       events,
@@ -635,6 +746,104 @@ export async function saveCheckInToFirestore(checkIn: CheckInRecord): Promise<vo
     await setDoc(doc(fs, "check_ins", checkIn.id), stripUndefined(checkIn), { merge: true });
   } catch (err: any) {
     console.warn("[Firestore] Failed to save check-in to Firestore:", err?.message);
+  }
+}
+
+/**
+ * Saves or updates an organization in Cloud Firestore.
+ */
+export async function saveOrganizationToFirestore(org: Organization): Promise<void> {
+  const fs = getFirestoreDb();
+  if (!fs) return;
+
+  try {
+    await setDoc(doc(fs, "organizations", org.id), stripUndefined(org), { merge: true });
+  } catch (err: any) {
+    console.warn("[Firestore] Failed to save organization to Firestore:", err?.message);
+  }
+}
+
+/**
+ * Saves or updates an organization membership in Cloud Firestore.
+ */
+export async function saveOrgMemberToFirestore(member: OrganizationMember): Promise<void> {
+  const fs = getFirestoreDb();
+  if (!fs) return;
+
+  try {
+    await setDoc(doc(fs, "organization_members", member.id), stripUndefined(member), { merge: true });
+  } catch (err: any) {
+    console.warn("[Firestore] Failed to save organization member to Firestore:", err?.message);
+  }
+}
+
+/**
+ * Saves or updates a sponsor inquiry in Cloud Firestore.
+ */
+export async function saveSponsorInquiryToFirestore(inquiry: SponsorInquiry): Promise<void> {
+  const fs = getFirestoreDb();
+  if (!fs) return;
+
+  try {
+    await setDoc(doc(fs, "sponsor_inquiries", inquiry.id), stripUndefined(inquiry), { merge: true });
+  } catch (err: any) {
+    console.warn("[Firestore] Failed to save sponsor inquiry to Firestore:", err?.message);
+  }
+}
+
+/**
+ * Saves or updates a vendor service listing in Cloud Firestore.
+ */
+export async function saveVendorServiceToFirestore(service: VendorServiceListing): Promise<void> {
+  const fs = getFirestoreDb();
+  if (!fs) return;
+
+  try {
+    await setDoc(doc(fs, "vendor_services", service.id), stripUndefined(service), { merge: true });
+  } catch (err: any) {
+    console.warn("[Firestore] Failed to save vendor service to Firestore:", err?.message);
+  }
+}
+
+/**
+ * Saves an RFQ negotiation message in Cloud Firestore.
+ */
+export async function saveRfqMessageToFirestore(msg: RFQMessage): Promise<void> {
+  const fs = getFirestoreDb();
+  if (!fs) return;
+
+  try {
+    await setDoc(doc(fs, "rfq_messages", msg.id), stripUndefined(msg), { merge: true });
+  } catch (err: any) {
+    console.warn("[Firestore] Failed to save RFQ message to Firestore:", err?.message);
+  }
+}
+
+/**
+ * Saves or updates an abuse/trust report in Cloud Firestore.
+ */
+export async function saveAbuseReportToFirestore(report: AbuseReport): Promise<void> {
+  const fs = getFirestoreDb();
+  if (!fs) return;
+
+  try {
+    await setDoc(doc(fs, "reports", report.id), stripUndefined(report), { merge: true });
+  } catch (err: any) {
+    console.warn("[Firestore] Failed to save abuse report to Firestore:", err?.message);
+  }
+}
+
+/**
+ * Saves or updates a campaign attribution link in Cloud Firestore.
+ */
+export async function saveCampaignLinkToFirestore(link: CampaignLink): Promise<void> {
+  const fs = getFirestoreDb();
+  if (!fs) return;
+
+  try {
+    await setDoc(doc(fs, "campaign_links", link.id), stripUndefined(link), { merge: true });
+  } catch (err: any) {
+    console.warn("[Firestore] Failed to save campaign link to Firestore:", err?.message);
   }
 }
 

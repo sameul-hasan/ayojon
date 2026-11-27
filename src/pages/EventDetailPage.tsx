@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Link } from "@/components/ui/Link";
 import {
@@ -8,16 +8,20 @@ import {
   Building2,
   CalendarDays,
   CalendarPlus,
+  CheckCircle2,
   Clock,
   ExternalLink,
+  Flag,
   Mail,
   MapPin,
   Mic2,
   RotateCcw,
   Sparkles,
+  Tag,
   Ticket,
   Users,
   Video,
+  X,
 } from "lucide-react";
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
 import { PublicFooter } from "@/components/layout/PublicFooter";
@@ -26,8 +30,10 @@ import { Card } from "@/components/ui/Card";
 import { BookingPanel } from "@/components/event/BookingPanel";
 import { ShareButton } from "@/components/event/ShareButton";
 import { FavoriteButton } from "@/components/marketplace/FavoriteButton";
+import { EventCard } from "@/components/marketplace/EventCard";
 import { categoryIcon, demoEventImage } from "@/components/marketplace/categoryStyle";
-import { useEventDetail } from "@/lib/client-api";
+import { clientSubmitAbuseReport, useEventDetail } from "@/lib/client-api";
+import { useAuth } from "@/lib/firebase/auth-context";
 import { buildGoogleCalendarUrl, downloadEventIcs } from "@/lib/calendar";
 import { formatBDT } from "@/lib/ui/cn";
 
@@ -37,7 +43,51 @@ const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) =>
 export function EventDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const { currentUser } = useAuth();
   const { eventDetail: event, loading, error } = useEventDetail(slug || "");
+
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState("Misleading or inaccurate details");
+  const [reportDetails, setReportDetails] = useState("");
+  const [reportStatus, setReportStatus] = useState<string | null>(null);
+  const [reporting, setReporting] = useState(false);
+
+  useEffect(() => {
+    if (event?.title) {
+      document.title = `${event.title} | Aayojon`;
+    } else {
+      document.title = "Event Details | Aayojon";
+    }
+  }, [event?.title]);
+
+  const handleReportSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!event) return;
+    if (!currentUser?.uid) {
+      navigate(`/login?redirect=${encodeURIComponent(`/events/${event.slug}`)}`);
+      return;
+    }
+    setReporting(true);
+    try {
+      await clientSubmitAbuseReport({
+        eventId: event.id,
+        reporterId: currentUser.uid,
+        reporterEmail: currentUser.email || "",
+        reason: reportReason,
+        details: reportDetails,
+      });
+      setReportStatus("Thank you. Your safety report has been queued for Platform Trust review.");
+      setReportDetails("");
+      setTimeout(() => {
+        setReportOpen(false);
+        setReportStatus(null);
+      }, 1800);
+    } catch (err: any) {
+      setReportStatus(err?.message || "Could not submit report.");
+    } finally {
+      setReporting(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -224,12 +274,128 @@ export function EventDetailPage() {
                 </div>
               </div>
             )}
+
+            {/* FEATURED SPEAKERS */}
+            {event.speakers && event.speakers.length > 0 && (
+              <div className="rounded-2xl border border-line bg-surface p-6 shadow-xs space-y-4">
+                <h2 className="flex items-center gap-2 text-lg font-bold text-ink">
+                  <Mic2 className="size-5 text-brand-600" />
+                  <span>Featured Speakers & Guests</span>
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {event.speakers.map((sp, idx) => (
+                    <div key={idx} className="flex items-start gap-3 rounded-xl border border-line bg-canvas-alt/60 p-3.5">
+                      <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">
+                        {sp.name.charAt(0).toUpperCase()}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-ink truncate">{sp.name}</p>
+                        <p className="text-xs text-ink-muted">{sp.role}</p>
+                        {sp.org && <p className="text-[11px] font-medium text-brand-700 mt-0.5">{sp.org}</p>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* OFFICIAL SPONSORS */}
+            {event.sponsors && event.sponsors.length > 0 && (
+              <div className="rounded-2xl border border-line bg-surface p-6 shadow-xs space-y-4">
+                <h2 className="flex items-center gap-2 text-lg font-bold text-ink">
+                  <Award className="size-5 text-amber-600" />
+                  <span>Official Event Partners & Sponsors</span>
+                </h2>
+                <div className="flex flex-wrap gap-3">
+                  {event.sponsors.map((sp) => (
+                    <div key={sp.id} className="rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-2.5">
+                      <p className="text-sm font-bold text-ink">{sp.companyName}</p>
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-800">{sp.tier}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* ORGANIZER, TAGS & POLICIES */}
+            <div className="rounded-2xl border border-line bg-surface p-6 shadow-xs space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <Building2 className="size-4 text-brand-600" />
+                    <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Hosted By</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <h3 className="text-base font-bold text-ink">{event.organizerName}</h3>
+                    {event.organizerVerified && (
+                      <BadgeCheck className="size-4 text-brand-600" aria-label="Verified organizer" />
+                    )}
+                  </div>
+                  <p className="text-xs text-ink-muted max-w-xl">{event.organizerDescription}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setReportOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-btn border border-line bg-canvas-alt px-3 py-1.5 text-xs font-semibold text-ink-muted hover:text-danger hover:border-rose-300 transition cursor-pointer"
+                >
+                  <Flag className="size-3.5" />
+                  <span>Report Event</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div className="flex items-start gap-2.5">
+                  <RotateCcw className="size-4 text-brand-600 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-bold text-ink">Refund & Cancellation Policy</p>
+                    <p className="text-ink-muted mt-0.5">{event.refundPolicy}</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Mail className="size-4 text-brand-600 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-bold text-ink">Organizer Contact</p>
+                    <a href={`mailto:${event.contactEmail}`} className="text-brand-600 hover:underline mt-0.5 block">
+                      {event.contactEmail}
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              {event.tags && event.tags.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-2">
+                  <Tag className="size-3.5 text-ink-muted mr-1" />
+                  {event.tags.map((tag) => (
+                    <Link
+                      key={tag}
+                      href={`/events?q=${encodeURIComponent(tag)}`}
+                      className="rounded-full border border-line bg-canvas-alt px-2.5 py-0.5 text-[11px] font-medium text-ink-muted hover:border-brand-300 hover:text-brand-700"
+                    >
+                      #{tag}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* RELATED EVENTS */}
+            {event.related && event.related.length > 0 && (
+              <div className="space-y-4">
+                <h2 className="text-lg font-bold text-ink">More Events You Might Like</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                  {event.related.map((rel) => (
+                    <EventCard key={rel.id} event={rel} />
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* SIDEBAR BOOKING PANEL (RIGHT) */}
           <div className="lg:col-span-4">
             <div className="sticky top-20 space-y-6">
               <BookingPanel
+                eventId={event.id}
                 tickets={event.tickets}
                 checkoutHref={`/events/${event.slug}/checkout`}
                 ended={event.hasEnded}
@@ -238,6 +404,78 @@ export function EventDetailPage() {
           </div>
         </div>
       </main>
+
+      {reportOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+        >
+          <div className="relative w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-pop space-y-4">
+            <button
+              type="button"
+              onClick={() => setReportOpen(false)}
+              className="absolute right-4 top-4 rounded-lg p-1 text-ink-muted hover:bg-canvas-alt hover:text-ink cursor-pointer"
+              aria-label="Close report modal"
+            >
+              <X className="size-4" />
+            </button>
+            <div>
+              <h3 className="text-lg font-bold text-ink">Report This Event</h3>
+              <p className="text-xs text-ink-muted mt-0.5">
+                Flag suspicious ticketing, misleading venue info, or policy violations to Aayojon Trust &amp; Safety.
+              </p>
+            </div>
+            <form onSubmit={handleReportSubmit} className="space-y-3 text-xs">
+              <div>
+                <label className="block font-semibold text-ink mb-1">Reason</label>
+                <select
+                  value={reportReason}
+                  onChange={(e) => setReportReason(e.target.value)}
+                  className="w-full rounded-btn border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-brand-600 focus:outline-none"
+                >
+                  <option>Misleading or inaccurate details</option>
+                  <option>Fraudulent / unauthorized ticketing</option>
+                  <option>Prohibited or unsafe content</option>
+                  <option>Spam or duplicate listing</option>
+                </select>
+              </div>
+              <div>
+                <label className="block font-semibold text-ink mb-1">Additional Details</label>
+                <textarea
+                  rows={3}
+                  required
+                  value={reportDetails}
+                  onChange={(e) => setReportDetails(e.target.value)}
+                  placeholder="Share context so Platform Admins can investigate..."
+                  className="w-full rounded-btn border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-brand-600 focus:outline-none"
+                />
+              </div>
+              {reportStatus && (
+                <p className="rounded-lg bg-brand-50 border border-brand-200 p-2.5 text-xs font-semibold text-brand-700">
+                  {reportStatus}
+                </p>
+              )}
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setReportOpen(false)}
+                  className="rounded-btn border border-line px-3.5 py-2 font-semibold text-ink-muted hover:bg-canvas-alt cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={reporting}
+                  className="rounded-btn bg-rose-600 px-4 py-2 font-semibold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+                >
+                  {reporting ? "Submitting..." : "Submit Report"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       <PublicFooter />
     </div>

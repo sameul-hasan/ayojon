@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Send,
   MessageSquare,
@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
+import { useAuth } from "@/lib/firebase/auth-context";
+import { dispatchStateAction, fetchDatabaseState, subscribeToDbChanges } from "@/lib/client-api";
 import type { RFQMessage } from "@/lib/types";
 
 interface RfqMessageThreadProps {
@@ -56,18 +58,42 @@ export function RfqMessageThread({
   initialMessages = DEFAULT_SEED_MESSAGES,
   currentRole = "ORGANIZER",
 }: RfqMessageThreadProps) {
+  const { currentUser } = useAuth();
   const [messages, setMessages] = useState<RFQMessage[]>(initialMessages);
   const [inputText, setInputText] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    const syncThread = () => {
+      fetchDatabaseState().then((db) => {
+        if (!active) return;
+        const dbMsgs = (db.rfq_messages || []).filter((m) => m.rfq_id === rfqId);
+        if (dbMsgs.length > 0) {
+          setMessages(dbMsgs);
+        }
+      });
+    };
+    syncThread();
+    const unsub = subscribeToDbChanges(syncThread);
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [rfqId]);
 
   const handleSendMessage = (textToSend?: string) => {
     const text = (textToSend || inputText).trim();
     if (!text) return;
 
+    const senderId =
+      currentUser?.uid ||
+      (currentRole === "ORGANIZER" ? "usr-org-nusrat" : "usr-venue-kamal");
+
     const newMsg: RFQMessage = {
-      id: `msg-${Date.now()}`,
+      id: `msg-${Date.now().toString(36)}`,
       rfq_id: rfqId,
       quotation_id: quotationId,
-      sender_user_id: currentRole === "ORGANIZER" ? "usr-org-nusrat" : "usr-venue-kamal",
+      sender_user_id: senderId,
       sender_role: currentRole,
       message_text: text,
       read: false,
@@ -76,6 +102,11 @@ export function RfqMessageThread({
 
     setMessages((prev) => [...prev, newMsg]);
     if (!textToSend) setInputText("");
+    dispatchStateAction(
+      "SEND_RFQ_MESSAGE",
+      newMsg as unknown as Record<string, unknown>,
+      senderId
+    ).catch(() => {});
   };
 
   return (

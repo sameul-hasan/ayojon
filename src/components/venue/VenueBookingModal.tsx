@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   CalendarDays,
   Clock,
@@ -17,6 +17,7 @@ import {
 import type { PartnerVenue } from "@/lib/venues-catalog";
 import { formatBDT } from "@/lib/public-events-shared";
 import { dispatchStateAction } from "@/lib/client-api";
+import { useAuth } from "@/lib/firebase/auth-context";
 import { Button } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Input";
 import { Badge } from "@/components/ui/Badge";
@@ -30,17 +31,24 @@ interface VenueBookingModalProps {
 
 export function VenueBookingModal({ venue, open, onClose }: VenueBookingModalProps) {
   const { toast } = useToast();
+  const { currentUser } = useAuth();
   const [date, setDate] = useState("");
   const [shift, setShift] = useState<"morning" | "evening" | "full">("full");
   const [guests, setGuests] = useState("");
   const [eventTitle, setEventTitle] = useState("");
-  const [organizerName, setOrganizerName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
+  const [organizerName, setOrganizerName] = useState(currentUser?.displayName || "");
+  const [phone, setPhone] = useState(currentUser?.phone || "");
+  const [email, setEmail] = useState(currentUser?.email || "");
   const [needsSoundTech, setNeedsSoundTech] = useState(true);
   const [needsLivestream, setNeedsLivestream] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (currentUser?.displayName && !organizerName) setOrganizerName(currentUser.displayName);
+    if (currentUser?.email && !email) setEmail(currentUser.email);
+    if (currentUser?.phone && !phone) setPhone(currentUser.phone);
+  }, [currentUser?.displayName, currentUser?.email, currentUser?.phone]);
 
   if (!open || !venue) return null;
 
@@ -56,20 +64,27 @@ export function VenueBookingModal({ venue, open, onClose }: VenueBookingModalPro
     const refCode = `AYJ-VEN-${Math.floor(100000 + Math.random() * 900000)}`;
 
     try {
-      await dispatchStateAction("BOOK_VENUE_ESCROW", {
-        id: refCode.toLowerCase(),
-        venue_id: venue.id,
-        venue_name: venue.name,
-        event_title: eventTitle,
-        organizer_name: organizerName,
-        organizer_phone: phone,
-        organizer_email: email,
-        booking_date: date,
-        shift,
-        expected_guests: Number(guests) || 100,
-        total_cost_bdt: totalEstimatedCost,
-        status: "CONFIRMED",
-      });
+      await dispatchStateAction(
+        "BOOK_VENUE_ESCROW",
+        {
+          id: refCode.toLowerCase(),
+          venue_id: venue.id,
+          venue_name: venue.name,
+          organizer_user_id: currentUser?.uid || "guest",
+          event_title: eventTitle,
+          organizer_name: organizerName,
+          organizer_phone: phone,
+          organizer_email: email,
+          booking_date: date,
+          event_date: date,
+          shift,
+          expected_guests: Number(guests) || 100,
+          total_agreed_bdt: totalEstimatedCost,
+          total_cost_bdt: totalEstimatedCost,
+          status: "PENDING_CONFIRMATION",
+        },
+        currentUser?.uid
+      );
 
       setSubmittedRef(refCode);
       toast({

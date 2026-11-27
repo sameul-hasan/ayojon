@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Link } from "@/components/ui/Link";
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
@@ -15,6 +15,10 @@ export function EventsPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { catalog, loading } = usePublicCatalog();
+
+  useEffect(() => {
+    document.title = "Explore Events | Aayojon";
+  }, []);
 
   const q = searchParams.get("q") || undefined;
   const city = searchParams.get("city") || undefined;

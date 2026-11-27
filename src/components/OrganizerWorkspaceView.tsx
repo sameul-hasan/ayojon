@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Link from "@/components/ui/Link";
 import {
   LayoutDashboard,
@@ -69,9 +69,24 @@ export function OrganizerWorkspaceView({
   currentUser,
   onAction,
 }: OrganizerWorkspaceViewProps) {
-  const defaultOrgId =
-    currentUser.id === "usr-org-tanvir" ? "org-nsu-yes" : "org-buet-cc";
-  const [selectedOrgId, setSelectedOrgId] = useState<string>(defaultOrgId);
+  const preferredOrgId = useMemo(() => {
+    const owned = db.organizations.find((o) => o.owner_id === currentUser.id);
+    if (owned) return owned.id;
+    const member = db.organization_members.find(
+      (m) => m.user_id === currentUser.id && m.status === "ACTIVE"
+    );
+    if (member) return member.organization_id;
+    return currentUser.id === "usr-org-tanvir" ? "org-nsu-yes" : "org-buet-cc";
+  }, [db.organizations, db.organization_members, currentUser.id]);
+
+  const [selectedOrgId, setSelectedOrgId] = useState<string>(preferredOrgId);
+
+  useEffect(() => {
+    if (db.organizations.some((o) => o.owner_id === currentUser.id && o.id !== selectedOrgId)) {
+      const owned = db.organizations.find((o) => o.owner_id === currentUser.id);
+      if (owned) setSelectedOrgId(owned.id);
+    }
+  }, [db.organizations, currentUser.id, selectedOrgId]);
   const [subTab, setSubTab] = useState<
     | "OVERVIEW"
     | "EVENTS"
@@ -2191,19 +2206,59 @@ export function OrganizerWorkspaceView({
                       <p className="mt-1 leading-relaxed">{sp.message}</p>
                     </div>
 
-                    <div className="flex items-center justify-between border-t border-line pt-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
                       <div>
                         <span className="text-[11px] text-ink-muted">Offered Budget:</span>
                         <p className="text-base font-extrabold text-brand-700">{formatBDT(sp.budget_minor)}</p>
                       </div>
-                      <a
-                        href={`mailto:${sp.contact_email}?subject=Regarding Sponsorship for ${encodeURIComponent(
-                          targetEvent?.title || "Aayojon Event"
-                        )}`}
-                        className="rounded-btn bg-brand-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 transition"
-                      >
-                        Reply by Email
-                      </a>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {sp.status === "PENDING" && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await onAction(
+                                  "REVIEW_SPONSOR_INQUIRY",
+                                  { inquiryId: sp.id, status: "APPROVED" },
+                                  actorForOrg
+                                );
+                                setStatusBanner({
+                                  type: "success",
+                                  text: `Approved ${sp.company_name} (${sp.placement_tier.replace(/_/g, " ")}) for ${targetEvent?.title || "your event"}!`,
+                                });
+                              }}
+                              className="rounded-btn bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition cursor-pointer"
+                            >
+                              Approve Proposal
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await onAction(
+                                  "REVIEW_SPONSOR_INQUIRY",
+                                  { inquiryId: sp.id, status: "DECLINED" },
+                                  actorForOrg
+                                );
+                                setStatusBanner({
+                                  type: "warning",
+                                  text: `Declined sponsorship proposal from ${sp.company_name}.`,
+                                });
+                              }}
+                              className="rounded-btn border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition cursor-pointer"
+                            >
+                              Decline
+                            </button>
+                          </>
+                        )}
+                        <a
+                          href={`mailto:${sp.contact_email}?subject=Regarding Sponsorship for ${encodeURIComponent(
+                            targetEvent?.title || "Aayojon Event"
+                          )}`}
+                          className="rounded-btn bg-brand-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 transition"
+                        >
+                          Reply by Email
+                        </a>
+                      </div>
                     </div>
                   </div>
                 );

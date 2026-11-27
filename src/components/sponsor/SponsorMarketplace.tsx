@@ -137,7 +137,7 @@ export function SponsorMarketplace({
         placementTier: data.placementTier,
         message: data.message,
       },
-      "usr-sponsor-farhana"
+      currentUser.id
     );
 
     setSubmittedNotice(

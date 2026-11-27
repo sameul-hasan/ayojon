@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { PublicFooter } from "@/components/layout/PublicFooter";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
@@ -6,6 +6,10 @@ import { ProviderWorkspaceView } from "@/components/provider/ProviderWorkspaceVi
 import { Building2 } from "lucide-react";
 
 export function ProviderWorkspacePage() {
+  useEffect(() => {
+    document.title = "Provider Studio | Aayojon";
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col bg-canvas-alt text-ink">
       <Navbar activeHref="/provider" />

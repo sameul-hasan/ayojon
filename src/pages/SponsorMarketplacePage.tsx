@@ -4,7 +4,7 @@ import { PublicFooter } from "@/components/layout/PublicFooter";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { SponsorMarketplaceView } from "@/components/SponsorMarketplaceView";
 import { useAuth } from "@/lib/firebase/auth-context";
-import { fetchDatabaseState, dispatchStateAction } from "@/lib/client-api";
+import { fetchDatabaseState, dispatchStateAction, subscribeToDbChanges } from "@/lib/client-api";
 import type { DatabaseState, Profile } from "@/lib/types";
 import { createInitialSeed } from "@/lib/seed";
 import { Briefcase } from "lucide-react";
@@ -15,12 +15,17 @@ export function SponsorMarketplacePage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchDatabaseState()
-      .then((data) => {
-        setDb(data);
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
+    document.title = "Sponsor Marketplace | Aayojon";
+    const refresh = () => {
+      fetchDatabaseState()
+        .then((data) => {
+          setDb({ ...data });
+          setLoading(false);
+        })
+        .catch(() => setLoading(false));
+    };
+    refresh();
+    return subscribeToDbChanges(refresh);
   }, []);
 
   const activeUserId = authUser?.uid || authUser?.id || "usr-sponsor-farhana";

@@ -369,72 +369,146 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
 
       {/* TAB 1: MODERATION */}
       {activeTab === "MODERATION" && (
-        <Card className="p-5 shadow-card space-y-4">
-          <h2 className="text-base font-bold text-ink">All Platform Events for Moderation</h2>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-line bg-canvas-alt text-[11px] uppercase tracking-wider font-semibold text-ink-muted">
-                <tr>
-                  <th className="px-4 py-3">Event Title</th>
-                  <th className="px-4 py-3">Host Org</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Visibility</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {db.events.map((evt) => {
-                  const org = db.organizations.find((o) => o.id === evt.organization_id);
+        <div className="space-y-6">
+          <Card className="p-5 shadow-card space-y-4">
+            <h2 className="text-base font-bold text-ink">All Platform Events for Moderation</h2>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-line bg-canvas-alt text-[11px] uppercase tracking-wider font-semibold text-ink-muted">
+                  <tr>
+                    <th className="px-4 py-3">Event Title</th>
+                    <th className="px-4 py-3">Host Org</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3">Visibility</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {db.events.map((evt) => {
+                    const org = db.organizations.find((o) => o.id === evt.organization_id);
+                    return (
+                      <tr key={evt.id} className="hover:bg-canvas-alt/50 transition">
+                        <td className="px-4 py-3">
+                          <span className="font-bold text-ink">{evt.title}</span>
+                          <p className="text-[11px] text-ink-muted font-mono">/{evt.slug}</p>
+                        </td>
+                        <td className="px-4 py-3 text-ink-muted">{org?.name}</td>
+                        <td className="px-4 py-3">
+                          <Badge
+                            tone={
+                              evt.status === "PUBLISHED"
+                                ? "success"
+                                : evt.status === "SUSPENDED"
+                                ? "danger"
+                                : "warning"
+                            }
+                            className="text-[10px]"
+                          >
+                            {evt.status}
+                          </Badge>
+                        </td>
+                        <td className="px-4 py-3 text-ink-muted font-mono">{evt.visibility}</td>
+                        <td className="px-4 py-3 text-right space-x-2">
+                          {evt.status === "SUSPENDED" ? (
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              leftIcon={<Check className="size-3.5" />}
+                              onClick={() => handleModerate(evt.id, "APPROVE")}
+                            >
+                              Reinstate
+                            </Button>
+                          ) : (
+                            <Button
+                              variant="danger"
+                              size="sm"
+                              leftIcon={<Ban className="size-3.5" />}
+                              onClick={() => handleModerate(evt.id, "SUSPENDED" as any)}
+                            >
+                              Suspend
+                            </Button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+
+          <Card className="p-5 shadow-card space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-bold text-ink">Reported Events &amp; Trust Queue ({(db.reports || []).length})</h2>
+                <p className="text-xs text-ink-muted">Review attendee safety reports and take moderation actions.</p>
+              </div>
+              <Badge tone={(db.reports || []).some((r) => r.status === "OPEN") ? "warning" : "success"}>
+                {(db.reports || []).filter((r) => r.status === "OPEN").length} Open
+              </Badge>
+            </div>
+            {(db.reports || []).length === 0 ? (
+              <p className="text-xs text-ink-muted py-4 text-center">No abuse or safety reports submitted.</p>
+            ) : (
+              <div className="space-y-3">
+                {(db.reports || []).map((rep) => {
+                  const targetEvt = db.events.find((e) => e.id === rep.event_id);
                   return (
-                    <tr key={evt.id} className="hover:bg-canvas-alt/50 transition">
-                      <td className="px-4 py-3">
-                        <span className="font-bold text-ink">{evt.title}</span>
-                        <p className="text-[11px] text-ink-muted font-mono">/{evt.slug}</p>
-                      </td>
-                      <td className="px-4 py-3 text-ink-muted">{org?.name}</td>
-                      <td className="px-4 py-3">
-                        <Badge
-                          tone={
-                            evt.status === "PUBLISHED"
-                              ? "success"
-                              : evt.status === "SUSPENDED"
-                              ? "danger"
-                              : "warning"
-                          }
-                          className="text-[10px]"
-                        >
-                          {evt.status}
-                        </Badge>
-                      </td>
-                      <td className="px-4 py-3 text-ink-muted font-mono">{evt.visibility}</td>
-                      <td className="px-4 py-3 text-right space-x-2">
-                        {evt.status === "SUSPENDED" ? (
+                    <div
+                      key={rep.id}
+                      className="rounded-xl border border-line bg-canvas-alt/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge tone={rep.status === "OPEN" ? "danger" : "neutral"}>{rep.status}</Badge>
+                          <span className="font-bold text-ink">{targetEvt?.title || rep.event_id}</span>
+                          <span className="text-ink-muted">· {rep.reason}</span>
+                        </div>
+                        <p className="text-ink-muted">{rep.details}</p>
+                        <p className="text-[11px] text-ink-muted font-mono">
+                          Reporter: {rep.reporter_email || rep.reporter_id}
+                        </p>
+                      </div>
+                      {rep.status === "OPEN" && (
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
                           <Button
                             variant="secondary"
                             size="sm"
-                            leftIcon={<Check className="size-3.5" />}
-                            onClick={() => handleModerate(evt.id, "APPROVE")}
+                            onClick={async () => {
+                              await onAction(
+                                "RESOLVE_ABUSE_REPORT",
+                                { reportId: rep.id, status: "DISMISSED", note: "Dismissed after review" },
+                                adminActorId
+                              );
+                              setAdminNotice(`Report ${rep.id} dismissed.`);
+                            }}
                           >
-                            Reinstate
+                            Dismiss Report
                           </Button>
-                        ) : (
                           <Button
                             variant="danger"
                             size="sm"
-                            leftIcon={<Ban className="size-3.5" />}
-                            onClick={() => handleModerate(evt.id, "SUSPENDED" as any)}
+                            onClick={async () => {
+                              await handleModerate(rep.event_id, "SUSPEND");
+                              await onAction(
+                                "RESOLVE_ABUSE_REPORT",
+                                { reportId: rep.id, status: "RESOLVED", note: "Event suspended" },
+                                adminActorId
+                              );
+                              setAdminNotice(`Suspended event ${rep.event_id} and resolved report ${rep.id}.`);
+                            }}
                           >
-                            Suspend
+                            Suspend Event &amp; Resolve
                           </Button>
-                        )}
-                      </td>
-                    </tr>
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+              </div>
+            )}
+          </Card>
+        </div>
       )}
 
       {/* TAB: VENUE MARKETPLACE & DISPUTES */}

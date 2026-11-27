@@ -24,7 +24,7 @@ import { PublicFooter } from "@/components/layout/PublicFooter";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useAuth } from "@/lib/firebase/auth-context";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
-import { fetchDatabaseState } from "@/lib/client-api";
+import { fetchDatabaseState, subscribeToDbChanges } from "@/lib/client-api";
 import { createInitialSeed } from "@/lib/seed";
 import type { RoleDefinition, DatabaseState } from "@/lib/types";
 
@@ -83,27 +83,36 @@ export function SuperAdminConsolePage() {
 
   // Load database state & roles directly from Firestore / client-api
   useEffect(() => {
-    fetchDatabaseState()
-      .then((data) => {
-        setDbState(data);
-        const rolesList =
-          data.roles && data.roles.length > 0 ? data.roles : createInitialSeed().roles;
-        setRoles(rolesList);
-        if (rolesList.length > 0) {
-          setSelectedRole(rolesList[0]);
-          setRolePermissions(rolesList[0].permissions || []);
-        }
-      })
-      .catch((err) => {
-        console.error("Error loading admin state:", err);
-        const initial = createInitialSeed();
-        setDbState(initial);
-        setRoles(initial.roles);
-        if (initial.roles.length > 0) {
-          setSelectedRole(initial.roles[0]);
-          setRolePermissions(initial.roles[0].permissions || []);
-        }
-      });
+    document.title = "Platform Governance Console | Aayojon";
+    const refreshAdmin = () => {
+      fetchDatabaseState()
+        .then((data) => {
+          setDbState({ ...data });
+          const rolesList =
+            data.roles && data.roles.length > 0 ? data.roles : createInitialSeed().roles;
+          setRoles(rolesList);
+          setSelectedRole((prev) => {
+            if (prev) return prev;
+            if (rolesList.length > 0) {
+              setRolePermissions(rolesList[0].permissions || []);
+              return rolesList[0];
+            }
+            return null;
+          });
+        })
+        .catch((err) => {
+          console.error("Error loading admin state:", err);
+          const initial = createInitialSeed();
+          setDbState(initial);
+          setRoles(initial.roles);
+          if (initial.roles.length > 0) {
+            setSelectedRole(initial.roles[0]);
+            setRolePermissions(initial.roles[0].permissions || []);
+          }
+        });
+    };
+    refreshAdmin();
+    return subscribeToDbChanges(refreshAdmin);
   }, []);
 
   const handleSelectRole = (r: RoleDefinition) => {

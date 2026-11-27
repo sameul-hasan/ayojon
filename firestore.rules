@@ -29,7 +29,7 @@ rules_version = '2';
 //   - user_id: string|null (optional, <= 128, immutable)
 //   - event_id: string (required, <= 128, immutable)
 //   - order_type: string (required, enum: TICKET, PACKAGE, PROMOTION, VENUE_BOOKING_DEPOSIT, immutable)
-//   - status: string (required, enum: PENDING, PAID, FAILED, REFUNDED, CANCELLED)
+//   - status: string (required, enum: PENDING, AWAITING_VERIFICATION, PAID, FAILED, REFUNDED, CANCELLED)
 //   - subtotal_minor: number (required, >= 0, immutable for non-admins)
 //   - fee_minor: number (required, >= 0, immutable for non-admins)
 //   - total_minor: number (required, >= 0, immutable for non-admins)
@@ -40,6 +40,13 @@ rules_version = '2';
 //   - institute_or_company: string (optional, <= 200)
 //   - idempotency_key: string (optional, <= 128)
 //   - campaign_code: string (optional, <= 64)
+//   - payment_provider: string|null (optional, <= 64)
+//   - payment_reference: string|null (optional, <= 128)
+//   - sender_number: string|null (optional, <= 40)
+//   - payment_submitted_at: string|null (optional, <= 64)
+//   - verified_by_user_id: string|null (optional, <= 128)
+//   - verified_at: string|null (optional, <= 64)
+//   - rejection_reason: string|null (optional, <= 320)
 //   - created_at: string (optional, <= 64, immutable)
 //
 // Collection: registrations/{regId}
@@ -252,7 +259,7 @@ service cloud.firestore {
              isValidOptionalStringOrNull(data, 'buyer_user_id', 128) &&
              isValidOptionalStringOrNull(data, 'user_id', 128) &&
              data.order_type in ['TICKET', 'PACKAGE', 'PROMOTION', 'VENUE_BOOKING_DEPOSIT'] &&
-             data.status in ['PENDING', 'PAID', 'FAILED', 'REFUNDED', 'CANCELLED'] &&
+             data.status in ['PENDING', 'AWAITING_VERIFICATION', 'PAID', 'FAILED', 'REFUNDED', 'CANCELLED'] &&
              isValidNonNegativeNumber(data, 'subtotal_minor', 100000000) &&
              isValidNonNegativeNumber(data, 'fee_minor', 100000000) &&
              isValidNonNegativeNumber(data, 'total_minor', 100000000) &&
@@ -263,6 +270,13 @@ service cloud.firestore {
              isValidOptionalStringOrNull(data, 'attendee_phone', 40) &&
              isValidOptionalStringOrNull(data, 'institute_or_company', 200) &&
              isValidOptionalStringOrNull(data, 'campaign_code', 64) &&
+             isValidOptionalStringOrNull(data, 'payment_provider', 64) &&
+             isValidOptionalStringOrNull(data, 'payment_reference', 128) &&
+             isValidOptionalStringOrNull(data, 'sender_number', 40) &&
+             isValidOptionalStringOrNull(data, 'payment_submitted_at', 64) &&
+             isValidOptionalStringOrNull(data, 'verified_by_user_id', 128) &&
+             isValidOptionalStringOrNull(data, 'verified_at', 64) &&
+             isValidOptionalStringOrNull(data, 'rejection_reason', 320) &&
              isValidOptionalStringOrNull(data, 'created_at', 64);
     }
 
@@ -381,22 +395,20 @@ service cloud.firestore {
     // 5. Registrations & Orders (Financial & Ticketing)
     // -------------------------------------------------------------------------
     match /registrations/{regId} {
-      allow read: if isRecordOwner(resource.data) || isAdmin();
+      allow read: if isRecordOwner(resource.data) || isOrganizer() || isStaff() || isAdmin();
 
       allow create: if isAuthenticated() &&
                        isNotSuspended() &&
-                       isValidRegistration(request.resource.data) &&
-                       (isCreatorOwner(request.resource.data) || isAdmin());
+                       isValidRegistration(request.resource.data);
 
       allow update: if isAuthenticated() &&
                        isNotSuspended() &&
                        isValidRegistration(request.resource.data) &&
                        (
                          isAdmin() ||
-                         (isRecordOwner(resource.data) &&
+                         ((isOrganizer() || isStaff() || isRecordOwner(resource.data)) &&
                           areImmutableFieldsUnchanged([
-                            'id', 'event_id', 'user_id', 'buyer_user_id',
-                            'ticket_type_id', 'attendee_email', 'created_at'
+                            'id', 'event_id', 'ticket_type_id', 'attendee_email', 'created_at'
                           ]))
                        );
 
@@ -404,19 +416,19 @@ service cloud.firestore {
     }
 
     match /orders/{orderId} {
-      allow read: if isRecordOwner(resource.data) || isAdmin();
+      allow read: if isRecordOwner(resource.data) || isOrganizer() || isStaff() || isAdmin();
 
       allow create: if isAuthenticated() &&
                        isNotSuspended() &&
                        isValidOrder(request.resource.data) &&
-                       (isCreatorOwner(request.resource.data) || isAdmin());
+                       (isCreatorOwner(request.resource.data) || isOrganizer() || isAdmin());
 
       allow update: if isAuthenticated() &&
                        isNotSuspended() &&
                        isValidOrder(request.resource.data) &&
                        (
                          isAdmin() ||
-                         (isRecordOwner(resource.data) &&
+                         ((isOrganizer() || isStaff() || isRecordOwner(resource.data)) &&
                           areImmutableFieldsUnchanged([
                             'id', 'buyer_user_id', 'user_id', 'event_id',
                             'order_type', 'subtotal_minor', 'fee_minor',
@@ -431,23 +443,21 @@ service cloud.firestore {
     // 6. Tickets & Digital Wallet Passes
     // -------------------------------------------------------------------------
     match /tickets/{ticketId} {
-      allow read: if isRecordOwner(resource.data) || isAdmin();
+      allow read: if isRecordOwner(resource.data) || isOrganizer() || isStaff() || isAdmin();
 
       allow create: if isAuthenticated() &&
                        isNotSuspended() &&
-                       isValidTicket(request.resource.data) &&
-                       (isCreatorOwner(request.resource.data) || isAdmin());
+                       isValidTicket(request.resource.data);
 
       allow update: if isAuthenticated() &&
                        isNotSuspended() &&
                        isValidTicket(request.resource.data) &&
                        (
                          isAdmin() ||
-                         (isRecordOwner(resource.data) &&
+                         ((isOrganizer() || isStaff() || isRecordOwner(resource.data)) &&
                           areImmutableFieldsUnchanged([
                             'id', 'registration_id', 'event_id', 'ticket_type_id',
-                            'user_id', 'buyer_user_id', 'attendee_email',
-                            'qr_token', 'token_hash', 'issued_at'
+                            'attendee_email', 'qr_token', 'token_hash', 'issued_at'
                           ]))
                        );
 
@@ -541,6 +551,15 @@ service cloud.firestore {
       allow read: if isAuthenticated() && (resource.data.user_id == request.auth.uid || isAdmin());
       allow create: if isAuthenticated() && isNotSuspended();
       allow update: if isAuthenticated() && (resource.data.user_id == request.auth.uid || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // 13. Campaign Links
+    // -------------------------------------------------------------------------
+    match /campaign_links/{linkId} {
+      allow read: if true;
+      allow create, update: if isAuthenticated() && isNotSuspended();
       allow delete: if isAdmin();
     }
   }
