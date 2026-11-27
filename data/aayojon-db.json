@@ -1,146 +1,59 @@
 {
   "profiles": [
     {
-      "id": "usr-attendee-rafiq",
-      "email": "rafiq@student.buet.ac.bd",
-      "display_name": "Rafiqul Islam",
-      "phone": "+8801711223344",
-      "platform_role": "ATTENDEE",
-      "organization_label": "CSE Undergraduate, BUET",
-      "mfa_enabled": false,
-      "interests": [
-        "tech-workshops",
-        "university-clubs",
-        "conferences"
-      ],
-      "preferred_city": "Dhaka",
-      "created_at": "2026-10-15T08:00:00Z"
-    },
-    {
-      "id": "usr-org-nusrat",
-      "email": "nusrat@buetcs.org",
-      "display_name": "Nusrat Jahan",
-      "phone": "+8801819556677",
-      "platform_role": "ORGANIZER_OWNER",
-      "organization_label": "BUET Computer Club & Dhaka Tech Collective",
-      "mfa_enabled": true,
-      "interests": [
-        "conferences",
-        "tech-workshops",
-        "university-clubs"
-      ],
-      "preferred_city": "Dhaka",
-      "created_at": "2026-10-01T09:00:00Z"
-    },
-    {
-      "id": "usr-org-tanvir",
-      "email": "tanvir@nsu-yes.org",
-      "display_name": "Tanvir Ahmed",
-      "phone": "+8801912334455",
-      "platform_role": "ORGANIZER_OWNER",
-      "organization_label": "NSU Young Entrepreneurs Society (YES!)",
-      "mfa_enabled": true,
-      "interests": [
-        "startup-business",
-        "university-clubs"
-      ],
-      "preferred_city": "Dhaka",
-      "created_at": "2026-10-05T10:00:00Z"
-    },
-    {
-      "id": "usr-staff-mehedi",
-      "email": "mehedi@staff.buetcs.org",
-      "display_name": "Mehedi Hasan",
-      "phone": "+8801611889900",
-      "platform_role": "CHECKIN_STAFF",
-      "organization_label": "Gate Check-In Lead (BUET Computer Club)",
-      "mfa_enabled": false,
-      "interests": [
-        "university-clubs"
-      ],
-      "preferred_city": "Dhaka",
-      "created_at": "2026-10-12T11:00:00Z"
-    },
-    {
-      "id": "usr-sponsor-farhana",
-      "email": "farhana@pathao-ventures.bd",
-      "display_name": "Farhana Rahman",
-      "phone": "+8801755667788",
-      "platform_role": "SPONSOR",
-      "organization_label": "Brand & Campus Partnerships, Pathao Ventures",
-      "mfa_enabled": false,
-      "interests": [
-        "conferences",
-        "startup-business",
-        "university-clubs"
-      ],
-      "preferred_city": "Dhaka",
-      "created_at": "2026-10-18T12:00:00Z"
-    },
-    {
-      "id": "usr-superadmin",
-      "email": "superadmin@aayojon.bd",
-      "display_name": "Super Administrator (প্রধান নিয়ন্ত্রক)",
-      "phone": "+8801700000001",
-      "platform_role": "SUPER_ADMIN",
-      "organization_label": "Aayojon Platform Core Trust & Security",
-      "mfa_enabled": true,
-      "interests": [
-        "conferences",
-        "tech-workshops",
-        "startup-business",
-        "cultural-festivals"
-      ],
-      "preferred_city": "Dhaka",
-      "created_at": "2026-09-01T00:00:00Z"
-    },
-    {
-      "id": "usr-admin-tariq",
-      "email": "admin@aayojon.bd",
-      "display_name": "Tariq Mahmud",
-      "phone": "+8801700001122",
+      "id": "LkTMo1YaoHMv9PtefxfgLHo1Bu23",
+      "email": "bfos.info@gmail.com",
+      "display_name": "Bf Os",
       "platform_role": "ADMIN",
-      "organization_label": "Aayojon Platform Trust & Operations",
-      "mfa_enabled": true,
-      "interests": [
-        "conferences",
-        "tech-workshops",
-        "startup-business"
-      ],
+      "organization_label": "Aayojon Administration",
+      "mfa_enabled": false,
+      "interests": [],
       "preferred_city": "Dhaka",
-      "created_at": "2026-09-25T06:00:00Z"
+      "created_at": "2026-11-27T00:00:00Z"
     },
     {
-      "id": "usr-venue-kamal",
-      "email": "kamal@kib-auditorium.org.bd",
-      "display_name": "Kamal Hossain",
-      "phone": "+8801711234567",
-      "platform_role": "VENUE_OWNER",
-      "organization_label": "Krishibid Institution Bangladesh (KIB)",
-      "mfa_enabled": true,
-      "interests": [
-        "conferences",
-        "university-clubs",
-        "cultural-festivals"
-      ],
+      "id": "QD0TtBj4EFVsAXn0qT1ROoC1Bhl1",
+      "email": "hasan2305341334@diu.edu.bd",
+      "display_name": "MD. SAMEUL HASAN",
+      "platform_role": "ATTENDEE",
+      "organization_label": "",
+      "mfa_enabled": false,
+      "interests": [],
       "preferred_city": "Dhaka",
-      "created_at": "2026-10-10T08:00:00Z"
+      "created_at": "2026-11-27T00:00:00Z"
     },
     {
-      "id": "usr-vendor-tariq",
-      "email": "tariq@soundcraft.com.bd",
-      "display_name": "Tariqul Islam",
-      "phone": "+8801811998877",
-      "platform_role": "VENDOR",
-      "organization_label": "SoundCraft BD & Master Catering",
-      "mfa_enabled": true,
-      "interests": [
-        "concerts",
-        "conferences",
-        "tech-workshops"
-      ],
+      "id": "f7c8nSq09We8Iuyq88E158hI2sm2",
+      "email": "sameulhasanbd@gmail.com",
+      "display_name": "Sameul Hasan",
+      "platform_role": "ATTENDEE",
+      "organization_label": "",
+      "mfa_enabled": false,
+      "interests": [],
       "preferred_city": "Dhaka",
-      "created_at": "2026-10-12T09:30:00Z"
+      "created_at": "2026-11-27T00:00:00Z"
+    },
+    {
+      "id": "70K2ApKipKhnhhiQtTC0R88Xyl93",
+      "email": "jannatachol111@gmail.com",
+      "display_name": "Jannat achol",
+      "platform_role": "ATTENDEE",
+      "organization_label": "",
+      "mfa_enabled": false,
+      "interests": [],
+      "preferred_city": "Dhaka",
+      "created_at": "2026-11-27T00:00:00Z"
+    },
+    {
+      "id": "m8ak0cPO5qgp6iJhZu3QgBlMFZD3",
+      "email": "sameul.barishal@gmail.com",
+      "display_name": "Sameul Hasan",
+      "platform_role": "ATTENDEE",
+      "organization_label": "",
+      "mfa_enabled": false,
+      "interests": [],
+      "preferred_city": "Dhaka",
+      "created_at": "2026-11-27T00:00:00Z"
     }
   ],
   "organizations": [

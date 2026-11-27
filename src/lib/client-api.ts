@@ -10,6 +10,8 @@ import type {
   OrderItem,
   Organization,
   OrganizationMember,
+  PlatformRole,
+  Profile,
   RFQMessage,
   Registration,
   RoleApplication,
@@ -39,6 +41,8 @@ import {
   saveQuotationToFirestore,
   saveVenueBookingToFirestore,
   syncUserProfileToFirestore,
+  updateUserProfileInFirestore,
+  deleteUserProfileFromFirestore,
   saveRoleApplicationToFirestore,
   saveNotificationToFirestore,
   markNotificationsReadInFirestore,
@@ -62,11 +66,32 @@ export function invalidateDbCache() {
 
 const OFFLINE_DB_SNAPSHOT_KEY = "aayojon_offline_wallet_snapshot_v1";
 
+const LEGACY_DEMO_PROFILE_IDS = new Set([
+  "usr-attendee-rafiq",
+  "usr-org-nusrat",
+  "usr-org-tanvir",
+  "usr-staff-mehedi",
+  "usr-sponsor-farhana",
+  "usr-superadmin",
+  "usr-admin-tariq",
+  "usr-venue-kamal",
+  "usr-vendor-tariq",
+]);
+
+function stripLegacyDemoProfiles(profiles: Profile[] | undefined): Profile[] {
+  return (profiles || []).filter((p) => !LEGACY_DEMO_PROFILE_IDS.has(p.id));
+}
+
 function loadOfflineWalletSnapshot(): Partial<DatabaseState> | null {
   if (typeof window === "undefined" || !window.localStorage) return null;
   try {
     const raw = window.localStorage.getItem(OFFLINE_DB_SNAPSHOT_KEY);
-    return raw ? (JSON.parse(raw) as Partial<DatabaseState>) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<DatabaseState>;
+    if (Array.isArray(parsed.profiles)) {
+      parsed.profiles = stripLegacyDemoProfiles(parsed.profiles);
+    }
+    return parsed;
   } catch {
     return null;
   }
@@ -187,11 +212,14 @@ export async function fetchDatabaseState(): Promise<DatabaseState> {
         }
       }
 
-      // 3. Fallback to Offline Wallet Snapshot or Initial Seed State
+      // 3. Fallback to Offline Wallet Snapshot or Initial Seed State (never include demo users)
       if (!cachedDb) {
         const seed = createInitialSeed();
         const offlineSnap = loadOfflineWalletSnapshot();
         cachedDb = offlineSnap ? { ...seed, ...offlineSnap } : seed;
+        cachedDb.profiles = stripLegacyDemoProfiles(cachedDb.profiles);
+      } else {
+        cachedDb.profiles = stripLegacyDemoProfiles(cachedDb.profiles);
       }
 
       // 4. Attach active session profile if present so user is immediately in DB
@@ -989,7 +1017,7 @@ export async function dispatchStateAction(
       const p = payload as any;
       const res = await clientVerifyOrderPayment({
         orderId: p.orderId,
-        actorUserId: actorUserId || "usr-superadmin",
+        actorUserId: actorUserId || "",
         approve: p.approve !== false,
         reason: p.reason,
       });
@@ -1013,14 +1041,144 @@ export async function dispatchStateAction(
       const p = payload as any;
       const res = await clientReviewRoleApplication({
         applicationId: p.applicationId,
-        actorUserId: actorUserId || "usr-admin-salman",
+        actorUserId: actorUserId || "",
         approve: p.approve !== false,
         reviewNote: p.reviewNote,
       });
       cachedDb = res.db;
       resultData = { success: true, data: { ...res.db }, result: res.application };
+    } else if (action === "UPDATE_USER_ROLE") {
+      const p = payload as any;
+      const db = await fetchDatabaseState();
+      const actor = db.profiles.find((pr) => pr.id === actorUserId);
+      const isAdminActor = actor?.platform_role === "ADMIN" || actor?.platform_role === "SUPER_ADMIN";
+      if (!isAdminActor) {
+        throw new Error("Only Platform Admins can update user roles.");
+      }
+      const VALID_PLATFORM_ROLES: PlatformRole[] = [
+        "ATTENDEE",
+        "ORGANIZER_OWNER",
+        "EVENT_MANAGER",
+        "CHECKIN_STAFF",
+        "SPONSOR",
+        "VENUE_OWNER",
+        "VENDOR",
+        "ADMIN",
+        "SUPER_ADMIN",
+      ];
+      const nextRole = p.newRole as PlatformRole;
+      if (!VALID_PLATFORM_ROLES.includes(nextRole)) {
+        throw new Error(`Invalid role: ${String(p.newRole || "")}`);
+      }
+      const target = db.profiles.find((pr) => pr.id === p.targetUserId);
+      if (!target) {
+        throw new Error("Target user profile not found.");
+      }
+      if (nextRole === "SUPER_ADMIN" && actor?.platform_role !== "SUPER_ADMIN") {
+        throw new Error("Only a Super Admin can grant the SUPER_ADMIN role.");
+      }
+      await updateUserProfileInFirestore(target.id, {
+        id: target.id,
+        email: target.email,
+        display_name: target.display_name,
+        platform_role: nextRole,
+      });
+      target.platform_role = nextRole;
+      db.audit_logs = db.audit_logs || [];
+      db.audit_logs.unshift({
+        id: `aud-${Date.now().toString(36)}`,
+        actor_id: actorUserId || "",
+        actor_name: actor?.display_name || "Admin",
+        actor_role: actor?.platform_role || "ADMIN",
+        action: "USER_ROLE_UPDATED",
+        resource_type: "profiles",
+        resource_id: target.id,
+        metadata: { email: target.email, newRole: nextRole },
+        created_at: new Date().toISOString(),
+      });
+      cachedDb = db;
+      resultData = { success: true, data: { ...db }, result: target };
+    } else if (action === "SUSPEND_USER") {
+      const p = payload as any;
+      const db = await fetchDatabaseState();
+      const actor = db.profiles.find((pr) => pr.id === actorUserId);
+      const isAdminActor = actor?.platform_role === "ADMIN" || actor?.platform_role === "SUPER_ADMIN";
+      if (!isAdminActor) {
+        throw new Error("Only Platform Admins can suspend or reactivate accounts.");
+      }
+      const target = db.profiles.find((pr) => pr.id === p.targetUserId);
+      if (!target) {
+        throw new Error("Target user profile not found.");
+      }
+      if (target.id === actorUserId) {
+        throw new Error("You cannot suspend your own signed-in account.");
+      }
+      const nextStatus: "ACTIVE" | "SUSPENDED" = p.status === "ACTIVE" ? "ACTIVE" : "SUSPENDED";
+      await updateUserProfileInFirestore(target.id, {
+        id: target.id,
+        email: target.email,
+        status: nextStatus,
+        is_suspended: nextStatus === "SUSPENDED",
+      });
+      target.status = nextStatus;
+      db.audit_logs = db.audit_logs || [];
+      db.audit_logs.unshift({
+        id: `aud-${Date.now().toString(36)}`,
+        actor_id: actorUserId || "",
+        actor_name: actor?.display_name || "Admin",
+        actor_role: actor?.platform_role || "ADMIN",
+        action: nextStatus === "SUSPENDED" ? "USER_SUSPENDED" : "USER_REACTIVATED",
+        resource_type: "profiles",
+        resource_id: target.id,
+        metadata: { email: target.email, status: nextStatus, reason: p.reason || "" },
+        created_at: new Date().toISOString(),
+      });
+      cachedDb = db;
+      resultData = { success: true, data: { ...db }, result: target };
+    } else if (action === "DELETE_USER_PROFILE") {
+      const p = payload as any;
+      const db = await fetchDatabaseState();
+      const actor = db.profiles.find((pr) => pr.id === actorUserId);
+      const isAdminActor = actor?.platform_role === "ADMIN" || actor?.platform_role === "SUPER_ADMIN";
+      if (!isAdminActor) {
+        throw new Error("Only Platform Admins can delete user profiles.");
+      }
+      const target = db.profiles.find((pr) => pr.id === p.targetUserId);
+      if (!target) {
+        throw new Error("Target user profile not found.");
+      }
+      if (target.id === actorUserId) {
+        throw new Error("You cannot delete your own active admin profile.");
+      }
+      await deleteUserProfileFromFirestore(target.id);
+      db.profiles = db.profiles.filter((pr) => pr.id !== target.id);
+      db.audit_logs = db.audit_logs || [];
+      db.audit_logs.unshift({
+        id: `aud-${Date.now().toString(36)}`,
+        actor_id: actorUserId || "",
+        actor_name: actor?.display_name || "Admin",
+        actor_role: actor?.platform_role || "ADMIN",
+        action: "USER_PROFILE_DELETED",
+        resource_type: "profiles",
+        resource_id: target.id,
+        metadata: { email: target.email },
+        created_at: new Date().toISOString(),
+      });
+      cachedDb = db;
+      resultData = { success: true, data: { ...db }, result: { deletedId: target.id } };
     }
   } catch (err: any) {
+    if (
+      [
+        "REVIEW_ROLE_APPLICATION",
+        "UPDATE_USER_ROLE",
+        "SUSPEND_USER",
+        "DELETE_USER_PROFILE",
+        "VERIFY_ORDER_PAYMENT",
+      ].includes(action)
+    ) {
+      throw err;
+    }
     console.warn("[Firestore] Action sync notice:", err?.message);
   }
 
@@ -1883,9 +2041,7 @@ export async function clientReviewRoleApplication(input: {
   const actor = db.profiles.find((p) => p.id === input.actorUserId);
   const isAdmin =
     actor?.platform_role === "ADMIN" ||
-    actor?.platform_role === "SUPER_ADMIN" ||
-    input.actorUserId === "usr-admin-salman" ||
-    input.actorUserId === "usr-superadmin";
+    actor?.platform_role === "SUPER_ADMIN";
 
   if (!isAdmin) {
     throw new Error("Only Platform Admins can verify and approve role applications.");
@@ -1921,7 +2077,15 @@ export async function clientReviewRoleApplication(input: {
       }
     }
 
-    await syncUserProfileToFirestore(profile);
+    await updateUserProfileInFirestore(profile.id, {
+      id: profile.id,
+      email: profile.email,
+      display_name: profile.display_name,
+      phone: profile.phone,
+      platform_role: app.requested_role,
+      organization_label: profile.organization_label,
+      status: profile.status || "ACTIVE",
+    });
 
     // Auto-provision Organization & OrganizationMember on Organizer / Staff approval
     if (
@@ -2021,7 +2185,7 @@ export async function clientReviewRoleApplication(input: {
   db.role_applications = apps;
   saveLocalRoleApplications(apps);
   cachedDb = db;
-  await saveRoleApplicationToFirestore(app);
+  await saveRoleApplicationToFirestore(app, true);
   await saveNotificationToFirestore(reviewNotif);
   emitDbUpdated();
   return { application: app, db };

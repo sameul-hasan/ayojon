@@ -3,10 +3,10 @@ import { NextRequest, NextResponse } from "../src/lib/http";
 import {
   toUserRole,
   toPlatformRole,
-  DEMO_PERSONAS,
   UserRole,
   AuthUser,
 } from "../src/lib/firebase/auth-context";
+import { TEST_DEMO_PERSONAS as DEMO_PERSONAS } from "./fixtures/test-personas";
 import {
   verifyAuthToken,
   withAuth,

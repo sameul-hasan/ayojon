@@ -216,10 +216,10 @@ export function Navbar({
     if (isUserSuperAdmin || role === "admin") {
       return [
         {
-          label: "Super Admin Console",
+          label: isUserSuperAdmin ? "Super Admin Console" : "Admin Console",
           href: "/admin",
           icon: ShieldAlert,
-          badge: "Root",
+          badge: isUserSuperAdmin ? "Root" : "Admin",
           highlight: true,
         },
         { label: "Organizer Studio", href: "/organizer", icon: Calendar },
@@ -641,14 +641,14 @@ export function Navbar({
                         <span>My Ticket Wallet</span>
                       </Link>
 
-                      {isUserSuperAdmin && (
+                      {(isUserSuperAdmin || role === "admin") && (
                         <Link
                           to="/admin"
                           onClick={() => setAccountMenuOpen(false)}
                           className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 transition"
                         >
                           <ShieldAlert className="size-3.5 text-purple-600" />
-                          <span>Super Admin Console</span>
+                          <span>{isUserSuperAdmin ? "Super Admin Console" : "Admin Console"}</span>
                         </Link>
                       )}
 

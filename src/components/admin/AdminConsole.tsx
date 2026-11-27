@@ -112,7 +112,7 @@ export interface AdminConsoleProps {
 
 export function AdminConsole({ db, onAction }: AdminConsoleProps) {
   const { currentUser } = useAuth();
-  const adminActorId = currentUser?.uid || "usr-admin-salman";
+  const adminActorId = currentUser?.uid || "";
   const [activeTab, setActiveTab] = useState<
     "MODERATION" | "PAYMENTS" | "ROLE_APPLICATIONS" | "AUDIT" | "NOTIFICATIONS" | "QA_SPECS" | "VENUE_MARKETPLACE"
   >("MODERATION");
@@ -241,7 +241,7 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
 
           <div className="flex items-center gap-2">
             <Badge tone="danger" className="px-3 py-1 text-xs">
-              Superadmin: Salman
+              {currentUser?.platform_role === "SUPER_ADMIN" ? "Super Admin" : "Admin"}: {currentUser?.display_name || currentUser?.email || "Active"}
             </Badge>
           </div>
         </div>

@@ -14,6 +14,7 @@ import {
   where,
   setDoc,
   updateDoc,
+  deleteDoc,
   writeBatch,
   type Firestore,
 } from "firebase/firestore";
@@ -116,20 +117,16 @@ export async function loadFirestoreState(): Promise<DatabaseState | null> {
       // Use fallback
     }
 
-    // 3. Profiles from Firestore
+    // 3. Profiles from Firestore (strictly live registered accounts; no hardcoded demo users)
     try {
       const profilesSnapshot = await getDocs(collection(fs, "profiles"));
-      const profilesMap = new Map<string, Profile>();
-      // Put existing seed profiles first
-      seed.profiles.forEach((p) => profilesMap.set(p.id, p));
-      // Overlay actual live Firestore profiles
+      const liveProfiles: Profile[] = [];
       profilesSnapshot.forEach((d) => {
-        const prof = d.data() as Profile;
-        profilesMap.set(prof.id, prof);
+        liveProfiles.push(d.data() as Profile);
       });
-      seed.profiles = Array.from(profilesMap.values());
+      seed.profiles = liveProfiles;
     } catch {
-      // Use fallback
+      seed.profiles = [];
     }
 
     // 4. Venues from Firestore
@@ -529,37 +526,72 @@ export async function updateEventStatusInFirestore(
 
 /**
  * Synchronizes a user's profile document in Cloud Firestore (/profiles/{uid}).
+ * Pass `omitRoleOnUpdate: true` for normal user login merges so non-admin logins
+ * never attempt to overwrite server/admin-managed `platform_role`.
  */
 export async function syncUserProfileToFirestore(
-  profile: Partial<Profile> & { id: string }
+  profile: Partial<Profile> & { id: string },
+  options?: { omitRoleOnUpdate?: boolean }
 ): Promise<void> {
   const fs = getFirestoreDb();
   if (!fs) return;
 
   try {
     const profRef = doc(fs, "profiles", profile.id);
-    await setDoc(
-      profRef,
-      {
-        id: profile.id,
-        email: profile.email || "",
-        display_name: profile.display_name || profile.email?.split("@")[0] || "User",
-        platform_role: profile.platform_role || "ATTENDEE",
-        avatar_url: profile.avatar_url || null,
-        phone: profile.phone || null,
-        organization_label: profile.organization_label || null,
-        preferred_city: profile.preferred_city || "Dhaka",
-        interests: profile.interests || [],
-        mfa_enabled: !!profile.mfa_enabled,
-        created_at: profile.created_at || new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      },
-      { merge: true }
-    );
+    const payload: Record<string, any> = {
+      id: profile.id,
+      email: profile.email || "",
+      display_name: profile.display_name || profile.email?.split("@")[0] || "User",
+      avatar_url: profile.avatar_url || null,
+      phone: profile.phone || null,
+      organization_label: profile.organization_label || null,
+      preferred_city: profile.preferred_city || "Dhaka",
+      interests: profile.interests || [],
+      mfa_enabled: !!profile.mfa_enabled,
+      updated_at: new Date().toISOString(),
+    };
+    if (!options?.omitRoleOnUpdate) {
+      payload.platform_role = profile.platform_role || "ATTENDEE";
+      payload.created_at = profile.created_at || new Date().toISOString();
+    }
+    await setDoc(profRef, payload, { merge: true });
     console.info(`[Firestore] Profile for ${profile.display_name || profile.id} synced to Firestore.`);
   } catch (err: any) {
     console.warn("[Firestore] Failed to sync user profile to Firestore:", err?.message);
   }
+}
+
+/**
+ * Updates a user profile document in Cloud Firestore (admin role, suspension, or metadata update).
+ * Throws on Firestore error so callers can surface permission/validation errors cleanly.
+ */
+export async function updateUserProfileInFirestore(
+  uid: string,
+  updates: Partial<Profile> & { is_suspended?: boolean }
+): Promise<void> {
+  const fs = getFirestoreDb();
+  if (!fs) return;
+
+  const profRef = doc(fs, "profiles", uid);
+  await setDoc(
+    profRef,
+    stripUndefined({
+      ...updates,
+      id: uid,
+      updated_at: new Date().toISOString(),
+    }),
+    { merge: true }
+  );
+}
+
+/**
+ * Deletes a user profile document from Cloud Firestore (/profiles/{uid}).
+ */
+export async function deleteUserProfileFromFirestore(uid: string): Promise<void> {
+  const fs = getFirestoreDb();
+  if (!fs) return;
+
+  await deleteDoc(doc(fs, "profiles", uid));
 }
 
 /**
@@ -689,7 +721,10 @@ export async function saveVenueBookingToFirestore(booking: VenueBooking): Promis
 /**
  * Saves or updates a role application in Cloud Firestore.
  */
-export async function saveRoleApplicationToFirestore(app: RoleApplication): Promise<void> {
+export async function saveRoleApplicationToFirestore(
+  app: RoleApplication,
+  throwOnError = false
+): Promise<void> {
   const fs = getFirestoreDb();
   if (!fs) return;
 
@@ -697,6 +732,7 @@ export async function saveRoleApplicationToFirestore(app: RoleApplication): Prom
     await setDoc(doc(fs, "role_applications", app.id), stripUndefined(app), { merge: true });
   } catch (err: any) {
     console.warn("[Firestore] Failed to save role application to Firestore:", err?.message);
+    if (throwOnError) throw err;
   }
 }
 

@@ -121,183 +121,13 @@ export function toPlatformRole(role: UserRole | string): PlatformRole {
 }
 
 // ---------------------------------------------------------------------------
-// Canonical Demo Personas (FEAT-AUTH-003)
-// Fully populated with seed timestamps, tenant IDs, and non-null UI fields
+// Production builds do NOT ship hardcoded demo user accounts.
+// Empty map kept only for structural backward-compatibility of exports.
 // ---------------------------------------------------------------------------
 
-export const DEMO_PERSONAS: Record<string, AuthUser & { defaultPortal: string }> = {
-  "usr-superadmin": {
-    uid: "usr-superadmin",
-    id: "usr-superadmin",
-    email: "superadmin@aayojon.bd",
-    displayName: "Platform SuperAdmin",
-    display_name: "Platform SuperAdmin",
-    role: "super_admin",
-    platform_role: "SUPER_ADMIN",
-    phone: "+8801700000001",
-    organization_label: "Aayojon Core Foundation & Platform Governance",
-    tenantId: "aayojon-root",
-    interests: ["System Operations", "RBAC Policies", "Security Auditing", "Platform Trust"],
-    preferred_city: "Dhaka",
-    mfa_enabled: true,
-    created_at: "2026-09-01T00:00:00Z",
-    photoURL: null,
-    isAnonymous: false,
-    defaultPortal: "ADMIN",
-  },
-  "usr-attendee-rafiq": {
-    uid: "usr-attendee-rafiq",
-    id: "usr-attendee-rafiq",
-    email: "rafiq@student.buet.ac.bd",
-    displayName: "Rafiqul Islam",
-    display_name: "Rafiqul Islam",
-    role: "attendee",
-    platform_role: "ATTENDEE",
-    phone: "+8801711223344",
-    organization_label: "CSE Undergraduate, BUET",
-    interests: ["tech-workshops", "university-clubs", "conferences"],
-    preferred_city: "Dhaka",
-    mfa_enabled: false,
-    created_at: "2026-10-15T08:00:00Z",
-    photoURL: null,
-    isAnonymous: false,
-    defaultPortal: "MARKETPLACE",
-  },
-  "usr-org-nusrat": {
-    uid: "usr-org-nusrat",
-    id: "usr-org-nusrat",
-    email: "nusrat@buetcs.org",
-    displayName: "Nusrat Jahan",
-    display_name: "Nusrat Jahan",
-    role: "organizer",
-    platform_role: "ORGANIZER_OWNER",
-    phone: "+8801819556677",
-    organization_label: "BUET Computer Club & Dhaka Tech Collective",
-    tenantId: "org-buet-cc",
-    interests: ["conferences", "tech-workshops", "university-clubs"],
-    preferred_city: "Dhaka",
-    mfa_enabled: true,
-    created_at: "2026-10-01T09:00:00Z",
-    photoURL: null,
-    isAnonymous: false,
-    defaultPortal: "ORGANIZER",
-  },
-  "usr-org-tanvir": {
-    uid: "usr-org-tanvir",
-    id: "usr-org-tanvir",
-    email: "tanvir@nsu-yes.org",
-    displayName: "Tanvir Ahmed",
-    display_name: "Tanvir Ahmed",
-    role: "organizer",
-    platform_role: "ORGANIZER_OWNER",
-    phone: "+8801912334455",
-    organization_label: "NSU Young Entrepreneurs Society (YES!)",
-    tenantId: "org-nsu-yes",
-    interests: ["startup-business", "university-clubs"],
-    preferred_city: "Dhaka",
-    mfa_enabled: true,
-    created_at: "2026-10-05T10:00:00Z",
-    photoURL: null,
-    isAnonymous: false,
-    defaultPortal: "ORGANIZER",
-  },
-  "usr-staff-mehedi": {
-    uid: "usr-staff-mehedi",
-    id: "usr-staff-mehedi",
-    email: "mehedi@staff.buetcs.org",
-    displayName: "Mehedi Hasan",
-    display_name: "Mehedi Hasan",
-    role: "staff",
-    platform_role: "CHECKIN_STAFF",
-    phone: "+8801611889900",
-    organization_label: "Gate Check-In Lead (BUET Computer Club)",
-    tenantId: "org-buet-cc",
-    interests: ["university-clubs"],
-    preferred_city: "Dhaka",
-    mfa_enabled: false,
-    created_at: "2026-10-12T11:00:00Z",
-    photoURL: null,
-    isAnonymous: false,
-    defaultPortal: "SCANNER",
-  },
-  "usr-sponsor-farhana": {
-    uid: "usr-sponsor-farhana",
-    id: "usr-sponsor-farhana",
-    email: "farhana@pathao-ventures.bd",
-    displayName: "Farhana Rahman",
-    display_name: "Farhana Rahman",
-    role: "sponsor",
-    platform_role: "SPONSOR",
-    phone: "+8801755667788",
-    organization_label: "Brand & Campus Partnerships, Pathao Ventures",
-    interests: ["conferences", "startup-business", "university-clubs"],
-    preferred_city: "Dhaka",
-    mfa_enabled: false,
-    created_at: "2026-10-18T12:00:00Z",
-    photoURL: null,
-    isAnonymous: false,
-    defaultPortal: "SPONSOR",
-  },
-  "usr-admin-tariq": {
-    uid: "usr-admin-tariq",
-    id: "usr-admin-tariq",
-    email: "admin@aayojon.bd",
-    displayName: "Tariq Mahmud",
-    display_name: "Tariq Mahmud",
-    role: "admin",
-    platform_role: "ADMIN",
-    phone: "+8801700001122",
-    organization_label: "Aayojon Platform Trust & Operations",
-    tenantId: "aayojon-admin",
-    interests: ["conferences", "tech-workshops", "startup-business"],
-    preferred_city: "Dhaka",
-    mfa_enabled: true,
-    created_at: "2026-09-25T06:00:00Z",
-    photoURL: null,
-    isAnonymous: false,
-    defaultPortal: "ADMIN",
-  },
-  "usr-venue-kamal": {
-    uid: "usr-venue-kamal",
-    id: "usr-venue-kamal",
-    email: "kamal@kib-auditorium.org.bd",
-    displayName: "Kamal Hossain",
-    display_name: "Kamal Hossain",
-    role: "venue_owner",
-    platform_role: "VENUE_OWNER",
-    phone: "+8801711234567",
-    organization_label: "Krishibid Institution Bangladesh (KIB)",
-    tenantId: "ven-kib-dhaka",
-    interests: ["conferences", "university-clubs", "cultural-festivals"],
-    preferred_city: "Dhaka",
-    mfa_enabled: true,
-    created_at: "2026-10-10T08:00:00Z",
-    photoURL: null,
-    isAnonymous: false,
-    defaultPortal: "PROVIDER",
-  },
-  "usr-vendor-tariq": {
-    uid: "usr-vendor-tariq",
-    id: "usr-vendor-tariq",
-    email: "tariq@soundcraft.com.bd",
-    displayName: "Tariqul Islam",
-    display_name: "Tariqul Islam",
-    role: "vendor",
-    platform_role: "VENDOR",
-    phone: "+8801811998877",
-    organization_label: "SoundCraft BD & Master Catering",
-    tenantId: "vnd-soundcraft-bd",
-    interests: ["concerts", "conferences", "tech-workshops"],
-    preferred_city: "Dhaka",
-    mfa_enabled: true,
-    created_at: "2026-10-12T09:30:00Z",
-    photoURL: null,
-    isAnonymous: false,
-    defaultPortal: "PROVIDER",
-  },
-};
+export const DEMO_PERSONAS: Record<string, AuthUser & { defaultPortal: string }> = {};
 
-export const DEMO_PERSONAS_LIST = Object.values(DEMO_PERSONAS);
+export const DEMO_PERSONAS_LIST: Array<AuthUser & { defaultPortal: string }> = [];
 
 // ---------------------------------------------------------------------------
 // Mock Firebase User Factory (for Offline & Persona Mode)
@@ -470,13 +300,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               }
             }
 
-            const normEmail = (fbUser.email || "").toLowerCase();
-            if (normEmail === "bfos.info@gmail.com" || normEmail === "superadmin@ayojon.select" || normEmail === "superadmin@aayojon.bd") {
-              savedRole = "super_admin";
-            } else if (normEmail === "admin@ayojon.select" || normEmail === "admin@aayojon.bd") {
-              savedRole = "admin";
-            }
-
             const displayName =
               fbUser.displayName ||
               liveProfile?.display_name ||
@@ -504,10 +327,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             setActiveRole(mappedUser.role);
             persistUserState(mappedUser);
 
-            // Synchronize with Cloud Firestore to guarantee DB persistence
-            syncUserProfileToFirestore(mappedUser);
+            // Synchronize with Cloud Firestore (never overwriting server-managed roles on existing profiles)
+            syncUserProfileToFirestore(mappedUser, { omitRoleOnUpdate: Boolean(liveProfile) });
           } else {
-            // Restore local session or active persona if saved
+            // Restore local session if saved
             let restored = false;
             try {
               const saved = localStorage.getItem(SESSION_STORAGE_KEY);
@@ -518,18 +341,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                   setActiveRole(parsed.role);
                   setFirebaseUser(createMockFirebaseUser(parsed));
                   persistUserState(parsed);
-                  restored = true;
-                }
-              }
-
-              if (!restored) {
-                const personaKey = localStorage.getItem(LOCAL_STORAGE_PERSONA_KEY);
-                if (personaKey && DEMO_PERSONAS[personaKey]) {
-                  const persona = DEMO_PERSONAS[personaKey];
-                  setCurrentUser(persona);
-                  setActiveRole(persona.role);
-                  setFirebaseUser(createMockFirebaseUser(persona));
-                  persistUserState(persona);
                   restored = true;
                 }
               }
@@ -573,31 +384,42 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         pass
       );
 
-      // Check if this account has custom role metadata
-      let assignedRole: UserRole = toUserRole(user.role);
-      const matchedPersona = DEMO_PERSONAS_LIST.find(
-        (p) => p.email && p.email.toLowerCase() === email.toLowerCase()
-      );
-      if (matchedPersona) {
-        assignedRole = matchedPersona.role;
+      // Resolve role strictly from live Firestore profile
+      let liveProfile: Profile | null = null;
+      try {
+        liveProfile = await fetchUserProfileFromFirestore(user.uid);
+      } catch {
+        // Optional
       }
 
-      const displayName = user.displayName || email.split("@")[0];
+      const assignedRole: UserRole = liveProfile?.platform_role
+        ? toUserRole(liveProfile.platform_role)
+        : toUserRole(user.role);
+
+      const displayName =
+        user.displayName || liveProfile?.display_name || email.split("@")[0];
       const authUser = createDefaultAuthUser({
         uid: user.uid,
         email: user.email || email,
         displayName,
         role: assignedRole,
         tenantId: user.tenantId,
-        photoURL: user.photoURL,
+        photoURL: user.photoURL || liveProfile?.avatar_url || null,
         isAnonymous: user.isAnonymous,
       });
+
+      if (liveProfile) {
+        authUser.preferred_city = liveProfile.preferred_city || authUser.preferred_city;
+        authUser.interests = liveProfile.interests || authUser.interests;
+        authUser.phone = liveProfile.phone || authUser.phone;
+        authUser.organization_label = liveProfile.organization_label || authUser.organization_label;
+      }
 
       setCurrentUser(authUser);
       setActiveRole(assignedRole);
       setFirebaseUser(user);
       persistUserState(authUser);
-      await syncUserProfileToFirestore(authUser);
+      await syncUserProfileToFirestore(authUser, { omitRoleOnUpdate: Boolean(liveProfile) });
     },
     [persistUserState]
   );
@@ -618,23 +440,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       ? toUserRole(liveProfile.platform_role)
       : toUserRole(user.role);
 
-    try {
-      const saved = localStorage.getItem(SESSION_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.uid === user.uid && parsed.role) {
-          assignedRole = parsed.role;
+    if (!liveProfile?.platform_role) {
+      try {
+        const saved = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.uid === user.uid && parsed.role) {
+            assignedRole = parsed.role;
+          }
         }
+      } catch {
+        // Ignore
       }
-    } catch {
-      // Ignore
-    }
-
-    const normEmail = (user.email || "").toLowerCase();
-    if (normEmail === "bfos.info@gmail.com" || normEmail === "superadmin@ayojon.select" || normEmail === "superadmin@aayojon.bd") {
-      assignedRole = "super_admin";
-    } else if (normEmail === "admin@ayojon.select" || normEmail === "admin@aayojon.bd") {
-      assignedRole = "admin";
     }
 
     const displayName =
@@ -665,8 +482,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setFirebaseUser(user);
     persistUserState(authUser);
 
-    // Save to Firestore DB
-    await syncUserProfileToFirestore(authUser);
+    // Save to Firestore DB (preserve existing server role if profile exists)
+    await syncUserProfileToFirestore(authUser, { omitRoleOnUpdate: Boolean(liveProfile) });
   }, [persistUserState]);
 
   // Sign Up with Email
