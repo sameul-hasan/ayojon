@@ -218,5 +218,30 @@ export const PARTNER_VENUES: PartnerVenue[] = [
     contactEmail: "radisson-ctg@aayojon.com.bd",
     verified: true,
   },
+  {
+    id: "ven-sylhet",
+    name: "Kazi Nazrul Islam Auditorium",
+    slug: "kazi-nazrul-auditorium-sylhet",
+    address: "Rikabibazar, Sylhet 3100",
+    city: "Sylhet",
+    capacity: 600,
+    type: "Auditorium",
+    hourlyRateBDT: 4500,
+    dailyRateBDT: 32000,
+    imageUrl: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80",
+    amenities: [
+      "600-Seat Acoustic Hall",
+      "Standby Generator Backup",
+      "Central Air Conditioning",
+      "High-Speed WiFi",
+      "Stage Sound & Lighting Rig",
+      "Parking Facility",
+    ],
+    description:
+      "Sylhet's flagship civic and cultural auditorium in Rikabibazar, ideal for regional tech camps, folk music nights, and university summits.",
+    contactPhone: "+880 1719-112233",
+    contactEmail: "sylhet-hall@aayojon.com.bd",
+    verified: true,
+  },
 ];
 

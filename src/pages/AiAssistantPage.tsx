@@ -1,57 +1,21 @@
-import React from "react";
-import { Link } from "@/components/ui/Link";
-import { Sparkles, ArrowLeft, Building2, LayoutDashboard, HelpCircle, Layers } from "lucide-react";
+import React, { useEffect } from "react";
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
-import { PublicFooter } from "@/components/layout/PublicFooter";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AIAssistantWidget } from "@/components/ai/AIAssistantWidget";
-import { Button } from "@/components/ui/Button";
 
 export function AiAssistantPage() {
+  useEffect(() => {
+    document.title = "Aayojon AI Assistant | Smart Event & Venue Architect";
+  }, []);
+
   return (
     <ProtectedRoute>
-      <div className="min-h-screen flex flex-col bg-canvas text-ink">
-      <PublicNavbar activeHref="/ai-event-assistant" />
-
-      <main className="flex-1 py-4 sm:py-8 px-3 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full">
-        {/* TOP HEADER */}
-        <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-[11px] sm:text-xs font-semibold text-brand-700 mb-1.5">
-              <Sparkles className="size-3.5" />
-              <span>Smart Event Architect for Bangladesh</span>
-            </div>
-            <h1 className="text-xl font-bold tracking-tight text-ink sm:text-3xl">
-              AI Event Planning &amp; RFQ Assistant
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm text-ink-muted hidden sm:block">
-              Plan guest logistics, compare venue rates, calculate catering &amp; sound splits, and dispatch RFQs directly to providers.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Link to="/venues">
-              <Button variant="outline" size="sm" className="gap-1.5">
-                <Building2 className="size-3.5" /> Browse Venues
-              </Button>
-            </Link>
-            <Link to="/organizer">
-              <Button variant="primary" size="sm" className="gap-1.5">
-                <LayoutDashboard className="size-3.5" /> Organizer Studio
-              </Button>
-            </Link>
-          </div>
-        </div>
-
-        {/* WIDGET CONTAINER */}
-        <div className="mx-auto max-w-4xl">
-          <AIAssistantWidget standalone={true} />
-        </div>
-      </main>
-
-      <PublicFooter />
+      <div className="h-[100dvh] flex flex-col overflow-hidden bg-surface text-ink">
+        <PublicNavbar activeHref="/ai-event-assistant" />
+        <main className="flex-1 min-h-0 flex flex-col overflow-hidden">
+          <AIAssistantWidget standalone fullPage />
+        </main>
       </div>
     </ProtectedRoute>
   );
 }
-

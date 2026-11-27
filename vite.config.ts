@@ -5,6 +5,17 @@ import { aayojonApiPlugin } from "./src/server/api-middleware";
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
 
+  for (const key of [
+    "GEMINI_API_KEY",
+    "GROQ_API_KEY",
+    "FIREBASE_PROJECT_ID",
+    "VITE_FIREBASE_PROJECT_ID",
+  ]) {
+    if (env[key] && !process.env[key]) {
+      process.env[key] = env[key];
+    }
+  }
+
   const firebaseApiKey = env.VITE_FIREBASE_API_KEY || "";
   const firebaseAuthDomain = env.VITE_FIREBASE_AUTH_DOMAIN || "";
   const firebaseProjectId = env.VITE_FIREBASE_PROJECT_ID || "";

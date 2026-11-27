@@ -50,6 +50,7 @@ import {
   saveAbuseReportToFirestore,
   saveCampaignLinkToFirestore,
 } from "./firebase/firestore";
+import { isFirebaseConfigured } from "./firebase/config";
 
 let cachedDb: DatabaseState | null = null;
 let dbFetchPromise: Promise<DatabaseState> | null = null;
@@ -273,8 +274,16 @@ export async function dispatchStateAction(
   actorUserId?: string
 ): Promise<any> {
   let resultData: any = null;
+  if (!cachedDb) {
+    try {
+      cachedDb = await fetchDatabaseState();
+    } catch {
+      cachedDb = createInitialSeed();
+    }
+  }
+  const firebaseActive = isFirebaseConfigured();
 
-  // 1. Send to server API middleware if available
+  // 1. Send to server API middleware if available (only overwrite cachedDb when running pure local/no-Firebase mode)
   try {
     const res = await fetch("/api/v1/state", {
       method: "POST",
@@ -287,7 +296,7 @@ export async function dispatchStateAction(
     if (res.ok) {
       const data = await res.json();
       resultData = data;
-      if (data.data) cachedDb = data.data;
+      if (data.data && !firebaseActive) cachedDb = data.data;
     }
   } catch {
     // API middleware not reachable

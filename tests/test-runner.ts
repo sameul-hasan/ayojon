@@ -11,6 +11,7 @@ import { runFirebaseAuthSuite } from "./firebase-auth.test";
 import { runMarketplaceRfqTests } from "./marketplace-rfq.test";
 import { runRbacTestSuite } from "./rbac.test";
 import { runPersonaBehavioralTestSuite } from "./persona-behavioral-matrix.test";
+import { runAiRagAssistantSuite } from "./ai-rag-assistant.test";
 
 async function main() {
   console.log("==================================================");
@@ -20,7 +21,7 @@ async function main() {
   let allPassed = true;
 
   // 1. Run Domain QA Invariant Suite (14 Invariant Tests)
-  console.log("\n--- [Suite 1/5] Domain QA Invariants ---");
+  console.log("\n--- [Suite 1/6] Domain QA Invariants ---");
   try {
     require("./qa-suite.test");
   } catch (err) {
@@ -29,7 +30,7 @@ async function main() {
   }
 
   // 2. Run Firebase Authentication Suite (8 Security/Auth Suites)
-  console.log("\n--- [Suite 2/5] Firebase Authentication & Middleware ---");
+  console.log("\n--- [Suite 2/6] Firebase Authentication & Middleware ---");
   try {
     const authPassed = await runFirebaseAuthSuite();
     if (!authPassed) allPassed = false;
@@ -39,7 +40,7 @@ async function main() {
   }
 
   // 3. Run Venue & Services Marketplace Suite (8 Tests)
-  console.log("\n--- [Suite 3/5] Venue & Services Marketplace ---");
+  console.log("\n--- [Suite 3/6] Venue & Services Marketplace ---");
   try {
     await runMarketplaceRfqTests();
   } catch (err) {
@@ -48,7 +49,7 @@ async function main() {
   }
 
   // 4. Run Centralized RBAC Suite (15 Security Tests)
-  console.log("\n--- [Suite 4/5] Centralized RBAC Security Suite ---");
+  console.log("\n--- [Suite 4/6] Centralized RBAC Security Suite ---");
   try {
     const rbacPassed = await runRbacTestSuite();
     if (!rbacPassed) allPassed = false;
@@ -57,12 +58,21 @@ async function main() {
     allPassed = false;
   }
 
-  // 5. Run Persona Matrix & Behavioral End-to-End Suite (38 Tests)
+  // 5. Run Persona Matrix & Behavioral End-to-End Suite (50 Tests)
   try {
     const personaPassed = await runPersonaBehavioralTestSuite();
     if (!personaPassed) allPassed = false;
   } catch (err) {
     console.error("Persona Behavioral suite encountered an unhandled error:", err);
+    allPassed = false;
+  }
+
+  // 6. Run AI Assistant & Live-DB RAG Suite (6 Tests)
+  try {
+    const aiPassed = await runAiRagAssistantSuite();
+    if (!aiPassed) allPassed = false;
+  } catch (err) {
+    console.error("AI RAG suite encountered an unhandled error:", err);
     allPassed = false;
   }
 

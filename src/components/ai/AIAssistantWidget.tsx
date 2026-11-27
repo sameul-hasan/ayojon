@@ -1,35 +1,54 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import Link from "@/components/ui/Link";
 import { useNavigate } from "react-router-dom";
 import {
   Sparkles,
-  Send,
-  Bot,
-  User,
-  Calculator,
-  Building2,
-  CheckCircle2,
-  FileText,
-  DollarSign,
-  ArrowRight,
-  RefreshCw,
-  SlidersHorizontal,
+  ArrowUp,
+  Square,
+  SquarePen,
+  PanelLeft,
+  PanelLeftClose,
+  Search,
+  Trash2,
+  Pencil,
+  Check,
+  Copy,
+  RotateCcw,
+  ThumbsUp,
+  ThumbsDown,
+  ArrowDown,
   ChevronDown,
-  Layers,
-  HelpCircle,
+  Building2,
+  Calendar,
+  Calculator,
+  CheckCircle2,
+  ArrowRight,
   ShieldCheck,
-  Zap,
+  MessageSquare,
+  Compass,
+  Wrench,
+  SlidersHorizontal,
+  ExternalLink,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { Card } from "@/components/ui/Card";
-import { PARTNER_VENUES } from "@/lib/venues-catalog";
 import { formatBDT } from "@/lib/public-events-shared";
 import { useAuth } from "@/lib/firebase/auth-context";
-import { dispatchStateAction } from "@/lib/client-api";
+import { getFirebaseConfig } from "@/lib/firebase/config";
+import { dispatchStateAction, fetchDatabaseState } from "@/lib/client-api";
+import { PARTNER_VENUES } from "@/lib/venues-catalog";
 import type { VenueRequest } from "@/lib/types";
+import {
+  buildFallbackRagResponse,
+  mapDocsToRagItems,
+  retrieveTopContext,
+  type RagContextItem,
+  type RagMode,
+  type RagSourceItem,
+} from "../../../api/rag-chat";
 
 export interface AIMessage {
   id: string;
@@ -39,6 +58,9 @@ export interface AIMessage {
   savedRfqId?: string;
   savedToAccount?: boolean;
   dispatchedCount?: number;
+  sources?: RagSourceItem[];
+  followUps?: string[];
+  feedback?: "up" | "down";
   budgetBreakdown?: {
     venue: number;
     soundLighting: number;
@@ -50,147 +72,128 @@ export interface AIMessage {
   timestamp: string;
 }
 
-function defaultEventDateIso(daysAhead = 30): string {
-  const d = new Date(Date.now() + daysAhead * 86_400_000);
-  return d.toISOString().slice(0, 10);
+interface ChatThread {
+  id: string;
+  title: string;
+  mode: RagMode;
+  messages: AIMessage[];
+  createdAt: string;
+  updatedAt: string;
 }
 
-function synthesizeCustomRfq(query: string): {
-  rfq: Partial<VenueRequest>;
-  budget: NonNullable<AIMessage["budgetBreakdown"]>;
-  city: string;
-  guests: number;
-} {
-  const lower = query.toLowerCase();
-  const guestMatch = query.match(/(\d{2,5})\s*(?:guests?|people|persons?|attendees?|pax|জন)/i);
-  const guests = guestMatch ? Math.min(5000, Math.max(20, parseInt(guestMatch[1], 10))) : 200;
+const MODE_OPTIONS: Array<{
+  id: RagMode;
+  label: string;
+  shortLabel: string;
+  desc: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  {
+    id: "auto",
+    label: "Auto · Smart Chat & RAG",
+    shortLabel: "Aayojon AI",
+    desc: "Natural conversation + automatic venue, event & RFQ lookup",
+    icon: Sparkles,
+  },
+  {
+    id: "planner",
+    label: "Event & Budget Architect",
+    shortLabel: "Budget Architect",
+    desc: "Detailed BDT splits, technical checklists & editable RFQs",
+    icon: Calculator,
+  },
+  {
+    id: "explorer",
+    label: "Live Catalog Explorer",
+    shortLabel: "Catalog Explorer",
+    desc: "Search published Aayojon events, venues & vendors only",
+    icon: Compass,
+  },
+  {
+    id: "coach",
+    label: "Negotiation & Ops Coach",
+    shortLabel: "Ops & Scripts",
+    desc: "Discount scripts, generator fuel audits & curfew checklists",
+    icon: Wrench,
+  },
+];
 
-  const cities = ["Dhaka", "Chattogram", "Sylhet", "Rajshahi", "Khulna"];
-  const matchedCity = cities.find((c) => lower.includes(c.toLowerCase())) || "Dhaka";
+const STARTER_CARDS: Array<{
+  title: string;
+  subtitle: string;
+  mode: RagMode;
+  query: string;
+}> = [
+  {
+    title: "Plan a 400-person Dhaka hackathon",
+    subtitle: "Full venue shortlist, AV/catering split & editable RFQ",
+    mode: "planner",
+    query:
+      "Plan a 400-person tech hackathon in Dhaka for 36 hours with high-speed Wi-Fi, standby generator, and catering.",
+  },
+  {
+    title: "Startup demo day in Gulshan",
+    subtitle: "150 guests · Innovation hub rates & high-tea budget",
+    mode: "planner",
+    query:
+      "I need a venue in Gulshan or Banani for a 150-guest startup demo day with projector, sound system, and evening refreshments.",
+  },
+  {
+    title: "Explore live events & venues",
+    subtitle: "Grounded search across Dhaka, Chattogram & Sylhet",
+    mode: "explorer",
+    query: "What upcoming events and verified partner venues are currently listed on Aayojon?",
+  },
+  {
+    title: "Audit sound & generator quotes",
+    subtitle: "Spot hidden diesel surcharges & curfew fees in quotes",
+    mode: "coach",
+    query:
+      "Explain typical generator fuel exclusions, sound system charges, and draft a 10% student discount negotiation script.",
+  },
+];
 
-  const isConcert = /concert|music|festival|cultural|band|night/i.test(query);
-  const isWorkshop = /workshop|seminar|training|bootcamp|meetup/i.test(query);
-  const isWedding = /wedding|reception|holud|gala|dinner/i.test(query);
-
-  const eventType = isConcert
-    ? "Live Concert & Cultural Festival"
-    : isWorkshop
-    ? "Workshop & Seminar"
-    : isWedding
-    ? "Gala & Banquet Reception"
-    : "Corporate Conference & Summit";
-
-  const venue = Math.round(guests * (isConcert ? 350 : 280));
-  const soundLighting = isConcert ? 45000 : 18000;
-  const catering = Math.round(guests * (isWedding ? 650 : 350));
-  const stageFabrication = isConcert ? 30000 : 12000;
-  const subtotal = venue + soundLighting + catering + stageFabrication;
-  const contingency = Math.round(subtotal * 0.08);
-  const total = subtotal + contingency;
-
-  const rfq: Partial<VenueRequest> = {
-    event_title: `${matchedCity} ${eventType.split(" & ")[0]} (${guests} Guests)`,
-    event_type: eventType,
-    description: query.slice(0, 260),
-    event_date: defaultEventDateIso(30),
-    start_time: "09:00",
-    end_time: "21:00",
-    expected_guests: guests,
-    location_requirements: {
-      city: matchedCity,
-      preferred_areas: matchedCity === "Dhaka" ? ["Gulshan", "Banani", "Farmgate"] : [matchedCity],
-      venue_category: isConcert ? "CONVENTION_CENTER" : "AUDITORIUM",
-      indoor_outdoor: isConcert ? "ANY" : "INDOOR",
-      required_facilities: ["AC", "GENERATOR", "PARKING", "WIFI"],
-    },
-    budget: {
-      total_budget_bdt: total,
-      venue_only_budget_bdt: venue,
-      services_budget_bdt: soundLighting + catering + stageFabrication,
-      flexible: true,
-    },
-  };
-
+function createEmptyThread(mode: RagMode = "auto"): ChatThread {
+  const now = new Date().toISOString();
   return {
-    rfq,
-    budget: { venue, soundLighting, catering, stageFabrication, contingency, total },
-    city: matchedCity,
-    guests,
+    id: `thr-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+    title: "New Chat",
+    mode,
+    messages: [],
+    createdAt: now,
+    updatedAt: now,
   };
 }
 
-const PRESET_PROMPTS = [
-  {
-    label: "400-Person Tech Hackathon in Dhaka",
-    query:
-      "I am organizing a 400-person tech hackathon in Dhaka for 36 hours. What venue would suit us, what is the realistic budget breakdown, and what technical amenities do we need?",
-  },
-  {
-    label: "Startup Demo Day & Investor Pitch",
-    query:
-      "I need a venue in Gulshan or Banani for an executive startup demo day with 150 guests, high-speed fiber internet, and buffet catering. Recommend options and estimate cost.",
-  },
-  {
-    label: "Explain Sound & Generator Line Items",
-    query:
-      "How do sound system packages and generator diesel charges usually work for Dhaka auditoriums? Help me understand the typical exclusions.",
-  },
-  {
-    label: "Vendor Negotiation Script",
-    query:
-      "Draft a polite, professional negotiation message to request a 10% educational institution discount on an auditorium rental in Farmgate.",
-  },
-];
-
-const INITIAL_MESSAGES: AIMessage[] = [
-  {
-    id: "msg-welcome",
-    sender: "ai",
-    text: `Hello! I am your **Aayojon AI Event Planning Assistant**.\n\nI can help you navigate venue requirements, calculate realistic budget allocations across Bangladesh, recommend verified spaces, explain vendor line items, and generate a structured RFQ draft that you can broadcast directly to venue owners and service vendors.\n\nHow can I help you plan your next event today?`,
-    timestamp: "Just now",
-  },
-];
-
-function isGreetingOrChitchat(query: string): boolean {
-  const clean = query.toLowerCase().replace(/[^\w\s]/g, "").trim();
-  if (!clean) return true;
-  const greetings = [
-    "hi",
-    "hello",
-    "hey",
-    "hii",
-    "helo",
-    "assalamu alaikum",
-    "salam",
-    "good morning",
-    "good afternoon",
-    "good evening",
-    "how are you",
-    "whats up",
-    "sup",
-    "thanks",
-    "thank you",
-    "ok",
-    "okay",
-    "test",
-  ];
-  if (greetings.includes(clean)) return true;
-  const hasEventIntent =
-    /\d{2,}/.test(clean) ||
-    /(event|venue|hall|auditorium|rfq|budget|hackathon|concert|workshop|seminar|conference|wedding|party|demo|startup|catering|sound|stage|dhaka|chattogram|sylhet|rajshahi|khulna|plan|book|host|organize)/i.test(
-      clean
-    );
-  return clean.split(/\s+/).length <= 3 && !hasEventIntent;
+function isSameDay(isoA: string, isoB: string): boolean {
+  return isoA.slice(0, 10) === isoB.slice(0, 10);
 }
 
-function renderInlineBold(text: string): React.ReactNode {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
-  return parts.map((part, i) => {
-    if (part.startsWith("**") && part.endsWith("**")) {
+function renderInlineFormatted(text: string): React.ReactNode {
+  const tokens = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g);
+  return tokens.map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
       return (
-        <strong key={i} className="font-bold">
+        <strong key={i} className="font-semibold text-ink">
           {part.slice(2, -2)}
         </strong>
+      );
+    }
+    if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+      return (
+        <em key={i} className="italic">
+          {part.slice(1, -1)}
+        </em>
+      );
+    }
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+      return (
+        <code
+          key={i}
+          className="rounded-md bg-canvas-alt px-1.5 py-0.5 font-mono text-[0.85em] text-brand-700 border border-line"
+        >
+          {part.slice(1, -1)}
+        </code>
       );
     }
     return <React.Fragment key={i}>{part}</React.Fragment>;
@@ -200,27 +203,47 @@ function renderInlineBold(text: string): React.ReactNode {
 function FormattedChatText({ text, isUser }: { text: string; isUser: boolean }) {
   const lines = text.split("\n");
   return (
-    <div className="space-y-1.5 leading-relaxed">
+    <div className="space-y-2 text-sm leading-relaxed">
       {lines.map((raw, idx) => {
         const line = raw.trim();
         if (!line) return <div key={idx} className="h-1" />;
+        if (line === "---" || line === "***") {
+          return <hr key={idx} className="border-line my-2" />;
+        }
+        if (line.startsWith("## ")) {
+          return (
+            <h3 key={idx} className="text-base font-bold tracking-tight text-ink pt-1.5">
+              {renderInlineFormatted(line.slice(3))}
+            </h3>
+          );
+        }
         if (line.startsWith("### ")) {
           return (
-            <h4
-              key={idx}
-              className={`text-xs sm:text-sm font-extrabold tracking-tight pt-1 ${
-                isUser ? "text-white" : "text-ink"
-              }`}
-            >
-              {renderInlineBold(line.slice(4))}
+            <h4 key={idx} className="text-sm sm:text-base font-bold tracking-tight text-ink pt-1">
+              {renderInlineFormatted(line.slice(4))}
             </h4>
+          );
+        }
+        const orderedMatch = line.match(/^(\d+)\.\s+(.*)$/);
+        if (orderedMatch) {
+          return (
+            <div key={idx} className="flex items-start gap-2.5 pl-0.5">
+              <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[11px] font-bold text-brand-700 border border-brand-200">
+                {orderedMatch[1]}
+              </span>
+              <span className="flex-1">{renderInlineFormatted(orderedMatch[2])}</span>
+            </div>
           );
         }
         if (line.startsWith("- ") || line.startsWith("* ")) {
           return (
-            <div key={idx} className="flex items-start gap-2 pl-1">
-              <span className={`mt-1.5 size-1.5 rounded-full shrink-0 ${isUser ? "bg-white/80" : "bg-brand-600"}`} />
-              <span>{renderInlineBold(line.slice(2))}</span>
+            <div key={idx} className="flex items-start gap-2.5 pl-1">
+              <span
+                className={`mt-2 size-1.5 rounded-full shrink-0 ${
+                  isUser ? "bg-brand-600" : "bg-brand-500"
+                }`}
+              />
+              <span className="flex-1">{renderInlineFormatted(line.slice(2))}</span>
             </div>
           );
         }
@@ -228,15 +251,13 @@ function FormattedChatText({ text, isUser }: { text: string; isUser: boolean }) 
           return (
             <blockquote
               key={idx}
-              className={`border-l-2 pl-3 italic ${
-                isUser ? "border-white/50 text-white/90" : "border-brand-400 text-ink-muted"
-              }`}
+              className="border-l-2 border-brand-400 bg-canvas-alt/60 rounded-r-xl pl-3.5 pr-3 py-2 italic text-ink-muted"
             >
-              {renderInlineBold(line.slice(2).replace(/^\*|\*$/g, ""))}
+              {renderInlineFormatted(line.slice(2).replace(/^\*|\*$/g, ""))}
             </blockquote>
           );
         }
-        return <p key={idx}>{renderInlineBold(line)}</p>;
+        return <p key={idx}>{renderInlineFormatted(line)}</p>;
       })}
     </div>
   );
@@ -245,271 +266,452 @@ function FormattedChatText({ text, isUser }: { text: string; isUser: boolean }) 
 interface AIAssistantWidgetProps {
   onTransferToRfq?: (rfq: Partial<VenueRequest>) => void;
   standalone?: boolean;
+  fullPage?: boolean;
 }
 
-export function AIAssistantWidget({ onTransferToRfq, standalone = false }: AIAssistantWidgetProps) {
+export function AIAssistantWidget({
+  onTransferToRfq,
+  standalone = false,
+  fullPage = false,
+}: AIAssistantWidgetProps) {
   const navigate = useNavigate();
   const { currentUser } = useAuth();
-  const chatStorageKey = currentUser?.uid
+  const threadsStorageKey = currentUser?.uid
+    ? `aayojon_ai_threads_v2_${currentUser.uid}`
+    : null;
+  const legacyStorageKey = currentUser?.uid
     ? `aayojon_ai_chat_history_${currentUser.uid}`
     : null;
 
-  const [messages, setMessages] = useState<AIMessage[]>(INITIAL_MESSAGES);
-  const [historyLoadedFor, setHistoryLoadedFor] = useState<string | null>(null);
-  const [input, setInput] = useState("");
-  const [isTyping, setIsTyping] = useState(false);
-  const [broadcastingMsgId, setBroadcastingMsgId] = useState<string | null>(null);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [threads, setThreads] = useState<ChatThread[]>(() => [createEmptyThread("auto")]);
+  const [activeThreadId, setActiveThreadId] = useState<string>("");
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
 
-  // Restore saved chat history per user on mount/login
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(Boolean(fullPage));
+  const [threadSearch, setThreadSearch] = useState("");
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [renameText, setRenameText] = useState("");
+
+  const [modeMenuOpen, setModeMenuOpen] = useState(false);
+  const [promptMenuOpen, setPromptMenuOpen] = useState(false);
+
+  const [input, setInput] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [streamingMsgId, setStreamingMsgId] = useState<string | null>(null);
+  const [streamingText, setStreamingText] = useState("");
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [broadcastingMsgId, setBroadcastingMsgId] = useState<string | null>(null);
+  const [showScrollBottom, setShowScrollBottom] = useState(false);
+
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const streamTimerRef = useRef<number | null>(null);
+  const modeMenuRef = useRef<HTMLDivElement>(null);
+
+  // Restore saved threads per user (migrating legacy v1 chat if present)
   useEffect(() => {
-    if (!chatStorageKey) {
-      setMessages(INITIAL_MESSAGES);
-      setHistoryLoadedFor(null);
+    if (!threadsStorageKey) {
+      const fresh = createEmptyThread("auto");
+      setThreads([fresh]);
+      setActiveThreadId(fresh.id);
+      setLoadedKey(null);
       return;
     }
+
     try {
-      const raw = window.localStorage.getItem(chatStorageKey);
-      if (raw) {
-        const parsed = JSON.parse(raw) as AIMessage[];
+      const rawV2 = window.localStorage.getItem(threadsStorageKey);
+      if (rawV2) {
+        const parsed = JSON.parse(rawV2) as ChatThread[];
         if (Array.isArray(parsed) && parsed.length > 0) {
-          setMessages(parsed);
-        } else {
-          setMessages(INITIAL_MESSAGES);
+          setThreads(parsed);
+          setActiveThreadId(parsed[0].id);
+          setLoadedKey(threadsStorageKey);
+          return;
         }
-      } else {
-        setMessages(INITIAL_MESSAGES);
+      }
+
+      if (legacyStorageKey) {
+        const rawV1 = window.localStorage.getItem(legacyStorageKey);
+        if (rawV1) {
+          const parsedV1 = JSON.parse(rawV1) as AIMessage[];
+          const meaningful = Array.isArray(parsedV1)
+            ? parsedV1.filter((m) => m.id !== "msg-welcome")
+            : [];
+          if (meaningful.length > 0) {
+            const firstUser = meaningful.find((m) => m.sender === "user")?.text || "Saved Plan";
+            const migrated: ChatThread = {
+              id: `thr-migrated-${Date.now().toString(36)}`,
+              title: firstUser.slice(0, 42),
+              mode: "auto",
+              messages: meaningful,
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+            };
+            setThreads([migrated]);
+            setActiveThreadId(migrated.id);
+            setLoadedKey(threadsStorageKey);
+            return;
+          }
+        }
       }
     } catch {
-      setMessages(INITIAL_MESSAGES);
+      // Ignore storage parsing errors
     }
-    setHistoryLoadedFor(chatStorageKey);
-  }, [chatStorageKey]);
 
-  // Persist chat history whenever messages change
+    const fresh = createEmptyThread("auto");
+    setThreads([fresh]);
+    setActiveThreadId(fresh.id);
+    setLoadedKey(threadsStorageKey);
+  }, [threadsStorageKey, legacyStorageKey]);
+
+  // Persist threads on change
   useEffect(() => {
-    if (!chatStorageKey || historyLoadedFor !== chatStorageKey) return;
+    if (!threadsStorageKey || loadedKey !== threadsStorageKey) return;
     try {
-      window.localStorage.setItem(chatStorageKey, JSON.stringify(messages.slice(-50)));
+      window.localStorage.setItem(threadsStorageKey, JSON.stringify(threads.slice(0, 30)));
     } catch {
       // Ignore storage quota errors
     }
-  }, [messages, chatStorageKey, historyLoadedFor]);
+  }, [threads, threadsStorageKey, loadedKey]);
 
-  const handleResetChat = () => {
-    setMessages(INITIAL_MESSAGES);
-    if (chatStorageKey) {
-      try {
-        window.localStorage.removeItem(chatStorageKey);
-      } catch {
-        // Ignore
+  // Close mode menu on outside click
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (modeMenuRef.current && !modeMenuRef.current.contains(e.target as Node)) {
+        setModeMenuOpen(false);
       }
-    }
+    };
+    document.addEventListener("mousedown", onDocClick);
+    return () => document.removeEventListener("mousedown", onDocClick);
+  }, []);
+
+  // Cleanup timers/abort on unmount
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+      if (streamTimerRef.current) window.clearInterval(streamTimerRef.current);
+    };
+  }, []);
+
+  const activeThread = useMemo(() => {
+    return threads.find((t) => t.id === activeThreadId) || threads[0];
+  }, [threads, activeThreadId]);
+
+  const activeModeMeta = useMemo(() => {
+    return MODE_OPTIONS.find((m) => m.id === (activeThread?.mode || "auto")) || MODE_OPTIONS[0];
+  }, [activeThread?.mode]);
+
+  const firstName = useMemo(() => {
+    const name = currentUser?.displayName || currentUser?.email?.split("@")[0] || "Organizer";
+    return name.split(" ")[0];
+  }, [currentUser?.displayName, currentUser?.email]);
+
+  const resizeTextarea = (el: HTMLTextAreaElement | null) => {
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
   };
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  useEffect(() => {
+    resizeTextarea(textareaRef.current);
+  }, [input]);
+
+  const scrollToBottom = (behavior: ScrollBehavior = "smooth") => {
+    messagesEndRef.current?.scrollIntoView({ behavior });
   };
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages, isTyping]);
+  }, [activeThread?.messages.length, isGenerating, streamingText]);
 
-  const handleSend = (textToSend?: string) => {
-    const query = (textToSend || input).trim();
-    if (!query) return;
+  const handleScrollContainer = () => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    setShowScrollBottom(distanceFromBottom > 120);
+  };
+
+  const updateActiveThread = (updater: (t: ChatThread) => ChatThread) => {
+    setThreads((prev) =>
+      prev.map((t) => (t.id === (activeThread?.id || activeThreadId) ? updater(t) : t))
+    );
+  };
+
+  const handleStopGeneration = () => {
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    if (streamTimerRef.current) {
+      window.clearInterval(streamTimerRef.current);
+      streamTimerRef.current = null;
+    }
+    setStreamingMsgId(null);
+    setStreamingText("");
+    setIsGenerating(false);
+  };
+
+  const handleNewChat = (presetMode?: RagMode) => {
+    handleStopGeneration();
+    const fresh = createEmptyThread(presetMode || activeThread?.mode || "auto");
+    setThreads((prev) => [fresh, ...prev]);
+    setActiveThreadId(fresh.id);
+    setInput("");
+    setModeMenuOpen(false);
+    setPromptMenuOpen(false);
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      setSidebarOpen(false);
+    }
+    setTimeout(() => textareaRef.current?.focus(), 50);
+  };
+
+  const handleDeleteThread = (threadId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    const remaining = threads.filter((t) => t.id !== threadId);
+    if (remaining.length === 0) {
+      const fresh = createEmptyThread("auto");
+      setThreads([fresh]);
+      setActiveThreadId(fresh.id);
+    } else {
+      setThreads(remaining);
+      if (activeThreadId === threadId) {
+        setActiveThreadId(remaining[0].id);
+      }
+    }
+  };
+
+  const handleSaveRename = (threadId: string) => {
+    const clean = renameText.trim();
+    if (clean) {
+      setThreads((prev) =>
+        prev.map((t) => (t.id === threadId ? { ...t, title: clean.slice(0, 60) } : t))
+      );
+    }
+    setRenamingId(null);
+  };
+
+  const handleCopyText = async (id: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId((curr) => (curr === id ? null : curr)), 1800);
+    } catch {
+      // Fallback ignored if clipboard blocked
+    }
+  };
+
+  const streamRevealMessage = (msgId: string, fullText: string) => {
+    if (streamTimerRef.current) {
+      window.clearInterval(streamTimerRef.current);
+      streamTimerRef.current = null;
+    }
+    if (fullText.length < 40) {
+      setStreamingMsgId(null);
+      setStreamingText("");
+      setIsGenerating(false);
+      return;
+    }
+
+    let cursor = 0;
+    const step = Math.max(8, Math.ceil(fullText.length / 26));
+    setStreamingMsgId(msgId);
+    setStreamingText(fullText.slice(0, step));
+    cursor = step;
+
+    streamTimerRef.current = window.setInterval(() => {
+      cursor += step;
+      if (cursor >= fullText.length) {
+        if (streamTimerRef.current) window.clearInterval(streamTimerRef.current);
+        streamTimerRef.current = null;
+        setStreamingMsgId(null);
+        setStreamingText("");
+        setIsGenerating(false);
+      } else {
+        setStreamingText(fullText.slice(0, cursor));
+      }
+    }, 18);
+  };
+
+  const runAssistantTurn = async (
+    query: string,
+    modeOverride?: RagMode,
+    baseMessagesOverride?: AIMessage[]
+  ) => {
+    const thread = activeThread || createEmptyThread("auto");
+    const effectiveMode = modeOverride || thread.mode || "auto";
+    const priorMessages = baseMessagesOverride ?? thread.messages;
 
     const userMsg: AIMessage = {
-      id: `usr-${Date.now()}`,
+      id: `usr-${Date.now().toString(36)}`,
       sender: "user",
       text: query,
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     };
 
-    const historyPayload = messages
-      .slice(-6)
-      .map((m) => ({ sender: m.sender, text: m.text }));
-    const recentUserContext = [
-      ...messages.filter((m) => m.sender === "user").slice(-3).map((m) => m.text),
-      query,
-    ].join(" ");
-    const hasRecentRfq = messages.some((m) => Boolean(m.structuredRfq));
+    const nextMessages = baseMessagesOverride ? [...priorMessages] : [...priorMessages, userMsg];
+    const shouldAutoTitle = thread.title === "New Chat" || priorMessages.length === 0;
+    const nowIso = new Date().toISOString();
 
-    setMessages((prev) => [...prev, userMsg]);
-    if (!textToSend) setInput("");
-    setIsTyping(true);
-
-    setTimeout(async () => {
-      const lower = query.toLowerCase();
-      let responseText = "";
-      let structuredRfq: Partial<VenueRequest> | undefined = undefined;
-      let budgetBreakdown: AIMessage["budgetBreakdown"] | undefined = undefined;
-
-      // 1. Try live-DB RAG endpoint (/api/rag-chat) first when deployed on Vercel
-      const isStaticGuide =
-        lower.includes("negotiation") ||
-        lower.includes("discount") ||
-        lower.includes("script") ||
-        lower.includes("sound") ||
-        lower.includes("generator") ||
-        lower.includes("line item") ||
-        lower.includes("exclusion");
-
-      if (!isStaticGuide) {
-        try {
-          const ragRes = await fetch("/api/rag-chat", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              query,
-              history: historyPayload,
-              projectId: (import.meta as any).env?.VITE_FIREBASE_PROJECT_ID || "",
-            }),
-          });
-          const ct = ragRes.headers.get("content-type") || "";
-          if (ragRes.ok && ct.includes("application/json")) {
-            const ragJson = await ragRes.json();
-            if (ragJson?.replyText) {
-              responseText = ragJson.replyText;
-              budgetBreakdown = ragJson.budgetBreakdown;
-              structuredRfq = ragJson.structuredRfq;
+    setThreads((prev) =>
+      prev.map((t) =>
+        t.id === thread.id
+          ? {
+              ...t,
+              title: shouldAutoTitle ? query.slice(0, 42) + (query.length > 42 ? "…" : "") : t.title,
+              mode: effectiveMode,
+              messages: nextMessages,
+              updatedAt: nowIso,
             }
-          }
-        } catch {
-          // Local dev / static fallback continues below
-        }
+          : t
+      )
+    );
+    setIsGenerating(true);
+
+    const historyPayload = nextMessages.slice(-6).map((m) => ({ sender: m.sender, text: m.text }));
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    let responseData: {
+      replyText?: string;
+      budgetBreakdown?: AIMessage["budgetBreakdown"];
+      structuredRfq?: Partial<VenueRequest>;
+      sources?: RagSourceItem[];
+      followUps?: string[];
+    } | null = null;
+
+    let catalogItems: RagContextItem[] = [];
+    try {
+      const db = await fetchDatabaseState();
+      catalogItems = mapDocsToRagItems({
+        venues: db.venue_profiles,
+        partnerVenues: PARTNER_VENUES,
+        venueDocs: db.venues,
+        vendors: db.vendor_services,
+        events: db.events,
+        ticketTypes: db.ticket_types,
+      });
+    } catch {
+      catalogItems = mapDocsToRagItems({ partnerVenues: PARTNER_VENUES });
+    }
+
+    try {
+      const ragRes = await fetch("/api/rag-chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          query,
+          mode: effectiveMode,
+          history: historyPayload,
+          projectId: getFirebaseConfig().projectId || "",
+          fallbackItems: catalogItems,
+        }),
+      });
+      const ct = ragRes.headers.get("content-type") || "";
+      if (ragRes.ok && ct.includes("application/json")) {
+        responseData = await ragRes.json();
       }
-
-      if (responseText) {
-        // Already populated by /api/rag-chat
-      } else if (lower.includes("hackathon") || lower.includes("400")) {
-        responseText = `### Strategic Plan: 400-Person Tech Hackathon\n\nFor a collegiate or developer hackathon with 400 innovators in Dhaka:\n\n1. **Recommended Venue:** **Krishibid Institution Bangladesh (KIB) Auditorium** (Farmgate) or **BUET ECE Auditorium** (Palashi). Both offer high power endurance, 200kVA generator backup, and high-speed bandwidth.\n2. **Acoustic & Tech:** An auditorium with dual greenrooms enables team rest zones and dedicated sponsor stalls in the lobby.\n3. **Dhaka Transit Note:** Farmgate offers central bus/metro connectivity for students travelling from NSU, BRAC, BUET, and DU.`;
-
-        budgetBreakdown = {
-          venue: 85000,
-          soundLighting: 28000,
-          catering: 55000,
-          stageFabrication: 20000,
-          contingency: 12000,
-          total: 200000,
-        };
-
-        structuredRfq = {
-          event_title: "Dhaka Tech Hackathon 2027",
-          event_type: "Collegiate Hackathon & Expo",
-          description: "36-hour collegiate developer hackathon with opening ceremony, keynote stages, and awards showcase.",
-          event_date: defaultEventDateIso(30),
-          start_time: "09:00",
-          end_time: "21:00",
-          expected_guests: 400,
-          location_requirements: {
-            city: "Dhaka",
-            preferred_areas: ["Farmgate", "Palashi", "Gulshan"],
-            venue_category: "AUDITORIUM",
-            indoor_outdoor: "INDOOR",
-            required_facilities: ["AC", "PARKING", "GENERATOR", "WIFI"],
-          },
-          budget: {
-            total_budget_bdt: 200000,
-            venue_only_budget_bdt: 85000,
-            services_budget_bdt: 75000,
-            flexible: true,
-          },
-        };
-      } else if (lower.includes("startup") || lower.includes("demo day") || lower.includes("150")) {
-        responseText = `### Recommendation: Executive Startup Demo Day (150 Guests)\n\nFor an investor pitch in Dhaka's tech corridor:\n\n1. **Top Match:** **EMK Center Innovation Hub** (Gulshan-2). It has modular seating, interactive smart boards, 1080p livestream rigs, and high-speed optical fiber.\n2. **Daily Rate:** ৳28,000 standard daily rate.\n3. **Catering Strategy:** Evening high-tea and canapes (mini burgers, chicken skewers, baklava, and premium coffee) runs roughly ৳350-৳500 per guest.`;
-
-        budgetBreakdown = {
-          venue: 28000,
-          soundLighting: 15000,
-          catering: 45000,
-          stageFabrication: 12000,
-          contingency: 10000,
-          total: 110000,
-        };
-
-        structuredRfq = {
-          event_title: "Aayojon Seed Pitch & Demo Showcase",
-          event_type: "Startup Investor Demo Day",
-          description: "Curated investor demo day for 150 tech founders, angels, and VC representatives.",
-          event_date: defaultEventDateIso(21),
-          start_time: "15:00",
-          end_time: "21:00",
-          expected_guests: 150,
-          location_requirements: {
-            city: "Dhaka",
-            preferred_areas: ["Gulshan", "Banani"],
-            venue_category: "INNOVATION_HUB",
-            indoor_outdoor: "INDOOR",
-            required_facilities: ["AC", "WIFI", "PROJECTOR"],
-          },
-          budget: {
-            total_budget_bdt: 110000,
-            venue_only_budget_bdt: 28000,
-            services_budget_bdt: 50000,
-            flexible: true,
-          },
-        };
-      } else if (lower.includes("negotiation") || lower.includes("discount") || lower.includes("script")) {
-        responseText = `### Professional Educational / Non-Profit Negotiation Draft\n\nHere is a courteous, high-conversion negotiation message you can send directly in the RFQ clarification chat:\n\n> *"Assalamu Alaikum,\n>\n> Thank you for sharing the detailed quotation for your auditorium space. We deeply appreciate the professionalism and comprehensive facilities included in your proposal.\n>\n> Our upcoming summit is a non-profit academic initiative hosted by university students and faculty researchers. We have a disciplined institutional budget cap. Would it be possible to consider an educational partnership concession of 10% on the base hall rental (or alternatively waive the late-night technical overtime charge)?\n>\n> In return, we would be delighted to prominently feature your venue on our official event passes, stage backdrops, and Aayojon digital event program as our Official Venue Partner.\n>\n> Looking forward to your kind consideration.\n>\n> Warm regards,\n> Event Organizing Committee"*\n\nThis framework highlights mutual value without sounding aggressive.`;
-      } else if (lower.includes("sound") || lower.includes("generator") || lower.includes("line item") || lower.includes("exclusion")) {
-        responseText = `### Breakdown: Sound Systems & Generator Charges in Bangladesh\n\nWhen reviewing quotations from Dhaka venue owners and AV vendors, be mindful of these subtle line items:\n\n1. **Generator Standby vs. Fuel Consumption:**\n   - Most auditoriums provide the generator unit for free, but some bill diesel fuel separately if public power outage exceeds 2 continuous hours. Always confirm: *"Is fuel included in the base rate?"*\n2. **PA System vs. Line-Array Sound:**\n   - Standard speech PA (podium mics + 2 speakers) is sufficient for lectures.\n   - Live musical performances or high-energy conferences require a **dual line-array rig with subwoofers and sound engineers** (typically ৳25,000 - ৳50,000 extra).\n3. **Hall Curfew:**\n   - Standard booking slots are 8:00 AM to 10:00 PM. Overtime past 11:00 PM frequently incurs a ৳3,000 - ৳5,000 per hour staff surcharge.`;
-      } else if (
-        /(password|secret|admin key|api key|credit card|nid|ssn|hack|exploit|sql|python|javascript|homework|essay|bitcoin|crypto|medical|diagnosis)/i.test(
-          query
-        )
-      ) {
-        responseText =
-          "I can only assist with **Aayojon events, venues, vendors, budgets, and RFQ planning** in Bangladesh. I cannot access private account data or answer unrelated topics.";
-      } else if (isGreetingOrChitchat(query)) {
-        responseText =
-          "Hello! Welcome to **Aayojon AI**.\n\nTell me about the event you are planning — such as the **event type**, **city** (Dhaka, Chattogram, Sylhet, etc.), **expected guests**, and **target budget** — and I will recommend matching venues, break down costs, and prepare an RFQ for you.";
-      } else if (
-        !(
-          /(plan|organize|host|create|send|generate|draft|book|rfq|quotation|quote)/i.test(query) ||
-          (hasRecentRfq && /(change|update|make|move|set|increase|reduce|\d{2,}|dhaka|chattogram|sylhet|rajshahi|khulna)/i.test(query))
-        ) ||
-        !(/\d{2,}/.test(recentUserContext) || /(hackathon|conference|workshop|concert|demo day|wedding|gala|summit)/i.test(recentUserContext))
-      ) {
-        responseText =
-          "I can help you explore **Aayojon events and partner venues** across Bangladesh.\n\nIf you'd like me to generate a budget breakdown and prepare an RFQ draft, please share your **event type**, **city**, and **expected guest count** (for example: *Plan a 300-person tech conference in Dhaka*).";
-      } else {
-        const custom = synthesizeCustomRfq(recentUserContext);
-        structuredRfq = custom.rfq;
-        budgetBreakdown = custom.budget;
-        responseText = `### Tailored Event & Venue Plan (${custom.city} · ${custom.guests} Guests)\n\nBased on your request, I have prepared a realistic Bangladesh market budget breakdown and an editable RFQ draft below:\n\n- **Recommended Setup:** ${custom.rfq.event_type} in **${custom.city}** with AC, standby generator, Wi-Fi, and parking.\n- **Estimated Total Budget:** **${formatBDT(custom.budget.total)}** (including 8% logistical contingency).\n- **Next Step:** Adjust the date, guests, or budget on the draft card below and click **Confirm & Broadcast to Providers**.`;
+    } catch (err: any) {
+      if (err?.name === "AbortError") {
+        setIsGenerating(false);
+        return;
       }
+      // Static hosting / offline fallback proceeds below
+    }
 
-      const aiMsg: AIMessage = {
-        id: `ai-${Date.now()}`,
-        sender: "ai",
-        text: responseText,
-        structuredRfq,
-        savedToAccount: false,
-        budgetBreakdown,
-        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-      };
+    if (controller.signal.aborted) {
+      setIsGenerating(false);
+      return;
+    }
 
-      setMessages((prev) => [...prev, aiMsg]);
-      setIsTyping(false);
-    }, 650);
+    if (!responseData?.replyText) {
+      try {
+        const combinedContext = [
+          ...nextMessages
+            .filter((m) => m.sender === "user")
+            .slice(-4)
+            .map((m) => m.text),
+          query,
+        ].join(" ");
+        const isFollowUpModification =
+          nextMessages.length > 1 &&
+          /\b(move|switch|change|update|make|adjust|increase|reduce|same)\b/i.test(query);
+        const retrievalQuery = isFollowUpModification ? combinedContext : query;
+        const retrieved = retrieveTopContext(retrievalQuery, catalogItems, 6, effectiveMode);
+        responseData = buildFallbackRagResponse(query, retrieved, combinedContext, effectiveMode);
+      } catch {
+        responseData = buildFallbackRagResponse(query, [], query, effectiveMode);
+      }
+    }
+
+    const aiMsg: AIMessage = {
+      id: `ai-${Date.now().toString(36)}`,
+      sender: "ai",
+      text: responseData?.replyText || "How can I help plan your next event on Aayojon?",
+      structuredRfq: responseData?.structuredRfq,
+      savedToAccount: false,
+      budgetBreakdown: responseData?.budgetBreakdown,
+      sources: responseData?.sources,
+      followUps: responseData?.followUps,
+      timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    };
+
+    updateActiveThread((t) => ({
+      ...t,
+      messages: [...nextMessages, aiMsg],
+      updatedAt: new Date().toISOString(),
+    }));
+    abortControllerRef.current = null;
+    streamRevealMessage(aiMsg.id, aiMsg.text);
+  };
+
+  const handleSend = (textToSend?: string, modeOverride?: RagMode) => {
+    const query = (textToSend ?? input).trim();
+    if (!query || isGenerating) return;
+    if (!textToSend) {
+      setInput("");
+      if (textareaRef.current) textareaRef.current.style.height = "auto";
+    }
+    setPromptMenuOpen(false);
+    void runAssistantTurn(query, modeOverride);
+  };
+
+  const handleRegenerateLast = () => {
+    if (!activeThread || isGenerating) return;
+    const msgs = [...activeThread.messages];
+    const last = msgs[msgs.length - 1];
+    if (!last || last.sender !== "ai") return;
+    const withoutLastAi = msgs.slice(0, -1);
+    const lastUser = [...withoutLastAi].reverse().find((m) => m.sender === "user");
+    if (!lastUser) return;
+    void runAssistantTurn(lastUser.text, activeThread.mode, withoutLastAi);
   };
 
   const updateMessageRfq = (
     msgId: string,
     updater: (rfq: Partial<VenueRequest>) => Partial<VenueRequest>
   ) => {
-    setMessages((prev) =>
-      prev.map((m) =>
+    updateActiveThread((t) => ({
+      ...t,
+      messages: t.messages.map((m) =>
         m.id === msgId && m.structuredRfq
           ? { ...m, structuredRfq: updater(m.structuredRfq) }
           : m
-      )
-    );
+      ),
+    }));
+  };
+
+  const handleFeedback = (msgId: string, vote: "up" | "down") => {
+    updateActiveThread((t) => ({
+      ...t,
+      messages: t.messages.map((m) =>
+        m.id === msgId ? { ...m, feedback: m.feedback === vote ? undefined : vote } : m
+      ),
+    }));
   };
 
   const handleConfirmAndBroadcastRfq = async (msgId: string) => {
-    const target = messages.find((m) => m.id === msgId);
+    const target = activeThread?.messages.find((m) => m.id === msgId);
     if (!target?.structuredRfq || !currentUser?.uid || broadcastingMsgId) return;
 
     setBroadcastingMsgId(msgId);
@@ -530,8 +732,9 @@ export function AIAssistantWidget({ onTransferToRfq, standalone = false }: AIAss
 
       if (res?.result?.id) {
         const dispatchedCount = res.result.target_provider_ids?.length || 0;
-        setMessages((prev) =>
-          prev.map((m) =>
+        updateActiveThread((t) => ({
+          ...t,
+          messages: t.messages.map((m) =>
             m.id === msgId
               ? {
                   ...m,
@@ -541,8 +744,8 @@ export function AIAssistantWidget({ onTransferToRfq, standalone = false }: AIAss
                   structuredRfq: res.result,
                 }
               : m
-          )
-        );
+          ),
+        }));
       }
     } catch (err) {
       console.warn("[AI Assistant] RFQ broadcast error:", err);
@@ -556,10 +759,9 @@ export function AIAssistantWidget({ onTransferToRfq, standalone = false }: AIAss
     if (onTransferToRfq) {
       onTransferToRfq(rfqData);
     } else {
-      // Store in session storage and navigate to organizer portal
       try {
         sessionStorage.setItem("aayojon_ai_prefilled_rfq", JSON.stringify(rfqData));
-      } catch (e) {
+      } catch {
         // ignore
       }
       navigate("/organizer?rfq=new");
@@ -568,14 +770,14 @@ export function AIAssistantWidget({ onTransferToRfq, standalone = false }: AIAss
 
   if (!currentUser) {
     return (
-      <div className="rounded-card border border-line bg-surface p-8 text-center shadow-card space-y-4">
+      <div className="mx-auto max-w-xl my-10 rounded-card border border-line bg-surface p-8 text-center shadow-card space-y-4">
         <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-brand-50 border border-brand-200 text-brand-600">
           <Sparkles className="size-6" />
         </div>
-        <div className="space-y-1.5 max-w-md mx-auto">
-          <h3 className="text-lg font-bold text-ink">Sign In Required for AI Event Assistant</h3>
+        <div className="space-y-1.5">
+          <h3 className="text-lg font-bold text-ink">Sign In Required for Aayojon AI</h3>
           <p className="text-xs text-ink-muted leading-relaxed">
-            Sign in to chat with the AI Event Assistant, auto-save synthesized RFQs under your account, and dispatch them directly to matching Venue &amp; Vendor providers.
+            Sign in to chat with our live-DB RAG planner, keep multi-thread planning history, and broadcast RFQs to verified venues &amp; vendors.
           </p>
         </div>
         <Link
@@ -589,326 +791,885 @@ export function AIAssistantWidget({ onTransferToRfq, standalone = false }: AIAss
     );
   }
 
+  const todayIso = new Date().toISOString();
+  const filteredThreads = threads.filter((t) =>
+    !threadSearch.trim()
+      ? true
+      : t.title.toLowerCase().includes(threadSearch.toLowerCase()) ||
+        t.messages.some((m) => m.text.toLowerCase().includes(threadSearch.toLowerCase()))
+  );
+  const todayThreads = filteredThreads.filter((t) => isSameDay(t.updatedAt, todayIso));
+  const earlierThreads = filteredThreads.filter((t) => !isSameDay(t.updatedAt, todayIso));
+  const currentMessages = activeThread?.messages || [];
+  const hasMessages = currentMessages.length > 0;
+
   return (
     <div
-      className={`flex flex-col ${
-        standalone
-          ? "h-[calc(100dvh-10.5rem)] min-h-[480px] max-h-[760px]"
-          : "h-full min-h-[420px]"
-      } bg-surface rounded-card border border-line shadow-card overflow-hidden`}
+      className={`relative flex w-full overflow-hidden bg-surface ${
+        fullPage
+          ? "flex-1 min-h-0"
+          : standalone
+          ? "h-[calc(100dvh-10rem)] min-h-[500px] max-h-[760px] rounded-card border border-line shadow-card"
+          : "h-full min-h-[480px] rounded-card border border-line shadow-card"
+      }`}
     >
-      {/* HEADER */}
-      <div className="flex items-center justify-between gap-2 border-b border-line bg-canvas-alt px-3.5 sm:px-5 py-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
-            <Sparkles className="size-4" />
+      {/* MOBILE SIDEBAR BACKDROP */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/30 backdrop-blur-xs md:hidden"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* CHATGPT-STYLE THREAD SIDEBAR */}
+      {sidebarOpen && (
+        <aside
+          aria-label="Conversation history"
+          className="fixed md:static inset-y-0 left-0 z-40 w-72 shrink-0 flex flex-col border-r border-line bg-canvas-alt/70 backdrop-blur-md"
+        >
+          <div className="flex items-center justify-between px-3 py-3 border-b border-line/70">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(false)}
+              className="flex size-9 items-center justify-center rounded-xl text-ink-muted hover:bg-surface hover:text-ink transition cursor-pointer"
+              aria-label="Close sidebar"
+              title="Close sidebar"
+            >
+              <PanelLeftClose className="size-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNewChat()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink shadow-2xs hover:border-brand-300 hover:text-brand-700 transition cursor-pointer"
+            >
+              <SquarePen className="size-3.5 text-brand-600" />
+              <span>New chat</span>
+            </button>
           </div>
-          <div className="min-w-0">
-            <h2 className="text-xs sm:text-sm font-bold text-ink flex items-center gap-1.5 flex-wrap">
-              <span className="truncate">Aayojon AI Assistant</span>
-              <span className="rounded-full bg-brand-100 px-2 py-0.5 text-[10px] font-semibold text-brand-700 shrink-0">
-                Live DB RAG
+
+          <div className="p-2.5">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-2.5 size-3.5 text-ink-muted" />
+              <input
+                type="text"
+                value={threadSearch}
+                onChange={(e) => setThreadSearch(e.target.value)}
+                placeholder="Search chats..."
+                className="h-9 w-full rounded-xl border border-line bg-surface pl-8 pr-3 text-xs text-ink placeholder:text-ink-muted focus:border-brand-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="flex-1 overflow-y-auto px-2 pb-4 space-y-4">
+            {[
+              { label: "Today", list: todayThreads },
+              { label: "Previous", list: earlierThreads },
+            ].map(
+              (group) =>
+                group.list.length > 0 && (
+                  <div key={group.label} className="space-y-1">
+                    <p className="px-2.5 text-[10px] font-bold uppercase tracking-wider text-ink-muted">
+                      {group.label}
+                    </p>
+                    {group.list.map((thr) => {
+                      const isActive = thr.id === activeThread?.id;
+                      const hasRfq = thr.messages.some((m) => Boolean(m.structuredRfq));
+                      return (
+                        <div
+                          key={thr.id}
+                          onClick={() => {
+                            if (renamingId === thr.id) return;
+                            handleStopGeneration();
+                            setActiveThreadId(thr.id);
+                            if (typeof window !== "undefined" && window.innerWidth < 768) {
+                              setSidebarOpen(false);
+                            }
+                          }}
+                          className={`group flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs transition cursor-pointer ${
+                            isActive
+                              ? "bg-surface text-ink font-semibold shadow-2xs border border-line"
+                              : "text-ink-muted hover:bg-surface/70 hover:text-ink"
+                          }`}
+                        >
+                          {renamingId === thr.id ? (
+                            <div className="flex flex-1 items-center gap-1">
+                              <input
+                                type="text"
+                                autoFocus
+                                value={renameText}
+                                onChange={(e) => setRenameText(e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") handleSaveRename(thr.id);
+                                  if (e.key === "Escape") setRenamingId(null);
+                                }}
+                                className="flex-1 min-w-0 rounded-lg border border-brand-400 bg-surface px-2 py-0.5 text-xs text-ink focus:outline-none"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => handleSaveRename(thr.id)}
+                                className="p-1 text-emerald-600 hover:text-emerald-700"
+                                aria-label="Save title"
+                              >
+                                <Check className="size-3.5" />
+                              </button>
+                            </div>
+                          ) : (
+                            <>
+                              <div className="flex min-w-0 flex-1 items-center gap-2">
+                                <MessageSquare className="size-3.5 shrink-0 text-brand-600/80" />
+                                <span className="truncate">{thr.title}</span>
+                              </div>
+                              <div className="flex items-center gap-1 shrink-0">
+                                {hasRfq && (
+                                  <span className="rounded-md bg-brand-50 px-1.5 py-0.5 text-[9px] font-bold text-brand-700 border border-brand-200">
+                                    RFQ
+                                  </span>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setRenamingId(thr.id);
+                                    setRenameText(thr.title);
+                                  }}
+                                  className="opacity-0 group-hover:opacity-100 p-1 text-ink-muted hover:text-ink transition cursor-pointer"
+                                  aria-label={`Rename ${thr.title}`}
+                                >
+                                  <Pencil className="size-3" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => handleDeleteThread(thr.id, e)}
+                                  className="opacity-0 group-hover:opacity-100 p-1 text-ink-muted hover:text-danger transition cursor-pointer"
+                                  aria-label={`Delete ${thr.title}`}
+                                >
+                                  <Trash2 className="size-3" />
+                                </button>
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )
+            )}
+          </div>
+
+          <div className="border-t border-line/70 p-3 space-y-2 text-[11px]">
+            <div className="flex items-center justify-between text-ink-muted">
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <span className="size-2 rounded-full bg-emerald-500" />
+                Live Catalog RAG
               </span>
-            </h2>
-            <p className="text-[11px] text-ink-muted truncate">
-              Venue discovery, budget splits &amp; auto-dispatched RFQs
+              <span className="font-mono text-[10px]">BDT · GPT UI</span>
+            </div>
+            <div className="grid grid-cols-2 gap-1.5">
+              <Link
+                href="/venues"
+                className="flex items-center justify-center gap-1 rounded-lg border border-line bg-surface py-1.5 font-semibold text-ink-muted hover:text-brand-700 hover:border-brand-300 transition"
+              >
+                <Building2 className="size-3" />
+                <span>Venues</span>
+              </Link>
+              <Link
+                href="/organizer"
+                className="flex items-center justify-center gap-1 rounded-lg border border-line bg-surface py-1.5 font-semibold text-ink-muted hover:text-brand-700 hover:border-brand-300 transition"
+              >
+                <SlidersHorizontal className="size-3" />
+                <span>Studio</span>
+              </Link>
+            </div>
+          </div>
+        </aside>
+      )}
+
+      {/* MAIN CHAT WORKSPACE */}
+      <div className="relative flex flex-1 min-w-0 flex-col bg-surface">
+        {/* TOP MINIMAL HEADER */}
+        <header className="flex items-center justify-between gap-2 px-3 sm:px-5 py-2.5 border-b border-line/60 bg-surface/95 backdrop-blur-xs z-20">
+          <div className="flex items-center gap-2 min-w-0">
+            {!sidebarOpen && (
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(true)}
+                className="flex size-9 items-center justify-center rounded-xl border border-line bg-surface text-ink-muted hover:text-ink hover:bg-canvas-alt transition cursor-pointer"
+                aria-label="Open chat history"
+                title="Open chat history"
+              >
+                <PanelLeft className="size-4" />
+              </button>
+            )}
+
+            <div className="relative" ref={modeMenuRef}>
+              <button
+                type="button"
+                onClick={() => setModeMenuOpen((o) => !o)}
+                className="inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-sm font-bold text-ink hover:bg-canvas-alt transition cursor-pointer"
+                aria-expanded={modeMenuOpen}
+              >
+                <span className="flex size-6 items-center justify-center rounded-lg bg-brand-600 text-white">
+                  <activeModeMeta.icon className="size-3.5" />
+                </span>
+                <span>{activeModeMeta.shortLabel}</span>
+                <ChevronDown className="size-3.5 text-ink-muted" />
+              </button>
+
+              {modeMenuOpen && (
+                <div className="absolute left-0 top-full mt-1.5 w-72 rounded-2xl border border-line bg-surface p-1.5 shadow-pop z-30">
+                  {MODE_OPTIONS.map((opt) => {
+                    const Icon = opt.icon;
+                    const selected = activeModeMeta.id === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          updateActiveThread((t) => ({ ...t, mode: opt.id }));
+                          setModeMenuOpen(false);
+                        }}
+                        className={`w-full flex items-start gap-2.5 rounded-xl px-3 py-2 text-left transition cursor-pointer ${
+                          selected ? "bg-brand-50 text-brand-700" : "hover:bg-canvas-alt text-ink"
+                        }`}
+                      >
+                        <Icon className="size-4 mt-0.5 shrink-0 text-brand-600" />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between text-xs font-bold">
+                            <span>{opt.label}</span>
+                            {selected && <Check className="size-3.5 text-brand-600" />}
+                          </div>
+                          <p className="text-[11px] text-ink-muted mt-0.5 leading-snug">{opt.desc}</p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            {hasMessages && (
+              <button
+                type="button"
+                onClick={() =>
+                  handleCopyText(
+                    "full-thread",
+                    currentMessages
+                      .map((m) => `${m.sender === "user" ? "You" : "Aayojon AI"}: ${m.text}`)
+                      .join("\n\n")
+                  )
+                }
+                className="inline-flex items-center gap-1.5 rounded-xl border border-line px-2.5 py-1.5 text-xs font-medium text-ink-muted hover:text-ink hover:bg-canvas-alt transition cursor-pointer"
+                aria-label="Copy conversation"
+              >
+                {copiedId === "full-thread" ? (
+                  <>
+                    <Check className="size-3.5 text-emerald-600" />
+                    <span className="hidden sm:inline text-emerald-700">Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="size-3.5" />
+                    <span className="hidden sm:inline">Copy chat</span>
+                  </>
+                )}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => handleNewChat()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-line px-2.5 py-1.5 text-xs font-semibold text-ink hover:bg-canvas-alt transition cursor-pointer"
+              aria-label="New chat"
+            >
+              <SquarePen className="size-3.5 text-brand-600" />
+              <span className="hidden sm:inline">New chat</span>
+            </button>
+          </div>
+        </header>
+
+        {/* SCROLLABLE MESSAGE STREAM OR ZERO-STATE WELCOME */}
+        <div
+          ref={scrollContainerRef}
+          onScroll={handleScrollContainer}
+          className="flex-1 overflow-y-auto px-3 sm:px-6"
+        >
+          {!hasMessages ? (
+            <div className="mx-auto flex min-h-full max-w-3xl flex-col items-center justify-center py-8 sm:py-12">
+              <div className="flex size-12 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-sm mb-4">
+                <Sparkles className="size-6" />
+              </div>
+              <h2 className="text-center text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">
+                What event are we planning, {firstName}?
+              </h2>
+              <p className="mt-2 max-w-lg text-center text-xs sm:text-sm text-ink-muted">
+                Ask naturally in English or mention your city, guest count, and event style — backed by live Aayojon events, verified venues, and Bangladesh AV/catering benchmarks.
+              </p>
+
+              <div className="mt-8 grid w-full grid-cols-1 sm:grid-cols-2 gap-3">
+                {STARTER_CARDS.map((card) => (
+                  <button
+                    key={card.title}
+                    type="button"
+                    onClick={() => handleSend(card.query, card.mode)}
+                    className="group rounded-2xl border border-line bg-surface p-4 text-left shadow-2xs hover:border-brand-300 hover:bg-canvas-alt/50 transition cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs sm:text-sm font-bold text-ink group-hover:text-brand-700">
+                        {card.title}
+                      </span>
+                      <ArrowRight className="size-3.5 shrink-0 text-ink-muted opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition" />
+                    </div>
+                    <p className="mt-1 text-xs text-ink-muted">{card.subtitle}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="mx-auto max-w-3xl py-6 space-y-6">
+              {currentMessages.map((msg, idx) => {
+                const isUser = msg.sender === "user";
+                const isLatestAi = !isUser && idx === currentMessages.length - 1;
+                const displayText =
+                  streamingMsgId === msg.id ? streamingText : msg.text;
+
+                if (isUser) {
+                  return (
+                    <div key={msg.id} className="flex justify-end">
+                      <div className="max-w-[85%] sm:max-w-[75%] rounded-3xl border border-line bg-canvas-alt px-4 py-2.5 text-sm text-ink shadow-2xs">
+                        <p className="whitespace-pre-wrap leading-relaxed">{msg.text}</p>
+                      </div>
+                    </div>
+                  );
+                }
+
+                const budgetTotal = msg.budgetBreakdown?.total || 1;
+
+                return (
+                  <div key={msg.id} className="flex items-start gap-3 sm:gap-4">
+                    <div className="flex size-8 shrink-0 items-center justify-center rounded-full border border-brand-200 bg-brand-50 text-brand-700 mt-0.5">
+                      <Sparkles className="size-4" />
+                    </div>
+
+                    <div className="min-w-0 flex-1 space-y-3.5">
+                      {/* BORDERLESS EDITORIAL RESPONSE TEXT */}
+                      <div className="text-ink">
+                        <FormattedChatText text={displayText} isUser={false} />
+                        {streamingMsgId === msg.id && (
+                          <span className="inline-block h-4 w-1.5 align-middle bg-brand-600 animate-pulse ml-1" />
+                        )}
+                      </div>
+
+                      {/* LIVE DB GROUNDED SOURCES */}
+                      {msg.sources && msg.sources.length > 0 && streamingMsgId !== msg.id && (
+                        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                          <span className="text-[11px] font-semibold text-ink-muted mr-1">
+                            Sources:
+                          </span>
+                          {msg.sources.map((src, sIdx) => (
+                            <Link
+                              key={`${src.name}-${sIdx}`}
+                              href={src.href}
+                              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas-alt/70 px-2.5 py-1 text-[11px] font-medium text-ink hover:border-brand-300 hover:text-brand-700 transition"
+                            >
+                              {src.kind === "event" ? (
+                                <Calendar className="size-3 text-brand-600" />
+                              ) : (
+                                <Building2 className="size-3 text-brand-600" />
+                              )}
+                              <span className="truncate max-w-[180px]">{src.name}</span>
+                              <span className="text-[10px] text-ink-muted">· {src.meta}</span>
+                              <ExternalLink className="size-2.5 text-ink-muted" />
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* VISUAL BUDGET BREAKDOWN CARD */}
+                      {msg.budgetBreakdown && streamingMsgId !== msg.id && (
+                        <div className="rounded-2xl border border-line bg-canvas-alt/40 p-4 space-y-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-bold text-xs flex items-center gap-1.5 text-ink">
+                              <Calculator className="size-4 text-brand-600" />
+                              Estimated Budget Allocation
+                            </span>
+                            <span className="font-extrabold text-sm text-brand-700">
+                              {formatBDT(msg.budgetBreakdown.total)}
+                            </span>
+                          </div>
+
+                          {/* Proportional Horizontal Bar */}
+                          <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-surface border border-line">
+                            <div
+                              style={{
+                                width: `${Math.max(8, Math.round((msg.budgetBreakdown.venue / budgetTotal) * 100))}%`,
+                              }}
+                              className="bg-brand-600"
+                              title="Venue"
+                            />
+                            <div
+                              style={{
+                                width: `${Math.max(5, Math.round((msg.budgetBreakdown.catering / budgetTotal) * 100))}%`,
+                              }}
+                              className="bg-violet"
+                              title="Catering"
+                            />
+                            <div
+                              style={{
+                                width: `${Math.max(5, Math.round((msg.budgetBreakdown.soundLighting / budgetTotal) * 100))}%`,
+                              }}
+                              className="bg-pink"
+                              title="Sound & Lighting"
+                            />
+                            <div
+                              style={{
+                                width: `${Math.max(4, Math.round(((msg.budgetBreakdown.stageFabrication + msg.budgetBreakdown.contingency) / budgetTotal) * 100))}%`,
+                              }}
+                              className="bg-amber-500"
+                              title="Stage & Contingency"
+                            />
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                            <div className="flex justify-between rounded-xl border border-line bg-surface px-3 py-2">
+                              <span className="text-ink-muted">Auditorium / Hall</span>
+                              <span className="font-semibold">{formatBDT(msg.budgetBreakdown.venue)}</span>
+                            </div>
+                            <div className="flex justify-between rounded-xl border border-line bg-surface px-3 py-2">
+                              <span className="text-ink-muted">Catering &amp; Meals</span>
+                              <span className="font-semibold">{formatBDT(msg.budgetBreakdown.catering)}</span>
+                            </div>
+                            <div className="flex justify-between rounded-xl border border-line bg-surface px-3 py-2">
+                              <span className="text-ink-muted">Sound &amp; Lighting</span>
+                              <span className="font-semibold">{formatBDT(msg.budgetBreakdown.soundLighting)}</span>
+                            </div>
+                            <div className="flex justify-between rounded-xl border border-line bg-surface px-3 py-2">
+                              <span className="text-ink-muted">Stage Fabrication</span>
+                              <span className="font-semibold">{formatBDT(msg.budgetBreakdown.stageFabrication)}</span>
+                            </div>
+                          </div>
+
+                          <div className="text-[11px] text-ink-muted flex items-center gap-1.5">
+                            <ShieldCheck className="size-3.5 text-emerald-600 shrink-0" />
+                            <span>
+                              Includes ৳{msg.budgetBreakdown.contingency.toLocaleString()} contingency for standby generator diesel &amp; overtime buffer.
+                            </span>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* EDITABLE RFQ ARTIFACT CARD */}
+                      {msg.structuredRfq && streamingMsgId !== msg.id && (
+                        <div className="rounded-2xl border border-brand-300 bg-surface p-4 shadow-xs space-y-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <Badge tone={msg.savedToAccount ? "success" : "brand"}>
+                              {msg.savedToAccount
+                                ? `✓ Sent to ${msg.dispatchedCount || 0} Providers`
+                                : "Editable RFQ Draft"}
+                            </Badge>
+                            <span className="text-[11px] text-ink-muted font-mono">
+                              {msg.savedRfqId
+                                ? `Ref: ${msg.savedRfqId}`
+                                : msg.structuredRfq.location_requirements?.city || "Dhaka"}
+                            </span>
+                          </div>
+
+                          <div>
+                            <h4 className="text-sm font-bold text-ink">
+                              {msg.structuredRfq.event_title}
+                            </h4>
+                            <p className="text-xs text-ink-muted mt-0.5 line-clamp-2">
+                              {msg.structuredRfq.description}
+                            </p>
+                          </div>
+
+                          {!msg.savedToAccount ? (
+                            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+                              <label className="block space-y-1">
+                                <span className="text-[10px] font-bold uppercase text-ink-muted">
+                                  City
+                                </span>
+                                <select
+                                  value={msg.structuredRfq.location_requirements?.city || "Dhaka"}
+                                  onChange={(e) =>
+                                    updateMessageRfq(msg.id, (rfq) => ({
+                                      ...rfq,
+                                      location_requirements: {
+                                        ...(rfq.location_requirements || {
+                                          preferred_areas: [e.target.value],
+                                          indoor_outdoor: "INDOOR",
+                                          required_facilities: ["AC", "GENERATOR"],
+                                        }),
+                                        city: e.target.value,
+                                      },
+                                    }))
+                                  }
+                                  className="h-9 w-full rounded-xl border border-line bg-canvas-alt px-2.5 text-xs font-medium text-ink focus:border-brand-600 focus:outline-none"
+                                >
+                                  {["Dhaka", "Chattogram", "Sylhet", "Rajshahi", "Khulna"].map((c) => (
+                                    <option key={c} value={c}>
+                                      {c}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                              <label className="block space-y-1">
+                                <span className="text-[10px] font-bold uppercase text-ink-muted">
+                                  Event Date
+                                </span>
+                                <input
+                                  type="date"
+                                  value={
+                                    msg.structuredRfq.event_date ||
+                                    new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10)
+                                  }
+                                  onChange={(e) =>
+                                    updateMessageRfq(msg.id, (rfq) => ({
+                                      ...rfq,
+                                      event_date: e.target.value,
+                                    }))
+                                  }
+                                  className="h-9 w-full rounded-xl border border-line bg-canvas-alt px-2.5 text-xs text-ink focus:border-brand-600 focus:outline-none"
+                                />
+                              </label>
+                              <label className="block space-y-1">
+                                <span className="text-[10px] font-bold uppercase text-ink-muted">
+                                  Guests
+                                </span>
+                                <input
+                                  type="number"
+                                  min={10}
+                                  max={10000}
+                                  value={msg.structuredRfq.expected_guests || 200}
+                                  onChange={(e) => {
+                                    const val = Math.max(
+                                      10,
+                                      parseInt(e.target.value || "200", 10) || 200
+                                    );
+                                    updateMessageRfq(msg.id, (rfq) => ({
+                                      ...rfq,
+                                      expected_guests: val,
+                                    }));
+                                  }}
+                                  className="h-9 w-full rounded-xl border border-line bg-canvas-alt px-2.5 text-xs font-semibold text-ink focus:border-brand-600 focus:outline-none"
+                                />
+                              </label>
+                              <label className="block space-y-1">
+                                <span className="text-[10px] font-bold uppercase text-ink-muted">
+                                  Budget (৳)
+                                </span>
+                                <input
+                                  type="number"
+                                  min={1000}
+                                  step={1000}
+                                  value={msg.structuredRfq.budget?.total_budget_bdt || 0}
+                                  onChange={(e) => {
+                                    const totalVal = Math.max(
+                                      1000,
+                                      parseInt(e.target.value || "50000", 10) || 50000
+                                    );
+                                    updateMessageRfq(msg.id, (rfq) => ({
+                                      ...rfq,
+                                      budget: {
+                                        ...(rfq.budget || { flexible: true }),
+                                        total_budget_bdt: totalVal,
+                                      },
+                                    }));
+                                  }}
+                                  className="h-9 w-full rounded-xl border border-line bg-canvas-alt px-2.5 text-xs font-semibold text-brand-700 focus:border-brand-600 focus:outline-none"
+                                />
+                              </label>
+                            </div>
+                          ) : (
+                            <div className="grid grid-cols-3 gap-2 text-center text-xs py-2 bg-canvas-alt rounded-xl border border-line">
+                              <div>
+                                <span className="block text-[10px] text-ink-muted">Guests</span>
+                                <span className="font-bold text-ink">
+                                  {msg.structuredRfq.expected_guests}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="block text-[10px] text-ink-muted">Date / City</span>
+                                <span className="font-bold text-ink truncate block px-1">
+                                  {msg.structuredRfq.event_date ||
+                                    msg.structuredRfq.location_requirements?.city}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="block text-[10px] text-ink-muted">Budget</span>
+                                <span className="font-bold text-brand-700">
+                                  {formatBDT(msg.structuredRfq.budget?.total_budget_bdt || 0)}
+                                </span>
+                              </div>
+                            </div>
+                          )}
+
+                          {msg.savedToAccount ? (
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              className="w-full gap-2"
+                              onClick={() => handleApplyRfq(msg.structuredRfq)}
+                            >
+                              <span>Open Saved RFQ in Studio</span>
+                              <ArrowRight className="size-3.5" />
+                            </Button>
+                          ) : (
+                            <div className="flex flex-col sm:flex-row gap-2">
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                loading={broadcastingMsgId === msg.id}
+                                className="flex-1 gap-2"
+                                onClick={() => handleConfirmAndBroadcastRfq(msg.id)}
+                              >
+                                <CheckCircle2 className="size-3.5" />
+                                <span>Confirm &amp; Broadcast to Providers</span>
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="gap-1.5"
+                                onClick={() => handleApplyRfq(msg.structuredRfq)}
+                              >
+                                <span>Edit in Full Builder</span>
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* MESSAGE ACTION BAR */}
+                      {streamingMsgId !== msg.id && (
+                        <div className="flex flex-wrap items-center gap-1 text-[11px] text-ink-muted pt-0.5">
+                          <button
+                            type="button"
+                            onClick={() => handleCopyText(msg.id, msg.text)}
+                            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 hover:bg-canvas-alt hover:text-ink transition cursor-pointer"
+                            aria-label="Copy response"
+                          >
+                            {copiedId === msg.id ? (
+                              <>
+                                <Check className="size-3.5 text-emerald-600" />
+                                <span className="text-emerald-700 font-medium">Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="size-3.5" />
+                                <span>Copy</span>
+                              </>
+                            )}
+                          </button>
+
+                          {isLatestAi && !isGenerating && (
+                            <button
+                              type="button"
+                              onClick={handleRegenerateLast}
+                              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 hover:bg-canvas-alt hover:text-ink transition cursor-pointer"
+                              aria-label="Regenerate response"
+                            >
+                              <RotateCcw className="size-3.5" />
+                              <span>Regenerate</span>
+                            </button>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => handleFeedback(msg.id, "up")}
+                            className={`rounded-lg p-1.5 transition cursor-pointer ${
+                              msg.feedback === "up"
+                                ? "bg-brand-50 text-brand-700"
+                                : "hover:bg-canvas-alt hover:text-ink"
+                            }`}
+                            aria-label="Helpful response"
+                          >
+                            <ThumbsUp className="size-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleFeedback(msg.id, "down")}
+                            className={`rounded-lg p-1.5 transition cursor-pointer ${
+                              msg.feedback === "down"
+                                ? "bg-rose-50 text-rose-700"
+                                : "hover:bg-canvas-alt hover:text-ink"
+                            }`}
+                            aria-label="Needs improvement"
+                          >
+                            <ThumbsDown className="size-3.5" />
+                          </button>
+
+                          <span className="ml-auto text-[10px] text-ink-muted">
+                            {msg.timestamp}
+                          </span>
+                        </div>
+                      )}
+
+                      {/* CONTEXTUAL FOLLOW-UP CHIPS ON LATEST RESPONSE */}
+                      {isLatestAi &&
+                        !isGenerating &&
+                        msg.followUps &&
+                        msg.followUps.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {msg.followUps.map((fq) => (
+                              <button
+                                key={fq}
+                                type="button"
+                                onClick={() => handleSend(fq)}
+                                className="rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink-muted hover:border-brand-300 hover:bg-canvas-alt hover:text-brand-700 transition cursor-pointer"
+                              >
+                                {fq}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                    </div>
+                  </div>
+                );
+              })}
+
+              {/* THINKING INDICATOR BEFORE RESPONSE ARRIVES */}
+              {isGenerating && !streamingMsgId && (
+                <div className="flex items-start gap-3 sm:gap-4">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full border border-brand-200 bg-brand-50 text-brand-700">
+                    <Sparkles className="size-4 animate-pulse" />
+                  </div>
+                  <div className="flex items-center gap-2 pt-1.5 text-xs text-ink-muted">
+                    <span className="flex items-center gap-1">
+                      <span className="size-1.5 rounded-full bg-brand-600 animate-bounce" />
+                      <span className="size-1.5 rounded-full bg-violet animate-bounce [animation-delay:0.15s]" />
+                      <span className="size-1.5 rounded-full bg-pink animate-bounce [animation-delay:0.3s]" />
+                    </span>
+                    <span>Searching live Aayojon events &amp; venues...</span>
+                  </div>
+                </div>
+              )}
+
+              <div ref={messagesEndRef} />
+            </div>
+          )}
+        </div>
+
+        {/* FLOATING SCROLL TO BOTTOM BUTTON */}
+        {showScrollBottom && (
+          <button
+            type="button"
+            onClick={() => scrollToBottom("smooth")}
+            className="absolute bottom-28 right-6 z-20 flex size-9 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-md hover:border-brand-300 hover:text-brand-700 transition cursor-pointer"
+            aria-label="Scroll to latest message"
+          >
+            <ArrowDown className="size-4" />
+          </button>
+        )}
+
+        {/* CHATGPT FLOATING PILL COMPOSER */}
+        <div className="px-3 sm:px-6 pb-3 pt-2 bg-gradient-to-t from-surface via-surface to-transparent">
+          <div className="relative mx-auto max-w-3xl">
+            {promptMenuOpen && (
+              <div className="absolute bottom-full left-0 mb-2 w-full sm:w-96 rounded-2xl border border-line bg-surface p-2 shadow-pop z-30 space-y-1">
+                <div className="flex items-center justify-between px-2 py-1">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                    Quick Planning Prompts
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setPromptMenuOpen(false)}
+                    className="p-0.5 text-ink-muted hover:text-ink"
+                    aria-label="Close prompts"
+                  >
+                    <X className="size-3.5" />
+                  </button>
+                </div>
+                {STARTER_CARDS.map((p) => (
+                  <button
+                    key={p.title}
+                    type="button"
+                    onClick={() => handleSend(p.query, p.mode)}
+                    className="w-full rounded-xl px-3 py-2 text-left text-xs hover:bg-canvas-alt transition cursor-pointer"
+                  >
+                    <p className="font-semibold text-ink">{p.title}</p>
+                    <p className="text-[11px] text-ink-muted">{p.subtitle}</p>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (isGenerating) handleStopGeneration();
+                else handleSend();
+              }}
+              className="rounded-3xl border border-line bg-surface px-3.5 sm:px-4 pt-2.5 pb-2 shadow-card focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/15 transition"
+            >
+              <textarea
+                ref={textareaRef}
+                rows={1}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    if (!isGenerating) handleSend();
+                  }
+                }}
+                placeholder="Ask Aayojon AI anything about events, venues, budgets, or RFQs..."
+                className="w-full resize-none bg-transparent text-sm text-ink placeholder:text-ink-muted focus:outline-none max-h-40 leading-relaxed"
+              />
+
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setPromptMenuOpen((o) => !o)}
+                    className="inline-flex items-center gap-1 rounded-full border border-line bg-canvas-alt px-2.5 py-1 text-[11px] font-semibold text-ink-muted hover:text-brand-700 hover:border-brand-300 transition cursor-pointer"
+                  >
+                    <Sparkles className="size-3 text-brand-600" />
+                    <span>Prompts</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const idx = MODE_OPTIONS.findIndex((m) => m.id === activeModeMeta.id);
+                      const next = MODE_OPTIONS[(idx + 1) % MODE_OPTIONS.length];
+                      updateActiveThread((t) => ({ ...t, mode: next.id }));
+                    }}
+                    className="hidden sm:inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-[11px] font-medium text-ink-muted hover:text-ink transition cursor-pointer"
+                    title="Click to cycle AI assistant focus mode"
+                  >
+                    <span>Mode: {activeModeMeta.shortLabel}</span>
+                  </button>
+                </div>
+
+                {isGenerating ? (
+                  <button
+                    type="submit"
+                    className="flex size-8 items-center justify-center rounded-full bg-ink text-white hover:bg-ink/85 transition cursor-pointer"
+                    aria-label="Stop generating"
+                    title="Stop generating"
+                  >
+                    <Square className="size-3.5 fill-current" />
+                  </button>
+                ) : (
+                  <button
+                    type="submit"
+                    disabled={!input.trim()}
+                    className="flex size-8 items-center justify-center rounded-full bg-brand-600 text-white hover:bg-brand-700 disabled:bg-canvas-alt disabled:text-ink-muted/50 disabled:cursor-not-allowed transition cursor-pointer"
+                    aria-label="Send message"
+                    title="Send message"
+                  >
+                    <ArrowUp className="size-4" />
+                  </button>
+                )}
+              </div>
+            </form>
+
+            <p className="mt-1.5 text-center text-[10px] sm:text-[11px] text-ink-muted">
+              Aayojon AI grounds answers in live events &amp; verified Bangladesh partner venues. Confirm dates &amp; quotes before broadcasting.
             </p>
           </div>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleResetChat}
-            className="text-xs h-8 px-2.5 sm:px-3 gap-1"
-            aria-label="Reset Chat"
-          >
-            <RefreshCw className="size-3.5" />
-            <span className="hidden sm:inline">Reset Chat</span>
-          </Button>
-        </div>
-      </div>
-
-      {/* QUICK PRESET CHIPS */}
-      <div className="border-b border-line bg-canvas/60 px-3 sm:px-4 py-2 flex items-center gap-1.5 overflow-x-auto touch-pan-x text-xs no-scrollbar">
-        <span className="text-[11px] font-semibold text-ink-muted shrink-0 mr-1 flex items-center gap-1">
-          <Zap className="size-3 text-brand-600" /> Prompts:
-        </span>
-        {PRESET_PROMPTS.map((p, idx) => (
-          <button
-            key={idx}
-            type="button"
-            onClick={() => handleSend(p.query)}
-            className="whitespace-nowrap rounded-full border border-line bg-surface px-3 py-1.5 text-[11px] font-medium text-ink-muted hover:border-brand-300 hover:text-brand-700 hover:bg-canvas-alt active:scale-95 transition cursor-pointer"
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
-
-      {/* CHAT MESSAGES SCROLL AREA */}
-      <div className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4">
-        {messages.map((msg) => (
-          <div
-            key={msg.id}
-            className={`flex gap-2 sm:gap-3 max-w-[96%] sm:max-w-[85%] ${
-              msg.sender === "user" ? "ml-auto flex-row-reverse" : "mr-auto"
-            }`}
-          >
-            <div
-              className={`flex size-7 sm:size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold mt-0.5 ${
-                msg.sender === "user"
-                  ? "bg-brand-600 text-white"
-                  : "bg-canvas-alt border border-line text-brand-700"
-              }`}
-            >
-              {msg.sender === "user" ? <User className="size-3.5 sm:size-4" /> : <Bot className="size-3.5 sm:size-4" />}
-            </div>
-
-            <div className="space-y-2.5 min-w-0 flex-1">
-              <div
-                className={`rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm leading-relaxed ${
-                  msg.sender === "user"
-                    ? "bg-brand-600 text-white shadow-sm rounded-tr-sm"
-                    : "bg-canvas-alt border border-line text-ink shadow-sm rounded-tl-sm"
-                }`}
-              >
-                <FormattedChatText text={msg.text} isUser={msg.sender === "user"} />
-                <div
-                  className={`mt-1.5 text-[10px] text-right ${
-                    msg.sender === "user" ? "text-brand-200" : "text-ink-muted"
-                  }`}
-                >
-                  {msg.timestamp}
-                </div>
-              </div>
-
-              {/* BUDGET BREAKDOWN CARD IF ATTACHED */}
-              {msg.budgetBreakdown && (
-                <div className="rounded-card border border-brand-200 bg-brand-50/50 p-3.5 sm:p-4 text-ink shadow-sm space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-200 pb-2">
-                    <span className="font-bold text-xs flex items-center gap-1.5 text-brand-900">
-                      <Calculator className="size-3.5 text-brand-600 shrink-0" /> Recommended Budget Breakdown
-                    </span>
-                    <span className="font-extrabold text-sm text-brand-700">
-                      {formatBDT(msg.budgetBreakdown.total)}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                    <div className="flex justify-between bg-surface p-2 rounded-btn border border-line">
-                      <span className="text-ink-muted">Auditorium / Hall:</span>
-                      <span className="font-semibold">{formatBDT(msg.budgetBreakdown.venue)}</span>
-                    </div>
-                    <div className="flex justify-between bg-surface p-2 rounded-btn border border-line">
-                      <span className="text-ink-muted">Sound & Lighting:</span>
-                      <span className="font-semibold">{formatBDT(msg.budgetBreakdown.soundLighting)}</span>
-                    </div>
-                    <div className="flex justify-between bg-surface p-2 rounded-btn border border-line">
-                      <span className="text-ink-muted">Catering & Meals:</span>
-                      <span className="font-semibold">{formatBDT(msg.budgetBreakdown.catering)}</span>
-                    </div>
-                    <div className="flex justify-between bg-surface p-2 rounded-btn border border-line">
-                      <span className="text-ink-muted">Stage Fabrication:</span>
-                      <span className="font-semibold">{formatBDT(msg.budgetBreakdown.stageFabrication)}</span>
-                    </div>
-                  </div>
-
-                  <div className="text-[11px] text-ink-muted flex items-center gap-1">
-                    <ShieldCheck className="size-3.5 text-emerald-600" />
-                    <span>Includes ৳{msg.budgetBreakdown.contingency.toLocaleString()} reserved for generator diesel & logistical buffer.</span>
-                  </div>
-                </div>
-              )}
-
-              {/* STRUCTURED RFQ CARD IF ATTACHED */}
-              {msg.structuredRfq && (
-                <div className="rounded-card border-2 border-brand-400 bg-surface p-3.5 sm:p-4 shadow-md space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Badge tone={msg.savedToAccount ? "success" : "brand"}>
-                      {msg.savedToAccount
-                        ? `✓ Saved & Sent to ${msg.dispatchedCount || 0} Providers`
-                        : "RFQ Draft — Review & Confirm"}
-                    </Badge>
-                    <span className="text-[11px] text-ink-muted font-mono truncate">
-                      {msg.savedRfqId
-                        ? `Ref: ${msg.savedRfqId}`
-                        : msg.structuredRfq.location_requirements?.city || "Dhaka"}
-                    </span>
-                  </div>
-
-                  <div>
-                    <h3 className="text-sm font-bold text-ink">{msg.structuredRfq.event_title}</h3>
-                    <p className="text-xs text-ink-muted mt-0.5 line-clamp-2">{msg.structuredRfq.description}</p>
-                  </div>
-
-                  {!msg.savedToAccount ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                      <label className="block space-y-1">
-                        <span className="text-[10px] font-bold uppercase text-ink-muted">Event Date</span>
-                        <input
-                          type="date"
-                          value={msg.structuredRfq.event_date || defaultEventDateIso(30)}
-                          onChange={(e) =>
-                            updateMessageRfq(msg.id, (rfq) => ({ ...rfq, event_date: e.target.value }))
-                          }
-                          className="h-9 w-full rounded-btn border border-line bg-canvas-alt px-2.5 text-xs text-ink focus:border-brand-600 focus:outline-none"
-                        />
-                      </label>
-                      <label className="block space-y-1">
-                        <span className="text-[10px] font-bold uppercase text-ink-muted">Expected Guests</span>
-                        <input
-                          type="number"
-                          min={10}
-                          max={10000}
-                          value={msg.structuredRfq.expected_guests || 200}
-                          onChange={(e) => {
-                            const val = Math.max(10, parseInt(e.target.value || "200", 10) || 200);
-                            updateMessageRfq(msg.id, (rfq) => ({ ...rfq, expected_guests: val }));
-                          }}
-                          className="h-9 w-full rounded-btn border border-line bg-canvas-alt px-2.5 text-xs font-semibold text-ink focus:border-brand-600 focus:outline-none"
-                        />
-                      </label>
-                      <label className="block space-y-1">
-                        <span className="text-[10px] font-bold uppercase text-ink-muted">Target Budget (৳)</span>
-                        <input
-                          type="number"
-                          min={1000}
-                          step={1000}
-                          value={msg.structuredRfq.budget?.total_budget_bdt || 0}
-                          onChange={(e) => {
-                            const totalVal = Math.max(1000, parseInt(e.target.value || "50000", 10) || 50000);
-                            updateMessageRfq(msg.id, (rfq) => ({
-                              ...rfq,
-                              budget: {
-                                ...(rfq.budget || { flexible: true }),
-                                total_budget_bdt: totalVal,
-                              },
-                            }));
-                          }}
-                          className="h-9 w-full rounded-btn border border-line bg-canvas-alt px-2.5 text-xs font-semibold text-brand-700 focus:border-brand-600 focus:outline-none"
-                        />
-                      </label>
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-3 gap-2 text-center text-xs py-2 bg-canvas-alt rounded-btn border border-line">
-                      <div>
-                        <span className="block text-[10px] text-ink-muted">Guests</span>
-                        <span className="font-bold text-ink">{msg.structuredRfq.expected_guests}</span>
-                      </div>
-                      <div>
-                        <span className="block text-[10px] text-ink-muted">Date / City</span>
-                        <span className="font-bold text-ink truncate block px-1">
-                          {msg.structuredRfq.event_date || msg.structuredRfq.location_requirements?.city}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="block text-[10px] text-ink-muted">Target Budget</span>
-                        <span className="font-bold text-brand-700">
-                          {formatBDT(msg.structuredRfq.budget?.total_budget_bdt || 0)}
-                        </span>
-                      </div>
-                    </div>
-                  )}
-
-                  {currentUser ? (
-                    msg.savedToAccount ? (
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        className="w-full gap-2"
-                        onClick={() => handleApplyRfq(msg.structuredRfq)}
-                      >
-                        <span>Open Saved RFQ in Studio</span>
-                        <ArrowRight className="size-3.5" />
-                      </Button>
-                    ) : (
-                      <div className="flex flex-col sm:flex-row gap-2">
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          loading={broadcastingMsgId === msg.id}
-                          className="flex-1 gap-2"
-                          onClick={() => handleConfirmAndBroadcastRfq(msg.id)}
-                        >
-                          <CheckCircle2 className="size-3.5" />
-                          <span>Confirm &amp; Broadcast to Providers</span>
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="gap-1.5"
-                          onClick={() => handleApplyRfq(msg.structuredRfq)}
-                        >
-                          <span>Edit in Full Builder</span>
-                        </Button>
-                      </div>
-                    )
-                  ) : (
-                    <Link
-                      href="/login?returnUrl=/ai-event-assistant"
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-btn bg-brand-600 px-3 py-2 text-xs font-semibold text-white hover:bg-brand-700 transition"
-                    >
-                      <span>Sign In to Auto-Save RFQ to Your Account</span>
-                      <ArrowRight className="size-3.5" />
-                    </Link>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        ))}
-
-        {isTyping && (
-          <div className="flex gap-3 max-w-[80%] mr-auto">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-canvas-alt border border-line text-brand-700">
-              <Bot className="size-4" />
-            </div>
-            <div className="rounded-2xl bg-canvas-alt border border-line px-4 py-3 text-xs text-ink-muted flex items-center gap-1.5 shadow-sm">
-              <div className="size-2 rounded-full bg-brand-500 animate-bounce" />
-              <div className="size-2 rounded-full bg-violet animate-bounce [animation-delay:0.2s]" />
-              <div className="size-2 rounded-full bg-pink animate-bounce [animation-delay:0.4s]" />
-              <span className="ml-1 text-[11px]">Analyzing venues and pricing standards...</span>
-            </div>
-          </div>
-        )}
-        <div ref={messagesEndRef} />
-      </div>
-
-      {/* INPUT FORM */}
-      <div className="border-t border-line bg-surface p-3 sm:p-4">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleSend();
-          }}
-          className="flex items-center gap-2"
-        >
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Describe your event, city, guests & budget..."
-            className="flex-1 min-w-0 h-11 rounded-btn border border-line bg-canvas-alt px-3.5 sm:px-4 text-base sm:text-sm text-ink placeholder:text-ink-muted focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
-          />
-          <Button
-            type="submit"
-            variant="primary"
-            disabled={!input.trim() || isTyping}
-            className="shrink-0 h-11 px-3.5 sm:px-4 gap-1.5"
-            aria-label="Send message"
-          >
-            <Send className="size-4 sm:size-3.5" />
-            <span className="hidden sm:inline">Send</span>
-          </Button>
-        </form>
-        <div className="mt-2 hidden sm:flex items-center justify-between text-[11px] text-ink-muted">
-          <span>Calibrated to live Aayojon venue &amp; vendor rates across Bangladesh.</span>
-          <span className="font-semibold text-brand-600">Aayojon AI</span>
         </div>
       </div>
     </div>
   );
 }
-

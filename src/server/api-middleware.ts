@@ -21,16 +21,19 @@ import {
 import { canAccessResource } from "../lib/permissions/rbac";
 import { formatBDT, hashToken } from "../lib/seed";
 import type { DatabaseState, RoleDefinition } from "../lib/types";
+import { PARTNER_VENUES } from "../lib/venues-catalog";
+import ragChatHandler, { mapDocsToRagItems, mergeRagCatalogs, type RagContextItem } from "../../api/rag-chat";
 
 function createApiMiddleware() {
   return (req: IncomingMessage, res: ServerResponse, next: () => void) => {
     const url = req.url || "";
-    if (!url.startsWith("/api/v1/")) {
+    const parsedUrl = new URL(url, "http://localhost:3000");
+    const pathname = parsedUrl.pathname;
+    const isRagChat = pathname === "/api/rag-chat" || pathname === "/api/rag-chat/";
+    if (!pathname.startsWith("/api/v1/") && !isRagChat) {
       return next();
     }
 
-    const parsedUrl = new URL(url, "http://localhost:3000");
-    const pathname = parsedUrl.pathname;
     const method = req.method?.toUpperCase() || "GET";
 
     function sendJson(status: number, data: any) {
@@ -57,9 +60,33 @@ function createApiMiddleware() {
       body += chunk;
     });
 
-    req.on("end", () => {
+    req.on("end", async () => {
       try {
         const db = loadDb();
+        if (isRagChat) {
+          const parsedBody = body ? JSON.parse(body) : {};
+          const localItems = mapDocsToRagItems({
+            venues: db.venue_profiles,
+            partnerVenues: PARTNER_VENUES,
+            venueDocs: db.venues,
+            vendors: db.vendor_services,
+            events: db.events,
+            ticketTypes: db.ticket_types,
+          });
+          const clientFallback = Array.isArray(parsedBody.fallbackItems)
+            ? (parsedBody.fallbackItems as RagContextItem[])
+            : [];
+          const fallbackItems = mergeRagCatalogs(clientFallback, localItems);
+          await ragChatHandler(
+            { method, body: { ...parsedBody, fallbackItems } },
+            {
+              status: (code: number) => ({
+                json: (payload: any) => sendJson(code, payload),
+              }),
+            }
+          );
+          return;
+        }
         const actorUserId =
           ((req.headers["x-actor-user-id"] as string) || (req.headers["x-user-id"] as string) || "").trim();
 
