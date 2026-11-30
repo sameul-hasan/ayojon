@@ -20,6 +20,11 @@ import {
 } from "firebase/firestore";
 import { getFirebaseApp, getFirebaseAuth } from "./client";
 import { isFirebaseConfigured } from "./config";
+import {
+  PLATFORM_CNAME_TARGET,
+  defaultEventCname,
+  isPlatformSubdomain,
+} from "../domain-routing";
 import type {
   DatabaseState,
   EventRecord,
@@ -99,7 +104,14 @@ export async function loadFirestoreState(): Promise<DatabaseState | null> {
     seed.events.forEach((e) => eventsMap.set(e.id, e));
     eventsSnapshot.forEach((d) => {
       const ev = d.data() as EventRecord;
-      eventsMap.set(ev.id, ev);
+      const hydratedCname = ev.custom_cname || defaultEventCname(ev.slug);
+      eventsMap.set(ev.id, {
+        ...ev,
+        custom_cname: hydratedCname,
+        cname_target: ev.cname_target || PLATFORM_CNAME_TARGET,
+        cname_status:
+          ev.cname_status || (isPlatformSubdomain(hydratedCname) ? "ACTIVE" : "PENDING_DNS"),
+      });
     });
     const events = Array.from(eventsMap.values());
 

@@ -1,7 +1,14 @@
 import React, { Suspense, lazy } from "react";
-import { Routes, Route, Navigate, useSearchParams } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { HomePage } from "@/pages/HomePage";
 import { useAuth } from "@/lib/firebase/auth-context";
+import { extractTenantHostname } from "@/lib/domain-routing";
+
+const TenantSubdomainShell = lazy(() =>
+  import("@/components/routing/TenantSubdomainShell").then((m) => ({
+    default: m.TenantSubdomainShell,
+  }))
+);
 
 const EventsPage = lazy(() => import("@/pages/EventsPage").then((m) => ({ default: m.EventsPage })));
 const EventDetailPage = lazy(() => import("@/pages/EventDetailPage").then((m) => ({ default: m.EventDetailPage })));
@@ -100,6 +107,22 @@ function PortalRedirect() {
 }
 
 export function App() {
+  const location = useLocation();
+  const tenantHost =
+    typeof window !== "undefined"
+      ? extractTenantHostname(window.location.hostname, location.search)
+      : null;
+
+  if (tenantHost) {
+    return (
+      <RouteErrorBoundary>
+        <Suspense fallback={<PageLoader />}>
+          <TenantSubdomainShell tenantHost={tenantHost} />
+        </Suspense>
+      </RouteErrorBoundary>
+    );
+  }
+
   return (
     <RouteErrorBoundary>
       <Suspense fallback={<PageLoader />}>

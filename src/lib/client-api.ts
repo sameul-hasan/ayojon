@@ -61,8 +61,11 @@ import { isFirebaseConfigured } from "./firebase/config";
 import {
   PLATFORM_CNAME_TARGET,
   defaultEventCname,
+  generateUniqueEventCname,
   isPlatformSubdomain,
   normalizeCustomCname,
+  resolveHostnameTarget,
+  type HostnameResolutionResult,
 } from "./domain-routing";
 import {
   PACKAGE_FALLBACK_PRICE_MINOR,
@@ -374,7 +377,7 @@ export async function dispatchStateAction(
         );
       const resolvedOrgId = p.organizationId || actorOrg?.id || "";
 
-      let resolvedCname = defaultEventCname(finalSlug);
+      let resolvedCname = generateUniqueEventCname(finalSlug, dbSnapshot.events);
       if (typeof p.customCname === "string" && p.customCname.trim()) {
         const checked = normalizeCustomCname(p.customCname);
         if (!checked.valid) {
@@ -1895,6 +1898,7 @@ export function useEventDetail(slug: string) {
         const detail: PublicEventDetail = {
           id: event.id,
           slug: event.slug,
+          customCname: event.custom_cname || defaultEventCname(event.slug),
           title: event.title,
           tagline: event.tagline,
           categoryId: event.category_id,
@@ -1948,6 +1952,53 @@ export function useEventDetail(slug: string) {
   }, [slug]);
 
   return { eventDetail, loading, error };
+}
+
+export function useHostnameTenant(tenantHost: string | null) {
+  const [loading, setLoading] = useState(Boolean(tenantHost));
+  const [resolution, setResolution] = useState<HostnameResolutionResult | null>(null);
+  const [orgCatalogEvents, setOrgCatalogEvents] = useState<PublicEvent[]>([]);
+  const [categories, setCategories] = useState<PublicCategory[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!tenantHost) {
+      setResolution(null);
+      setOrgCatalogEvents([]);
+      setLoading(false);
+      return;
+    }
+
+    let active = true;
+    setLoading(true);
+    fetchDatabaseState()
+      .then((db) => {
+        if (!active) return;
+        const resolved = resolveHostnameTarget(db, tenantHost);
+        setResolution(resolved);
+        if (resolved.kind === "ORG") {
+          const catalog = transformDbToCatalog(db);
+          const orgEventIds = new Set(resolved.events.map((e) => e.id));
+          setOrgCatalogEvents(catalog.events.filter((e) => orgEventIds.has(e.id)));
+          setCategories(catalog.categories);
+        } else {
+          setOrgCatalogEvents([]);
+        }
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (active) {
+          setError(err instanceof Error ? err.message : "Failed to resolve domain");
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [tenantHost]);
+
+  return { loading, resolution, orgCatalogEvents, categories, error };
 }
 
 export function useVenues() {

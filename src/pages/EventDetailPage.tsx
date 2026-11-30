@@ -8,10 +8,13 @@ import {
   Building2,
   CalendarDays,
   CalendarPlus,
+  Check,
   CheckCircle2,
   Clock,
+  Copy,
   ExternalLink,
   Flag,
+  Globe,
   Mail,
   MapPin,
   Mic2,
@@ -35,16 +38,30 @@ import { categoryIcon, demoEventImage } from "@/components/marketplace/categoryS
 import { clientSubmitAbuseReport, useEventDetail } from "@/lib/client-api";
 import { useAuth } from "@/lib/firebase/auth-context";
 import { buildGoogleCalendarUrl, downloadEventIcs } from "@/lib/calendar";
+import {
+  buildCanonicalPlatformUrl,
+  buildEventSubdomainUrl,
+  defaultEventCname,
+} from "@/lib/domain-routing";
 import { formatBDT } from "@/lib/ui/cn";
 
 const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) =>
   new Date(iso).toLocaleString("en-GB", { timeZone: "Asia/Dhaka", ...opts });
 
-export function EventDetailPage() {
+export function EventDetailPage({
+  forcedSlug,
+  isSubdomainMicrosite = false,
+}: {
+  forcedSlug?: string;
+  isSubdomainMicrosite?: boolean;
+} = {}) {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { currentUser } = useAuth();
-  const { eventDetail: event, loading, error } = useEventDetail(slug || "");
+  const effectiveSlug = forcedSlug || slug || "";
+  const { eventDetail: event, loading, error } = useEventDetail(effectiveSlug);
+
+  const [copiedCname, setCopiedCname] = useState(false);
 
   const [reportOpen, setReportOpen] = useState(false);
   const [reportReason, setReportReason] = useState("Misleading or inaccurate details");
@@ -141,6 +158,21 @@ export function EventDetailPage() {
   })} – ${fmt(event.endsAt, { hour: "numeric", minute: "2-digit" })}`;
 
   const startingPrice = event.minPriceMinor;
+  const eventCname = event.customCname || defaultEventCname(event.slug);
+  const publicSubdomainUrl = buildEventSubdomainUrl({
+    slug: event.slug,
+    custom_cname: eventCname,
+  });
+
+  const handleCopyCname = async () => {
+    try {
+      await navigator.clipboard.writeText(publicSubdomainUrl);
+      setCopiedCname(true);
+      setTimeout(() => setCopiedCname(false), 2000);
+    } catch {
+      // ignore clipboard unavailability
+    }
+  };
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
@@ -148,15 +180,30 @@ export function EventDetailPage() {
 
       {/* BACK NAVIGATION */}
       <div className="border-b border-line bg-surface/50">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6 lg:px-8">
           <Link
-            to="/events"
+            to={isSubdomainMicrosite ? buildCanonicalPlatformUrl("/events") : "/events"}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted hover:text-ink transition"
           >
-            <ArrowLeft className="size-3.5" /> Back to explore
+            <ArrowLeft className="size-3.5" />{" "}
+            {isSubdomainMicrosite ? "All Events on Aayojon" : "Back to explore"}
           </Link>
           <div className="flex items-center gap-2">
-            <ShareButton title={event.title} />
+            <button
+              type="button"
+              onClick={handleCopyCname}
+              title={`Copy direct event link (${publicSubdomainUrl})`}
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-brand-200/80 bg-brand-50/70 px-3 py-1 font-mono text-[11px] font-semibold text-brand-700 hover:bg-brand-100/70 transition cursor-pointer"
+            >
+              <Globe className="size-3" aria-hidden />
+              <span>{eventCname}</span>
+              {copiedCname ? (
+                <Check className="size-3 text-emerald-700" aria-hidden />
+              ) : (
+                <Copy className="size-3 opacity-75" aria-hidden />
+              )}
+            </button>
+            <ShareButton title={event.title} url={publicSubdomainUrl} />
             <FavoriteButton eventId={event.id} title={event.title} />
           </div>
         </div>
@@ -397,7 +444,11 @@ export function EventDetailPage() {
               <BookingPanel
                 eventId={event.id}
                 tickets={event.tickets}
-                checkoutHref={`/events/${event.slug}/checkout`}
+                checkoutHref={
+                  isSubdomainMicrosite
+                    ? buildCanonicalPlatformUrl(`/events/${event.slug}/checkout`)
+                    : `/events/${event.slug}/checkout`
+                }
                 ended={event.hasEnded}
               />
             </div>

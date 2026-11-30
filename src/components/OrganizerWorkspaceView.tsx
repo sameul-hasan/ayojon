@@ -56,6 +56,8 @@ import { formatBDT } from "@/lib/seed";
 import { formatBDT as formatWholeBDT } from "@/lib/public-events-shared";
 import {
   PLATFORM_CNAME_TARGET,
+  buildEventPreviewHref,
+  buildEventSubdomainUrl,
   defaultEventCname,
   isPlatformSubdomain,
   normalizeCustomCname,
@@ -1136,10 +1138,37 @@ export function OrganizerWorkspaceView({
                         <div className="text-[11px] font-mono text-ink-muted">
                           /{evt.slug}
                         </div>
-                        <div className="mt-1 flex items-center gap-1.5 text-[11px]">
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px]">
                           <span className="font-mono text-brand-700 font-medium">
                             {evt.custom_cname || defaultEventCname(evt.slug)}
                           </span>
+                          <a
+                            href={buildEventPreviewHref(evt.custom_cname || defaultEventCname(evt.slug))}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded border border-brand-200 bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold text-brand-700 hover:bg-brand-100"
+                            title="Preview event subdomain"
+                          >
+                            <ExternalLink className="size-2.5" />
+                            <span>Open</span>
+                          </a>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const url = buildEventSubdomainUrl(evt);
+                              try {
+                                await navigator.clipboard.writeText(url);
+                                setStatusBanner({ type: "success", text: `Copied ${url}` });
+                              } catch {
+                                setStatusBanner({ type: "warning", text: `Event URL: ${url}` });
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 rounded border border-line bg-canvas-alt px-1.5 py-0.5 text-[10px] font-semibold text-ink hover:border-brand-300 cursor-pointer"
+                            title="Copy event subdomain URL"
+                          >
+                            <Copy className="size-2.5" />
+                            <span>Copy</span>
+                          </button>
                           <button
                             type="button"
                             onClick={() => {
@@ -3419,9 +3448,36 @@ export function OrganizerWorkspaceView({
                             {formatDomainStatusLabel(hostStatus)}
                           </span>
                         </div>
-                        <p className="text-[11px] font-mono text-ink-muted truncate">
-                          Active Host: <span className="text-brand-700 font-semibold">{currentHost}</span> → {PLATFORM_CNAME_TARGET}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-[11px] font-mono text-ink-muted truncate">
+                            Active Host: <span className="text-brand-700 font-semibold">{currentHost}</span> → {PLATFORM_CNAME_TARGET}
+                          </p>
+                          <a
+                            href={buildEventPreviewHref(currentHost)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded border border-brand-200 bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-700 hover:bg-brand-100"
+                          >
+                            <ExternalLink className="size-2.5" />
+                            <span>Preview</span>
+                          </a>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const url = buildEventSubdomainUrl({ slug: evt.slug, custom_cname: currentHost });
+                              try {
+                                await navigator.clipboard.writeText(url);
+                                setStatusBanner({ type: "success", text: `Copied ${url}` });
+                              } catch {
+                                setStatusBanner({ type: "warning", text: `Event URL: ${url}` });
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 rounded border border-line bg-canvas-alt px-2 py-0.5 text-[10px] font-semibold text-ink hover:border-brand-300 cursor-pointer"
+                          >
+                            <Copy className="size-2.5" />
+                            <span>Copy URL</span>
+                          </button>
+                        </div>
                       </div>
 
                       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 lg:w-[460px] shrink-0">

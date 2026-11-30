@@ -23,6 +23,8 @@ import {
   Globe,
   Pencil,
   RotateCcw,
+  Copy,
+  ExternalLink,
 } from "lucide-react";
 import type { DatabaseState, EventRecord } from "@/lib/types";
 import { useAuth } from "@/lib/firebase/auth-context";
@@ -34,6 +36,8 @@ import { formatBDT as formatWholeBDT } from "@/lib/public-events-shared";
 import { PARTNER_VENUES } from "@/lib/venues-catalog";
 import {
   PLATFORM_CNAME_TARGET,
+  buildEventPreviewHref,
+  buildEventSubdomainUrl,
   defaultEventCname,
   isPlatformSubdomain,
   normalizeCustomCname,
@@ -571,10 +575,40 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
                             </div>
                           ) : (
                             <div className="space-y-1">
-                              <div className="flex items-center gap-1.5">
+                              <div className="flex flex-wrap items-center gap-1.5">
                                 <span className="font-mono text-[11px] font-semibold text-brand-700 break-all">
                                   {effectiveCname}
                                 </span>
+                                <a
+                                  href={buildEventPreviewHref(effectiveCname)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 rounded border border-brand-200 bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold text-brand-700 hover:bg-brand-100"
+                                  title="Preview event subdomain"
+                                >
+                                  <ExternalLink className="size-2.5" />
+                                  <span>Open</span>
+                                </a>
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    const url = buildEventSubdomainUrl({
+                                      slug: evt.slug,
+                                      custom_cname: effectiveCname,
+                                    });
+                                    try {
+                                      await navigator.clipboard.writeText(url);
+                                      setAdminNotice(`Copied subdomain URL: ${url}`);
+                                    } catch {
+                                      setAdminNotice(`Subdomain URL: ${url}`);
+                                    }
+                                  }}
+                                  className="inline-flex items-center gap-1 rounded border border-line bg-canvas-alt px-1.5 py-0.5 text-[10px] font-semibold text-ink hover:border-brand-300 cursor-pointer"
+                                  title="Copy Event Subdomain URL"
+                                >
+                                  <Copy className="size-2.5" />
+                                  <span>Copy</span>
+                                </button>
                                 <button
                                   type="button"
                                   onClick={() => {

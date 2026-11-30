@@ -99,6 +99,7 @@ export interface PublicSponsor {
 }
 
 export interface PublicEventDetail extends PublicEvent {
+  customCname?: string;
   description: string;
   address: string;
   agenda: Array<{ time: string; title: string; speaker?: string }>;

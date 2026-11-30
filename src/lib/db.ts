@@ -16,9 +16,13 @@ import { createInitialSeed, hashToken } from "./seed";
 import {
   PLATFORM_CNAME_TARGET,
   defaultEventCname,
+  generateUniqueEventCname,
   isPlatformSubdomain,
   normalizeCustomCname,
+  resolveHostnameTarget,
+  type HostnameResolutionResult,
 } from "./domain-routing";
+export { resolveHostnameTarget, type HostnameResolutionResult };
 import { getCommissionBpsForPackage } from "./commission";
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -274,7 +278,7 @@ export function createEventDraft(
     ? `${baseSlug}-${crypto.randomUUID().slice(0, 4)}`
     : baseSlug;
 
-  let resolvedCname = defaultEventCname(slug);
+  let resolvedCname = generateUniqueEventCname(slug, db.events);
   if (input.customCname && input.customCname.trim()) {
     const check = normalizeCustomCname(input.customCname);
     if (!check.valid) {

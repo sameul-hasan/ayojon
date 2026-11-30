@@ -11,6 +11,7 @@ import {
   publishEvent,
   publishEventWithCommission,
   registerFreeEvent,
+  resolveHostnameTarget,
   retryPendingNotifications,
   setTestDatabaseOverride,
   signWebhookPayload,
@@ -24,6 +25,7 @@ import {
   getCommissionBpsForPackage,
   summarizeTicketCommissionLedger,
 } from "../src/lib/commission";
+import { buildCanonicalPlatformUrl, extractTenantHostname } from "../src/lib/domain-routing";
 
 function freshDb() {
   const state = createInitialSeed();
@@ -454,6 +456,97 @@ runCase("QA-015", "Publish without upfront plan uses 5% commission; paid plans l
   assert.strictEqual(ledger.organizerNetPayoutMinor, 95000);
   assert.strictEqual(ledger.hostingPackageRevenueMinor, 79900);
   assert.strictEqual(ledger.totalPlatformEarningsMinor, 84900);
+});
+
+// QA-016: Pure Vercel Free-Tier auto-<slug>.ayojon.select routing & collision safety
+runCase("QA-016", "Auto <slug>.ayojon.select generation avoids collisions and resolves published microsites", () => {
+  const db = freshDb();
+
+  // Event A manually claims "custom-fest.ayojon.select"
+  const evtA = createEventDraft(db, "usr-org-nusrat", {
+    organizationId: "org-buet-cc",
+    categoryId: "cat-tech",
+    title: "Early Fest Alpha",
+    description: "First fest taking a custom handle.",
+    startsAt: "2027-05-01T09:00:00Z",
+    endsAt: "2027-05-01T18:00:00Z",
+    capacity: 100,
+    venueName: "BUET Auditorium",
+    venueCity: "Dhaka",
+    customCname: "custom-fest",
+  });
+  assert.strictEqual(evtA.custom_cname, "custom-fest.ayojon.select");
+
+  // Event B has title "Custom Fest" -> auto-CNAME must avoid collision with Event A
+  const evtB = createEventDraft(db, "usr-org-nusrat", {
+    organizationId: "org-buet-cc",
+    categoryId: "cat-tech",
+    title: "Custom Fest",
+    description: "Second fest whose slug matches an already-claimed handle.",
+    startsAt: "2027-06-01T09:00:00Z",
+    endsAt: "2027-06-01T18:00:00Z",
+    capacity: 100,
+    venueName: "BUET Auditorium",
+    venueCity: "Dhaka",
+  });
+  assert.strictEqual(evtB.custom_cname, "custom-fest-2.ayojon.select");
+
+  // Draft event must not resolve publicly as an active microsite
+  const draftRes = resolveHostnameTarget(db, evtB.custom_cname!);
+  assert.strictEqual(draftRes.kind, "EVENT_UNPUBLISHED");
+
+  // Once published, subdomain resolves directly to Event B
+  publishEventWithCommission(db, "usr-org-nusrat", evtB.id);
+  const liveRes = resolveHostnameTarget(db, "custom-fest-2.ayojon.select");
+  assert.strictEqual(liveRes.kind, "EVENT");
+  if (liveRes.kind === "EVENT") {
+    assert.strictEqual(liveRes.event.id, evtB.id);
+  }
+
+  // Editing Event B's CNAME immediately shifts subdomain resolution
+  updateEventCustomCname(db, "usr-org-nusrat", { eventId: evtB.id, customCname: "renamed-fest" });
+  assert.strictEqual(resolveHostnameTarget(db, "custom-fest-2.ayojon.select").kind, "NOT_FOUND");
+  const updatedRes = resolveHostnameTarget(db, "renamed-fest.ayojon.select");
+  assert.strictEqual(updatedRes.kind, "EVENT");
+
+  // Suspending event blocks public subdomain access immediately
+  moderateEventListing(db, "usr-admin-tariq", {
+    eventId: evtB.id,
+    decision: "SUSPEND",
+    reason: "QA-016 suspension check",
+  });
+  assert.strictEqual(resolveHostnameTarget(db, "renamed-fest.ayojon.select").kind, "EVENT_UNPUBLISHED");
+
+  // Verified org custom_domain resolves to ORG hub; pending DNS org returns NOT_FOUND
+  const orgVerifiedRes = resolveHostnameTarget(db, "events.buetcs.org");
+  assert.strictEqual(orgVerifiedRes.kind, "ORG");
+  assert.strictEqual(resolveHostnameTarget(db, "summit.nsu-yes.org").kind, "NOT_FOUND");
+
+  // Primary hosts return null; tenant subdomains & local preview handles extract cleanly
+  assert.strictEqual(extractTenantHostname("ayojon.select"), null);
+  assert.strictEqual(extractTenantHostname("www.ayojon.select"), null);
+  assert.strictEqual(extractTenantHostname("localhost"), null);
+  assert.strictEqual(extractTenantHostname("aayojon-git-main.vercel.app"), null);
+  assert.strictEqual(extractTenantHostname("dhaka-ai-summit.ayojon.select"), "dhaka-ai-summit.ayojon.select");
+  assert.strictEqual(extractTenantHostname("dhaka-ai-summit.localhost"), "dhaka-ai-summit.ayojon.select");
+  assert.strictEqual(
+    extractTenantHostname("localhost", "?__cname=dhaka-ai-summit"),
+    "dhaka-ai-summit.ayojon.select"
+  );
+
+  // Canonical handoff URLs stay on primary origin
+  assert.strictEqual(
+    buildCanonicalPlatformUrl("/events/dhaka-ai-summit/checkout", { hostname: "dhaka-ai-summit.ayojon.select" }),
+    "https://ayojon.select/events/dhaka-ai-summit/checkout"
+  );
+  assert.strictEqual(
+    buildCanonicalPlatformUrl("/events/dhaka-ai-summit/checkout", {
+      protocol: "http:",
+      hostname: "dhaka-ai-summit.localhost",
+      port: "5173",
+    }),
+    "http://localhost:5173/events/dhaka-ai-summit/checkout"
+  );
 });
 
 // QA-014: Email provider temporarily unavailable -> Job retries; no duplicate confirmation
