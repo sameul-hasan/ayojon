@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 752" width="1200" height="752" role="img" aria-label="Fig. 2: Stakeholder Capability Block Diagrams">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap');
+      .fig-caption { font-family: 'Instrument Serif', Georgia, serif; font-size: 18px; font-weight: 400; fill: #111827; }
+      .sans-node { font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 12px; font-weight: 600; fill: #111827; }
+      .sans-node-accent { font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 12px; font-weight: 600; fill: #065F46; }
+      .mono-eyebrow { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 500; letter-spacing: 0.14em; fill: #64748B; }
+      .mono-sub { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 400; fill: #64748B; }
+      .mono-sub-accent { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 500; fill: #065F46; }
+      .mono-arrow { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, monospace; font-size: 8px; font-weight: 500; fill: #64748B; }
+    </style>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="#64748B" />
+    </marker>
+    <marker id="arrow-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="#059669" />
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="752" fill="#FFFFFF" />
+
+  
+  <rect x="32" y="32" width="556" height="316" rx="8" fill="#FAFAFA" stroke="#D4D4D8" stroke-width="1" />
+  <text x="48" y="52" class="mono-eyebrow">01 · PLATFORM OWNER (SUPER ADMIN &amp; GOVERNANCE)</text>
+
+  <rect x="52" y="68" width="244" height="60" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1" />
+  
+  <text x="174" y="92" text-anchor="middle" class="sans-node-accent">Moderation &amp; Trust Engine</text>
+  <text x="174" y="108" text-anchor="middle" class="mono-sub-accent">Event suspend/restore</text>
+  <text x="174" y="122" text-anchor="middle" class="mono-sub-accent">AbuseReport triage &amp; user bans</text>
+
+  <rect x="316" y="68" width="252" height="60" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="442" y="92" text-anchor="middle" class="sans-node">Role &amp; Provider Verification</text>
+  <text x="442" y="108" text-anchor="middle" class="mono-sub">RoleApplication approvals</text>
+  <text x="442" y="122" text-anchor="middle" class="mono-sub">Venue/Vendor verified badges</text>
+
+  <rect x="52" y="152" width="244" height="60" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="174" y="176" text-anchor="middle" class="sans-node">Revenue &amp; Commission Ledger</text>
+  <text x="174" y="192" text-anchor="middle" class="mono-sub">5% default vs 0.5%-2.5% plans</text>
+  <text x="174" y="206" text-anchor="middle" class="mono-sub">summarizeTicketCommissionLedger()</text>
+
+  <rect x="316" y="152" width="252" height="60" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="442" y="176" text-anchor="middle" class="sans-node">Immutable Audit &amp; Health</text>
+  <text x="442" y="192" text-anchor="middle" class="mono-sub">AuditLog actor/entity trail</text>
+  <text x="442" y="206" text-anchor="middle" class="mono-sub">NotificationJob queue monitor</text>
+
+  <rect x="52" y="236" width="516" height="88" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="310" y="260" text-anchor="middle" class="sans-node">Shared Platform Core: firestore.rules + /admin Console + RBAC Guard</text>
+  <text x="310" y="276" text-anchor="middle" class="mono-sub">Full permissions matrix (35 actions) across ayojon.select</text>
+
+  <line x1="176" y1="128" x2="176" y2="152" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  
+
+  <line x1="444" y1="128" x2="444" y2="152" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  
+
+  <line x1="176" y1="212" x2="176" y2="236" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  
+
+  <line x1="444" y1="212" x2="444" y2="236" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  
+
+  <rect x="612" y="32" width="556" height="316" rx="8" fill="#FAFAFA" stroke="#D4D4D8" stroke-width="1" />
+  <text x="628" y="52" class="mono-eyebrow">02 · ORGANIZATION OWNERS (EVENT HOSTS &amp; SOCIETIES)</text>
+
+  <rect x="632" y="68" width="244" height="60" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="754" y="92" text-anchor="middle" class="sans-node">Event Lifecycle &amp; Wizard</text>
+  <text x="754" y="108" text-anchor="middle" class="mono-sub">Draft -&gt; Package Pay -&gt; Publish</text>
+  <text x="754" y="122" text-anchor="middle" class="mono-sub">Schedule, speakers, capacity</text>
+
+  <rect x="896" y="68" width="252" height="60" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1" />
+  
+  <text x="1022" y="92" text-anchor="middle" class="sans-node-accent">Subdomain &amp; Brand Microsite</text>
+  <text x="1022" y="108" text-anchor="middle" class="mono-sub-accent">&lt;slug&gt;.ayojon.select CNAME</text>
+  <text x="1022" y="122" text-anchor="middle" class="mono-sub-accent">Theme + Google DoH DNS verify</text>
+
+  <rect x="632" y="152" width="244" height="60" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="754" y="176" text-anchor="middle" class="sans-node">Marketplace &amp; AI Procurement</text>
+  <text x="754" y="192" text-anchor="middle" class="mono-sub">Venue/Vendor RFQ + Quotations</text>
+  <text x="754" y="206" text-anchor="middle" class="mono-sub">AI Assistant + Sponsor deals</text>
+
+  <rect x="896" y="152" width="252" height="60" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="1022" y="176" text-anchor="middle" class="sans-node">Team, UTM &amp; Payout Analytics</text>
+  <text x="1022" y="192" text-anchor="middle" class="mono-sub">Delegate Manager &amp; Staff/Judges</text>
+  <text x="1022" y="206" text-anchor="middle" class="mono-sub">CampaignLink UTM + CSV export</text>
+
+  <rect x="632" y="236" width="516" height="88" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="890" y="260" text-anchor="middle" class="sans-node">Organizer Workspace (/organizer) · Multi-Tenant Isolation</text>
+  <text x="890" y="276" text-anchor="middle" class="mono-sub">Scoped strictly by organization_id via RBAC &amp; Firestore rules</text>
+
+  <line x1="756" y1="128" x2="756" y2="152" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  
+
+  <line x1="1024" y1="128" x2="1024" y2="152" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  
+
+  <line x1="756" y1="212" x2="756" y2="236" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  
+
+  <line x1="1024" y1="212" x2="1024" y2="236" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  
+
+  <rect x="32" y="376" width="556" height="316" rx="8" fill="#FAFAFA" stroke="#D4D4D8" stroke-width="1" />
+  <text x="48" y="396" class="mono-eyebrow">03 · JUDGES (GATE VERIFICATION &amp; COMPETITION EVALUATORS)</text>
+
+  <rect x="52" y="412" width="244" height="60" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1" />
+  
+  <text x="174" y="436" text-anchor="middle" class="sans-node-accent">QR Token Verification Engine</text>
+  <text x="174" y="452" text-anchor="middle" class="mono-sub-accent">Camera/manual hash lookup</text>
+  <text x="174" y="466" text-anchor="middle" class="mono-sub-accent">Single-use atomic transaction</text>
+
+  <rect x="316" y="412" width="252" height="60" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="442" y="436" text-anchor="middle" class="sans-node">Eligibility &amp; Scope Guard</text>
+  <text x="442" y="452" text-anchor="middle" class="mono-sub">Assigned eventId match only</text>
+  <text x="442" y="466" text-anchor="middle" class="mono-sub">Gate open/expired/cancelled check</text>
+
+  <rect x="52" y="496" width="244" height="60" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="174" y="520" text-anchor="middle" class="sans-node">Entry &amp; Submission Audit</text>
+  <text x="174" y="536" text-anchor="middle" class="mono-sub">Participant tier &amp; status log</text>
+  <text x="174" y="550" text-anchor="middle" class="mono-sub">Duplicate scan -&gt; ALREADY_USED</text>
+
+  <rect x="316" y="496" width="252" height="60" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="442" y="520" text-anchor="middle" class="sans-node">Live Gate &amp; Evaluation Feed</text>
+  <text x="442" y="536" text-anchor="middle" class="mono-sub">CheckInRecord timestamp log</text>
+  <text x="442" y="550" text-anchor="middle" class="mono-sub">Assigned event roster visibility</text>
+
+  <rect x="52" y="580" width="516" height="88" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="310" y="604" text-anchor="middle" class="sans-node">Check-In &amp; Evaluation Terminal (/scanner)</text>
+  <text x="310" y="620" text-anchor="middle" class="mono-sub">Zero cross-tenant data leakage (competitor events return 403)</text>
+
+  <line x1="176" y1="472" x2="176" y2="496" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  
+
+  <line x1="444" y1="472" x2="444" y2="496" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  
+
+  <line x1="176" y1="556" x2="176" y2="580" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  
+
+  <line x1="444" y1="556" x2="444" y2="580" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  
+
+  <rect x="612" y="376" width="556" height="316" rx="8" fill="#FAFAFA" stroke="#D4D4D8" stroke-width="1" />
+  <text x="628" y="396" class="mono-eyebrow">04 · EVENT PARTICIPANTS (ATTENDEES &amp; COMPETITORS)</text>
+
+  <rect x="632" y="412" width="244" height="60" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1" />
+  
+  <text x="754" y="436" text-anchor="middle" class="sans-node-accent">Discovery &amp; Subdomain Access</text>
+  <text x="754" y="452" text-anchor="middle" class="mono-sub-accent">Marketplace + GPS Near-You</text>
+  <text x="754" y="466" text-anchor="middle" class="mono-sub-accent">Direct &lt;slug&gt;.ayojon.select</text>
+
+  <rect x="896" y="412" width="252" height="60" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="1022" y="436" text-anchor="middle" class="sans-node">Cross-Domain SSO Session</text>
+  <text x="1022" y="452" text-anchor="middle" class="mono-sub">__aayojon_sso HttpOnly cookie</text>
+  <text x="1022" y="466" text-anchor="middle" class="mono-sub">Zero re-login across subdomains</text>
+
+  <rect x="632" y="496" width="244" height="60" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="754" y="520" text-anchor="middle" class="sans-node">Ticket &amp; Promo Checkout</text>
+  <text x="754" y="536" text-anchor="middle" class="mono-sub">Free / bKash / Nagad / SSLCommerz</text>
+  <text x="754" y="550" text-anchor="middle" class="mono-sub">Atomic inventory decrement</text>
+
+  <rect x="896" y="496" width="252" height="60" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="1022" y="520" text-anchor="middle" class="sans-node">Digital Wallet &amp; QR Pass</text>
+  <text x="1022" y="536" text-anchor="middle" class="mono-sub">/wallet · /tickets/:id SVG QR</text>
+  <text x="1022" y="550" text-anchor="middle" class="mono-sub">.ics calendar + Refund status</text>
+
+  <rect x="632" y="580" width="516" height="88" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="890" y="604" text-anchor="middle" class="sans-node">Participant Experience (ayojon.select &lt;-&gt; *.ayojon.select)</text>
+  <text x="890" y="620" text-anchor="middle" class="mono-sub">Reads &amp; manages only own registrations, orders, and tickets</text>
+
+  <line x1="756" y1="472" x2="756" y2="496" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  
+
+  <line x1="1024" y1="472" x2="1024" y2="496" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  
+
+  <line x1="756" y1="556" x2="756" y2="580" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  
+
+  <line x1="1024" y1="556" x2="1024" y2="580" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  
+
+  <text x="600" y="736" text-anchor="middle" class="fig-caption">Fig. 2: Stakeholder Capability Block Diagrams</text>
+</svg>

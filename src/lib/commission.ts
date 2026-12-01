@@ -1,4 +1,9 @@
-import type { PackageCode, PaymentProvider } from "./types";
+import type {
+  PackageCode,
+  PaymentProvider,
+  PlatformPaymentAccountsMap,
+  ReceivingAccount,
+} from "./types";
 
 /**
  * Tiered ticket sales commission in basis points (100 bps = 1%).
@@ -138,31 +143,63 @@ export function summarizeTicketCommissionLedger(
   };
 }
 
-export const PLATFORM_PAYMENT_ACCOUNTS: Record<
-  PaymentProvider,
-  {
-    label: string;
-    accountLabel: string;
-    accountNumber: string;
-    instructions: string;
-  }
-> = {
+export const PLATFORM_PAYMENT_ACCOUNTS_DOC_ID = "__platform_payment_accounts__";
+
+export const PLATFORM_PAYMENT_ACCOUNTS: PlatformPaymentAccountsMap = {
   BKASH_SANDBOX: {
     label: "bKash",
     accountLabel: "Aayojon bKash Merchant",
     accountNumber: "01711-000880",
+    accountType: "MERCHANT",
     instructions: "Send or Merchant-Pay exact BDT amount and enter your bKash TrxID below.",
   },
   NAGAD_SANDBOX: {
     label: "Nagad",
     accountLabel: "Aayojon Nagad Merchant",
     accountNumber: "01811-000880",
+    accountType: "MERCHANT",
     instructions: "Transfer exact BDT amount via Nagad Merchant Pay and enter your Nagad TrxID.",
   },
   SSLCOMMERZ_SANDBOX: {
     label: "Card / SSLCommerz",
     accountLabel: "Aayojon SSLCommerz Gateway",
     accountNumber: "ayojon.select/pay",
+    accountType: "BANK",
     instructions: "Complete card or bank transfer and paste your bank/gateway reference ID below.",
   },
 };
+
+export function getEffectivePlatformPaymentAccounts(
+  raw?: Partial<PlatformPaymentAccountsMap> | null
+): PlatformPaymentAccountsMap {
+  return {
+    BKASH_SANDBOX: {
+      ...PLATFORM_PAYMENT_ACCOUNTS.BKASH_SANDBOX,
+      ...(raw?.BKASH_SANDBOX || {}),
+    },
+    NAGAD_SANDBOX: {
+      ...PLATFORM_PAYMENT_ACCOUNTS.NAGAD_SANDBOX,
+      ...(raw?.NAGAD_SANDBOX || {}),
+    },
+    SSLCOMMERZ_SANDBOX: {
+      ...PLATFORM_PAYMENT_ACCOUNTS.SSLCOMMERZ_SANDBOX,
+      ...(raw?.SSLCOMMERZ_SANDBOX || {}),
+    },
+  };
+}
+
+export function formatReceivingAccountSummary(acc?: ReceivingAccount | null): string {
+  if (!acc || !acc.account_number?.trim()) return "Not configured";
+  const methodLabel =
+    acc.method === "BKASH"
+      ? "bKash"
+      : acc.method === "NAGAD"
+      ? "Nagad"
+      : acc.method === "ROCKET"
+      ? "Rocket"
+      : acc.method === "BANK_TRANSFER"
+      ? acc.bank_name?.trim() || "Bank"
+      : "SSLCommerz";
+  const typeTag = acc.account_type ? ` (${acc.account_type})` : "";
+  return `${methodLabel}${typeTag}: ${acc.account_number}`;
+}

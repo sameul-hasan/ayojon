@@ -71,6 +71,7 @@ import {
   computeOrganizerNetPayout,
   formatCommissionRate,
   getCommissionBpsForPackage,
+  getEffectivePlatformPaymentAccounts,
   summarizeTicketCommissionLedger,
 } from "@/lib/commission";
 import { PARTNER_VENUES } from "@/lib/venues-catalog";
@@ -79,6 +80,7 @@ import { QuotationComparisonView } from "@/components/venue/QuotationComparisonV
 import { BookingConfirmationModal } from "@/components/venue/BookingConfirmationModal";
 import { AIAssistantWidget } from "@/components/ai/AIAssistantWidget";
 import { RfqMessageThread } from "@/components/venue/RfqMessageThread";
+import { ReceivingAccountCard } from "@/components/payments/ReceivingAccountCard";
 
 interface OrganizerWorkspaceViewProps {
   db: DatabaseState;
@@ -145,6 +147,9 @@ export function OrganizerWorkspaceView({
 
   const activeOrg =
     db.organizations.find((o) => o.id === selectedOrgId) || db.organizations[0];
+  const livePlatformAccounts = getEffectivePlatformPaymentAccounts(
+    db.platform_payment_accounts
+  );
   const orgMembers = useMemo(
     () =>
       db.organization_members.filter(
@@ -1483,7 +1488,7 @@ export function OrganizerWorkspaceView({
                                   : "border-line bg-surface text-ink hover:bg-canvas"
                               }`}
                             >
-                              {PLATFORM_PAYMENT_ACCOUNTS[gw].label}
+                              {livePlatformAccounts[gw].label}
                             </button>
                           ))}
                         </div>
@@ -1492,13 +1497,13 @@ export function OrganizerWorkspaceView({
                       <div className="rounded-xl border border-brand-200 bg-surface p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
                           <p className="text-[11px] text-ink-muted">
-                            {PLATFORM_PAYMENT_ACCOUNTS[pkgProvider].accountLabel}
+                            {livePlatformAccounts[pkgProvider].accountLabel}
                           </p>
                           <p className="font-mono text-sm font-bold text-brand-700">
-                            {PLATFORM_PAYMENT_ACCOUNTS[pkgProvider].accountNumber}
+                            {livePlatformAccounts[pkgProvider].accountNumber}
                           </p>
                           <p className="text-[11px] text-ink-muted mt-0.5">
-                            {PLATFORM_PAYMENT_ACCOUNTS[pkgProvider].instructions}
+                            {livePlatformAccounts[pkgProvider].instructions}
                           </p>
                         </div>
                         <div className="text-left sm:text-right shrink-0">
@@ -2286,6 +2291,14 @@ export function OrganizerWorkspaceView({
               <span className="text-[11px] text-emerald-800/80">Net payout after platform cut</span>
             </div>
           </div>
+
+          <ReceivingAccountCard
+            userId={currentUser.id}
+            organizationId={activeOrg?.id}
+            initialAccount={activeOrg?.payout_settings || currentUser.receiving_account}
+            title="Organizer Receiving & Ticket Payout Account"
+            description="Set the bKash, Nagad, Rocket, or Bank account where Aayojon settles your net ticket sales after platform commission."
+          />
 
           <div className="overflow-x-auto rounded-card border border-line bg-surface shadow-sm">
             <table className="w-full text-left text-xs">

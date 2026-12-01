@@ -7,8 +7,9 @@ import { PublicFooter } from "@/components/layout/PublicFooter";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { useAuth } from "@/lib/firebase/auth-context";
 import { usePermissions } from "@/hooks/usePermissions";
-import { dispatchStateAction, clientGetRoleApplications } from "@/lib/client-api";
-import type { RoleApplication, RoleApplicationTarget } from "@/lib/types";
+import { dispatchStateAction, clientGetRoleApplications, fetchDatabaseState } from "@/lib/client-api";
+import type { ReceivingAccount, RoleApplication, RoleApplicationTarget } from "@/lib/types";
+import { ReceivingAccountCard } from "@/components/payments/ReceivingAccountCard";
 import {
   User,
   Mail,
@@ -81,6 +82,8 @@ export function ProfilePage() {
   const [applyJustification, setApplyJustification] = useState("");
   const [applySubmitting, setApplySubmitting] = useState(false);
   const [applyMessage, setApplyMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [receivingAccount, setReceivingAccount] = useState<ReceivingAccount | null>(null);
+  const [primaryOrgId, setPrimaryOrgId] = useState<string | undefined>(undefined);
 
   // UI state
   const [isSaving, setIsSaving] = useState(false);
@@ -100,6 +103,14 @@ export function ProfilePage() {
       clientGetRoleApplications()
         .then((apps) => {
           setRoleApps(apps.filter((a) => a.user_id === currentUser.uid));
+        })
+        .catch(() => {});
+      fetchDatabaseState()
+        .then((db) => {
+          const ownOrg = db.organizations.find((o) => o.owner_id === currentUser.uid);
+          const prof = db.profiles.find((p) => p.id === currentUser.uid);
+          setPrimaryOrgId(ownOrg?.id);
+          setReceivingAccount(ownOrg?.payout_settings || prof?.receiving_account || null);
         })
         .catch(() => {});
     }
@@ -535,6 +546,17 @@ export function ProfilePage() {
                   </div>
                 </form>
               </div>
+
+              {currentUser?.uid && (
+                <ReceivingAccountCard
+                  userId={currentUser.uid}
+                  organizationId={primaryOrgId}
+                  initialAccount={receivingAccount}
+                  onSaved={(acc) => setReceivingAccount(acc)}
+                  title="Receiving & Payout Account"
+                  description="All stakeholders (Attendees, Organizers, Venue Owners, Vendors, Sponsors & Staff) can set their receiving bKash, Nagad, Rocket, or Bank account here."
+                />
+              )}
 
               {/* ROLE APPLICATION CARD (SEPARATE FROM PROFILE SAVE) */}
               <div className="rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-card space-y-5">

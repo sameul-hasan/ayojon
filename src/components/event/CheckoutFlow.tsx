@@ -38,11 +38,18 @@ import { computeTotals, MAX_TICKETS_PER_ORDER, type PublicTicketType } from "@/l
 import { cn, formatBDT } from "@/lib/ui/cn";
 import { useAuth } from "@/lib/firebase/auth-context";
 import {
+  getEffectivePlatformPaymentAccounts,
+  formatReceivingAccountSummary,
+} from "@/lib/commission";
+import type { PlatformPaymentAccountsMap, ReceivingAccount } from "@/lib/types";
+import {
   clientCreateTicketOrder,
   clientGetMyOrders,
   clientRegisterFreeEvent,
   clientSandboxConfirmPayment,
   clientSubmitPaymentProof,
+  fetchDatabaseState,
+  subscribeToDbChanges,
 } from "@/lib/client-api";
 
 function isStaticHostingFallback(res: Response): boolean {
@@ -159,7 +166,36 @@ export function CheckoutFlow({
   const [senderPhone, setSenderPhone] = useState("");
   const [submittingProof, setSubmittingProof] = useState(false);
   const [copiedRef, setCopiedRef] = useState(false);
+  const [copiedAccount, setCopiedAccount] = useState(false);
+  const [platformAccounts, setPlatformAccounts] = useState<PlatformPaymentAccountsMap>(
+    () => getEffectivePlatformPaymentAccounts()
+  );
+  const [organizerReceivingAccount, setOrganizerReceivingAccount] = useState<ReceivingAccount | null>(null);
   const inFlight = useRef(false);
+
+  useEffect(() => {
+    let active = true;
+    const syncAccounts = () => {
+      fetchDatabaseState()
+        .then((db) => {
+          if (!active) return;
+          setPlatformAccounts(getEffectivePlatformPaymentAccounts(db.platform_payment_accounts));
+          const ev = db.events.find((e) => e.id === event.id || e.slug === event.slug);
+          if (ev) {
+            const org = db.organizations.find((o) => o.id === ev.organization_id);
+            const owner = org ? db.profiles.find((p) => p.id === org.owner_id) : undefined;
+            setOrganizerReceivingAccount(org?.payout_settings || owner?.receiving_account || null);
+          }
+        })
+        .catch(() => {});
+    };
+    syncAccounts();
+    const unsub = subscribeToDbChanges(syncAccounts);
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [event.id, event.slug]);
 
   const selected = tickets.find((t) => t.id === ticketId);
   const maxQty = selected ? Math.max(1, Math.min(MAX_TICKETS_PER_ORDER, selected.remaining)) : 1;
@@ -1141,18 +1177,35 @@ export function CheckoutFlow({
                   onSubmit={submitPaymentProof}
                   className="mx-auto max-w-md rounded-2xl border border-line bg-canvas-alt/60 p-5 text-left space-y-4"
                 >
-                  <div className="flex items-center justify-between text-xs border-b border-line pb-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs border-b border-line pb-3">
                     <div>
                       <span className="block text-[11px] font-semibold text-ink-muted uppercase">
-                        {selectedProvider === "SSLCOMMERZ_SANDBOX" ? "Gateway Order Ref" : "Merchant Wallet"}
+                        {platformAccounts[selectedProvider].accountLabel} ({platformAccounts[selectedProvider].accountType || "MERCHANT"})
                       </span>
-                      <span className="font-mono text-sm font-bold text-ink">
-                        {selectedProvider === "BKASH_SANDBOX"
-                          ? "01711-000000 (bKash)"
-                          : selectedProvider === "NAGAD_SANDBOX"
-                          ? "01811-000000 (Nagad)"
-                          : order?.id}
+                      <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-sm font-bold text-ink">
+                          {platformAccounts[selectedProvider].accountNumber}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard?.writeText(platformAccounts[selectedProvider].accountNumber);
+                            setCopiedAccount(true);
+                            setTimeout(() => setCopiedAccount(false), 1800);
+                          }}
+                          className="inline-flex items-center gap-1 rounded border border-line bg-surface px-2 py-0.5 text-[10px] font-semibold text-brand-700 hover:bg-brand-50"
+                        >
+                          <Copy className="size-2.5" /> {copiedAccount ? "Copied" : "Copy Number"}
+                        </button>
+                      </div>
+                      <span className="block text-[11px] text-ink-muted mt-1">
+                        {platformAccounts[selectedProvider].instructions}
                       </span>
+                      {organizerReceivingAccount?.account_number && (
+                        <span className="block text-[11px] text-emerald-700 font-medium mt-1">
+                          Organizer Payout Account: {organizerReceivingAccount.account_name} ({formatReceivingAccountSummary(organizerReceivingAccount)})
+                        </span>
+                      )}
                     </div>
                     <button
                       type="button"
@@ -1161,7 +1214,7 @@ export function CheckoutFlow({
                         setCopiedRef(true);
                         setTimeout(() => setCopiedRef(false), 1800);
                       }}
-                      className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-canvas-alt"
+                      className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-canvas-alt shrink-0 self-start sm:self-center"
                     >
                       <Copy className="size-3" /> {copiedRef ? "Copied!" : `Ref: ${order?.id}`}
                     </button>

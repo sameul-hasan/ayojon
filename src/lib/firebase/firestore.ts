@@ -25,6 +25,10 @@ import {
   defaultEventCname,
   isPlatformSubdomain,
 } from "../domain-routing";
+import {
+  PLATFORM_PAYMENT_ACCOUNTS_DOC_ID,
+  getEffectivePlatformPaymentAccounts,
+} from "../commission";
 import type {
   DatabaseState,
   EventRecord,
@@ -49,6 +53,8 @@ import type {
   RFQMessage,
   AbuseReport,
   CampaignLink,
+  PlatformPaymentAccountsMap,
+  ReceivingAccount,
 } from "../types";
 import { createInitialSeed } from "../seed";
 
@@ -85,6 +91,7 @@ export interface PublicMicrositeSnapshot {
   venues: Venue[];
   categories: Category[];
   sponsor_inquiries: SponsorInquiry[];
+  platform_payment_accounts?: PlatformPaymentAccountsMap;
 }
 
 /**
@@ -131,10 +138,16 @@ export async function loadPublicMicrositeStateFromFirestore(): Promise<PublicMic
       seed.ticket_types = Array.from(ticketMap.values());
     }
 
+    let platformPaymentAccounts = getEffectivePlatformPaymentAccounts();
     if (orgsSnapshot) {
       const orgMap = new Map<string, Organization>();
       seed.organizations.forEach((o) => orgMap.set(o.id, o));
       orgsSnapshot.forEach((d) => {
+        if (d.id === PLATFORM_PAYMENT_ACCOUNTS_DOC_ID) {
+          const data = d.data() as { accounts?: Partial<PlatformPaymentAccountsMap> };
+          platformPaymentAccounts = getEffectivePlatformPaymentAccounts(data?.accounts);
+          return;
+        }
         const o = d.data() as Organization;
         orgMap.set(o.id, o);
       });
@@ -160,6 +173,7 @@ export async function loadPublicMicrositeStateFromFirestore(): Promise<PublicMic
       venues: seed.venues,
       categories: seed.categories,
       sponsor_inquiries: [],
+      platform_payment_accounts: platformPaymentAccounts,
     };
   } catch (err) {
     console.warn("[Firestore] Fast public microsite load fallback:", err);
@@ -431,12 +445,18 @@ export async function loadFirestoreState(): Promise<DatabaseState | null> {
       seed.check_ins = [];
     }
 
-    // 16. Organizations from Firestore
+    // 16. Organizations from Firestore (and platform payment account overrides)
+    seed.platform_payment_accounts = getEffectivePlatformPaymentAccounts();
     try {
       const orgsSnapshot = await getDocs(collection(fs, "organizations"));
       const orgMap = new Map<string, Organization>();
       (seed.organizations || []).forEach((o) => orgMap.set(o.id, o));
       orgsSnapshot.forEach((d) => {
+        if (d.id === PLATFORM_PAYMENT_ACCOUNTS_DOC_ID) {
+          const data = d.data() as { accounts?: Partial<PlatformPaymentAccountsMap> };
+          seed.platform_payment_accounts = getEffectivePlatformPaymentAccounts(data?.accounts);
+          return;
+        }
         const o = d.data() as Organization;
         orgMap.set(o.id, o);
       });
@@ -957,6 +977,65 @@ export async function saveCampaignLinkToFirestore(link: CampaignLink): Promise<v
     await setDoc(doc(fs, "campaign_links", link.id), stripUndefined(link), { merge: true });
   } catch (err: any) {
     console.warn("[Firestore] Failed to save campaign link to Firestore:", err?.message);
+  }
+}
+
+/**
+ * Persists Admin-configured platform receiving accounts (bKash, Nagad, SSLCommerz)
+ * in a dedicated settings document inside `organizations`.
+ */
+export async function savePlatformPaymentAccountsToFirestore(
+  accounts: PlatformPaymentAccountsMap,
+  updatedByUserId?: string
+): Promise<void> {
+  const fs = getFirestoreDb();
+  if (!fs) return;
+
+  const now = new Date().toISOString();
+  await setDoc(
+    doc(fs, "organizations", PLATFORM_PAYMENT_ACCOUNTS_DOC_ID),
+    {
+      id: PLATFORM_PAYMENT_ACCOUNTS_DOC_ID,
+      name: "Platform Payment Accounts Config",
+      slug: "__platform-payment-accounts",
+      accounts,
+      updated_at: now,
+      updated_by_user_id: updatedByUserId || null,
+    },
+    { merge: true }
+  );
+}
+
+/**
+ * Persists a stakeholder's receiving/payout account on their profile and optional organization.
+ */
+export async function saveReceivingAccountToFirestore(input: {
+  userId: string;
+  organizationId?: string;
+  receivingAccount: ReceivingAccount;
+  profileSnapshot?: Partial<Profile>;
+}): Promise<void> {
+  const fs = getFirestoreDb();
+  if (!fs) return;
+
+  const now = new Date().toISOString();
+  const payload = stripUndefined({
+    id: input.userId,
+    email: input.profileSnapshot?.email || "",
+    receiving_account: stripUndefined(input.receivingAccount),
+    updated_at: now,
+  });
+  await setDoc(doc(fs, "profiles", input.userId), payload, { merge: true });
+
+  if (input.organizationId) {
+    await setDoc(
+      doc(fs, "organizations", input.organizationId),
+      {
+        payout_settings: stripUndefined(input.receivingAccount),
+        updated_at: now,
+      },
+      { merge: true }
+    );
   }
 }
 

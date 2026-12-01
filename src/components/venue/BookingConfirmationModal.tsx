@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   CheckCircle2,
   Calendar,
@@ -12,12 +12,24 @@ import {
   X,
   Printer,
   Sparkles,
+  Copy,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { formatBDT } from "@/lib/public-events-shared";
 import { useToast } from "@/components/ui/Toast";
-import type { Quotation, VenueRequest, VenueBooking } from "@/lib/types";
+import { fetchDatabaseState, subscribeToDbChanges } from "@/lib/client-api";
+import {
+  getEffectivePlatformPaymentAccounts,
+  formatReceivingAccountSummary,
+} from "@/lib/commission";
+import type {
+  PlatformPaymentAccountsMap,
+  Quotation,
+  ReceivingAccount,
+  VenueRequest,
+  VenueBooking,
+} from "@/lib/types";
 
 interface BookingConfirmationModalProps {
   rfq: VenueRequest | null;
@@ -36,9 +48,47 @@ export function BookingConfirmationModal({
 }: BookingConfirmationModalProps) {
   const { toast } = useToast();
   const [paymentMethod, setPaymentMethod] = useState<"BKASH" | "NAGAD" | "SSLCOMMERZ" | "OFFICIAL_MOU">("BKASH");
-  const [accountNumber, setAccountNumber] = useState("01711223344");
+  const [accountNumber, setAccountNumber] = useState("");
+  const [trxRef, setTrxRef] = useState("");
+  const [copiedAccount, setCopiedAccount] = useState(false);
+  const [platformAccounts, setPlatformAccounts] = useState<PlatformPaymentAccountsMap>(
+    () => getEffectivePlatformPaymentAccounts()
+  );
+  const [providerReceivingAccount, setProviderReceivingAccount] = useState<ReceivingAccount | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState<VenueBooking | null>(null);
+
+  useEffect(() => {
+    if (!open || !quotation) return;
+    let active = true;
+    const loadAccounts = () => {
+      fetchDatabaseState()
+        .then((db) => {
+          if (!active) return;
+          setPlatformAccounts(getEffectivePlatformPaymentAccounts(db.platform_payment_accounts));
+          const providerProf = db.profiles.find((p) => p.id === quotation.provider_user_id);
+          const venueProf = quotation.venue_id
+            ? db.venue_profiles?.find((v) => v.id === quotation.venue_id)
+            : undefined;
+          const serviceProf = quotation.service_id
+            ? db.vendor_services?.find((s) => s.id === quotation.service_id)
+            : undefined;
+          setProviderReceivingAccount(
+            providerProf?.receiving_account ||
+              venueProf?.receiving_account ||
+              serviceProf?.receiving_account ||
+              null
+          );
+        })
+        .catch(() => {});
+    };
+    loadAccounts();
+    const unsub = subscribeToDbChanges(loadAccounts);
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [open, quotation]);
 
   if (!open || !quotation || !rfq) return null;
 
@@ -62,8 +112,10 @@ export function BookingConfirmationModal({
         deposit_required_bdt: depositAmountBDT,
         deposit_paid_bdt: depositAmountBDT,
         status: "CONFIRMED",
-        payment_reference_id: `MFS-DEP-${Math.floor(100000 + Math.random() * 900000)}`,
-        notes: `Accepted quotation rev #${quotation.revision_number}. Payment via ${paymentMethod}.`,
+        payment_reference_id:
+          trxRef.trim().toUpperCase() ||
+          `MFS-DEP-${Math.floor(100000 + Math.random() * 900000)}`,
+        notes: `Accepted quotation rev #${quotation.revision_number}. Payment via ${paymentMethod}${accountNumber.trim() ? ` from ${accountNumber.trim()}` : ""}.`,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       };
@@ -222,22 +274,86 @@ export function BookingConfirmationModal({
               </div>
             </div>
 
-            {paymentMethod === "BKASH" && (
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">
-                  bKash Account Number
-                </label>
-                <input
-                  type="text"
-                  value={accountNumber}
-                  onChange={(e) => setAccountNumber(e.target.value)}
-                  className="w-full rounded-btn border border-line bg-canvas-alt px-3 py-2 text-xs text-ink font-mono"
-                />
-                <span className="mt-1 block text-[10px] text-ink-muted">
-                  Enter your bKash wallet number to authorize the 30% booking deposit.
-                </span>
-              </div>
-            )}
+            {paymentMethod !== "OFFICIAL_MOU" && (() => {
+              const fallbackGateway =
+                paymentMethod === "NAGAD"
+                  ? platformAccounts.NAGAD_SANDBOX
+                  : paymentMethod === "SSLCOMMERZ"
+                  ? platformAccounts.SSLCOMMERZ_SANDBOX
+                  : platformAccounts.BKASH_SANDBOX;
+              const useProviderAccount = Boolean(
+                providerReceivingAccount?.account_number &&
+                  (providerReceivingAccount.method === paymentMethod ||
+                    (paymentMethod === "SSLCOMMERZ" &&
+                      providerReceivingAccount.method === "BANK_TRANSFER"))
+              );
+              const targetNumber = useProviderAccount
+                ? providerReceivingAccount!.account_number
+                : fallbackGateway.accountNumber;
+              const targetLabel = useProviderAccount
+                ? `${providerReceivingAccount!.account_name} (${formatReceivingAccountSummary(providerReceivingAccount)})`
+                : `${fallbackGateway.accountLabel} (Platform Escrow)`;
+
+              return (
+                <div className="space-y-3 rounded-card border border-line bg-canvas-alt p-3.5 text-xs">
+                  <div className="flex items-start justify-between gap-2 border-b border-line pb-2.5">
+                    <div>
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-ink-muted">
+                        Deposit Receiving Account
+                      </span>
+                      <span className="block font-semibold text-ink mt-0.5">{targetLabel}</span>
+                      <span className="block font-mono text-sm font-bold text-brand-700 mt-0.5">
+                        {targetNumber}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(targetNumber);
+                        setCopiedAccount(true);
+                        setTimeout(() => setCopiedAccount(false), 1800);
+                      }}
+                      className="inline-flex items-center gap-1 rounded border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-canvas"
+                    >
+                      <Copy className="size-3" /> {copiedAccount ? "Copied" : "Copy"}
+                    </button>
+                  </div>
+
+                  {!useProviderAccount && providerReceivingAccount?.account_number && (
+                    <p className="text-[11px] text-emerald-700 font-medium">
+                      Provider Settlement Account on File: {formatReceivingAccountSummary(providerReceivingAccount)}
+                    </p>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-ink mb-1">
+                        Your Sender Wallet / Account
+                      </label>
+                      <input
+                        type="text"
+                        value={accountNumber}
+                        onChange={(e) => setAccountNumber(e.target.value)}
+                        placeholder="e.g. 017XXXXXXXX"
+                        className="w-full rounded-btn border border-line bg-surface px-3 py-2 text-xs text-ink font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-ink mb-1">
+                        Transaction ID / TrxID
+                      </label>
+                      <input
+                        type="text"
+                        value={trxRef}
+                        onChange={(e) => setTrxRef(e.target.value.toUpperCase())}
+                        placeholder="e.g. BKS84K92LM"
+                        className="w-full rounded-btn border border-line bg-surface px-3 py-2 text-xs text-ink font-mono uppercase"
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
 
             <div className="rounded-btn border border-line bg-canvas-alt p-3 text-xs text-ink-muted flex items-start gap-2">
               <ShieldCheck className="size-4 text-emerald-600 shrink-0 mt-0.5" />

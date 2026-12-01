@@ -37,6 +37,7 @@ import { useAuth } from "@/lib/firebase/auth-context";
 import type {
   Quotation,
   QuotationLineItem,
+  ReceivingAccount,
   VenueRequest,
   VenueBooking,
   VenueProfile,
@@ -44,6 +45,7 @@ import type {
 } from "@/lib/types";
 import { PARTNER_VENUES } from "@/lib/venues-catalog";
 import { RfqMessageThread } from "@/components/venue/RfqMessageThread";
+import { ReceivingAccountCard } from "@/components/payments/ReceivingAccountCard";
 
 type ProviderSubTab =
   | "OVERVIEW"
@@ -65,6 +67,7 @@ export function ProviderWorkspaceView() {
   const [bookings, setBookings] = useState<VenueBooking[]>([]);
   const [myVenues, setMyVenues] = useState<VenueProfile[]>([]);
   const [myServices, setMyServices] = useState<VendorServiceListing[]>([]);
+  const [myReceivingAccount, setMyReceivingAccount] = useState<ReceivingAccount | null>(null);
   const [selectedRfqForQuote, setSelectedRfqForQuote] = useState<VenueRequest | null>(null);
 
   useEffect(() => {
@@ -100,11 +103,21 @@ export function ProviderWorkspaceView() {
         );
         setBookings(scopedBookings);
 
-        setMyVenues(
-          (db.venue_profiles || []).filter((vp) => isAdmin || (uid && vp.owner_user_id === uid))
+        const filteredVenues = (db.venue_profiles || []).filter(
+          (vp) => isAdmin || (uid && vp.owner_user_id === uid)
         );
-        setMyServices(
-          (db.vendor_services || []).filter((vs) => isAdmin || (uid && vs.vendor_user_id === uid))
+        const filteredServices = (db.vendor_services || []).filter(
+          (vs) => isAdmin || (uid && vs.vendor_user_id === uid)
+        );
+        setMyVenues(filteredVenues);
+        setMyServices(filteredServices);
+
+        const ownProfile = uid ? db.profiles.find((p) => p.id === uid) : undefined;
+        setMyReceivingAccount(
+          ownProfile?.receiving_account ||
+            filteredVenues.find((v) => v.receiving_account)?.receiving_account ||
+            filteredServices.find((s) => s.receiving_account)?.receiving_account ||
+            null
         );
       });
     };
@@ -757,6 +770,16 @@ export function ProviderWorkspaceView() {
       {/* 5. CONFIRMED BOOKINGS */}
       {activeTab === "BOOKINGS" && (
         <div className="space-y-4">
+          {currentUser?.uid && (
+            <ReceivingAccountCard
+              userId={currentUser.uid}
+              initialAccount={myReceivingAccount}
+              onSaved={(acc) => setMyReceivingAccount(acc)}
+              title="Venue & Service Receiving Account"
+              description="Configure the bKash, Nagad, or Bank account shown to organizers when paying reservation deposits for your venue or vendor bookings."
+            />
+          )}
+
           <h2 className="text-base font-bold text-ink">Confirmed Bookings & Calendar Locks</h2>
 
           <div className="space-y-3">

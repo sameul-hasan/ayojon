@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-label="Fig. 6: End-to-End Swimlane Activity Diagram">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap');
+      .fig-caption { font-family: 'Instrument Serif', Georgia, serif; font-size: 18px; font-weight: 400; fill: #111827; }
+      .sans-node { font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 12px; font-weight: 600; fill: #111827; }
+      .sans-node-accent { font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 12px; font-weight: 600; fill: #065F46; }
+      .mono-eyebrow { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 500; letter-spacing: 0.14em; fill: #64748B; }
+      .mono-sub { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 400; fill: #64748B; }
+      .mono-sub-accent { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 500; fill: #065F46; }
+      .mono-arrow { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, monospace; font-size: 8px; font-weight: 500; fill: #64748B; }
+    </style>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="#64748B" />
+    </marker>
+    <marker id="arrow-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="#059669" />
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="760" fill="#FFFFFF" />
+
+  
+  <rect x="32" y="32" width="276" height="680" rx="8" fill="#FAFAFA" stroke="#D4D4D8" stroke-width="1" />
+  <text x="48" y="52" class="mono-eyebrow">LANE 1 · ORGANIZATION OWNER</text>
+
+  <rect x="316" y="32" width="284" height="680" rx="8" fill="#FAFAFA" stroke="#D4D4D8" stroke-width="1" />
+  <text x="332" y="52" class="mono-eyebrow">LANE 2 · PLATFORM &amp; PAYMENT</text>
+
+  <rect x="608" y="32" width="276" height="680" rx="8" fill="#FAFAFA" stroke="#D4D4D8" stroke-width="1" />
+  <text x="624" y="52" class="mono-eyebrow">LANE 3 · EVENT PARTICIPANT</text>
+
+  <rect x="892" y="32" width="276" height="680" rx="8" fill="#FAFAFA" stroke="#D4D4D8" stroke-width="1" />
+  <text x="908" y="52" class="mono-eyebrow">LANE 4 · JUDGE / GATE STAFF</text>
+<circle cx="172" cy="88" r="10" fill="#111827" />
+
+  <rect x="60" y="120" width="224" height="56" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="172" y="144" text-anchor="middle" class="sans-node">Create Event Draft</text>
+  <text x="172" y="160" text-anchor="middle" class="mono-sub">Set capacity, tiers &amp;</text>
+  <text x="172" y="174" text-anchor="middle" class="mono-sub">unique &lt;slug&gt;.ayojon.select</text>
+
+  <rect x="60" y="208" width="224" height="56" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="172" y="232" text-anchor="middle" class="sans-node">Select Hosting Plan</text>
+  <text x="172" y="248" text-anchor="middle" class="mono-sub">Commission 5% or upfront</text>
+  <text x="172" y="262" text-anchor="middle" class="mono-sub">Basic ৳799 .. Premium ৳4,999</text>
+
+  <line x1="172" y1="100" x2="172" y2="120" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  
+
+  <line x1="172" y1="176" x2="172" y2="208" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  
+
+  <line x1="284" y1="236" x2="344" y2="236" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  <rect x="275" y="220" width="77" height="14" rx="4" fill="#FFFFFF" />
+  <text x="314" y="230" text-anchor="middle" class="mono-arrow">Pay / Publish</text>
+
+  <rect x="344" y="208" width="228" height="56" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="458" y="232" text-anchor="middle" class="sans-node">Verify Entitlement &amp; Publish</text>
+  <text x="458" y="248" text-anchor="middle" class="mono-sub">Paid webhook or 5% plan -&gt;</text>
+  <text x="458" y="262" text-anchor="middle" class="mono-sub">Status = PUBLISHED + DNS active</text>
+
+  <rect x="344" y="308" width="228" height="56" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1" />
+  
+  <text x="458" y="332" text-anchor="middle" class="sans-node-accent">Route Microsite + Restore SSO</text>
+  <text x="458" y="348" text-anchor="middle" class="mono-sub-accent">GET /api/sso -&gt; customToken</text>
+  <text x="458" y="362" text-anchor="middle" class="mono-sub-accent">Loads in TenantSubdomainShell</text>
+
+  <line x1="456" y1="264" x2="456" y2="308" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  
+
+  <line x1="572" y1="336" x2="636" y2="336" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  <rect x="575" y="320" width="57" height="14" rx="4" fill="#FFFFFF" />
+  <text x="604" y="330" text-anchor="middle" class="mono-arrow">Signed In</text>
+
+  <rect x="636" y="308" width="220" height="56" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="746" y="332" text-anchor="middle" class="sans-node">Select Ticket on Subdomain</text>
+  <text x="746" y="348" text-anchor="middle" class="mono-sub">Open &lt;slug&gt;.ayojon.select</text>
+  <text x="746" y="362" text-anchor="middle" class="mono-sub">/checkout order initiation</text>
+
+  <rect x="636" y="404" width="220" height="56" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="746" y="428" text-anchor="middle" class="sans-node">Complete Payment / Reg</text>
+  <text x="746" y="444" text-anchor="middle" class="mono-sub">bKash / Nagad / SSLCommerz</text>
+  <text x="746" y="458" text-anchor="middle" class="mono-sub">or instant Free Registration</text>
+
+  <line x1="744" y1="364" x2="744" y2="404" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  
+
+  <line x1="636" y1="432" x2="572" y2="432" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  <rect x="580" y="416" width="47" height="14" rx="4" fill="#FFFFFF" />
+  <text x="604" y="426" text-anchor="middle" class="mono-arrow">Webhook</text>
+
+  <rect x="344" y="404" width="228" height="56" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1" />
+  
+  <text x="458" y="428" text-anchor="middle" class="sans-node-accent">Atomic Inventory Tx</text>
+  <text x="458" y="444" text-anchor="middle" class="mono-sub-accent">Decrement capacity, mark Order</text>
+  <text x="458" y="458" text-anchor="middle" class="mono-sub-accent">PAID &amp; issue unique QR Ticket</text>
+
+  <line x1="456" y1="460" x2="456" y2="504" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  
+
+  <rect x="344" y="504" width="228" height="56" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="458" y="528" text-anchor="middle" class="sans-node">Deliver Wallet Pass &amp; Email</text>
+  <text x="458" y="544" text-anchor="middle" class="mono-sub">NotificationJob queued</text>
+  <text x="458" y="558" text-anchor="middle" class="mono-sub">Ticket appears in /wallet</text>
+
+  <line x1="572" y1="532" x2="636" y2="532" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  <rect x="578" y="516" width="52" height="14" rx="4" fill="#FFFFFF" />
+  <text x="604" y="526" text-anchor="middle" class="mono-arrow">QR Ready</text>
+
+  <rect x="636" y="504" width="220" height="56" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="746" y="528" text-anchor="middle" class="sans-node">Present QR Pass at Venue</text>
+  <text x="746" y="544" text-anchor="middle" class="mono-sub">/tickets/:id or PDF pass</text>
+  <text x="746" y="558" text-anchor="middle" class="mono-sub">Presents QR to Gate/Judge</text>
+
+  <line x1="856" y1="532" x2="920" y2="532" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  <rect x="864" y="516" width="47" height="14" rx="4" fill="#FFFFFF" />
+  <text x="888" y="526" text-anchor="middle" class="mono-arrow">Scan QR</text>
+
+  <rect x="920" y="504" width="220" height="56" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="1030" y="528" text-anchor="middle" class="sans-node">Scan &amp; Validate Entry</text>
+  <text x="1030" y="544" text-anchor="middle" class="mono-sub">/scanner calls</text>
+  <text x="1030" y="558" text-anchor="middle" class="mono-sub">validateGateTicket(hash, eventId)</text>
+
+  <rect x="920" y="596" width="220" height="56" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1" />
+  
+  <text x="1030" y="620" text-anchor="middle" class="sans-node">Decision: Valid &amp; Unused?</text>
+  <text x="1030" y="636" text-anchor="middle" class="mono-sub">If VALID -&gt; Mark USED atomically</text>
+  <text x="1030" y="650" text-anchor="middle" class="mono-sub">Else -&gt; Reject ALREADY_USED</text>
+
+  <line x1="1028" y1="560" x2="1028" y2="596" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  
+<circle cx="1028" cy="684" r="10" fill="#FFFFFF" stroke="#111827" stroke-width="1" />
+<circle cx="1028" cy="684" r="6" fill="#111827" />
+
+  <line x1="1028" y1="652" x2="1028" y2="672" stroke="#64748B" stroke-width="1" marker-end="url(#arrow)" />
+  
+
+  <text x="600" y="744" text-anchor="middle" class="fig-caption">Fig. 6: End-to-End Swimlane Activity Diagram</text>
+</svg>

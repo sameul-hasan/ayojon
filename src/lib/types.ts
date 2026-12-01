@@ -33,6 +33,37 @@ export type OrderStatus = "PENDING" | "AWAITING_VERIFICATION" | "PAID" | "FAILED
 export type PaymentProvider = "SSLCOMMERZ_SANDBOX" | "BKASH_SANDBOX" | "NAGAD_SANDBOX";
 export type PaymentStatus = "INITIATED" | "VERIFIED" | "FAILED" | "REFUNDED";
 
+export type ReceivingAccountMethod =
+  | "BKASH"
+  | "NAGAD"
+  | "ROCKET"
+  | "BANK_TRANSFER"
+  | "SSLCOMMERZ";
+
+export interface ReceivingAccount {
+  method: ReceivingAccountMethod;
+  account_name: string;
+  account_number: string;
+  account_type?: "MERCHANT" | "PERSONAL" | "AGENT" | "BANK";
+  bank_name?: string;
+  branch_name?: string;
+  routing_number?: string;
+  instructions?: string;
+  updated_at?: string;
+  updated_by_user_id?: string;
+}
+
+export interface PlatformPaymentAccountConfig {
+  label: string;
+  accountLabel: string;
+  accountNumber: string;
+  accountType?: "MERCHANT" | "PERSONAL" | "AGENT" | "BANK";
+  instructions: string;
+  updatedAt?: string;
+}
+
+export type PlatformPaymentAccountsMap = Record<PaymentProvider, PlatformPaymentAccountConfig>;
+
 export type TicketStatus = "VALID" | "USED" | "CANCELLED" | "TRANSFERRED";
 export type CheckInScanResult =
   | "VALID"
@@ -55,6 +86,7 @@ export interface Profile {
   mfa_enabled: boolean;
   interests: string[];
   preferred_city: string;
+  receiving_account?: ReceivingAccount;
   created_at: string;
 }
 
@@ -69,6 +101,7 @@ export interface Organization {
   custom_domain?: string;
   custom_domain_status: "NONE" | "PENDING_DNS" | "VERIFIED" | "ERROR";
   custom_domain_dns_target: string;
+  payout_settings?: ReceivingAccount;
   status: "ACTIVE" | "SUSPENDED";
   created_at: string;
 }
@@ -462,6 +495,7 @@ export interface VenueProfile {
     curfew_time?: string;
   };
   verification_status: "PENDING" | "VERIFIED" | "REJECTED" | "SUSPENDED";
+  receiving_account?: ReceivingAccount;
   rating?: number;
   review_count?: number;
   created_at: string;
@@ -500,6 +534,7 @@ export interface VendorServiceListing {
     deliverables: string[];
   }>;
   verification_status: "PENDING" | "VERIFIED" | "REJECTED";
+  receiving_account?: ReceivingAccount;
   rating?: number;
   review_count?: number;
   created_at: string;
@@ -738,5 +773,6 @@ export interface DatabaseState {
   ai_sessions: AIAssistantSession[];
   roles: RoleDefinition[];
   role_applications?: RoleApplication[];
+  platform_payment_accounts?: PlatformPaymentAccountsMap;
 }
 

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import type {
   AbuseReport,
+  AuditLog,
   CampaignLink,
   CheckInRecord,
   DatabaseState,
@@ -12,9 +13,11 @@ import type {
   OrganizationMember,
   PackageCode,
   PaymentProvider,
+  PlatformPaymentAccountsMap,
   PlatformRole,
   Profile,
   RFQMessage,
+  ReceivingAccount,
   Registration,
   RoleApplication,
   RoleApplicationTarget,
@@ -58,6 +61,9 @@ import {
   saveRfqMessageToFirestore,
   saveAbuseReportToFirestore,
   saveCampaignLinkToFirestore,
+  savePlatformPaymentAccountsToFirestore,
+  saveReceivingAccountToFirestore,
+  saveVendorServiceToFirestore,
 } from "./firebase/firestore";
 import { isFirebaseConfigured } from "./firebase/config";
 import {
@@ -73,6 +79,7 @@ import {
   PACKAGE_FALLBACK_PRICE_MINOR,
   formatCommissionRate,
   getCommissionBpsForPackage,
+  getEffectivePlatformPaymentAccounts,
 } from "./commission";
 
 let cachedDb: DatabaseState | null = null;
@@ -216,6 +223,7 @@ function saveOfflineWalletSnapshot(db: DatabaseState): void {
       orders: db.orders,
       tickets: db.tickets,
       check_ins: db.check_ins,
+      platform_payment_accounts: db.platform_payment_accounts,
     };
     window.localStorage.setItem(OFFLINE_DB_SNAPSHOT_KEY, JSON.stringify(snapshot));
   } catch {
@@ -400,6 +408,9 @@ export async function fetchDatabaseState(): Promise<DatabaseState> {
       }
 
       if (cachedDb) {
+        cachedDb.platform_payment_accounts = getEffectivePlatformPaymentAccounts(
+          cachedDb.platform_payment_accounts
+        );
         saveOfflineWalletSnapshot(cachedDb);
       }
 
@@ -3402,4 +3413,153 @@ export async function clientUpdateProfilePreferences(input: {
     await syncUserProfileToFirestore(profile);
     emitDbUpdated();
   }
+}
+
+export async function clientUpdatePlatformPaymentAccounts(input: {
+  actorUserId: string;
+  accounts: PlatformPaymentAccountsMap;
+}): Promise<PlatformPaymentAccountsMap> {
+  const providers: PaymentProvider[] = [
+    "BKASH_SANDBOX",
+    "NAGAD_SANDBOX",
+    "SSLCOMMERZ_SANDBOX",
+  ];
+  const now = new Date().toISOString();
+  const normalized = getEffectivePlatformPaymentAccounts(input.accounts);
+
+  for (const gw of providers) {
+    const cfg = normalized[gw];
+    if (!cfg?.accountNumber?.trim()) {
+      throw new Error(`Account number / reference for ${cfg?.label || gw} cannot be empty.`);
+    }
+    normalized[gw] = {
+      ...cfg,
+      accountLabel: cfg.accountLabel.trim() || cfg.label,
+      accountNumber: cfg.accountNumber.trim(),
+      instructions: cfg.instructions.trim(),
+      updatedAt: now,
+    };
+  }
+
+  const db = await fetchDatabaseState();
+  db.platform_payment_accounts = normalized;
+
+  const actorProfile = db.profiles.find((p) => p.id === input.actorUserId);
+  const auditEntry: AuditLog = {
+    id: `aud-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
+    actor_id: input.actorUserId,
+    actor_name: actorProfile?.display_name || "Admin",
+    actor_role: actorProfile?.platform_role || "ADMIN",
+    action: "PLATFORM_PAYMENT_ACCOUNTS_UPDATED",
+    resource_type: "platform_payment_accounts",
+    resource_id: "__platform_payment_accounts__",
+    metadata: {
+      bkash: normalized.BKASH_SANDBOX.accountNumber,
+      nagad: normalized.NAGAD_SANDBOX.accountNumber,
+      sslcommerz: normalized.SSLCOMMERZ_SANDBOX.accountNumber,
+    },
+    created_at: now,
+  };
+  db.audit_logs = [auditEntry, ...(db.audit_logs || [])];
+
+  cachedDb = db;
+  micrositeCache = null;
+  if (typeof window !== "undefined" && window.sessionStorage) {
+    try {
+      window.sessionStorage.removeItem(MICROSITE_CACHE_KEY);
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  await savePlatformPaymentAccountsToFirestore(normalized, input.actorUserId);
+  emitDbUpdated();
+  return normalized;
+}
+
+export async function clientUpdateReceivingAccount(input: {
+  userId: string;
+  organizationId?: string;
+  receivingAccount: ReceivingAccount;
+}): Promise<ReceivingAccount> {
+  if (!input.userId) {
+    throw new Error("Please sign in to update your receiving account.");
+  }
+  const cleanName = String(input.receivingAccount.account_name || "").trim();
+  const cleanNumber = String(input.receivingAccount.account_number || "").trim();
+  if (!cleanName || !cleanNumber) {
+    throw new Error("Account holder name and account/wallet number are required.");
+  }
+
+  const now = new Date().toISOString();
+  const savedAccount: ReceivingAccount = {
+    method: input.receivingAccount.method,
+    account_name: cleanName,
+    account_number: cleanNumber,
+    account_type: input.receivingAccount.account_type || "PERSONAL",
+    bank_name: input.receivingAccount.bank_name?.trim() || undefined,
+    branch_name: input.receivingAccount.branch_name?.trim() || undefined,
+    routing_number: input.receivingAccount.routing_number?.trim() || undefined,
+    instructions: input.receivingAccount.instructions?.trim() || undefined,
+    updated_at: now,
+    updated_by_user_id: input.userId,
+  };
+
+  const db = await fetchDatabaseState();
+  const profile = db.profiles.find((p) => p.id === input.userId);
+  if (profile) {
+    profile.receiving_account = savedAccount;
+  }
+
+  if (input.organizationId) {
+    const org = db.organizations.find((o) => o.id === input.organizationId);
+    if (org) {
+      org.payout_settings = savedAccount;
+    }
+  }
+
+  const ownedVenues = (db.venue_profiles || []).filter(
+    (vp) => vp.owner_user_id === input.userId
+  );
+  for (const vp of ownedVenues) {
+    vp.receiving_account = savedAccount;
+  }
+
+  const ownedServices = (db.vendor_services || []).filter(
+    (vs) => vs.vendor_user_id === input.userId
+  );
+  for (const vs of ownedServices) {
+    vs.receiving_account = savedAccount;
+  }
+
+  const auditEntry: AuditLog = {
+    id: `aud-${Date.now().toString(36)}-${browserRandomHex(2).toLowerCase()}`,
+    actor_id: input.userId,
+    actor_name: profile?.display_name || cleanName,
+    actor_role: profile?.platform_role || "ATTENDEE",
+    action: "RECEIVING_ACCOUNT_UPDATED",
+    resource_type: input.organizationId ? "organizations" : "profiles",
+    resource_id: input.organizationId || input.userId,
+    metadata: {
+      method: savedAccount.method,
+      account_type: savedAccount.account_type || "PERSONAL",
+      account_masked: cleanNumber.slice(-4),
+    },
+    created_at: now,
+  };
+  db.audit_logs = [auditEntry, ...(db.audit_logs || [])];
+
+  cachedDb = db;
+  await saveReceivingAccountToFirestore({
+    userId: input.userId,
+    organizationId: input.organizationId,
+    receivingAccount: savedAccount,
+    profileSnapshot: profile,
+  });
+  await Promise.all([
+    ...ownedVenues.map((vp) => saveVenueProfileToFirestore(vp)),
+    ...ownedServices.map((vs) => saveVendorServiceToFirestore(vs)),
+  ]);
+  emitDbUpdated();
+  return savedAccount;
 }

@@ -25,12 +25,20 @@ import {
   RotateCcw,
   Copy,
   ExternalLink,
+  Wallet,
+  Save,
 } from "lucide-react";
-import type { DatabaseState, EventRecord } from "@/lib/types";
+import type {
+  DatabaseState,
+  EventRecord,
+  PaymentProvider,
+  PlatformPaymentAccountsMap,
+} from "@/lib/types";
 import { useAuth } from "@/lib/firebase/auth-context";
 import { Button } from "@/components/ui/Button";
 import { Card, StatCard } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { clientUpdatePlatformPaymentAccounts } from "@/lib/client-api";
 import { formatBDT } from "@/lib/seed";
 import { formatBDT as formatWholeBDT } from "@/lib/public-events-shared";
 import { PARTNER_VENUES } from "@/lib/venues-catalog";
@@ -47,7 +55,9 @@ import {
 import {
   computeOrganizerNetPayout,
   formatCommissionRate,
+  formatReceivingAccountSummary,
   getCommissionBpsForPackage,
+  getEffectivePlatformPaymentAccounts,
   summarizeTicketCommissionLedger,
 } from "@/lib/commission";
 
@@ -148,6 +158,32 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
   const [editingOrgDomainId, setEditingOrgDomainId] = useState<string | null>(null);
   const [orgDomainDraft, setOrgDomainDraft] = useState<string>("");
   const [orgDomainBusyId, setOrgDomainBusyId] = useState<string | null>(null);
+  const [platformAccountsDraft, setPlatformAccountsDraft] = useState<PlatformPaymentAccountsMap>(
+    () => getEffectivePlatformPaymentAccounts(db.platform_payment_accounts)
+  );
+  const [savingPlatformAccounts, setSavingPlatformAccounts] = useState(false);
+
+  React.useEffect(() => {
+    setPlatformAccountsDraft(getEffectivePlatformPaymentAccounts(db.platform_payment_accounts));
+  }, [db.platform_payment_accounts]);
+
+  const handleSavePlatformAccounts = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingPlatformAccounts(true);
+    setAdminNotice(null);
+    try {
+      const saved = await clientUpdatePlatformPaymentAccounts({
+        actorUserId: adminActorId || "admin",
+        accounts: platformAccountsDraft,
+      });
+      setPlatformAccountsDraft(saved);
+      setAdminNotice("Platform receiving account numbers updated and synced live to Checkout & Package payments.");
+    } catch (err: any) {
+      setAdminNotice(err?.message || "Failed to update platform receiving accounts.");
+    } finally {
+      setSavingPlatformAccounts(false);
+    }
+  };
 
   const handleSaveEventCname = async (eventId: string, resetToDefault = false) => {
     setCnameBusyId(eventId);
@@ -1115,6 +1151,139 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
       {/* TAB: PAYMENT VERIFICATIONS & COMMISSION LEDGER */}
       {activeTab === "PAYMENTS" && (
         <div className="space-y-6">
+        {/* Platform Receiving Account Settings */}
+        <Card className="p-5 shadow-card space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex items-start gap-2.5">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 border border-brand-200">
+                <Wallet className="size-4" />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-ink">
+                  Platform Receiving Account Settings
+                </h2>
+                <p className="text-xs text-ink-muted">
+                  Update the official bKash, Nagad, and SSLCommerz account numbers shown to attendees during ticket checkout and to organizers paying hosting fees.
+                </p>
+              </div>
+            </div>
+            <Badge tone="brand">Live Checkout Config</Badge>
+          </div>
+
+          <form onSubmit={handleSavePlatformAccounts} className="space-y-4">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              {(["BKASH_SANDBOX", "NAGAD_SANDBOX", "SSLCOMMERZ_SANDBOX"] as PaymentProvider[]).map(
+                (gw) => {
+                  const cfg = platformAccountsDraft[gw];
+                  return (
+                    <div
+                      key={gw}
+                      className="rounded-xl border border-line bg-canvas-alt/60 p-4 space-y-3"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-ink">{cfg.label}</span>
+                        <Badge tone="neutral" className="text-[10px]">
+                          {cfg.accountType || "MERCHANT"}
+                        </Badge>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-semibold text-ink-muted mb-1">
+                          Account Label
+                        </label>
+                        <input
+                          type="text"
+                          value={cfg.accountLabel}
+                          onChange={(e) =>
+                            setPlatformAccountsDraft((prev) => ({
+                              ...prev,
+                              [gw]: { ...prev[gw], accountLabel: e.target.value },
+                            }))
+                          }
+                          className="h-9 w-full rounded-btn border border-line bg-surface px-2.5 text-xs text-ink focus:border-brand-600 focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-ink-muted mb-1">
+                            Account Number *
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={cfg.accountNumber}
+                            onChange={(e) =>
+                              setPlatformAccountsDraft((prev) => ({
+                                ...prev,
+                                [gw]: { ...prev[gw], accountNumber: e.target.value },
+                              }))
+                            }
+                            placeholder="017XX-XXXXXX"
+                            className="h-9 w-full rounded-btn border border-line bg-surface px-2.5 font-mono text-xs font-bold text-ink focus:border-brand-600 focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-ink-muted mb-1">
+                            Account Type
+                          </label>
+                          <select
+                            value={cfg.accountType || "MERCHANT"}
+                            onChange={(e) =>
+                              setPlatformAccountsDraft((prev) => ({
+                                ...prev,
+                                [gw]: {
+                                  ...prev[gw],
+                                  accountType: e.target.value as "MERCHANT" | "PERSONAL" | "AGENT" | "BANK",
+                                },
+                              }))
+                            }
+                            className="h-9 w-full rounded-btn border border-line bg-surface px-2 text-xs text-ink focus:border-brand-600 focus:outline-none"
+                          >
+                            <option value="MERCHANT">Merchant</option>
+                            <option value="PERSONAL">Personal</option>
+                            <option value="AGENT">Agent</option>
+                            <option value="BANK">Bank / Gateway</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-semibold text-ink-muted mb-1">
+                          Payment Instructions
+                        </label>
+                        <input
+                          type="text"
+                          value={cfg.instructions}
+                          onChange={(e) =>
+                            setPlatformAccountsDraft((prev) => ({
+                              ...prev,
+                              [gw]: { ...prev[gw], instructions: e.target.value },
+                            }))
+                          }
+                          className="h-9 w-full rounded-btn border border-line bg-surface px-2.5 text-xs text-ink focus:border-brand-600 focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  );
+                }
+              )}
+            </div>
+
+            <div className="flex justify-end">
+              <Button
+                type="submit"
+                variant="primary"
+                size="sm"
+                loading={savingPlatformAccounts}
+                leftIcon={<Save className="size-3.5" />}
+              >
+                Save Account Numbers
+              </Button>
+            </div>
+          </form>
+        </Card>
+
         <Card className="p-5 shadow-card space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
@@ -1309,10 +1478,14 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
                 if (paidOrders.length === 0) return null;
                 const evLedger = summarizeTicketCommissionLedger(paidOrders, [ev]);
                 const org = db.organizations.find((o) => o.id === ev.organization_id);
+                const ownerProfile = org
+                  ? db.profiles.find((p) => p.id === org.owner_id)
+                  : undefined;
+                const receivingAccount = org?.payout_settings || ownerProfile?.receiving_account;
                 const rateLabel = formatCommissionRate(
                   getCommissionBpsForPackage(ev.package_code, ev.commission_bps)
                 );
-                return { ev, org, rateLabel, count: paidOrders.length, evLedger };
+                return { ev, org, receivingAccount, rateLabel, count: paidOrders.length, evLedger };
               })
               .filter((r): r is NonNullable<typeof r> => Boolean(r));
 
@@ -1331,6 +1504,7 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
                     <tr className="border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
                       <th className="py-2 pr-3">Event</th>
                       <th className="py-2 pr-3">Organizer</th>
+                      <th className="py-2 pr-3">Receiving Account</th>
                       <th className="py-2 pr-3">Plan &amp; Cut Rate</th>
                       <th className="py-2 pr-3 text-right">Paid Orders</th>
                       <th className="py-2 pr-3 text-right">Gross Sales</th>
@@ -1339,10 +1513,21 @@ export function AdminConsole({ db, onAction }: AdminConsoleProps) {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
-                    {eventRows.map(({ ev, org, rateLabel, count, evLedger }) => (
+                    {eventRows.map(({ ev, org, receivingAccount, rateLabel, count, evLedger }) => (
                       <tr key={ev.id} className="hover:bg-canvas-alt/60">
                         <td className="py-2.5 pr-3 font-semibold text-ink max-w-[200px] truncate">{ev.title}</td>
                         <td className="py-2.5 pr-3 text-ink-muted">{org?.name || ev.organization_id}</td>
+                        <td className="py-2.5 pr-3">
+                          {receivingAccount?.account_number ? (
+                            <span className="font-mono text-[11px] font-semibold text-emerald-700">
+                              {formatReceivingAccountSummary(receivingAccount)}
+                            </span>
+                          ) : (
+                            <Badge tone="warning" className="text-[10px]">
+                              No receiving account set
+                            </Badge>
+                          )}
+                        </td>
                         <td className="py-2.5 pr-3">
                           <span className="inline-flex items-center gap-1 rounded-md border border-brand-200 bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand-700 whitespace-nowrap">
                             {ev.package_code === "COMMISSION_5" ? "Pay-As-You-Go" : ev.package_code || "Pay-As-You-Go"} · {rateLabel}
