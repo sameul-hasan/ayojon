@@ -375,7 +375,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         });
       } catch (err) {
         console.warn("Auth initialization notice:", err);
-      } finally {
         setLoading(false);
       }
     };

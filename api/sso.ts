@@ -29,6 +29,112 @@ const SSO_COOKIE_TTL_SEC = 604800; // 7 days
 const CUSTOM_TOKEN_AUD =
   "https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit";
 const DEFAULT_FIREBASE_WEB_API_KEY = "AIzaSyCMkAcVKZoH9_tp7L0Gv83Vh7MM_aLsWXA";
+const GOOGLE_SECURETOKEN_CERTS_URL =
+  "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
+
+let cachedGoogleCerts: { certs: Record<string, string>; expiresAt: number } | null = null;
+
+async function getGoogleSecureTokenCerts(forceRefresh = false): Promise<Record<string, string> | null> {
+  const now = Date.now();
+  if (!forceRefresh && cachedGoogleCerts && cachedGoogleCerts.expiresAt > now) {
+    return cachedGoogleCerts.certs;
+  }
+
+  try {
+    const resp = await fetch(GOOGLE_SECURETOKEN_CERTS_URL, {
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!resp.ok) return cachedGoogleCerts?.certs || null;
+    const certs = (await resp.json()) as Record<string, string>;
+    const cc = resp.headers.get("cache-control") || "";
+    const maxAgeMatch = cc.match(/max-age=(\d+)/i);
+    const ttlMs = maxAgeMatch ? Math.max(60, Number(maxAgeMatch[1])) * 1000 : 3600 * 1000;
+    cachedGoogleCerts = { certs, expiresAt: now + ttlMs };
+    return certs;
+  } catch {
+    return cachedGoogleCerts?.certs || null;
+  }
+}
+
+async function verifyFirebaseIdTokenJwt(
+  idToken: string,
+  expectedProjectId?: string
+): Promise<{
+  uid: string;
+  email: string;
+  displayName: string;
+  photoURL: string | null;
+} | null> {
+  try {
+    const parts = idToken.split(".");
+    if (parts.length !== 3) return null;
+    const [headerB64, payloadB64, sigB64] = parts;
+    if (!headerB64 || !payloadB64 || !sigB64) return null;
+
+    const header = JSON.parse(Buffer.from(headerB64, "base64url").toString("utf8")) as {
+      alg?: string;
+      kid?: string;
+    };
+    const payload = JSON.parse(Buffer.from(payloadB64, "base64url").toString("utf8")) as {
+      aud?: string;
+      iss?: string;
+      sub?: string;
+      exp?: number;
+      email?: string;
+      name?: string;
+      picture?: string;
+    };
+
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (
+      header?.alg !== "RS256" ||
+      typeof header?.kid !== "string" ||
+      !header.kid ||
+      typeof payload?.sub !== "string" ||
+      !payload.sub ||
+      typeof payload?.exp !== "number" ||
+      payload.exp <= nowSec - 60
+    ) {
+      return null;
+    }
+
+    if (expectedProjectId) {
+      if (
+        payload.aud !== expectedProjectId ||
+        payload.iss !== `https://securetoken.google.com/${expectedProjectId}`
+      ) {
+        return null;
+      }
+    }
+
+    let certs = await getGoogleSecureTokenCerts(false);
+    let certPem = certs?.[header.kid];
+    if (!certPem) {
+      certs = await getGoogleSecureTokenCerts(true);
+      certPem = certs?.[header.kid];
+    }
+    if (!certPem) return null;
+
+    const verified = crypto.verify(
+      "RSA-SHA256",
+      Buffer.from(`${headerB64}.${payloadB64}`),
+      certPem,
+      Buffer.from(sigB64, "base64url")
+    );
+    if (!verified) return null;
+
+    return {
+      uid: payload.sub,
+      email: String(payload.email || ""),
+      displayName: String(
+        payload.name || (payload.email ? String(payload.email).split("@")[0] : "User")
+      ),
+      photoURL: payload.picture ? String(payload.picture) : null,
+    };
+  } catch {
+    return null;
+  }
+}
 
 export function parseServiceAccountEnv(raw?: string): ServiceAccountCredentials | null {
   let trimmed = String(raw || "").trim();
@@ -185,7 +291,9 @@ export default async function handler(req: any, res: any) {
     res.setHeader?.("Cache-Control", "no-store");
 
     const method = String(req?.method || "GET").toUpperCase();
-    const hostHeader = String(req?.headers?.host || "");
+    const hostHeader = String(req?.headers?.["x-forwarded-host"] || req?.headers?.host || "")
+      .split(",")[0]
+      .trim();
     const serviceAccount = parseServiceAccountEnv(process.env.FIREBASE_SERVICE_ACCOUNT);
     const hmacSecret = serviceAccount
       ? crypto.createHash("sha256").update(serviceAccount.private_key).digest("hex")
@@ -199,6 +307,18 @@ export default async function handler(req: any, res: any) {
     if (method === "GET") {
       if (!serviceAccount || !hmacSecret) {
         return res.status(200).json({ ok: true, configured: false, authenticated: false });
+      }
+
+      try {
+        crypto.createPrivateKey(serviceAccount.private_key);
+      } catch (keyErr: any) {
+        console.error("[api/sso] Invalid FIREBASE_SERVICE_ACCOUNT private_key:", keyErr);
+        return res.status(200).json({
+          ok: false,
+          configured: false,
+          authenticated: false,
+          error: "Invalid FIREBASE_SERVICE_ACCOUNT private_key",
+        });
       }
 
       const rawCookie = readCookieFromHeader(req?.headers?.cookie, SSO_COOKIE_NAME);
@@ -254,43 +374,59 @@ export default async function handler(req: any, res: any) {
         return res.status(400).json({ ok: false, error: "Missing idToken" });
       }
 
-      const webApiKey =
-        process.env.FIREBASE_WEB_API_KEY ||
-        process.env.VITE_FIREBASE_API_KEY ||
-        DEFAULT_FIREBASE_WEB_API_KEY;
+      let verifiedUser = await verifyFirebaseIdTokenJwt(idToken, serviceAccount.project_id);
 
-      const lookupResp = await fetch(
-        `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(webApiKey)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ idToken }),
-          signal: AbortSignal.timeout(5000),
+      if (!verifiedUser) {
+        const webApiKey =
+          process.env.FIREBASE_WEB_API_KEY ||
+          process.env.VITE_FIREBASE_API_KEY ||
+          DEFAULT_FIREBASE_WEB_API_KEY;
+        const refererHost = hostHeader.replace(/:\d+$/, "") || "ayojon.select";
+
+        const lookupResp = await fetch(
+          `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(webApiKey)}`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Referer: `https://${refererHost}/`,
+            },
+            body: JSON.stringify({ idToken }),
+            signal: AbortSignal.timeout(8000),
+          }
+        );
+        if (lookupResp.ok) {
+          const lookupJson = (await lookupResp.json()) as {
+            users?: Array<{
+              localId?: string;
+              email?: string;
+              displayName?: string;
+              photoUrl?: string;
+            }>;
+          };
+          const acc = lookupJson?.users?.[0];
+          if (acc?.localId) {
+            verifiedUser = {
+              uid: acc.localId,
+              email: acc.email || "",
+              displayName: acc.displayName || acc.email?.split("@")[0] || "User",
+              photoURL: acc.photoUrl || null,
+            };
+          }
         }
-      );
-      if (!lookupResp.ok) {
-        return res.status(401).json({ ok: false, error: "Invalid ID token" });
       }
-      const lookupJson = (await lookupResp.json()) as {
-        users?: Array<{
-          localId?: string;
-          email?: string;
-          displayName?: string;
-          photoUrl?: string;
-        }>;
-      };
-      const acc = lookupJson?.users?.[0];
-      if (!acc?.localId) {
+
+      if (!verifiedUser) {
         return res.status(401).json({ ok: false, error: "Invalid ID token" });
       }
 
       const nowSec = Math.floor(Date.now() / 1000);
       const signed = signSsoCookiePayload(
         {
-          uid: acc.localId,
-          email: acc.email || "",
-          displayName: acc.displayName || acc.email?.split("@")[0] || "User",
-          photoURL: acc.photoUrl || null,
+          uid: verifiedUser.uid,
+          email: verifiedUser.email,
+          displayName: verifiedUser.displayName,
+          photoURL: verifiedUser.photoURL,
           iat: nowSec,
           exp: nowSec + SSO_COOKIE_TTL_SEC,
         },
@@ -298,7 +434,7 @@ export default async function handler(req: any, res: any) {
       );
 
       res.setHeader?.("Set-Cookie", buildSsoCookieHeader(signed, hostHeader, false));
-      return res.status(200).json({ ok: true, configured: true, uid: acc.localId });
+      return res.status(200).json({ ok: true, configured: true, uid: verifiedUser.uid });
     }
 
     return res.status(405).json({ ok: false, error: "Method not allowed" });

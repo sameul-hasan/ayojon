@@ -39,15 +39,16 @@ export async function syncSsoCookieFromUser(
       headers: { "Content-Type": "application/json" },
       credentials: "include",
       body: JSON.stringify({ idToken }),
-      signal: AbortSignal.timeout(4000),
+      signal: AbortSignal.timeout(10000),
     });
 
     const ct = res.headers.get("content-type") || "";
     if (!res.ok || !ct.includes("application/json")) {
+      console.warn("[SSO] Cookie sync failed:", { status: res.status, contentType: ct });
       return false;
     }
 
-    const json = (await res.json()) as { ok?: boolean };
+    const json = (await res.json()) as { ok?: boolean; error?: string };
     if (json?.ok) {
       try {
         window.sessionStorage.setItem(
@@ -59,8 +60,10 @@ export async function syncSsoCookieFromUser(
       }
       return true;
     }
+    console.warn("[SSO] Cookie sync failed:", json);
     return false;
-  } catch {
+  } catch (err) {
+    console.warn("[SSO] Cookie sync failed:", err);
     return false;
   }
 }
@@ -77,16 +80,18 @@ export async function restoreSessionFromSsoCookie(
       method: "GET",
       credentials: "include",
       cache: "no-store",
-      signal: AbortSignal.timeout(2500),
+      signal: AbortSignal.timeout(10000),
     });
     const ct = res.headers.get("content-type") || "";
     if (!res.ok || !ct.includes("application/json")) {
+      console.warn("[SSO] Session restore failed:", { status: res.status, contentType: ct });
       return null;
     }
 
     const json = (await res.json()) as {
       authenticated?: boolean;
       customToken?: string;
+      error?: string;
       user?: {
         uid?: string;
         email?: string;
@@ -96,12 +101,16 @@ export async function restoreSessionFromSsoCookie(
     };
 
     if (!json?.authenticated || !json.customToken) {
+      if (json?.error) {
+        console.warn("[SSO] Session restore failed:", json.error);
+      }
       return null;
     }
 
     const { user } = await signInWithCustomToken(authInstance, json.customToken, json.user);
     return user;
-  } catch {
+  } catch (err) {
+    console.warn("[SSO] Session restore failed:", err);
     return null;
   }
 }
@@ -118,7 +127,7 @@ export async function clearSsoCookie(): Promise<void> {
     await fetch("/api/sso", {
       method: "DELETE",
       credentials: "include",
-      signal: AbortSignal.timeout(2500),
+      signal: AbortSignal.timeout(5000),
     });
   } catch {
     // ignore network errors
