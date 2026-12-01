@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 820" width="1360" height="820" role="img" aria-label="Fig. 9.9: Entity-Relationship Diagram (ERD)">
+  <defs>
+    <style>
+      text { font-family: 'Times New Roman', Times, serif; fill: #000000; }
+      .fig-caption { font-size: 16px; font-weight: 700; }
+      .node-title { font-size: 13px; font-weight: 700; }
+      .node-sub { font-size: 11px; font-weight: 400; }
+      .arrow-lbl { font-size: 11px; font-style: italic; }
+      .group-lbl { font-size: 13px; font-weight: 700; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#000000" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1360" height="820" fill="#FFFFFF" />
+  
+  <rect x="36" y="28" width="272" height="132" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <line x1="36" y1="54" x2="308" y2="54" stroke="#000000" stroke-width="1" />
+  <text x="172" y="46" text-anchor="middle" class="node-title">profiles</text>
+  <text x="46" y="69" class="node-sub">PK  id : string (Firebase UID)</text>
+  <text x="46" y="85" class="node-sub">UQ  email : string</text>
+  <text x="46" y="101" class="node-sub">    display_name, phone : string</text>
+  <text x="46" y="117" class="node-sub">    platform_role : PlatformRole</text>
+  <text x="46" y="133" class="node-sub">    receiving_account : JSON</text>
+  <text x="46" y="149" class="node-sub">    status : ACTIVE | SUSPENDED</text>
+
+  <rect x="368" y="28" width="284" height="132" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <line x1="368" y1="54" x2="652" y2="54" stroke="#000000" stroke-width="1" />
+  <text x="510" y="46" text-anchor="middle" class="node-title">organizations</text>
+  <text x="378" y="69" class="node-sub">PK  id : string</text>
+  <text x="378" y="85" class="node-sub">FK  owner_id -&gt; profiles.id</text>
+  <text x="378" y="101" class="node-sub">UQ  slug : string</text>
+  <text x="378" y="117" class="node-sub">    custom_domain : string</text>
+  <text x="378" y="133" class="node-sub">    custom_domain_status : enum</text>
+  <text x="378" y="149" class="node-sub">    payout_settings : JSON</text>
+
+  <rect x="712" y="28" width="284" height="132" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <line x1="712" y1="54" x2="996" y2="54" stroke="#000000" stroke-width="1" />
+  <text x="854" y="46" text-anchor="middle" class="node-title">events</text>
+  <text x="722" y="69" class="node-sub">PK  id : string</text>
+  <text x="722" y="85" class="node-sub">FK  organization_id -&gt; organizations.id</text>
+  <text x="722" y="101" class="node-sub">UQ  slug, custom_cname : string</text>
+  <text x="722" y="117" class="node-sub">    status : EventStatus</text>
+  <text x="722" y="133" class="node-sub">    package_code : PackageCode</text>
+  <text x="722" y="149" class="node-sub">    capacity, commission_bps : int</text>
+
+  <rect x="1056" y="28" width="268" height="132" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <line x1="1056" y1="54" x2="1324" y2="54" stroke="#000000" stroke-width="1" />
+  <text x="1190" y="46" text-anchor="middle" class="node-title">ticket_types</text>
+  <text x="1066" y="69" class="node-sub">PK  id : string</text>
+  <text x="1066" y="85" class="node-sub">FK  event_id -&gt; events.id</text>
+  <text x="1066" y="101" class="node-sub">    name, description : string</text>
+  <text x="1066" y="117" class="node-sub">    price_minor : int (paisa)</text>
+  <text x="1066" y="133" class="node-sub">    capacity, sold_count : int</text>
+  <text x="1066" y="149" class="node-sub">    sales_start, sales_end : ISO</text>
+
+  <rect x="36" y="268" width="272" height="116" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <line x1="36" y1="294" x2="308" y2="294" stroke="#000000" stroke-width="1" />
+  <text x="172" y="286" text-anchor="middle" class="node-title">organization_members</text>
+  <text x="46" y="309" class="node-sub">PK  id : string</text>
+  <text x="46" y="325" class="node-sub">FK  organization_id -&gt; organizations.id</text>
+  <text x="46" y="341" class="node-sub">FK  user_id -&gt; profiles.id</text>
+  <text x="46" y="357" class="node-sub">    role : OWNER | MANAGER | STAFF</text>
+  <text x="46" y="373" class="node-sub">    status : ACTIVE | REVOKED</text>
+
+  <rect x="368" y="268" width="284" height="132" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <line x1="368" y1="294" x2="652" y2="294" stroke="#000000" stroke-width="1" />
+  <text x="510" y="286" text-anchor="middle" class="node-title">orders</text>
+  <text x="378" y="309" class="node-sub">PK  id : string</text>
+  <text x="378" y="325" class="node-sub">FK  event_id -&gt; events.id</text>
+  <text x="378" y="341" class="node-sub">FK  buyer_user_id -&gt; profiles.id</text>
+  <text x="378" y="357" class="node-sub">    order_type : TICKET | PACKAGE</text>
+  <text x="378" y="373" class="node-sub">UQ  payment_reference : string</text>
+  <text x="378" y="389" class="node-sub">    status, total_minor : enum/int</text>
+
+  <rect x="712" y="268" width="284" height="132" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <line x1="712" y1="294" x2="996" y2="294" stroke="#000000" stroke-width="1" />
+  <text x="854" y="286" text-anchor="middle" class="node-title">tickets</text>
+  <text x="722" y="309" class="node-sub">PK  id : string</text>
+  <text x="722" y="325" class="node-sub">FK  order_id -&gt; orders.id</text>
+  <text x="722" y="341" class="node-sub">FK  event_id, ticket_type_id</text>
+  <text x="722" y="357" class="node-sub">FK  user_id -&gt; profiles.id</text>
+  <text x="722" y="373" class="node-sub">UQ  qr_token_hash : string</text>
+  <text x="722" y="389" class="node-sub">    status : VALID | USED | CANCELLED</text>
+
+  <rect x="1056" y="268" width="268" height="132" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <line x1="1056" y1="294" x2="1324" y2="294" stroke="#000000" stroke-width="1" />
+  <text x="1190" y="286" text-anchor="middle" class="node-title">check_ins</text>
+  <text x="1066" y="309" class="node-sub">PK  id : string</text>
+  <text x="1066" y="325" class="node-sub">FK  ticket_id -&gt; tickets.id</text>
+  <text x="1066" y="341" class="node-sub">FK  event_id -&gt; events.id</text>
+  <text x="1066" y="357" class="node-sub">FK  staff_user_id -&gt; profiles.id</text>
+  <text x="1066" y="373" class="node-sub">    result : VALID | ALREADY_USED</text>
+  <text x="1066" y="389" class="node-sub">    checked_in_at : ISO</text>
+
+  <rect x="36" y="520" width="272" height="116" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <line x1="36" y1="546" x2="308" y2="546" stroke="#000000" stroke-width="1" />
+  <text x="172" y="538" text-anchor="middle" class="node-title">platform_accts &amp; audit_logs</text>
+  <text x="46" y="561" class="node-sub">PK  __platform_payment_accounts__</text>
+  <text x="46" y="577" class="node-sub">    accounts : bKash/Nagad/SSLCommerz</text>
+  <text x="46" y="593" class="node-sub">PK  audit_id : string</text>
+  <text x="46" y="609" class="node-sub">FK  actor_id -&gt; profiles.id</text>
+  <text x="46" y="625" class="node-sub">    action, resource_id : string</text>
+
+  <rect x="368" y="520" width="284" height="132" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <line x1="368" y1="546" x2="652" y2="546" stroke="#000000" stroke-width="1" />
+  <text x="510" y="538" text-anchor="middle" class="node-title">venue_requests (RFQs)</text>
+  <text x="378" y="561" class="node-sub">PK  id : string</text>
+  <text x="378" y="577" class="node-sub">FK  organizer_user_id -&gt; profiles.id</text>
+  <text x="378" y="593" class="node-sub">FK  venue_id -&gt; venues.id</text>
+  <text x="378" y="609" class="node-sub">    event_date, guest_count : str/int</text>
+  <text x="378" y="625" class="node-sub">    budget_bdt : int</text>
+  <text x="378" y="641" class="node-sub">    status : RFQStatus</text>
+
+  <rect x="712" y="520" width="284" height="132" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <line x1="712" y1="546" x2="996" y2="546" stroke="#000000" stroke-width="1" />
+  <text x="854" y="538" text-anchor="middle" class="node-title">quotations &amp; venue_bookings</text>
+  <text x="722" y="561" class="node-sub">PK  id : string</text>
+  <text x="722" y="577" class="node-sub">FK  rfq_id -&gt; venue_requests.id</text>
+  <text x="722" y="593" class="node-sub">FK  provider_user_id -&gt; profiles.id</text>
+  <text x="722" y="609" class="node-sub">    grand_total_bdt, deposit_bdt : int</text>
+  <text x="722" y="625" class="node-sub">    revision_number : int</text>
+  <text x="722" y="641" class="node-sub">    status : CONFIRMED | LOCKED</text>
+
+  <rect x="1056" y="520" width="268" height="116" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <line x1="1056" y1="546" x2="1324" y2="546" stroke="#000000" stroke-width="1" />
+  <text x="1190" y="538" text-anchor="middle" class="node-title">sponsor_inquiries &amp; role_apps</text>
+  <text x="1066" y="561" class="node-sub">PK  id : string</text>
+  <text x="1066" y="577" class="node-sub">FK  event_id -&gt; events.id</text>
+  <text x="1066" y="593" class="node-sub">FK  sponsor_id / user_id -&gt; profiles.id</text>
+  <text x="1066" y="609" class="node-sub">    tier, budget_minor : str/int</text>
+  <text x="1066" y="625" class="node-sub">    target_role, status : enum</text>
+
+  <path d="M 308 92 L 368 92" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)" />
+  <rect x="318" y="76" width="40" height="14" fill="#FFFFFF" />
+  <text x="338" y="86" text-anchor="middle" class="arrow-lbl">1 : N</text>
+
+  <path d="M 652 92 L 712 92" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)" />
+  <rect x="662" y="76" width="40" height="14" fill="#FFFFFF" />
+  <text x="682" y="86" text-anchor="middle" class="arrow-lbl">1 : N</text>
+
+  <path d="M 996 92 L 1056 92" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)" />
+  <rect x="1006" y="76" width="40" height="14" fill="#FFFFFF" />
+  <text x="1026" y="86" text-anchor="middle" class="arrow-lbl">1 : N</text>
+
+  <path d="M 172 162 L 172 268" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)" />
+  <rect x="176" y="214" width="40" height="14" fill="#FFFFFF" />
+  <text x="196" y="224" text-anchor="middle" class="arrow-lbl">1 : N</text>
+
+  <path d="M 368 146 L 338 146 L 338 222 L 240 222 L 240 268" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)" />
+  <rect x="274" y="206" width="40" height="14" fill="#FFFFFF" />
+  <text x="294" y="216" text-anchor="middle" class="arrow-lbl">1 : N</text>
+
+  <path d="M 780 162 L 780 232 L 510 232 L 510 268" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)" />
+  <rect x="620" y="216" width="40" height="14" fill="#FFFFFF" />
+  <text x="640" y="226" text-anchor="middle" class="arrow-lbl">1 : N</text>
+
+  <path d="M 652 344 L 712 344" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)" />
+  <rect x="662" y="328" width="40" height="14" fill="#FFFFFF" />
+  <text x="682" y="338" text-anchor="middle" class="arrow-lbl">1 : N</text>
+
+  <path d="M 996 344 L 1056 344" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)" />
+  <rect x="997" y="328" width="58" height="14" fill="#FFFFFF" />
+  <text x="1026" y="338" text-anchor="middle" class="arrow-lbl">1 : 0..1</text>
+
+  <path d="M 36 110 L 18 110 L 18 588 L 36 588" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)" />
+  <rect x="32" y="482" width="40" height="14" fill="#FFFFFF" />
+  <text x="52" y="492" text-anchor="middle" class="arrow-lbl">1 : N</text>
+
+  <path d="M 240 162 L 240 206 L 328 206 L 328 464 L 510 464 L 510 520" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)" />
+  <rect x="396" y="448" width="40" height="14" fill="#FFFFFF" />
+  <text x="416" y="458" text-anchor="middle" class="arrow-lbl">1 : N</text>
+
+  <path d="M 652 592 L 712 592" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)" />
+  <rect x="662" y="576" width="40" height="14" fill="#FFFFFF" />
+  <text x="682" y="586" text-anchor="middle" class="arrow-lbl">1 : N</text>
+
+  <path d="M 920 162 L 920 214 L 1026 214 L 1026 482 L 1190 482 L 1190 520" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)" />
+  <rect x="1084" y="466" width="40" height="14" fill="#FFFFFF" />
+  <text x="1104" y="476" text-anchor="middle" class="arrow-lbl">1 : N</text>
+  <text x="680" y="802" text-anchor="middle" class="fig-caption">Fig. 9.9: Entity-Relationship Diagram (ERD)</text>
+  <rect data-outline="1" x="2" y="2" width="1356" height="816" fill="none" stroke="#000000" stroke-width="1.5" />
+</svg>

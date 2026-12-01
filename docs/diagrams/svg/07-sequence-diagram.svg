@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 576" width="1140" height="576" role="img" aria-label="Fig. 9.7: Cross-Subdomain SSO &amp; Ticketing Sequence Diagram">
+  <defs>
+    <style>
+      text { font-family: 'Times New Roman', Times, serif; fill: #000000; }
+      .fig-caption { font-size: 16px; font-weight: 700; }
+      .node-title { font-size: 14px; font-weight: 700; }
+      .node-sub { font-size: 12px; font-weight: 400; }
+      .arrow-lbl { font-size: 11px; font-style: italic; }
+      .group-lbl { font-size: 13px; font-weight: 700; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#000000" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1140" height="576" fill="#FFFFFF" />
+  
+  <rect x="26" y="28" width="148" height="48" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="100" y="48" text-anchor="middle" class="node-title">Participant</text>
+  <text x="100" y="64" text-anchor="middle" class="node-sub">Main Site</text>
+<line x1="100" y1="76" x2="100" y2="520" stroke="#000000" stroke-width="1" stroke-dasharray="4 4" />
+
+  <rect x="214" y="28" width="148" height="48" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="288" y="48" text-anchor="middle" class="node-title">Participant</text>
+  <text x="288" y="64" text-anchor="middle" class="node-sub">Event Subdomain</text>
+<line x1="288" y1="76" x2="288" y2="520" stroke="#000000" stroke-width="1" stroke-dasharray="4 4" />
+
+  <rect x="402" y="28" width="148" height="48" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="476" y="48" text-anchor="middle" class="node-title">SSO Service</text>
+  <text x="476" y="64" text-anchor="middle" class="node-sub">(/api/sso)</text>
+<line x1="476" y1="76" x2="476" y2="520" stroke="#000000" stroke-width="1" stroke-dasharray="4 4" />
+
+  <rect x="590" y="28" width="148" height="48" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="664" y="48" text-anchor="middle" class="node-title">Firebase Auth</text>
+  <text x="664" y="64" text-anchor="middle" class="node-sub">Identity</text>
+<line x1="664" y1="76" x2="664" y2="520" stroke="#000000" stroke-width="1" stroke-dasharray="4 4" />
+
+  <rect x="778" y="28" width="148" height="48" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="852" y="48" text-anchor="middle" class="node-title">Cloud Firestore</text>
+  <text x="852" y="64" text-anchor="middle" class="node-sub">Database</text>
+<line x1="852" y1="76" x2="852" y2="520" stroke="#000000" stroke-width="1" stroke-dasharray="4 4" />
+
+  <rect x="966" y="28" width="148" height="48" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="1040" y="48" text-anchor="middle" class="node-title">Check-In Staff</text>
+  <text x="1040" y="64" text-anchor="middle" class="node-sub">Gate Scanner</text>
+<line x1="1040" y1="76" x2="1040" y2="520" stroke="#000000" stroke-width="1" stroke-dasharray="4 4" />
+
+  <line x1="100" y1="112" x2="664" y2="112" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  <rect x="284" y="95" width="196" height="15" fill="#FFFFFF" />
+  <text x="382" y="106" text-anchor="middle" class="arrow-lbl">1. Sign in with Email or Google</text>
+
+  <line x1="664" y1="144" x2="100" y2="144" stroke="#000000" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#arrow)" />
+  <rect x="317" y="127" width="130" height="15" fill="#FFFFFF" />
+  <text x="382" y="138" text-anchor="middle" class="arrow-lbl">2. Return User Token</text>
+
+  <line x1="100" y1="176" x2="476" y2="176" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  <rect x="208" y="159" width="160" height="15" fill="#FFFFFF" />
+  <text x="288" y="170" text-anchor="middle" class="arrow-lbl">3. Save Shared SSO Cookie</text>
+
+  <line x1="476" y1="208" x2="100" y2="208" stroke="#000000" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#arrow)" />
+  <rect x="190" y="191" width="196" height="15" fill="#FFFFFF" />
+  <text x="288" y="202" text-anchor="middle" class="arrow-lbl">4. Cookie Set on .ayojon.select</text>
+
+  <line x1="288" y1="256" x2="476" y2="256" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  <rect x="284" y="239" width="196" height="15" fill="#FFFFFF" />
+  <text x="382" y="250" text-anchor="middle" class="arrow-lbl">5. Request Session on Subdomain</text>
+
+  <line x1="476" y1="288" x2="288" y2="288" stroke="#000000" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#arrow)" />
+  <rect x="287" y="271" width="190" height="15" fill="#FFFFFF" />
+  <text x="382" y="282" text-anchor="middle" class="arrow-lbl">6. Return Custom Sign-In Token</text>
+
+  <line x1="288" y1="320" x2="664" y2="320" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  <rect x="363" y="303" width="226" height="15" fill="#FFFFFF" />
+  <text x="476" y="314" text-anchor="middle" class="arrow-lbl">7. Activate Session Without Redirect</text>
+
+  <line x1="288" y1="368" x2="852" y2="368" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  <rect x="460" y="351" width="220" height="15" fill="#FFFFFF" />
+  <text x="570" y="362" text-anchor="middle" class="arrow-lbl">8. Read Live Account &amp; Submit Order</text>
+
+  <line x1="852" y1="400" x2="288" y2="400" stroke="#000000" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#arrow)" />
+  <rect x="490" y="383" width="160" height="15" fill="#FFFFFF" />
+  <text x="570" y="394" text-anchor="middle" class="arrow-lbl">9. Issue Unique QR Ticket</text>
+
+  <line x1="288" y1="444" x2="1040" y2="444" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  <rect x="566" y="427" width="196" height="15" fill="#FFFFFF" />
+  <text x="664" y="438" text-anchor="middle" class="arrow-lbl">10. Present QR Pass at Entrance</text>
+
+  <line x1="1040" y1="476" x2="852" y2="476" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  <rect x="857" y="459" width="178" height="15" fill="#FFFFFF" />
+  <text x="946" y="470" text-anchor="middle" class="arrow-lbl">11. Check &amp; Mark Ticket Used</text>
+
+  <line x1="852" y1="504" x2="1040" y2="504" stroke="#000000" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#arrow)" />
+  <rect x="845" y="487" width="202" height="15" fill="#FFFFFF" />
+  <text x="946" y="498" text-anchor="middle" class="arrow-lbl">12. Valid or Already Used Result</text>
+  <text x="570" y="558" text-anchor="middle" class="fig-caption">Fig. 9.7: Cross-Subdomain SSO &amp; Ticketing Sequence Diagram</text>
+  <rect data-outline="1" x="2" y="2" width="1136" height="572" fill="none" stroke="#000000" stroke-width="1.5" />
+</svg>

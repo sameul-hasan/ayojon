@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="740" viewBox="0 0 1280 740">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#000000"/>
+    </marker>
+    <style>
+      text { font-family: 'Times New Roman', Times, serif; fill: #000000; }
+      .box-title { font-size: 16px; font-weight: bold; }
+      .box-sub { font-size: 13px; font-weight: normal; }
+      .flow-lbl { font-size: 12.5px; font-weight: normal; }
+      .caption { font-size: 16px; font-weight: bold; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1280" height="740" fill="#FFFFFF"/>
+  <rect data-outline="1" x="14" y="14" width="1252" height="712" fill="none" stroke="#000000" stroke-width="1.5"/>
+  <circle cx="640" cy="360" r="122" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+  <text x="640" y="342" text-anchor="middle" class="box-title" style="font-size: 20px;">Aayojon</text>
+  <text x="640" y="370" text-anchor="middle" class="box-sub">Events, Ticketing,</text>
+  <text x="640" y="390" text-anchor="middle" class="box-sub">Check-In, RFQs &amp; AI</text>
+  <rect x="60" y="110" width="230" height="76" rx="38" ry="38" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <text x="175" y="143" text-anchor="middle" class="box-title">Participant</text>
+  <text x="175" y="163" text-anchor="middle" class="box-sub">Buys &amp; attends events</text>
+  <rect x="60" y="322" width="230" height="76" rx="38" ry="38" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <text x="175" y="355" text-anchor="middle" class="box-title">Organization Owner</text>
+  <text x="175" y="375" text-anchor="middle" class="box-sub">Hosts events &amp; RFQs</text>
+  <rect x="60" y="535" width="230" height="76" rx="38" ry="38" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <text x="175" y="568" text-anchor="middle" class="box-title">Check-In Staff</text>
+  <text x="175" y="588" text-anchor="middle" class="box-sub">Scans entry tickets</text>
+  <rect x="990" y="110" width="230" height="76" rx="38" ry="38" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <text x="1105" y="143" text-anchor="middle" class="box-title">Admin</text>
+  <text x="1105" y="163" text-anchor="middle" class="box-sub">Oversees platform</text>
+  <rect x="990" y="322" width="230" height="76" rx="38" ry="38" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <text x="1105" y="355" text-anchor="middle" class="box-title">Venue &amp; Sponsor</text>
+  <text x="1105" y="375" text-anchor="middle" class="box-sub">Quotes &amp; sponsor bids</text>
+  <rect x="990" y="535" width="230" height="76" rx="38" ry="38" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <text x="1105" y="568" text-anchor="middle" class="box-title">Payment, DNS &amp; AI</text>
+  <text x="1105" y="588" text-anchor="middle" class="box-sub">External services</text>
+  <path d="M 290 132 L 425 132 L 425 298 L 535 298" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+  <path d="M 523 326 L 385 326 L 385 165 L 290 165" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+  <path d="M 290 345 L 519 345" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+  <path d="M 519 378 L 290 378" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+  <path d="M 290 556 L 385 556 L 385 400 L 525 400" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+  <path d="M 539 428 L 425 428 L 425 590 L 290 590" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+  <path d="M 990 132 L 855 132 L 855 298 L 745 298" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+  <path d="M 757 326 L 895 326 L 895 165 L 990 165" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+  <path d="M 761 345 L 990 345" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+  <path d="M 990 378 L 761 378" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+  <path d="M 755 400 L 895 400 L 895 556 L 990 556" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+  <path d="M 990 590 L 855 590 L 855 428 L 741 428" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+  <rect x="320.5" y="108" width="149" height="19" fill="#FFFFFF" stroke="none"/>
+  <text x="395" y="120" text-anchor="middle" class="flow-lbl">Buy tickets &amp; AI chat</text>
+  <rect x="320.5" y="175" width="149" height="19" fill="#FFFFFF" stroke="none"/>
+  <text x="395" y="187" text-anchor="middle" class="flow-lbl">QR e-Ticket &amp; AI plan</text>
+  <rect x="334" y="322" width="142" height="19" fill="#FFFFFF" stroke="none"/>
+  <text x="405" y="334" text-anchor="middle" class="flow-lbl">Create events &amp; RFQs</text>
+  <rect x="327.5" y="386" width="155" height="19" fill="#FFFFFF" stroke="none"/>
+  <text x="405" y="398" text-anchor="middle" class="flow-lbl">Sales, quotes &amp; domain</text>
+  <rect x="343.5" y="532" width="103" height="19" fill="#FFFFFF" stroke="none"/>
+  <text x="395" y="544" text-anchor="middle" class="flow-lbl">Scan QR ticket</text>
+  <rect x="330.5" y="600" width="129" height="19" fill="#FFFFFF" stroke="none"/>
+  <text x="395" y="612" text-anchor="middle" class="flow-lbl">Entry valid / used</text>
+  <rect x="817" y="108" width="136" height="19" fill="#FFFFFF" stroke="none"/>
+  <text x="885" y="120" text-anchor="middle" class="flow-lbl">Approvals &amp; payouts</text>
+  <rect x="827" y="175" width="116" height="19" fill="#FFFFFF" stroke="none"/>
+  <text x="885" y="187" text-anchor="middle" class="flow-lbl">Platform reports</text>
+  <rect x="800.5" y="322" width="149" height="19" fill="#FFFFFF" stroke="none"/>
+  <text x="875" y="334" text-anchor="middle" class="flow-lbl">RFQs &amp; sponsor briefs</text>
+  <rect x="800.5" y="386" width="149" height="19" fill="#FFFFFF" stroke="none"/>
+  <text x="875" y="398" text-anchor="middle" class="flow-lbl">Quotes &amp; sponsor bids</text>
+  <rect x="804" y="532" width="162" height="19" fill="#FFFFFF" stroke="none"/>
+  <text x="885" y="544" text-anchor="middle" class="flow-lbl">Payment, DNS &amp; AI query</text>
+  <rect x="820.5" y="600" width="129" height="19" fill="#FFFFFF" stroke="none"/>
+  <text x="885" y="612" text-anchor="middle" class="flow-lbl">Receipt &amp; AI reply</text>
+  <text x="640" y="712" text-anchor="middle" class="caption">Fig. 9.5.1: Data Flow Diagram — Level 0</text>
+</svg>

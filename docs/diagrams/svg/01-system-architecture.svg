@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 556" width="1140" height="556" role="img" aria-label="Fig. 9.5: Aayojon.Select System Architecture">
+  <defs>
+    <style>
+      text { font-family: 'Times New Roman', Times, serif; fill: #000000; }
+      .fig-caption { font-size: 16px; font-weight: 700; }
+      .node-title { font-size: 14px; font-weight: 700; }
+      .node-sub { font-size: 12px; font-weight: 400; }
+      .arrow-lbl { font-size: 11px; font-style: italic; }
+      .group-lbl { font-size: 13px; font-weight: 700; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#000000" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1140" height="556" fill="#FFFFFF" />
+  
+  <rect x="48" y="28" width="312" height="68" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="204" y="58" text-anchor="middle" class="node-title">Main Website</text>
+  <text x="204" y="74" text-anchor="middle" class="node-sub">ayojon.select · Marketplace &amp; Portals</text>
+
+  <rect x="404" y="28" width="332" height="68" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="570" y="58" text-anchor="middle" class="node-title">Event Subdomains</text>
+  <text x="570" y="74" text-anchor="middle" class="node-sub">&lt;slug&gt;.ayojon.select · Microsite Pages</text>
+
+  <rect x="780" y="28" width="312" height="68" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="936" y="58" text-anchor="middle" class="node-title">Custom Organizer Domains</text>
+  <text x="936" y="74" text-anchor="middle" class="node-sub">External CNAME · DNS Verification</text>
+
+  <line x1="204" y1="96" x2="204" y2="152" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  <rect x="151" y="107" width="106" height="15" fill="#FFFFFF" />
+  <text x="204" y="118" text-anchor="middle" class="arrow-lbl">Browse &amp; Sign In</text>
+
+  <line x1="570" y1="96" x2="570" y2="152" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  <rect x="523" y="107" width="94" height="15" fill="#FFFFFF" />
+  <text x="570" y="118" text-anchor="middle" class="arrow-lbl">Shared Session</text>
+
+  <line x1="936" y1="96" x2="936" y2="152" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  <rect x="883" y="107" width="106" height="15" fill="#FFFFFF" />
+  <text x="936" y="118" text-anchor="middle" class="arrow-lbl">Hostname Routing</text>
+
+  <rect x="48" y="152" width="1044" height="84" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="570" y="190" text-anchor="middle" class="node-title">Web Client Application (React, Vite, TypeScript, Tailwind CSS)</text>
+  <text x="570" y="206" text-anchor="middle" class="node-sub">Participant Wallet &amp; Checkout  |  Organizer Studio  |  Check-In Scanner  |  Provider Studio  |  Admin Console</text>
+
+  <line x1="320" y1="236" x2="320" y2="296" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  <rect x="249" y="249" width="142" height="15" fill="#FFFFFF" />
+  <text x="320" y="260" text-anchor="middle" class="arrow-lbl">Session &amp; Custom Token</text>
+
+  <line x1="570" y1="236" x2="570" y2="296" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  <rect x="508" y="249" width="124" height="15" fill="#FFFFFF" />
+  <text x="570" y="260" text-anchor="middle" class="arrow-lbl">Data &amp; Transactions</text>
+
+  <line x1="820" y1="236" x2="820" y2="296" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  <rect x="743" y="249" width="154" height="15" fill="#FFFFFF" />
+  <text x="820" y="260" text-anchor="middle" class="arrow-lbl">Planning &amp; Catalog Query</text>
+
+  <rect x="48" y="296" width="492" height="72" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="294" y="328" text-anchor="middle" class="node-title">Cross-Subdomain SSO Service (/api/sso)</text>
+  <text x="294" y="344" text-anchor="middle" class="node-sub">Verifies Firebase ID Tokens &amp; Issues Shared Cookie + Custom Token</text>
+
+  <rect x="596" y="296" width="496" height="72" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="844" y="328" text-anchor="middle" class="node-title">AI Event Assistant Service (/api/rag-chat)</text>
+  <text x="844" y="344" text-anchor="middle" class="node-sub">Retrieves Live Events &amp; Venues to Build Answers &amp; RFQ Plans</text>
+
+  <line x1="294" y1="368" x2="204" y2="428" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  <rect x="205" y="381" width="88" height="15" fill="#FFFFFF" />
+  <text x="249" y="392" text-anchor="middle" class="arrow-lbl">Auth &amp; Tokens</text>
+
+  <line x1="570" y1="368" x2="570" y2="428" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  <rect x="529" y="381" width="82" height="15" fill="#FFFFFF" />
+  <text x="570" y="392" text-anchor="middle" class="arrow-lbl">Read / Write</text>
+
+  <line x1="844" y1="368" x2="936" y2="428" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  <rect x="858" y="381" width="64" height="15" fill="#FFFFFF" />
+  <text x="890" y="392" text-anchor="middle" class="arrow-lbl">AI Prompt</text>
+
+  <rect x="48" y="428" width="312" height="76" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="204" y="462" text-anchor="middle" class="node-title">Firebase Authentication</text>
+  <text x="204" y="478" text-anchor="middle" class="node-sub">Email/Password, Google &amp; SSO Tokens</text>
+
+  <rect x="404" y="428" width="332" height="76" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="570" y="462" text-anchor="middle" class="node-title">Cloud Firestore &amp; Security Rules</text>
+  <text x="570" y="478" text-anchor="middle" class="node-sub">Events, Tickets, Accounts, RFQs &amp; Audit Logs</text>
+
+  <rect x="780" y="428" width="312" height="76" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="936" y="462" text-anchor="middle" class="node-title">Payment Gateways &amp; Gemini AI</text>
+  <text x="936" y="478" text-anchor="middle" class="node-sub">bKash, Nagad, SSLCommerz &amp; LLM Service</text>
+  <text x="570" y="538" text-anchor="middle" class="fig-caption">Fig. 9.5: Aayojon.Select System Architecture</text>
+  <rect data-outline="1" x="2" y="2" width="1136" height="552" fill="none" stroke="#000000" stroke-width="1.5" />
+</svg>

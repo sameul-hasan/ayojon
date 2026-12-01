@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-label="Fig. 9.3: UML Use Case Diagram">
+  <defs>
+    <style>
+      text { font-family: 'Times New Roman', Times, serif; fill: #000000; }
+      .fig-caption { font-size: 16px; font-weight: 700; }
+      .node-title { font-size: 13px; font-weight: 700; }
+      .node-sub { font-size: 11px; font-weight: 400; }
+      .group-lbl { font-size: 13px; font-weight: 700; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#000000" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1200" height="760" fill="#FFFFFF" />
+  <rect x="228" y="24" width="744" height="672" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.1" stroke-dasharray="5 3" />
+<text x="244" y="48" class="group-lbl">Aayojon.Select System</text>
+
+  <circle cx="92" cy="100" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <line x1="92" y1="111" x2="92" y2="135" stroke="#000000" stroke-width="1.2" />
+  <line x1="78" y1="120" x2="106" y2="120" stroke="#000000" stroke-width="1.2" />
+  <line x1="92" y1="135" x2="81" y2="154" stroke="#000000" stroke-width="1.2" />
+  <line x1="92" y1="135" x2="103" y2="154" stroke="#000000" stroke-width="1.2" />
+  <text x="92" y="170" text-anchor="middle" class="node-title">Event Participant</text>
+
+  <circle cx="92" cy="316" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <line x1="92" y1="327" x2="92" y2="351" stroke="#000000" stroke-width="1.2" />
+  <line x1="78" y1="336" x2="106" y2="336" stroke="#000000" stroke-width="1.2" />
+  <line x1="92" y1="351" x2="81" y2="370" stroke="#000000" stroke-width="1.2" />
+  <line x1="92" y1="351" x2="103" y2="370" stroke="#000000" stroke-width="1.2" />
+  <text x="92" y="386" text-anchor="middle" class="node-title">Organization Owner</text>
+
+  <circle cx="92" cy="520" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <line x1="92" y1="531" x2="92" y2="555" stroke="#000000" stroke-width="1.2" />
+  <line x1="78" y1="540" x2="106" y2="540" stroke="#000000" stroke-width="1.2" />
+  <line x1="92" y1="555" x2="81" y2="574" stroke="#000000" stroke-width="1.2" />
+  <line x1="92" y1="555" x2="103" y2="574" stroke="#000000" stroke-width="1.2" />
+  <text x="92" y="590" text-anchor="middle" class="node-title">Venue / Vendor</text>
+
+  <circle cx="1108" cy="108" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <line x1="1108" y1="119" x2="1108" y2="143" stroke="#000000" stroke-width="1.2" />
+  <line x1="1094" y1="128" x2="1122" y2="128" stroke="#000000" stroke-width="1.2" />
+  <line x1="1108" y1="143" x2="1097" y2="162" stroke="#000000" stroke-width="1.2" />
+  <line x1="1108" y1="143" x2="1119" y2="162" stroke="#000000" stroke-width="1.2" />
+  <text x="1108" y="178" text-anchor="middle" class="node-title">Check-In Staff</text>
+
+  <circle cx="1108" cy="324" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <line x1="1108" y1="335" x2="1108" y2="359" stroke="#000000" stroke-width="1.2" />
+  <line x1="1094" y1="344" x2="1122" y2="344" stroke="#000000" stroke-width="1.2" />
+  <line x1="1108" y1="359" x2="1097" y2="378" stroke="#000000" stroke-width="1.2" />
+  <line x1="1108" y1="359" x2="1119" y2="378" stroke="#000000" stroke-width="1.2" />
+  <text x="1108" y="394" text-anchor="middle" class="node-title">Sponsor</text>
+
+  <circle cx="1108" cy="540" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <line x1="1108" y1="551" x2="1108" y2="575" stroke="#000000" stroke-width="1.2" />
+  <line x1="1094" y1="560" x2="1122" y2="560" stroke="#000000" stroke-width="1.2" />
+  <line x1="1108" y1="575" x2="1097" y2="594" stroke="#000000" stroke-width="1.2" />
+  <line x1="1108" y1="575" x2="1119" y2="594" stroke="#000000" stroke-width="1.2" />
+  <text x="1108" y="610" text-anchor="middle" class="node-title">Admin (Full Access)</text>
+
+  <ellipse cx="420" cy="96" rx="136" ry="26" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="420" y="94" text-anchor="middle" class="node-title">AI Chat Assistant</text>
+  <text x="420" y="109" text-anchor="middle" class="node-sub">All Users</text>
+
+  <ellipse cx="420" cy="168" rx="136" ry="26" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="420" y="166" text-anchor="middle" class="node-title">Sign In &amp; Cross-Domain SSO</text>
+  <text x="420" y="181" text-anchor="middle" class="node-sub">All Users</text>
+
+  <ellipse cx="420" cy="240" rx="136" ry="26" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="420" y="244" text-anchor="middle" class="node-title">Browse Events &amp; Microsites</text>
+  
+
+  <ellipse cx="420" cy="312" rx="136" ry="26" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="420" y="316" text-anchor="middle" class="node-title">Ticket Checkout &amp; Submit TrxID</text>
+  
+
+  <ellipse cx="420" cy="384" rx="136" ry="26" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="420" y="388" text-anchor="middle" class="node-title">View Wallet &amp; QR Pass</text>
+  
+
+  <ellipse cx="420" cy="464" rx="136" ry="26" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="420" y="468" text-anchor="middle" class="node-title">Create &amp; Publish Event</text>
+  
+
+  <ellipse cx="420" cy="544" rx="136" ry="26" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="420" y="542" text-anchor="middle" class="node-title">Quote &amp; Set Deposit Account</text>
+  <text x="420" y="557" text-anchor="middle" class="node-sub">Org Owner &amp; Venue / Vendor</text>
+
+  <ellipse cx="420" cy="628" rx="136" ry="26" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="420" y="626" text-anchor="middle" class="node-title">Set Receiving / Payout Account</text>
+  <text x="420" y="641" text-anchor="middle" class="node-sub">All Users</text>
+
+  <ellipse cx="760" cy="168" rx="136" ry="26" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="760" y="166" text-anchor="middle" class="node-title">Scan QR &amp; Gate Check-In</text>
+  <text x="760" y="181" text-anchor="middle" class="node-sub">Check-In Staff &amp; Admin</text>
+
+  <ellipse cx="760" cy="312" rx="136" ry="26" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="760" y="310" text-anchor="middle" class="node-title">Pay Hosting Plan &amp; Verify TrxID</text>
+  <text x="760" y="325" text-anchor="middle" class="node-sub">Org Owner &amp; Admin</text>
+
+  <ellipse cx="760" cy="448" rx="136" ry="26" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="760" y="446" text-anchor="middle" class="node-title">Submit Sponsor Proposal &amp;</text>
+  <text x="760" y="461" text-anchor="middle" class="node-sub">Sponsored Event Overview</text>
+
+  <ellipse cx="760" cy="588" rx="136" ry="26" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="760" y="586" text-anchor="middle" class="node-title">Update Platform Accounts,</text>
+  <text x="760" y="601" text-anchor="middle" class="node-sub">Approve Roles &amp; Moderate</text>
+<line x1="120" y1="112" x2="204" y2="112" stroke="#000000" stroke-width="1" />
+<line x1="120" y1="328" x2="204" y2="328" stroke="#000000" stroke-width="1" />
+<line x1="120" y1="532" x2="204" y2="532" stroke="#000000" stroke-width="1" />
+<line x1="204" y1="96" x2="204" y2="628" stroke="#000000" stroke-width="1" />
+<line x1="204" y1="96" x2="284" y2="96" stroke="#000000" stroke-width="1"  marker-end="url(#arrow)" />
+<line x1="204" y1="168" x2="284" y2="168" stroke="#000000" stroke-width="1"  marker-end="url(#arrow)" />
+<line x1="204" y1="628" x2="284" y2="628" stroke="#000000" stroke-width="1"  marker-end="url(#arrow)" />
+<line x1="120" y1="128" x2="284" y2="240" stroke="#000000" stroke-width="1"  marker-end="url(#arrow)" />
+<line x1="120" y1="136" x2="284" y2="312" stroke="#000000" stroke-width="1"  marker-end="url(#arrow)" />
+<line x1="120" y1="144" x2="284" y2="384" stroke="#000000" stroke-width="1"  marker-end="url(#arrow)" />
+<line x1="120" y1="336" x2="284" y2="248" stroke="#000000" stroke-width="1"  marker-end="url(#arrow)" />
+<line x1="120" y1="344" x2="284" y2="320" stroke="#000000" stroke-width="1"  marker-end="url(#arrow)" />
+<line x1="120" y1="352" x2="284" y2="464" stroke="#000000" stroke-width="1"  marker-end="url(#arrow)" />
+<line x1="120" y1="360" x2="284" y2="536" stroke="#000000" stroke-width="1"  marker-end="url(#arrow)" />
+<path d="M 120 368 L 252 420 L 584 420 L 624 320" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)" />
+<path d="M 584 420 L 624 448" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)" />
+<line x1="120" y1="544" x2="284" y2="544" stroke="#000000" stroke-width="1"  marker-end="url(#arrow)" />
+<line x1="1080" y1="112" x2="996" y2="112" stroke="#000000" stroke-width="1" />
+<line x1="1080" y1="332" x2="996" y2="332" stroke="#000000" stroke-width="1" />
+<line x1="1080" y1="544" x2="996" y2="544" stroke="#000000" stroke-width="1" />
+<line x1="996" y1="68" x2="996" y2="668" stroke="#000000" stroke-width="1" />
+<path d="M 996 68 L 420 68 L 420 70" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)" />
+<path d="M 996 142 L 760 142" fill="none" stroke="#000000" stroke-width="1" />
+<line x1="996" y1="168" x2="896" y2="168" stroke="#000000" stroke-width="1"  marker-end="url(#arrow)" />
+<path d="M 996 668 L 420 668 L 420 654" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)" />
+<line x1="1080" y1="348" x2="896" y2="448" stroke="#000000" stroke-width="1"  marker-end="url(#arrow)" />
+<line x1="1080" y1="560" x2="932" y2="560" stroke="#000000" stroke-width="1" />
+<line x1="932" y1="168" x2="932" y2="588" stroke="#000000" stroke-width="1" />
+<line x1="932" y1="312" x2="896" y2="312" stroke="#000000" stroke-width="1"  marker-end="url(#arrow)" />
+<line x1="932" y1="448" x2="896" y2="448" stroke="#000000" stroke-width="1"  marker-end="url(#arrow)" />
+<line x1="932" y1="588" x2="896" y2="588" stroke="#000000" stroke-width="1"  marker-end="url(#arrow)" />
+<path d="M 932 210 L 584 210 L 556 168" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)" />
+<path d="M 584 210 L 556 240" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)" />
+<path d="M 584 210 L 556 464" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)" />
+<path d="M 584 210 L 556 544" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)" />
+  <text x="600" y="742" text-anchor="middle" class="fig-caption">Fig. 9.3: UML Use Case Diagram</text>
+  <rect data-outline="1" x="2" y="2" width="1196" height="756" fill="none" stroke="#000000" stroke-width="1.5" />
+</svg>

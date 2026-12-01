@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1136 656" width="1136" height="656" role="img" aria-label="Fig. 9.6: End-to-End Swimlane Activity Diagram">
+  <defs>
+    <style>
+      text { font-family: 'Times New Roman', Times, serif; fill: #000000; }
+      .fig-caption { font-size: 16px; font-weight: 700; }
+      .node-title { font-size: 14px; font-weight: 700; }
+      .node-sub { font-size: 12px; font-weight: 400; }
+      .arrow-lbl { font-size: 11px; font-style: italic; }
+      .group-lbl { font-size: 13px; font-weight: 700; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#000000" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1136" height="656" fill="#FFFFFF" />
+  
+  <rect x="28" y="24" width="256" height="580" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="4 3" />
+  <text x="42" y="46" class="group-lbl">Organization Owner</text>
+
+  <rect x="300" y="24" width="264" height="580" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="4 3" />
+  <text x="314" y="46" class="group-lbl">Platform &amp; Admin</text>
+
+  <rect x="580" y="24" width="256" height="580" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="4 3" />
+  <text x="594" y="46" class="group-lbl">Event Participant</text>
+
+  <rect x="852" y="24" width="256" height="580" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="4 3" />
+  <text x="866" y="46" class="group-lbl">Check-In Staff</text>
+<circle cx="156" cy="72" r="9" fill="#000000" />
+
+  <rect x="52" y="104" width="208" height="52" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="156" y="126" text-anchor="middle" class="node-title">Create Draft &amp; Set Payout</text>
+  <text x="156" y="142" text-anchor="middle" class="node-sub">Auto Subdomain &amp; Account</text>
+
+  <rect x="52" y="188" width="208" height="52" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="156" y="210" text-anchor="middle" class="node-title">Choose Plan &amp; Publish</text>
+  <text x="156" y="226" text-anchor="middle" class="node-sub">5% Commission or Paid Tier</text>
+
+  <line x1="156" y1="81" x2="156" y2="104" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  
+
+  <line x1="156" y1="156" x2="156" y2="188" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  
+
+  <line x1="260" y1="214" x2="324" y2="214" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  
+
+  <rect x="324" y="188" width="216" height="52" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="432" y="210" text-anchor="middle" class="node-title">Publish Event Microsite</text>
+  <text x="432" y="226" text-anchor="middle" class="node-sub">Live Subdomain Active</text>
+
+  <rect x="324" y="276" width="216" height="52" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="432" y="298" text-anchor="middle" class="node-title">Restore Shared SSO</text>
+  <text x="432" y="314" text-anchor="middle" class="node-sub">Keep Participant Signed In</text>
+
+  <line x1="432" y1="240" x2="432" y2="276" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  
+
+  <line x1="540" y1="302" x2="604" y2="302" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  
+
+  <rect x="604" y="276" width="208" height="52" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="708" y="298" text-anchor="middle" class="node-title">Select Ticket on Page</text>
+  <text x="708" y="314" text-anchor="middle" class="node-sub">View Live Payment Account</text>
+
+  <rect x="604" y="364" width="208" height="52" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="708" y="386" text-anchor="middle" class="node-title">Pay &amp; Submit TrxID</text>
+  <text x="708" y="402" text-anchor="middle" class="node-sub">Or Free Registration</text>
+
+  <line x1="708" y1="328" x2="708" y2="364" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  
+
+  <line x1="604" y1="390" x2="540" y2="390" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  
+
+  <rect x="324" y="364" width="216" height="52" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="432" y="386" text-anchor="middle" class="node-title">Verify &amp; Lock Seat</text>
+  <text x="432" y="402" text-anchor="middle" class="node-sub">Issue Unique QR Ticket</text>
+
+  <rect x="324" y="452" width="216" height="52" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="432" y="474" text-anchor="middle" class="node-title">Deliver to Wallet</text>
+  <text x="432" y="490" text-anchor="middle" class="node-sub">QR Pass &amp; Calendar File</text>
+
+  <line x1="432" y1="416" x2="432" y2="452" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  
+
+  <line x1="540" y1="478" x2="604" y2="478" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  
+
+  <rect x="604" y="452" width="208" height="52" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="708" y="482" text-anchor="middle" class="node-title">Present QR at Entrance</text>
+  
+
+  <line x1="812" y1="478" x2="876" y2="478" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  
+
+  <rect x="876" y="452" width="208" height="52" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="980" y="474" text-anchor="middle" class="node-title">Scan &amp; Validate Pass</text>
+  <text x="980" y="490" text-anchor="middle" class="node-sub">Admit Valid, Reject Repeat</text>
+
+  <line x1="980" y1="504" x2="980" y2="544" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  
+<circle cx="980" cy="558" r="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+<circle cx="980" cy="558" r="6" fill="#000000" />
+  <text x="568" y="638" text-anchor="middle" class="fig-caption">Fig. 9.6: End-to-End Swimlane Activity Diagram</text>
+  <rect data-outline="1" x="2" y="2" width="1132" height="652" fill="none" stroke="#000000" stroke-width="1.5" />
+</svg>

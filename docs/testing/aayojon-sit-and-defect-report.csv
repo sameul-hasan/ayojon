@@ -1,0 +1,35 @@
+﻿Issue / Defect Report,,,,
+Defect ID,Description,Test Case ID,Priority,Status
+AYJ-001,/api/sso returned 500 FUNCTION_INVOCATION_FAILED on Vercel due to root ESNext tsconfig.json,TC-02,Critical,Solved
+AYJ-002,Cross-subdomain cookie sync blocked by Web API Key Referer check and premature loading=false race,TC-02,High,Solved
+AYJ-003,Missing Admin platform payment account editor and stakeholder receiving account fields across portals,"TC-03, TC-06, TC-08, TC-12, TC-15",High,Solved
+
+Retest Summary,Total Reported,Total # Resolved,% Total Resolved,Total # Unresolved,% Total Unresolved
+Overall Retest Status,3,3,100,0,0
+
+Modules to be Integrated,,
+Module Number,Module Name,Module Description
+1,Admin & Governance,"Super Admin console for role approvals, moderation, audit logs, and live platform payment accounts."
+2,Identity & Cross-Domain SSO,Firebase Auth + /api/sso RS256 verification and HttpOnly cookie bridge across *.ayojon.select.
+3,Event & Subdomain Router,"Multi-tenant hostname resolution, auto <slug>.ayojon.select CNAMEs, and Google DoH custom DNS."
+4,Ticketing & Payment Proof,"BDT checkout, promo codes, live Admin account sync, TrxID capture, and atomic seat decrement."
+5,Digital Wallet & QR Pass,"Attendee pass repository, unique SVG QR generation, .ics calendar export, and refund account."
+6,Gate / Check-In Staff Scanner,Event-scoped QR token verification with atomic VALID -> USED lock and ALREADY_USED guard.
+7,Venue / Vendor RFQ & Sponsors,"Multi-step RFQ builder, itemized quotation revisions, Q&A threads, deposits, and sponsor bids."
+8,Live-DB AI RAG Assistant,"/api/rag-chat live Firestore retrieval, Gemini/Groq/fallback inference, and structuredRfq handoff."
+9,Firestore Security & Audit,"Declarative firestore.rules tenant isolation, role immutability, and immutable AuditLog records."
+
+Summary Assessment (SIT),Total Number of Test Cases,% of Total Planned
+Run Test Cases For Integration Testing,6,100
+Test Cases Passed For Integration Testing,6,100
+Test Cases Failed For Integration Testing,0,0
+Test Cases To Be Run For Integration Testing,0,0
+Test Cases Planned For Integration Testing,6,100
+
+No,Test Name,Modules,Startup State,Input Specification,Output Specification,Integration Test Type,Status
+SIT-01,Cross-Subdomain SSO Bridge,"Identity & SSO, Event Router, Firebase Auth",Signed in on ayojon.select,Firebase idToken -> __aayojon_sso,Subdomain session restored silently via Custom Token,Top-Bottom Integration,Pass
+SIT-02,Admin Payment Account -> Checkout Sync,"Admin, Firestore, Ticketing & Payment",Signed in as SUPER_ADMIN,Updated bKash/Nagad/SSLCommerz numbers,Checkout screens immediately display updated live numbers,Bottom-Top Integration,Pass
+SIT-03,Receiving Account -> Payout & Booking,"Profile, Organizer, Provider, BookingModal",Signed in as Organizer & Venue Owner,Saved bKash/Bank receiving accounts,Surfaced in Admin Payout Ledger & Venue Booking Modal,Bottom-Top Integration,Pass
+SIT-04,Atomic Checkout -> Wallet -> Gate Scanner,"Ticketing, Firestore Tx, Wallet, Gate Scanner",PUBLISHED event with available seats,Verified TrxID + QR gate scan,Ticket minted once; duplicate scan rejected as ALREADY_USED,End-to-End Integration,Pass
+SIT-05,AI RAG -> Structured RFQ Handoff,"AI RAG Assistant, Firestore, RFQ Marketplace",Open /ai-event-assistant,"City, guest count & BDT budget query",Grounded Dhaka venues + pre-filled RfqBuilderWizard,Top-Bottom Integration,Pass
+SIT-06,Full Platform Integration,All 9 Modules + RBAC + firestore.rules,Production build + 6 test suites,110 automated + 16 manual UI cases,100% Pass with 0 TypeScript or runtime errors,Big Bang Integration,Pass
