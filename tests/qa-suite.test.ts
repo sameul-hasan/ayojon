@@ -567,11 +567,15 @@ runCase("QA-017", "Cross-subdomain SSO token minting, .ayojon.select cookie flag
     private_key: pem,
   });
 
-  // Both raw JSON and base64-encoded service account strings parse cleanly
+  // Raw JSON, base64-encoded, and multi-line pasted service account strings all parse cleanly
   const saFromJson = parseServiceAccountEnv(saRaw);
   const saFromB64 = parseServiceAccountEnv(Buffer.from(saRaw, "utf8").toString("base64"));
-  assert.ok(saFromJson && saFromB64);
+  const saMultiline = parseServiceAccountEnv(
+    `{\n  "project_id": "ayojon-d3350",\n  "client_email": "firebase-adminsdk@ayojon-d3350.iam.gserviceaccount.com",\n  "private_key": "${pem}"\n}`
+  );
+  assert.ok(saFromJson && saFromB64 && saMultiline);
   assert.strictEqual(saFromB64!.client_email, saFromJson!.client_email);
+  assert.strictEqual(saMultiline!.private_key, saFromJson!.private_key);
 
   // Mint custom token and verify RS256 signature + Firebase claims
   const nowSec = 1_800_000_000;

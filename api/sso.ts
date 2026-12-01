@@ -7,7 +7,7 @@
  *
  * Requires FIREBASE_SERVICE_ACCOUNT env var (JSON string or base64 JSON).
  */
-import crypto from "crypto";
+import * as crypto from "crypto";
 
 export interface ServiceAccountCredentials {
   project_id?: string;
@@ -31,31 +31,55 @@ const CUSTOM_TOKEN_AUD =
 const DEFAULT_FIREBASE_WEB_API_KEY = "AIzaSyCMkAcVKZoH9_tp7L0Gv83Vh7MM_aLsWXA";
 
 export function parseServiceAccountEnv(raw?: string): ServiceAccountCredentials | null {
-  const trimmed = String(raw || "").trim();
+  let trimmed = String(raw || "").trim();
   if (!trimmed) return null;
+
+  // Strip accidental single/double outer quotes when pasted from .env files
+  if (
+    (trimmed.startsWith("'") && trimmed.endsWith("'")) ||
+    (trimmed.startsWith('"') && trimmed.endsWith('"') && !trimmed.startsWith('{"'))
+  ) {
+    trimmed = trimmed.slice(1, -1).trim();
+  }
 
   let jsonText = trimmed;
   if (!trimmed.startsWith("{")) {
     try {
-      jsonText = Buffer.from(trimmed, "base64").toString("utf8");
+      jsonText = Buffer.from(trimmed, "base64").toString("utf8").trim();
     } catch {
       return null;
     }
   }
 
+  let parsed: Partial<ServiceAccountCredentials> | null = null;
   try {
-    const parsed = JSON.parse(jsonText) as Partial<ServiceAccountCredentials>;
-    if (!parsed?.client_email || !parsed?.private_key) {
-      return null;
-    }
-    return {
-      project_id: parsed.project_id,
-      client_email: String(parsed.client_email),
-      private_key: String(parsed.private_key).replace(/\\n/g, "\n"),
-    };
+    parsed = JSON.parse(jsonText) as Partial<ServiceAccountCredentials>;
   } catch {
+    // Handle multi-line JSON pasted with literal unescaped newlines inside private_key
+    try {
+      const sanitized = jsonText.replace(/\r?\n/g, "\\n");
+      parsed = JSON.parse(sanitized) as Partial<ServiceAccountCredentials>;
+    } catch {
+      const emailMatch = jsonText.match(/"client_email"\s*:\s*"([^"]+)"/);
+      const keyMatch = jsonText.match(/"private_key"\s*:\s*"([\s\S]*?)"\s*[,}]/);
+      if (emailMatch?.[1] && keyMatch?.[1]) {
+        parsed = {
+          client_email: emailMatch[1],
+          private_key: keyMatch[1],
+        };
+      }
+    }
+  }
+
+  if (!parsed?.client_email || !parsed?.private_key) {
     return null;
   }
+
+  return {
+    project_id: parsed.project_id,
+    client_email: String(parsed.client_email).trim(),
+    private_key: String(parsed.private_key).replace(/\\n/g, "\n").replace(/\r\n/g, "\n"),
+  };
 }
 
 export function mintFirebaseCustomToken(
@@ -157,66 +181,84 @@ function readCookieFromHeader(cookieHeader: string | undefined, name: string): s
 }
 
 export default async function handler(req: any, res: any) {
-  res.setHeader?.("Cache-Control", "no-store");
+  try {
+    res.setHeader?.("Cache-Control", "no-store");
 
-  const method = String(req?.method || "GET").toUpperCase();
-  const hostHeader = String(req?.headers?.host || "");
-  const serviceAccount = parseServiceAccountEnv(process.env.FIREBASE_SERVICE_ACCOUNT);
-  const hmacSecret = serviceAccount
-    ? crypto.createHash("sha256").update(serviceAccount.private_key).digest("hex")
-    : String(process.env.SSO_SECRET || "");
+    const method = String(req?.method || "GET").toUpperCase();
+    const hostHeader = String(req?.headers?.host || "");
+    const serviceAccount = parseServiceAccountEnv(process.env.FIREBASE_SERVICE_ACCOUNT);
+    const hmacSecret = serviceAccount
+      ? crypto.createHash("sha256").update(serviceAccount.private_key).digest("hex")
+      : String(process.env.SSO_SECRET || "");
 
-  if (method === "DELETE") {
-    res.setHeader?.("Set-Cookie", buildSsoCookieHeader("", hostHeader, true));
-    return res.status(200).json({ ok: true });
-  }
-
-  if (method === "GET") {
-    if (!serviceAccount || !hmacSecret) {
-      return res.status(200).json({ ok: true, configured: false, authenticated: false });
+    if (method === "DELETE") {
+      res.setHeader?.("Set-Cookie", buildSsoCookieHeader("", hostHeader, true));
+      return res.status(200).json({ ok: true });
     }
 
-    const rawCookie = readCookieFromHeader(req?.headers?.cookie, SSO_COOKIE_NAME);
-    const session = rawCookie ? verifySsoCookieValue(rawCookie, hmacSecret) : null;
-    if (!session) {
-      return res.status(200).json({ ok: true, configured: true, authenticated: false });
+    if (method === "GET") {
+      if (!serviceAccount || !hmacSecret) {
+        return res.status(200).json({ ok: true, configured: false, authenticated: false });
+      }
+
+      const rawCookie = readCookieFromHeader(req?.headers?.cookie, SSO_COOKIE_NAME);
+      const session = rawCookie ? verifySsoCookieValue(rawCookie, hmacSecret) : null;
+      if (!session) {
+        return res.status(200).json({ ok: true, configured: true, authenticated: false });
+      }
+
+      try {
+        const customToken = mintFirebaseCustomToken(serviceAccount, session.uid);
+        return res.status(200).json({
+          ok: true,
+          configured: true,
+          authenticated: true,
+          customToken,
+          user: {
+            uid: session.uid,
+            email: session.email,
+            displayName: session.displayName,
+            photoURL: session.photoURL,
+          },
+        });
+      } catch (mintErr: any) {
+        console.error("[api/sso] Custom token mint error:", mintErr);
+        return res.status(200).json({
+          ok: false,
+          configured: false,
+          authenticated: false,
+          error: "Invalid FIREBASE_SERVICE_ACCOUNT private_key",
+        });
+      }
     }
 
-    const customToken = mintFirebaseCustomToken(serviceAccount, session.uid);
-    return res.status(200).json({
-      ok: true,
-      configured: true,
-      authenticated: true,
-      customToken,
-      user: {
-        uid: session.uid,
-        email: session.email,
-        displayName: session.displayName,
-        photoURL: session.photoURL,
-      },
-    });
-  }
+    if (method === "POST") {
+      if (!serviceAccount || !hmacSecret) {
+        return res.status(200).json({ ok: false, configured: false });
+      }
 
-  if (method === "POST") {
-    if (!serviceAccount || !hmacSecret) {
-      return res.status(200).json({ ok: false, configured: false });
-    }
+      let body: any = {};
+      try {
+        body =
+          typeof req?.body === "string"
+            ? JSON.parse(req.body || "{}")
+            : Buffer.isBuffer(req?.body)
+            ? JSON.parse(req.body.toString("utf8") || "{}")
+            : (req?.body || {});
+      } catch {
+        return res.status(400).json({ ok: false, error: "Invalid JSON body" });
+      }
 
-    const body =
-      typeof req?.body === "string"
-        ? JSON.parse(req.body || "{}")
-        : (req?.body || {});
-    const idToken = String(body?.idToken || "").trim();
-    if (!idToken) {
-      return res.status(400).json({ ok: false, error: "Missing idToken" });
-    }
+      const idToken = String(body?.idToken || "").trim();
+      if (!idToken) {
+        return res.status(400).json({ ok: false, error: "Missing idToken" });
+      }
 
-    const webApiKey =
-      process.env.FIREBASE_WEB_API_KEY ||
-      process.env.VITE_FIREBASE_API_KEY ||
-      DEFAULT_FIREBASE_WEB_API_KEY;
+      const webApiKey =
+        process.env.FIREBASE_WEB_API_KEY ||
+        process.env.VITE_FIREBASE_API_KEY ||
+        DEFAULT_FIREBASE_WEB_API_KEY;
 
-    try {
       const lookupResp = await fetch(
         `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(webApiKey)}`,
         {
@@ -257,13 +299,14 @@ export default async function handler(req: any, res: any) {
 
       res.setHeader?.("Set-Cookie", buildSsoCookieHeader(signed, hostHeader, false));
       return res.status(200).json({ ok: true, configured: true, uid: acc.localId });
-    } catch (err: any) {
-      return res.status(502).json({
-        ok: false,
-        error: err?.message || "Failed to verify ID token",
-      });
     }
-  }
 
-  return res.status(405).json({ ok: false, error: "Method not allowed" });
+    return res.status(405).json({ ok: false, error: "Method not allowed" });
+  } catch (err: any) {
+    console.error("[api/sso] Handler error:", err);
+    return res.status(500).json({
+      ok: false,
+      error: err?.message || "Internal SSO error",
+    });
+  }
 }
