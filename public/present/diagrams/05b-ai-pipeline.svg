@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1580" height="960" viewBox="0 0 1580 960">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#000000"/>
+    </marker>
+    <style>
+      text { font-family: 'Times New Roman', Times, serif; fill: #000000; }
+      .box-title { font-size: 16px; font-weight: bold; }
+      .box-sub { font-size: 13px; font-weight: normal; }
+      .flow-lbl { font-size: 12.5px; font-weight: normal; }
+      .caption { font-size: 16px; font-weight: bold; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1580" height="960" fill="#FFFFFF"/>
+  <rect data-outline="1" x="14" y="14" width="1552" height="932" fill="none" stroke="#000000" stroke-width="1.5"/>
+  <rect x="340" y="50" width="410" height="100" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <line x1="382" y1="50" x2="382" y2="150" stroke="#000000" stroke-width="1.4"/>
+  <text x="361" y="105" text-anchor="middle" class="box-title">DB</text>
+  <text x="566" y="78" text-anchor="middle" class="box-title">Live Aayojon Database</text>
+  <text x="566" y="102" text-anchor="middle" class="box-sub">Events, tickets, venues &amp; vendors</text>
+  <rect x="830" y="50" width="410" height="100" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <line x1="872" y1="50" x2="872" y2="150" stroke="#000000" stroke-width="1.4"/>
+  <text x="851" y="105" text-anchor="middle" class="box-title">Cat</text>
+  <text x="1056" y="78" text-anchor="middle" class="box-title">Partner Venue Catalog</text>
+  <text x="1056" y="102" text-anchor="middle" class="box-sub">Curated baseline venue listings</text>
+  <rect x="65" y="225" width="420" height="205" rx="18" ry="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <line x1="65" y1="253" x2="485" y2="253" stroke="#000000" stroke-width="1.2"/>
+  <text x="275" y="244" text-anchor="middle" class="box-sub">Stage 1 — Input &amp; Guardrail</text>
+  <text x="275" y="276" text-anchor="middle" class="box-title">User Query &amp; Intent Check</text>
+  <text x="275" y="298" text-anchor="middle" class="box-sub">Reads user message &amp; chat mode</text>
+  <text x="275" y="315" text-anchor="middle" class="box-sub">Blocks off-topic requests</text>
+  <text x="275" y="332" text-anchor="middle" class="box-sub">Fast-tracks simple greetings</text>
+  <rect x="580" y="225" width="420" height="205" rx="18" ry="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <line x1="580" y1="253" x2="1000" y2="253" stroke="#000000" stroke-width="1.2"/>
+  <text x="790" y="244" text-anchor="middle" class="box-sub">Stage 2 — Live Retrieval</text>
+  <text x="790" y="276" text-anchor="middle" class="box-title">Database &amp; Catalog Lookup</text>
+  <text x="790" y="298" text-anchor="middle" class="box-sub">Loads live listings (60s cache)</text>
+  <text x="790" y="315" text-anchor="middle" class="box-sub">Merges database &amp; partner venues</text>
+  <text x="790" y="332" text-anchor="middle" class="box-sub">Prepares searchable event catalog</text>
+  <rect x="1095" y="225" width="420" height="205" rx="18" ry="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <line x1="1095" y1="253" x2="1515" y2="253" stroke="#000000" stroke-width="1.2"/>
+  <text x="1305" y="244" text-anchor="middle" class="box-sub">Stage 3 — Context Selection</text>
+  <text x="1305" y="276" text-anchor="middle" class="box-title">City &amp; Budget Matching</text>
+  <text x="1305" y="298" text-anchor="middle" class="box-sub">Detects target city &amp; event type</text>
+  <text x="1305" y="315" text-anchor="middle" class="box-sub">Ranks best-matching venues &amp; vendors</text>
+  <text x="1305" y="332" text-anchor="middle" class="box-sub">Selects top 6 items for AI prompt</text>
+  <rect x="1095" y="530" width="420" height="205" rx="18" ry="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <line x1="1095" y1="558" x2="1515" y2="558" stroke="#000000" stroke-width="1.2"/>
+  <text x="1305" y="549" text-anchor="middle" class="box-sub">Stage 4 — AI Generation</text>
+  <text x="1305" y="581" text-anchor="middle" class="box-title">Multi-Model AI Cascade</text>
+  <text x="1305" y="603" text-anchor="middle" class="box-sub">1. Calls primary Gemini AI model</text>
+  <text x="1305" y="620" text-anchor="middle" class="box-sub">2. Falls back to Groq AI if busy</text>
+  <text x="1305" y="637" text-anchor="middle" class="box-sub">3. Uses local fallback if offline</text>
+  <rect x="580" y="530" width="420" height="205" rx="18" ry="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <line x1="580" y1="558" x2="1000" y2="558" stroke="#000000" stroke-width="1.2"/>
+  <text x="790" y="549" text-anchor="middle" class="box-sub">Stage 5 — Structuring</text>
+  <text x="790" y="581" text-anchor="middle" class="box-title">Output Formatting</text>
+  <text x="790" y="603" text-anchor="middle" class="box-sub">Validates clean response text</text>
+  <text x="790" y="620" text-anchor="middle" class="box-sub">Builds itemized budget breakdown</text>
+  <text x="790" y="637" text-anchor="middle" class="box-sub">Extracts structured RFQ fields</text>
+  <rect x="65" y="530" width="420" height="205" rx="18" ry="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <line x1="65" y1="558" x2="485" y2="558" stroke="#000000" stroke-width="1.2"/>
+  <text x="275" y="549" text-anchor="middle" class="box-sub">Stage 6 — User Action</text>
+  <text x="275" y="581" text-anchor="middle" class="box-title">Chat Reply &amp; RFQ Handoff</text>
+  <text x="275" y="603" text-anchor="middle" class="box-sub">Displays grounded reply &amp; budget</text>
+  <text x="275" y="620" text-anchor="middle" class="box-sub">Suggests helpful follow-up prompts</text>
+  <text x="275" y="637" text-anchor="middle" class="box-sub">One-click prefill into RFQ Wizard</text>
+  <rect x="1095" y="800" width="420" height="100" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <line x1="1137" y1="800" x2="1137" y2="900" stroke="#000000" stroke-width="1.4"/>
+  <text x="1116" y="855" text-anchor="middle" class="box-title">AI</text>
+  <text x="1326" y="828" text-anchor="middle" class="box-title">External AI Providers</text>
+  <text x="1326" y="852" text-anchor="middle" class="box-sub">Gemini &amp; Groq APIs + Local Backup</text>
+  <path d="M 545 150 L 545 188 L 695 188 L 695 225" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+  <path d="M 1035 150 L 1035 188 L 885 188 L 885 225" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+  <path d="M 485 328 L 580 328" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+  <path d="M 1000 328 L 1095 328" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+  <path d="M 1305 430 L 1305 530" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+  <path d="M 1095 632 L 1000 632" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+  <path d="M 580 632 L 485 632" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+  <path d="M 275 430 L 275 530" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <path d="M 1305 735 L 1305 800" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <rect x="549" y="166" width="142" height="19" fill="#FFFFFF" stroke="none"/>
+  <text x="620" y="178" text-anchor="middle" class="flow-lbl">Live venues &amp; events</text>
+  <rect x="905" y="166" width="110" height="19" fill="#FFFFFF" stroke="none"/>
+  <text x="960" y="178" text-anchor="middle" class="flow-lbl">Partner catalog</text>
+  <rect x="480.5" y="301" width="103" height="19" fill="#FFFFFF" stroke="none"/>
+  <text x="532" y="313" text-anchor="middle" class="flow-lbl">Relevant query</text>
+  <rect x="993" y="301" width="110" height="19" fill="#FFFFFF" stroke="none"/>
+  <text x="1048" y="313" text-anchor="middle" class="flow-lbl">Merged listings</text>
+  <rect x="1227.5" y="470" width="155" height="19" fill="#FFFFFF" stroke="none"/>
+  <text x="1305" y="482" text-anchor="middle" class="flow-lbl">Top 6 matches + prompt</text>
+  <rect x="986.5" y="605" width="123" height="19" fill="#FFFFFF" stroke="none"/>
+  <text x="1048" y="617" text-anchor="middle" class="flow-lbl">AI draft response</text>
+  <rect x="454.5" y="605" width="155" height="19" fill="#FFFFFF" stroke="none"/>
+  <text x="532" y="617" text-anchor="middle" class="flow-lbl">Formatted answer &amp; RFQ</text>
+  <rect x="171.5" y="470" width="207" height="19" fill="#FFFFFF" stroke="none"/>
+  <text x="275" y="482" text-anchor="middle" class="flow-lbl">Greeting / off-topic fast path</text>
+  <rect x="1227.5" y="758" width="155" height="19" fill="#FFFFFF" stroke="none"/>
+  <text x="1305" y="770" text-anchor="middle" class="flow-lbl">AI API call &amp; response</text>
+  <text x="790" y="930" text-anchor="middle" class="caption">Fig. 9.5.4: AI Live-DB RAG &amp; Structured RFQ Pipeline</text>
+</svg>

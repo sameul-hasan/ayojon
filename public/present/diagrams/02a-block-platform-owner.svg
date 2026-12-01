@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 344" width="840" height="344" role="img" aria-label="Fig. 8.1: Block Diagram — Admin (Platform Owner)">
+  <defs>
+    <style>
+      text { font-family: 'Times New Roman', Times, serif; fill: #000000; }
+      .fig-caption { font-size: 16px; font-weight: 700; }
+      .node-title { font-size: 14px; font-weight: 700; }
+      .node-sub { font-size: 12px; font-weight: 400; }
+      .arrow-lbl { font-size: 11px; font-style: italic; }
+      .group-lbl { font-size: 13px; font-weight: 700; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#000000" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="840" height="344" fill="#FFFFFF" />
+  
+  <rect x="40" y="128" width="176" height="56" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="128" y="160" text-anchor="middle" class="node-title">Admin</text>
+  
+
+  <rect x="280" y="128" width="200" height="56" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="380" y="152" text-anchor="middle" class="node-title">Admin Workspace</text>
+  <text x="380" y="168" text-anchor="middle" class="node-sub">(/admin)</text>
+
+  <rect x="560" y="24" width="240" height="52" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="680" y="46" text-anchor="middle" class="node-title">Verify Role Applications</text>
+  <text x="680" y="62" text-anchor="middle" class="node-sub">Organizers, Venues &amp; Vendors</text>
+
+  <rect x="560" y="96" width="240" height="52" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="680" y="118" text-anchor="middle" class="node-title">Update Payment Accounts</text>
+  <text x="680" y="134" text-anchor="middle" class="node-sub">Live bKash, Nagad &amp; SSLCommerz</text>
+
+  <rect x="560" y="168" width="240" height="52" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="680" y="190" text-anchor="middle" class="node-title">Review Abuse Reports</text>
+  <text x="680" y="206" text-anchor="middle" class="node-sub">Suspend or Restore Listings</text>
+
+  <rect x="560" y="240" width="240" height="52" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+  <text x="680" y="262" text-anchor="middle" class="node-title">Payout Ledger &amp; Audit Logs</text>
+  <text x="680" y="278" text-anchor="middle" class="node-sub">Verify TrxIDs &amp; Track History</text>
+
+  <line x1="216" y1="156" x2="280" y2="156" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  
+
+  <line x1="480" y1="144" x2="560" y2="50" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  
+
+  <line x1="480" y1="152" x2="560" y2="122" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  
+
+  <line x1="480" y1="160" x2="560" y2="194" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  
+
+  <line x1="480" y1="168" x2="560" y2="266" stroke="#000000" stroke-width="1.1" marker-end="url(#arrow)" />
+  
+  <text x="420" y="326" text-anchor="middle" class="fig-caption">Fig. 8.1: Block Diagram — Platform Owner</text>
+  <rect data-outline="1" x="2" y="2" width="836" height="340" fill="none" stroke="#000000" stroke-width="1.5" />
+</svg>

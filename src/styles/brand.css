@@ -216,3 +216,87 @@
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(233, 225, 240, 0.92);
 }
+
+/* 3D Interactive SRS Book Page-Turning & Stacked Paper Utilities */
+.book-scene {
+  perspective: 2400px;
+}
+
+.book-turn-leaf {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.book-turn-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.book-turn-back {
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.book-stack-left {
+  box-shadow:
+    -3px 0 0 #fffbfe,
+    -4px 0 0 #ddd0fb,
+    -7px 0 0 #f5f0ff,
+    -8px 0 0 #cbb8f6,
+    -11px 0 0 #ede4ff,
+    -12px 0 0 #5b21b6;
+}
+
+.book-stack-right {
+  box-shadow:
+    3px 0 0 #fffbfe,
+    4px 0 0 #ddd0fb,
+    7px 0 0 #f5f0ff,
+    8px 0 0 #cbb8f6,
+    11px 0 0 #ede4ff,
+    12px 0 0 #5b21b6;
+}
+
+.book-corner-curl-right {
+  background: linear-gradient(
+    315deg,
+    #ddd0fb 0%,
+    #f5f0ff 42%,
+    rgba(255, 251, 254, 0.92) 52%,
+    transparent 53%
+  );
+  box-shadow: -3px -3px 10px rgba(36, 20, 59, 0.14);
+}
+
+.book-corner-curl-left {
+  background: linear-gradient(
+    45deg,
+    #ddd0fb 0%,
+    #f5f0ff 42%,
+    rgba(255, 251, 254, 0.92) 52%,
+    transparent 53%
+  );
+  box-shadow: 3px -3px 10px rgba(36, 20, 59, 0.14);
+}
+
+.book-ribbon {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+}
+
+@media print {
+  .present-print-deck,
+  .present-print-slide {
+    break-after: page;
+    page-break-after: always;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .present-print-slide:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}

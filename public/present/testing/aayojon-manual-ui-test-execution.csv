@@ -1,0 +1,60 @@
+﻿Project Name:,Aayojon (ayojon.select),Execution Date:,2026-12-01
+Test Case ID#,Use Case ID#,Test Case-Name,Test Scenario,Pre-Condition,Post-Condition,Test Steps,Test Data,Expected Result,Actual Result,Status,Defect ID,Comment
+,,Participant Module,,,,,,,,,,
+TC-01,UC-01,Discover Events & Filter by City/Category,Browse public events marketplace and filter by city or category.,User visits /events; published events exist.,Matching published events shown; draft/suspended stay hidden.,"1. Open /events.
+2. Filter by Dhaka & Tech.
+3. Verify cards.",City: Dhaka; Category: Tech & Coding,Only matching PUBLISHED events display with starting prices.,Only matching PUBLISHED events displayed with starting prices.,Pass,,Verified desktop & mobile
+TC-02,UC-02,Cross-Subdomain SSO Sign-In,Sign in on ayojon.select and open <slug>.ayojon.select without re-login.,Valid Google/Email account; /api/sso live.,User remains authenticated on *.ayojon.select without redirect.,"1. Sign in at /login.
+2. Open <slug>.ayojon.select.
+3. Check navbar badge.",Valid Google account; Host: <slug>.ayojon.select,GET /api/sso mints customToken; navbar shows signed-in user.,GET /api/sso returned authenticated:true and restored session.,Pass,"AYJ-001, AYJ-002",Solved & retested
+TC-03,UC-03,Paid Ticket Checkout (Live Admin Account),"Select tier, view live Admin bKash/Nagad number, and submit TrxID.",Signed in; event PUBLISHED with remaining seats.,Order saved as AWAITING_VERIFICATION with payment_reference.,"1. Click Get Tickets.
+2. Fill attendee info -> Payment.
+3. Copy live Admin bKash # & submit TrxID.",Tier: Standard; Qty: 1; Promo: HALF50; TrxID: BKA9X2M7Q4,Live Admin number + Copy button shown; TrxID saved.,Live Admin number displayed and order saved as AWAITING_VERIFICATION.,Pass,AYJ-003,Live config verified
+TC-04,UC-03,Invalid TrxID Validation on Checkout,Submit empty or <6 char TrxID on Payment step.,User is on Step 4 (Payment) of /checkout.,Form blocks submission and shows validation error.,"1. Select bKash.
+2. Enter 'ABC' as TrxID.
+3. Click Submit Proof.",TrxID: ABC,Validation error requiring 6-24 alphanumeric characters.,Validation error displayed; invalid submission blocked.,Pass,,Input guard working
+TC-05,UC-04,Digital Wallet SVG QR & .ics Export,Open /wallet after verification and download .ics calendar invite.,User owns at least one PAID ticket.,SVG QR renders cleanly and .ics file downloads.,"1. Open /wallet.
+2. Click View QR Pass (/tickets/:id).
+3. Click Add to Calendar.",Ticket status: VALID,Unique SVG QR renders and .ics calendar file downloads.,SVG QR rendered cleanly and .ics file downloaded.,Pass,,Verified
+TC-06,UC-04,Participant Receiving Account Setup,Save personal bKash/Nagad/Bank refund account in /profile.,User is signed in.,receiving_account persisted to profiles/{uid}.,"1. Open /profile.
+2. Fill Receiving & Payout Account card.
+3. Click Save.",Method: BKASH; Type: PERSONAL; No: 01711223344,Success toast shown and configured badge persists on reload.,Success toast shown and badge persisted across reload.,Pass,AYJ-003,All roles supported
+,,Organizer Module,,,,,,,,,,
+TC-07,UC-05,Create Event Draft & Auto Subdomain,Create event draft in /organizer without upfront payment.,User holds ORGANIZER_OWNER role.,Draft saved with collision-free <slug>.ayojon.select.,"1. Open /organizer Wizard.
+2. Enter details & ticket tier.
+3. Click Save Draft.",Title: DIU Tech Fest 2026; Capacity: 500,Saved as DRAFT with auto CNAME; hidden from public feed.,Saved with diu-tech-fest-2026.ayojon.select; withheld publicly.,Pass,,Auto CNAME verified
+TC-08,UC-06,Configure Organizer Payout Account,Set club settlement bKash/Bank account in Orders & Invoices tab.,User holds ORGANIZER_OWNER role.,organizations.payout_settings and profiles.receiving_account updated.,"1. Open /organizer -> Orders.
+2. Fill Receiving Account.
+3. Click Save.",Method: BKASH; Type: MERCHANT; No: 01799001122,Account saved and visible in Admin Payout Ledger.,Saved cleanly and surfaced in Admin Payout Ledger.,Pass,AYJ-003,Synced across portals
+TC-09,UC-06,Publish Event (5% or Paid Hosting Plan),Publish draft via COMMISSION_5 or PROMOTED tier using live Admin account.,Event is in DRAFT status.,Event becomes PUBLISHED (or AWAITING_VERIFICATION for paid MFS).,"1. Click Publish on draft.
+2. Choose COMMISSION_5 or PROMOTED.
+3. Confirm.","Plan: COMMISSION_5 / PROMOTED (1,499 BDT)",Live platform account shown for paid plan; publishes cleanly.,Live account displayed and publication workflow succeeded.,Pass,,Verified
+,,Check-In / Gate Module,,,,,,,,,,
+TC-10,UC-10,Scan Valid QR Ticket at Event Gate,Check-In Staff validates unused participant QR pass.,CHECKIN_STAFF assigned to event; ticket VALID.,Ticket becomes USED; CheckInRecord created.,"1. Open /scanner.
+2. Select assigned event.
+3. Scan qr_token_hash.",Valid qr_token_hash for assigned event,Green VALID confirmation with attendee name & tier.,Returned VALID and marked ticket USED atomically.,Pass,,Atomic tx verified
+TC-11,UC-10,Duplicate / Screenshot QR Rejection,Re-scan already-used QR pass to verify duplicate fraud lock.,Ticket was already scanned in TC-10 (status=USED).,Entry denied; duplicate attempt logged.,"1. Scan same qr_token_hash again.
+2. Click Validate.",Previously scanned qr_token_hash,Rejects with ALREADY_USED alert and original timestamp.,Immediately flagged ALREADY_USED with timestamp.,Pass,,Fraud lock verified
+,,Admin Module,,,,,,,,,,
+TC-12,UC-12,Update Live Platform Payment Numbers,"Admin edits official bKash, Nagad, and SSLCommerz receiving numbers.",Signed in as SUPER_ADMIN or ADMIN.,Platform accounts updated in Firestore & live Checkout.,"1. Open /admin -> Payments.
+2. Edit account numbers.
+3. Click Save Account Numbers.",bKash: 01711-000880; Nagad: 01811-000880,Success notice; Checkout immediately shows updated numbers.,Saved to Firestore and synced live to Checkout.,Pass,AYJ-003,AuditLog recorded
+TC-13,UC-13,Verify TrxID & Inspect Payout Ledger,Admin approves pending TrxID and checks organizer receiving account.,Order exists in AWAITING_VERIFICATION.,"Order marked PAID, QR issued, Payout Ledger updated.","1. Open /admin -> Payments.
+2. Click Accept & Issue QR.
+3. Check Payout Ledger.",Pending Order ID,QR ticket issued; Payout Ledger shows organizer receiving account.,QR minted and Payout Ledger displayed organizer account.,Pass,,Verified
+TC-14,UC-14,Approve Role & Suspend Abusive Event,Admin approves organizer role application and suspends reported event.,Pending RoleApplication and AbuseReport exist.,Role updated; suspended event hidden from public & subdomain.,"1. Approve in Applications.
+2. Suspend in Moderation with reason.",Role: ORGANIZER_OWNER; Reason: Policy violation,Role saved in Firestore; suspended event hidden.,Role updated and suspended event withheld cleanly.,Pass,,Audited
+,,Marketplace & AI Module,,,,,,,,,,
+TC-15,UC-08,Provider Account & Venue Booking Deposit,Venue owner saves receiving account; organizer sees it in booking modal.,VENUE_OWNER role; active Quotation exists.,VenueBooking confirmed with live receiving account reference.,"1. Save account in /provider -> Bookings.
+2. Organizer opens Booking Modal.",Provider Method: BKASH; No: 01755667788,Modal shows provider receiving account + Copy button + TrxID input.,Live receiving account displayed with Copy and TrxID capture.,Pass,AYJ-003,Verified
+TC-16,UC-07,AI Live-DB RAG & Structured RFQ Handoff,Ask AI Assistant to plan a Dhaka tech fest within a BDT budget.,User visits /ai-event-assistant.,Grounded Dhaka venues returned with pre-filled RFQ wizard.,"1. Open /ai-event-assistant.
+2. Enter '300 guests Dhaka 120000 BDT'.
+3. Click Create RFQ.","City: Dhaka; Guests: 300; Budget: 120,000 BDT","Grounded catalog venues, BDT breakdown, and pre-filled RFQ form.",Returned live Dhaka venues and populated RfqBuilderWizard.,Pass,,Fallback also tested
+
+Summary Assessment,Total Number of Test Cases,% of Total Planned,Comments
+Test Cases Run,16,100,All modules executed
+Test Cases Reviewed,16,100,Reviewed against SRS FR-01..FR-16
+Test Cases Passed,16,100,All flows passed after retest
+Test Cases Failed,0,0,Zero open defects
+Test Cases To Be Run,0,0,Complete
+Test Cases Planned,16,100,
