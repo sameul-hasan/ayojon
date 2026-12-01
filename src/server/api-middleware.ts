@@ -23,6 +23,7 @@ import { formatBDT, hashToken } from "../lib/seed";
 import type { DatabaseState, RoleDefinition } from "../lib/types";
 import { PARTNER_VENUES } from "../lib/venues-catalog";
 import ragChatHandler, { mapDocsToRagItems, mergeRagCatalogs, type RagContextItem } from "../../api/rag-chat";
+import ssoHandler from "../../api/sso";
 
 function createApiMiddleware() {
   return (req: IncomingMessage, res: ServerResponse, next: () => void) => {
@@ -30,7 +31,8 @@ function createApiMiddleware() {
     const parsedUrl = new URL(url, "http://localhost:3000");
     const pathname = parsedUrl.pathname;
     const isRagChat = pathname === "/api/rag-chat" || pathname === "/api/rag-chat/";
-    if (!pathname.startsWith("/api/v1/") && !isRagChat) {
+    const isSso = pathname === "/api/sso" || pathname === "/api/sso/";
+    if (!pathname.startsWith("/api/v1/") && !isRagChat && !isSso) {
       return next();
     }
 
@@ -63,6 +65,28 @@ function createApiMiddleware() {
     req.on("end", async () => {
       try {
         const db = loadDb();
+        if (isSso) {
+          const parsedBody = body ? JSON.parse(body) : {};
+          const extraHeaders: Record<string, string | string[]> = {};
+          await ssoHandler(
+            { method, headers: req.headers, body: parsedBody },
+            {
+              setHeader: (k: string, v: string | string[]) => {
+                extraHeaders[k] = v;
+              },
+              status: (code: number) => ({
+                json: (payload: any) => {
+                  res.writeHead(code, {
+                    "Content-Type": "application/json",
+                    ...extraHeaders,
+                  });
+                  res.end(JSON.stringify(payload));
+                },
+              }),
+            }
+          );
+          return;
+        }
         if (isRagChat) {
           const parsedBody = body ? JSON.parse(body) : {};
           const localItems = mapDocsToRagItems({

@@ -14,6 +14,13 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { useAuth } from "@/lib/firebase/auth-context";
+import { syncSsoCookieFromUser } from "@/lib/firebase/sso-client";
+import {
+  buildCanonicalPlatformUrl,
+  extractTenantHostname,
+  isLocalDevHost,
+  isTrustedReturnUrl,
+} from "@/lib/domain-routing";
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
 import { PublicFooter } from "@/components/layout/PublicFooter";
 import { Logo } from "@/components/layout/Logo";
@@ -21,9 +28,20 @@ import { Logo } from "@/components/layout/Logo";
 export function LoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const returnUrl = searchParams.get("returnUrl");
+  const rawReturnUrl = searchParams.get("returnUrl");
+  const returnUrl = rawReturnUrl && isTrustedReturnUrl(rawReturnUrl) ? rawReturnUrl : null;
+  const isGoogleSsoBounce = searchParams.get("ssoGoogle") === "1";
+
+  const isOnTenantSubdomain =
+    typeof window !== "undefined" &&
+    extractTenantHostname(window.location.hostname, window.location.search) !== null;
+  const isProdTenantSubdomain =
+    typeof window !== "undefined" &&
+    extractTenantHostname(window.location.hostname) !== null &&
+    !isLocalDevHost(window.location.hostname);
 
   const getRoleDestination = (roleStr?: string) => {
+    if (isOnTenantSubdomain) return "/";
     switch (roleStr?.toLowerCase()) {
       case "organizer":
         return "/organizer";
@@ -42,7 +60,14 @@ export function LoginPage() {
     }
   };
 
-  const { signInWithEmail, signInWithGoogle, signUpWithEmail, currentUser } = useAuth();
+  const {
+    signInWithEmail,
+    signInWithGoogle,
+    signUpWithEmail,
+    currentUser,
+    firebaseUser,
+    loading: authLoading,
+  } = useAuth();
 
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
@@ -52,19 +77,48 @@ export function LoginPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // If already logged in, redirect to their role workspace
+  // If already logged in, sync cross-subdomain cookie (if returning to a subdomain) and redirect
   React.useEffect(() => {
-    if (currentUser) {
-      navigate(returnUrl || getRoleDestination(currentUser.role));
-    }
-  }, [currentUser, navigate, returnUrl]);
+    if (authLoading || !currentUser) return;
+    let cancelled = false;
+    (async () => {
+      if (returnUrl && (returnUrl.startsWith("http://") || returnUrl.startsWith("https://"))) {
+        if (firebaseUser) {
+          await syncSsoCookieFromUser(firebaseUser, { force: true }).catch(() => false);
+        }
+        if (!cancelled) {
+          window.location.replace(returnUrl);
+        }
+        return;
+      }
+      if (!cancelled) {
+        navigate(returnUrl || getRoleDestination(currentUser.role));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, currentUser, firebaseUser, navigate, returnUrl]);
 
   const handleGoogleSignIn = async () => {
     setErrorMsg(null);
+    if (isProdTenantSubdomain) {
+      const origin = window.location.origin;
+      const backTarget = returnUrl
+        ? returnUrl.startsWith("http")
+          ? returnUrl
+          : `${origin}${returnUrl}`
+        : `${origin}/`;
+      window.location.href = buildCanonicalPlatformUrl(
+        `/login?ssoGoogle=1&returnUrl=${encodeURIComponent(backTarget)}`
+      );
+      return;
+    }
+
     setLoading(true);
     try {
       await signInWithGoogle();
-      // Navigation handled by currentUser useEffect using the resolved user role
+      // Navigation handled by currentUser useEffect using the resolved user role or returnUrl
     } catch (err: any) {
       if (err?.code !== "auth/popup-closed-by-user") {
         setErrorMsg(err?.message || "Google sign-in failed. Please try again.");
@@ -206,6 +260,12 @@ export function LoginPage() {
                 </button>
               </div>
             </div>
+
+          {isGoogleSsoBounce && !currentUser && (
+            <div className="rounded-xl border border-brand-200 bg-brand-50/70 px-3.5 py-2.5 text-xs text-brand-700 font-medium">
+              Complete Google sign-in below — you&apos;ll be returned directly to your event page.
+            </div>
+          )}
 
           {/* Google Sign-In Button */}
           <button

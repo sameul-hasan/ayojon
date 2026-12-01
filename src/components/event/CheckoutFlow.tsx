@@ -106,15 +106,18 @@ export function CheckoutFlow({
   initialTicketId,
   initialQty,
   ended,
+  backToEventHref,
 }: {
   event: CheckoutEvent;
   tickets: PublicTicketType[];
   initialTicketId?: string;
   initialQty?: number;
   ended: boolean;
+  backToEventHref?: string;
 }) {
   const { currentUser: authUser } = useAuth();
   const buyerId = authUser?.uid || "";
+  const resolvedEventHref = backToEventHref || `/events/${event.slug}`;
 
   const firstAvailable = tickets.find((t) => t.remaining > 0);
   const preferred = tickets.find((t) => t.id === initialTicketId && t.remaining > 0);
@@ -485,7 +488,7 @@ export function CheckoutFlow({
         <p className="font-semibold text-lg text-ink">This event has already ended.</p>
         <p className="mt-1 text-sm text-ink-muted">Ticket booking is closed for this event.</p>
         <Link
-          href={`/events/${event.slug}`}
+          href={resolvedEventHref}
           className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
         >
           <ArrowLeft className="size-4" /> Back to event page
@@ -500,7 +503,7 @@ export function CheckoutFlow({
         <p className="font-semibold text-lg text-ink">No tickets are currently available for this event.</p>
         <p className="mt-1 text-sm text-ink-muted">All available inventory has been allocated or sold out.</p>
         <Link
-          href={`/events/${event.slug}`}
+          href={resolvedEventHref}
           className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
         >
           <ArrowLeft className="size-4" /> Back to event page
@@ -1254,7 +1257,7 @@ export function CheckoutFlow({
               </Button>
             ) : (
               <Link
-                href={`/events/${event.slug}`}
+                href={resolvedEventHref}
                 className="inline-flex h-11 items-center gap-1.5 rounded-btn border border-line bg-surface px-4 text-sm font-semibold text-ink transition hover:bg-canvas-alt"
               >
                 <ArrowLeft className="size-4" /> Back to Event

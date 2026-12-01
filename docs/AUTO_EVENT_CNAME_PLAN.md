@@ -41,8 +41,11 @@ In **Vercel Dashboard → Project → Settings → Domains**, add:
 3. `*.ayojon.select` *(Wildcard covering unlimited event subdomains — consumes just 1 domain slot on Hobby)*
 4. `cname.ayojon.select` *(Optional CNAME target record for external verified custom domains)*
 
-### Step C: Confirm Firebase Authorized Domains
-In **Firebase Console → Authentication → Settings → Authorized domains**, ensure `ayojon.select` is listed.
+### Step C: Enable Cross-Subdomain Shared Login (`FIREBASE_SERVICE_ACCOUNT`)
+1. Open **Firebase Console → Project Settings → Service accounts → Generate new private key** to download the service account JSON file.
+2. In **Vercel Dashboard → Project → Settings → Environment Variables**, add `FIREBASE_SERVICE_ACCOUNT` (paste the JSON content, or its base64 string) for **Production & Preview**.
+3. Ensure `ayojon.select` is listed under **Firebase Console → Authentication → Settings → Authorized domains**.
+4. `/api/sso` uses this key to issue a `Domain=.ayojon.select` `HttpOnly; Secure; SameSite=Lax` SSO cookie and mint RS256 custom tokens so attendees stay signed in and complete checkout directly on `<event>.ayojon.select`.
 
 ---
 

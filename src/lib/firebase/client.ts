@@ -21,6 +21,7 @@ import {
   connectAuthEmulator as fbConnectAuthEmulator,
   GoogleAuthProvider,
   signInWithPopup as fbSignInWithPopup,
+  signInWithCustomToken as fbSignInWithCustomToken,
   type Auth as FirebaseSdkAuth,
   type User as FirebaseSdkUser,
 } from "firebase/auth";
@@ -566,6 +567,28 @@ export async function signInWithGoogle(
   };
   userStore.set("user@gmail.com", stored);
   const user = storedToFirebaseUser(stored);
+  authInstance.currentUser = user;
+  notifyListeners(user);
+  return { user };
+}
+
+export async function signInWithCustomToken(
+  authInstance: Auth,
+  customToken: string,
+  hintUser?: { email?: string; displayName?: string | null; photoURL?: string | null }
+): Promise<{ user: FirebaseUser }> {
+  if (!authInstance._sdkAuth) {
+    throw new FirebaseAuthError(
+      "auth/operation-not-supported",
+      "Custom token sign-in requires live Firebase Auth SDK."
+    );
+  }
+
+  const cred = await fbSignInWithCustomToken(authInstance._sdkAuth, customToken);
+  const user = sdkUserToFirebaseUser(cred.user);
+  if (!user.email && hintUser?.email) user.email = hintUser.email;
+  if (!user.displayName && hintUser?.displayName) user.displayName = hintUser.displayName;
+  if (!user.photoURL && hintUser?.photoURL) user.photoURL = hintUser.photoURL;
   authInstance.currentUser = user;
   notifyListeners(user);
   return { user };

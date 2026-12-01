@@ -1,5 +1,5 @@
-import React, { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import React, { Suspense, lazy, useEffect } from "react";
+import { Route, Routes, useLocation } from "react-router-dom";
 import { ArrowRight, CheckCircle2, Globe, Sparkles } from "lucide-react";
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
 import { PublicFooter } from "@/components/layout/PublicFooter";
@@ -7,6 +7,22 @@ import { EventGrid } from "@/components/marketplace/EventCard";
 import { EventDetailPage } from "@/pages/EventDetailPage";
 import { useHostnameTenant } from "@/lib/client-api";
 import { buildCanonicalPlatformUrl } from "@/lib/domain-routing";
+
+const CheckoutPage = lazy(() =>
+  import("@/pages/CheckoutPage").then((m) => ({ default: m.CheckoutPage }))
+);
+const LoginPage = lazy(() =>
+  import("@/pages/LoginPage").then((m) => ({ default: m.LoginPage }))
+);
+const AttendeeWalletPage = lazy(() =>
+  import("@/pages/AttendeeWalletPage").then((m) => ({ default: m.AttendeeWalletPage }))
+);
+const TicketDetailPage = lazy(() =>
+  import("@/pages/TicketDetailPage").then((m) => ({ default: m.TicketDetailPage }))
+);
+const ProfilePage = lazy(() =>
+  import("@/pages/ProfilePage").then((m) => ({ default: m.ProfilePage }))
+);
 
 function cleanTenantQuery(search: string): string {
   if (!search) return "";
@@ -20,30 +36,106 @@ function cleanTenantQuery(search: string): string {
   }
 }
 
+function isLocalSubdomainPath(pathname: string): boolean {
+  return (
+    pathname === "/" ||
+    pathname === "/checkout" ||
+    pathname.endsWith("/checkout") ||
+    pathname === "/login" ||
+    pathname === "/wallet" ||
+    pathname === "/profile" ||
+    pathname.startsWith("/tickets/")
+  );
+}
+
+function extractSlugFromCheckoutPath(pathname: string): string | undefined {
+  const match = pathname.match(/^\/(?:events|checkout)\/([^/]+)/);
+  return match?.[1];
+}
+
+function SubdomainRouteFallback() {
+  return (
+    <div className="flex min-h-[60vh] items-center justify-center bg-canvas">
+      <div className="flex flex-col items-center gap-3">
+        <div className="size-8 animate-spin rounded-full border-3 border-brand-600 border-t-transparent" />
+        <p className="text-sm font-medium text-ink-muted">Loading...</p>
+      </div>
+    </div>
+  );
+}
+
 export function TenantSubdomainShell({ tenantHost }: { tenantHost: string }) {
   const location = useLocation();
-  const { loading, resolution, orgCatalogEvents, categories } = useHostnameTenant(tenantHost);
+  const {
+    loading,
+    resolution,
+    preloadedEventDetail,
+    orgCatalogEvents,
+    categories,
+  } = useHostnameTenant(tenantHost);
   const cleanSearch = cleanTenantQuery(location.search);
+  const onLocalPath = isLocalSubdomainPath(location.pathname);
 
   useEffect(() => {
-    if (location.pathname === "/") return;
-
-    if (location.pathname === "/checkout" || location.pathname.endsWith("/checkout")) {
-      if (loading) return;
-      if (resolution?.kind === "EVENT") {
-        window.location.replace(
-          buildCanonicalPlatformUrl(`/events/${resolution.event.slug}/checkout${cleanSearch}`)
-        );
-      } else {
-        window.location.replace(buildCanonicalPlatformUrl(`/events${cleanSearch}`));
-      }
-      return;
-    }
-
+    if (onLocalPath) return;
     window.location.replace(buildCanonicalPlatformUrl(`${location.pathname}${cleanSearch}`));
-  }, [location.pathname, cleanSearch, loading, resolution]);
+  }, [onLocalPath, location.pathname, cleanSearch]);
 
-  if (location.pathname !== "/" || loading) {
+  if (!onLocalPath) {
+    return (
+      <div className="min-h-screen flex flex-col bg-canvas text-ink">
+        <PublicNavbar />
+        <main className="flex-1 flex items-center justify-center py-24 px-4">
+          <div className="flex flex-col items-center gap-3 text-center">
+            <div className="size-8 animate-spin rounded-full border-3 border-brand-600 border-t-transparent" />
+            <p className="text-sm font-medium text-ink-muted">
+              Opening on <span className="font-mono text-brand-700">ayojon.select</span>...
+            </p>
+          </div>
+        </main>
+        <PublicFooter />
+      </div>
+    );
+  }
+
+  if (location.pathname === "/login") {
+    return (
+      <Suspense fallback={<SubdomainRouteFallback />}>
+        <LoginPage />
+      </Suspense>
+    );
+  }
+
+  if (location.pathname === "/wallet") {
+    return (
+      <Suspense fallback={<SubdomainRouteFallback />}>
+        <AttendeeWalletPage />
+      </Suspense>
+    );
+  }
+
+  if (location.pathname === "/profile") {
+    return (
+      <Suspense fallback={<SubdomainRouteFallback />}>
+        <ProfilePage />
+      </Suspense>
+    );
+  }
+
+  if (location.pathname.startsWith("/tickets/")) {
+    return (
+      <Suspense fallback={<SubdomainRouteFallback />}>
+        <Routes>
+          <Route path="/tickets/:id" element={<TicketDetailPage />} />
+        </Routes>
+      </Suspense>
+    );
+  }
+
+  const isCheckoutPath =
+    location.pathname === "/checkout" || location.pathname.endsWith("/checkout");
+
+  if (loading && !resolution) {
     return (
       <div className="min-h-screen flex flex-col bg-canvas text-ink">
         <PublicNavbar />
@@ -60,8 +152,31 @@ export function TenantSubdomainShell({ tenantHost }: { tenantHost: string }) {
     );
   }
 
+  if (isCheckoutPath) {
+    const checkoutSlug =
+      resolution?.kind === "EVENT"
+        ? resolution.event.slug
+        : extractSlugFromCheckoutPath(location.pathname);
+
+    return (
+      <Suspense fallback={<SubdomainRouteFallback />}>
+        <CheckoutPage
+          forcedSlug={checkoutSlug}
+          preloadedEvent={preloadedEventDetail}
+          isSubdomainMicrosite
+        />
+      </Suspense>
+    );
+  }
+
   if (resolution?.kind === "EVENT") {
-    return <EventDetailPage forcedSlug={resolution.event.slug} isSubdomainMicrosite />;
+    return (
+      <EventDetailPage
+        forcedSlug={resolution.event.slug}
+        preloadedEvent={preloadedEventDetail}
+        isSubdomainMicrosite
+      />
+    );
   }
 
   if (resolution?.kind === "EVENT_UNPUBLISHED") {

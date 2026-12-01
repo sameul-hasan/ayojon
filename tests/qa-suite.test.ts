@@ -1,4 +1,5 @@
 import assert from "assert";
+import crypto from "crypto";
 import { createInitialSeed } from "../src/lib/seed";
 import {
   createEventDraft,
@@ -25,7 +26,14 @@ import {
   getCommissionBpsForPackage,
   summarizeTicketCommissionLedger,
 } from "../src/lib/commission";
-import { buildCanonicalPlatformUrl, extractTenantHostname } from "../src/lib/domain-routing";
+import { buildCanonicalPlatformUrl, extractTenantHostname, isTrustedReturnUrl } from "../src/lib/domain-routing";
+import {
+  buildSsoCookieHeader,
+  mintFirebaseCustomToken,
+  parseServiceAccountEnv,
+  signSsoCookiePayload,
+  verifySsoCookieValue,
+} from "../api/sso";
 
 function freshDb() {
   const state = createInitialSeed();
@@ -547,6 +555,73 @@ runCase("QA-016", "Auto <slug>.ayojon.select generation avoids collisions and re
     }),
     "http://localhost:5173/events/dhaka-ai-summit/checkout"
   );
+});
+
+// QA-017: Cross-subdomain SSO custom tokens, HMAC cookie verification, and safe returnUrl guard
+runCase("QA-017", "Cross-subdomain SSO token minting, .ayojon.select cookie flags, and returnUrl security", () => {
+  const { publicKey, privateKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const pem = privateKey.export({ type: "pkcs8", format: "pem" }).toString();
+  const saRaw = JSON.stringify({
+    project_id: "ayojon-d3350",
+    client_email: "firebase-adminsdk@ayojon-d3350.iam.gserviceaccount.com",
+    private_key: pem,
+  });
+
+  // Both raw JSON and base64-encoded service account strings parse cleanly
+  const saFromJson = parseServiceAccountEnv(saRaw);
+  const saFromB64 = parseServiceAccountEnv(Buffer.from(saRaw, "utf8").toString("base64"));
+  assert.ok(saFromJson && saFromB64);
+  assert.strictEqual(saFromB64!.client_email, saFromJson!.client_email);
+
+  // Mint custom token and verify RS256 signature + Firebase claims
+  const nowSec = 1_800_000_000;
+  const jwt = mintFirebaseCustomToken(saFromJson!, "usr-sso-test", nowSec);
+  const parts = jwt.split(".");
+  assert.strictEqual(parts.length, 3);
+  const header = JSON.parse(Buffer.from(parts[0], "base64url").toString("utf8"));
+  const claims = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
+  assert.strictEqual(header.alg, "RS256");
+  assert.strictEqual(claims.uid, "usr-sso-test");
+  assert.strictEqual(claims.iss, saFromJson!.client_email);
+  assert.strictEqual(claims.exp, nowSec + 3600);
+  const verifiedSig = crypto.verify(
+    "RSA-SHA256",
+    Buffer.from(`${parts[0]}.${parts[1]}`),
+    publicKey,
+    Buffer.from(parts[2], "base64url")
+  );
+  assert.strictEqual(verifiedSig, true);
+
+  // HMAC SSO cookie verifies within TTL and rejects tampering or expiry
+  const secret = "test-hmac-secret";
+  const cookieVal = signSsoCookiePayload(
+    {
+      uid: "usr-sso-test",
+      email: "attendee@diu.edu.bd",
+      displayName: "Sameul",
+      photoURL: null,
+      iat: nowSec,
+      exp: nowSec + 600,
+    },
+    secret
+  );
+  const okSession = verifySsoCookieValue(cookieVal, secret, nowSec + 100);
+  assert.ok(okSession && okSession.uid === "usr-sso-test");
+  assert.strictEqual(verifySsoCookieValue(`${cookieVal}tamper`, secret, nowSec + 100), null);
+  assert.strictEqual(verifySsoCookieValue(cookieVal, secret, nowSec + 700), null);
+
+  // Production hostnames receive Domain=.ayojon.select; HttpOnly; Secure; SameSite=Lax
+  const prodCookie = buildSsoCookieHeader(cookieVal, "diu-fest.ayojon.select", false);
+  assert.ok(prodCookie.includes("Domain=.ayojon.select"));
+  assert.ok(prodCookie.includes("HttpOnly"));
+  assert.ok(prodCookie.includes("Secure"));
+
+  // Safe returnUrl validation allows subdomains & relative paths, rejects open redirects
+  assert.strictEqual(isTrustedReturnUrl("/checkout?ticket=t1"), true);
+  assert.strictEqual(isTrustedReturnUrl("https://diu-fest.ayojon.select/checkout"), true);
+  assert.strictEqual(isTrustedReturnUrl("https://ayojon.select/wallet"), true);
+  assert.strictEqual(isTrustedReturnUrl("https://evil.com/phish"), false);
+  assert.strictEqual(isTrustedReturnUrl("//evil.com/phish"), false);
 });
 
 // QA-014: Email provider temporarily unavailable -> Job retries; no duplicate confirmation

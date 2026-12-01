@@ -355,3 +355,29 @@ export function formatDomainStatusLabel(status?: string): string {
       return "Not configured";
   }
 }
+
+/**
+ * Validate returnUrl targets so cross-subdomain login redirects only land on
+ * relative paths or trusted ayojon.select / *.ayojon.select origins (or localhost in dev).
+ */
+export function isTrustedReturnUrl(rawUrl: string): boolean {
+  const val = String(rawUrl || "").trim();
+  if (!val) return false;
+  if (val.startsWith("/") && !val.startsWith("//")) {
+    return true;
+  }
+
+  try {
+    const parsed = new URL(val);
+    const host = parsed.hostname.toLowerCase();
+    if (isLocalDevHost(host)) {
+      return parsed.protocol === "http:" || parsed.protocol === "https:";
+    }
+    if (parsed.protocol !== "https:") {
+      return false;
+    }
+    return host === PLATFORM_DOMAIN || isPlatformSubdomain(host);
+  } catch {
+    return false;
+  }
+}

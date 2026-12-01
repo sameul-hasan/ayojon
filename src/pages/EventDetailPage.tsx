@@ -36,6 +36,7 @@ import { FavoriteButton } from "@/components/marketplace/FavoriteButton";
 import { EventCard } from "@/components/marketplace/EventCard";
 import { categoryIcon, demoEventImage } from "@/components/marketplace/categoryStyle";
 import { clientSubmitAbuseReport, useEventDetail } from "@/lib/client-api";
+import type { PublicEventDetail } from "@/lib/public-events-shared";
 import { useAuth } from "@/lib/firebase/auth-context";
 import { buildGoogleCalendarUrl, downloadEventIcs } from "@/lib/calendar";
 import {
@@ -50,16 +51,18 @@ const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) =>
 
 export function EventDetailPage({
   forcedSlug,
+  preloadedEvent,
   isSubdomainMicrosite = false,
 }: {
   forcedSlug?: string;
+  preloadedEvent?: PublicEventDetail | null;
   isSubdomainMicrosite?: boolean;
 } = {}) {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { currentUser } = useAuth();
   const effectiveSlug = forcedSlug || slug || "";
-  const { eventDetail: event, loading, error } = useEventDetail(effectiveSlug);
+  const { eventDetail: event, loading, error } = useEventDetail(effectiveSlug, preloadedEvent);
 
   const [copiedCname, setCopiedCname] = useState(false);
 
@@ -445,9 +448,7 @@ export function EventDetailPage({
                 eventId={event.id}
                 tickets={event.tickets}
                 checkoutHref={
-                  isSubdomainMicrosite
-                    ? buildCanonicalPlatformUrl(`/events/${event.slug}/checkout`)
-                    : `/events/${event.slug}/checkout`
+                  isSubdomainMicrosite ? "/checkout" : `/events/${event.slug}/checkout`
                 }
                 ended={event.hasEnded}
               />

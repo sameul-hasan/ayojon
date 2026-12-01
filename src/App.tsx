@@ -3,12 +3,7 @@ import { Routes, Route, Navigate, useLocation, useSearchParams } from "react-rou
 import { HomePage } from "@/pages/HomePage";
 import { useAuth } from "@/lib/firebase/auth-context";
 import { extractTenantHostname } from "@/lib/domain-routing";
-
-const TenantSubdomainShell = lazy(() =>
-  import("@/components/routing/TenantSubdomainShell").then((m) => ({
-    default: m.TenantSubdomainShell,
-  }))
-);
+import { TenantSubdomainShell } from "@/components/routing/TenantSubdomainShell";
 
 const EventsPage = lazy(() => import("@/pages/EventsPage").then((m) => ({ default: m.EventsPage })));
 const EventDetailPage = lazy(() => import("@/pages/EventDetailPage").then((m) => ({ default: m.EventDetailPage })));
@@ -116,9 +111,7 @@ export function App() {
   if (tenantHost) {
     return (
       <RouteErrorBoundary>
-        <Suspense fallback={<PageLoader />}>
-          <TenantSubdomainShell tenantHost={tenantHost} />
-        </Suspense>
+        <TenantSubdomainShell tenantHost={tenantHost} />
       </RouteErrorBoundary>
     );
   }

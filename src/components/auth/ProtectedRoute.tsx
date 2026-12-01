@@ -20,13 +20,14 @@ export function ProtectedRoute({
   const navigate = useNavigate();
   const location = useLocation();
   const pathname = location.pathname;
+  const fullReturnUrl = `${pathname || "/"}${location.search || ""}`;
   const { role, isSuspended, hasRole, loading } = usePermissions();
 
   useEffect(() => {
     if (!loading && role === "guest" && redirectUnauthenticated) {
-      navigate(`/login?returnUrl=${encodeURIComponent(pathname || "/")}`);
+      navigate(`/login?returnUrl=${encodeURIComponent(fullReturnUrl)}`);
     }
-  }, [loading, role, redirectUnauthenticated, navigate, pathname]);
+  }, [loading, role, redirectUnauthenticated, navigate, fullReturnUrl]);
 
   if (loading) {
     return (
@@ -44,7 +45,7 @@ export function ProtectedRoute({
     return (
       <AccessDeniedView
         type="401"
-        returnUrl={pathname || "/"}
+        returnUrl={fullReturnUrl}
       />
     );
   }

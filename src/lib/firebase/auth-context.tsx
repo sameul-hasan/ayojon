@@ -25,6 +25,11 @@ import {
   signInAsPersona,
   type FirebaseUser,
 } from "./client";
+import {
+  syncSsoCookieFromUser,
+  restoreSessionFromSsoCookie,
+  clearSsoCookie,
+} from "./sso-client";
 
 export type UserRole = "attendee" | "organizer" | "staff" | "sponsor" | "admin" | "venue_owner" | "vendor" | "super_admin";
 
@@ -264,6 +269,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // Initialize auth state on mount
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
+    let ssoBootstrapAttempted = false;
 
     const initAuth = async () => {
       try {
@@ -326,10 +332,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             setCurrentUser(mappedUser);
             setActiveRole(mappedUser.role);
             persistUserState(mappedUser);
+            void syncSsoCookieFromUser(fbUser);
 
             // Synchronize with Cloud Firestore (never overwriting server-managed roles on existing profiles)
             syncUserProfileToFirestore(mappedUser, { omitRoleOnUpdate: Boolean(liveProfile) });
           } else {
+            // Attempt cross-subdomain SSO session restore before falling back to guest state
+            if (!ssoBootstrapAttempted && typeof window !== "undefined" && authInstance._sdkAuth) {
+              ssoBootstrapAttempted = true;
+              const restoredSsoUser = await restoreSessionFromSsoCookie(authInstance);
+              if (restoredSsoUser) {
+                return;
+              }
+            }
+
             // Restore local session if saved
             let restored = false;
             try {
@@ -419,7 +435,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setActiveRole(assignedRole);
       setFirebaseUser(user);
       persistUserState(authUser);
-      await syncUserProfileToFirestore(authUser, { omitRoleOnUpdate: Boolean(liveProfile) });
+      await Promise.all([
+        syncSsoCookieFromUser(user, { force: true }),
+        syncUserProfileToFirestore(authUser, { omitRoleOnUpdate: Boolean(liveProfile) }),
+      ]);
     },
     [persistUserState]
   );
@@ -482,8 +501,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setFirebaseUser(user);
     persistUserState(authUser);
 
-    // Save to Firestore DB (preserve existing server role if profile exists)
-    await syncUserProfileToFirestore(authUser, { omitRoleOnUpdate: Boolean(liveProfile) });
+    // Save to Firestore DB & issue cross-subdomain SSO cookie
+    await Promise.all([
+      syncSsoCookieFromUser(user, { force: true }),
+      syncUserProfileToFirestore(authUser, { omitRoleOnUpdate: Boolean(liveProfile) }),
+    ]);
   }, [persistUserState]);
 
   // Sign Up with Email
@@ -525,7 +547,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setActiveRole(assignedRole);
       setFirebaseUser(cred.user);
       persistUserState(newUser);
-      await syncUserProfileToFirestore(newUser);
+      await Promise.all([
+        syncSsoCookieFromUser(cred.user, { force: true }),
+        syncUserProfileToFirestore(newUser),
+      ]);
     },
     [persistUserState]
   );
@@ -533,9 +558,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // Sign Out
   const signOutUser = useCallback(async (): Promise<void> => {
     const authInstance = getFirebaseAuth();
-    if (authInstance) {
-      await signOut(authInstance);
-    }
+    await Promise.all([
+      authInstance ? signOut(authInstance) : Promise.resolve(),
+      clearSsoCookie(),
+    ]);
 
     try {
       localStorage.removeItem(LOCAL_STORAGE_PERSONA_KEY);

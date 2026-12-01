@@ -33,6 +33,8 @@ import {
 } from "./public-events-shared";
 import {
   loadFirestoreState,
+  loadPublicMicrositeStateFromFirestore,
+  type PublicMicrositeSnapshot,
   saveEventToFirestore,
   updateEventStatusInFirestore,
   saveOrderToFirestore,
@@ -75,10 +77,96 @@ import {
 
 let cachedDb: DatabaseState | null = null;
 let dbFetchPromise: Promise<DatabaseState> | null = null;
+let micrositeCache: { data: PublicMicrositeSnapshot; fetchedAt: number } | null = null;
+let micrositePromise: Promise<PublicMicrositeSnapshot> | null = null;
+
+const MICROSITE_CACHE_KEY = "aayojon_microsite_snapshot_v1";
+const MICROSITE_CACHE_TTL_MS = 45_000;
 
 export function invalidateDbCache() {
   cachedDb = null;
   dbFetchPromise = null;
+  micrositeCache = null;
+  micrositePromise = null;
+  if (typeof window !== "undefined" && window.sessionStorage) {
+    try {
+      window.sessionStorage.removeItem(MICROSITE_CACHE_KEY);
+    } catch {
+      // ignore storage errors
+    }
+  }
+}
+
+function readCachedMicrositeSnapshot(): PublicMicrositeSnapshot | null {
+  if (micrositeCache && Date.now() - micrositeCache.fetchedAt < MICROSITE_CACHE_TTL_MS) {
+    return micrositeCache.data;
+  }
+  if (typeof window === "undefined" || !window.sessionStorage) return null;
+  try {
+    const raw = window.sessionStorage.getItem(MICROSITE_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { data?: PublicMicrositeSnapshot; fetchedAt?: number };
+    if (parsed?.data && Array.isArray(parsed.data.events) && parsed.fetchedAt && Date.now() - parsed.fetchedAt < MICROSITE_CACHE_TTL_MS) {
+      micrositeCache = { data: parsed.data, fetchedAt: parsed.fetchedAt };
+      return parsed.data;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return null;
+}
+
+function writeCachedMicrositeSnapshot(data: PublicMicrositeSnapshot): void {
+  const fetchedAt = Date.now();
+  micrositeCache = { data, fetchedAt };
+  if (typeof window === "undefined" || !window.sessionStorage) return;
+  try {
+    window.sessionStorage.setItem(MICROSITE_CACHE_KEY, JSON.stringify({ data, fetchedAt }));
+  } catch {
+    // ignore quota errors
+  }
+}
+
+export async function fetchPublicMicrositeState(): Promise<PublicMicrositeSnapshot> {
+  if (cachedDb) return cachedDb;
+  const fresh = readCachedMicrositeSnapshot();
+  if (fresh) return fresh;
+
+  if (!micrositePromise) {
+    micrositePromise = (async () => {
+      try {
+        const snap = await loadPublicMicrositeStateFromFirestore();
+        if (snap && snap.events.length > 0) {
+          writeCachedMicrositeSnapshot(snap);
+          return snap;
+        }
+      } catch {
+        // Fallback below
+      }
+
+      try {
+        const res = await fetch("/api/v1/state");
+        if (res.ok) {
+          const ct = res.headers.get("content-type") || "";
+          if (ct.includes("application/json")) {
+            const db = (await res.json()) as DatabaseState;
+            writeCachedMicrositeSnapshot(db);
+            return db;
+          }
+        }
+      } catch {
+        // API middleware unavailable
+      }
+
+      const fallback = createInitialSeed();
+      writeCachedMicrositeSnapshot(fallback);
+      return fallback;
+    })().finally(() => {
+      micrositePromise = null;
+    });
+  }
+
+  return micrositePromise;
 }
 
 const OFFLINE_DB_SNAPSHOT_KEY = "aayojon_offline_wallet_snapshot_v1";
@@ -171,7 +259,7 @@ function saveLocalNotifications(notifications: NotificationJob[]): void {
   }
 }
 
-function resolveEventCoverUrl(e: EventRecord, db: DatabaseState): string | undefined {
+function resolveEventCoverUrl(e: EventRecord, db: Partial<DatabaseState>): string | undefined {
   if (e.cover_image_url && e.cover_image_url.trim()) {
     return e.cover_image_url.trim();
   }
@@ -1774,7 +1862,7 @@ export async function dispatchStateAction(
   return resultData || { success: true };
 }
 
-export function transformDbToCatalog(db: DatabaseState): PublicCatalog {
+export function transformDbToCatalog(db: PublicMicrositeSnapshot | DatabaseState): PublicCatalog {
   const events: PublicEvent[] = db.events
     .filter((e) => e.status === "PUBLISHED" && e.visibility === "PUBLIC")
     .map((e) => {
@@ -1856,87 +1944,109 @@ export function usePublicCatalog() {
   return { catalog, loading, error };
 }
 
-export function useEventDetail(slug: string) {
-  const [eventDetail, setEventDetail] = useState<PublicEventDetail | null>(null);
-  const [loading, setLoading] = useState(true);
+export function buildPublicEventDetailFromSnapshot(
+  db: PublicMicrositeSnapshot | DatabaseState,
+  event: EventRecord
+): PublicEventDetail {
+  const venue = event.venue_id ? db.venues.find((v) => v.id === event.venue_id) : undefined;
+  const org = db.organizations.find((o) => o.id === event.organization_id);
+  const ticketTypes = db.ticket_types.filter((t) => t.event_id === event.id);
+  const prices = ticketTypes.map((t) => t.price_minor);
+
+  const relatedEvents = transformDbToCatalog(db)
+    .events.filter(
+      (e) =>
+        e.id !== event.id &&
+        (e.categoryId === event.category_id || e.city === (venue?.city || "Dhaka"))
+    )
+    .slice(0, 3);
+
+  const approvedSponsors = (db.sponsor_inquiries || [])
+    .filter((s) => s.event_id === event.id && s.status === "APPROVED")
+    .map((s) => ({
+      id: s.id,
+      name: s.sponsor_name,
+      companyName: s.company_name,
+      tier: s.placement_tier.replace(/_/g, " "),
+    }));
+
+  return {
+    id: event.id,
+    slug: event.slug,
+    customCname: event.custom_cname || defaultEventCname(event.slug),
+    title: event.title,
+    tagline: event.tagline,
+    categoryId: event.category_id,
+    categoryName: db.categories.find((c) => c.id === event.category_id)?.name ?? "Event",
+    startsAt: event.starts_at,
+    endsAt: event.ends_at,
+    city: venue?.city || (event.is_online ? "Online" : "Dhaka"),
+    venueName:
+      venue?.name ||
+      (event.is_online ? "Online Event" : (event as any).venue_name || "Dhaka, Bangladesh"),
+    isOnline: Boolean(event.is_online),
+    lat: venue?.geo_lat ?? null,
+    lng: venue?.geo_lng ?? null,
+    minPriceMinor: prices.length ? Math.min(...prices) : null,
+    organizerName: org?.name ?? "Aayojon Organizer",
+    organizerVerified: !!org?.verified_badge,
+    isFeatured: Boolean(event.is_featured),
+    popularity: event.views_count || 150,
+    coverImageUrl: resolveEventCoverUrl(event, db),
+    description: event.description,
+    address: venue?.address || "Dhaka, Bangladesh",
+    agenda: event.agenda || [],
+    speakers: event.speakers || [],
+    sponsors: approvedSponsors,
+    tags: event.tags || [],
+    refundPolicy: event.refund_policy || "Full refund up to 48 hours before the event starts.",
+    contactEmail: event.contact_email || "support@ayojon.select",
+    organizerDescription: org?.description || "Verified Organizer on Aayojon",
+    tickets: ticketTypes.map((tt) => ({
+      id: tt.id,
+      name: tt.name,
+      description: tt.description,
+      priceMinor: tt.price_minor,
+      remaining: Math.max(0, tt.capacity - tt.sold_count),
+    })),
+    hasEnded: new Date(event.ends_at).getTime() < Date.now(),
+    related: relatedEvents,
+  };
+}
+
+export function useEventDetail(slug: string, preloaded?: PublicEventDetail | null) {
+  const matchedPreloaded =
+    preloaded && (preloaded.slug === slug || preloaded.id === slug) ? preloaded : null;
+
+  const [eventDetail, setEventDetail] = useState<PublicEventDetail | null>(() => {
+    if (matchedPreloaded) return matchedPreloaded;
+    const snap = cachedDb || readCachedMicrositeSnapshot();
+    if (!snap || !slug) return null;
+    const found = snap.events.find((e) => e.slug === slug || e.id === slug);
+    return found ? buildPublicEventDetailFromSnapshot(snap, found) : null;
+  });
+  const [loading, setLoading] = useState(!eventDetail);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!slug) {
+      setError("Event not found");
+      setLoading(false);
+      return;
+    }
+
     let active = true;
-    fetchDatabaseState()
-      .then((db) => {
+    fetchPublicMicrositeState()
+      .then((snap) => {
         if (!active) return;
-        const event = db.events.find((e) => e.slug === slug || e.id === slug);
+        const event = snap.events.find((e) => e.slug === slug || e.id === slug);
         if (!event) {
           setError("Event not found");
           setLoading(false);
           return;
         }
-
-        const venue = event.venue_id ? db.venues.find((v) => v.id === event.venue_id) : undefined;
-        const org = db.organizations.find((o) => o.id === event.organization_id);
-        const ticketTypes = db.ticket_types.filter((t) => t.event_id === event.id);
-        const prices = ticketTypes.map((t) => t.price_minor);
-
-        const relatedEvents = transformDbToCatalog(db)
-          .events.filter(
-            (e) =>
-              e.id !== event.id &&
-              (e.categoryId === event.category_id || e.city === (venue?.city || "Dhaka"))
-          )
-          .slice(0, 3);
-
-        const approvedSponsors = (db.sponsor_inquiries || [])
-          .filter((s) => s.event_id === event.id && s.status === "APPROVED")
-          .map((s) => ({
-            id: s.id,
-            name: s.sponsor_name,
-            companyName: s.company_name,
-            tier: s.placement_tier.replace(/_/g, " "),
-          }));
-
-        const detail: PublicEventDetail = {
-          id: event.id,
-          slug: event.slug,
-          customCname: event.custom_cname || defaultEventCname(event.slug),
-          title: event.title,
-          tagline: event.tagline,
-          categoryId: event.category_id,
-          categoryName: db.categories.find((c) => c.id === event.category_id)?.name ?? "Event",
-          startsAt: event.starts_at,
-          endsAt: event.ends_at,
-          city: venue?.city || (event.is_online ? "Online" : "Dhaka"),
-          venueName: venue?.name || (event.is_online ? "Online Event" : ((event as any).venue_name || "Dhaka, Bangladesh")),
-          isOnline: Boolean(event.is_online),
-          lat: venue?.geo_lat ?? null,
-          lng: venue?.geo_lng ?? null,
-          minPriceMinor: prices.length ? Math.min(...prices) : null,
-          organizerName: org?.name ?? "Aayojon Organizer",
-          organizerVerified: !!org?.verified_badge,
-          isFeatured: Boolean(event.is_featured),
-          popularity: event.views_count || 150,
-          coverImageUrl: resolveEventCoverUrl(event, db),
-          description: event.description,
-          address: venue?.address || "Dhaka, Bangladesh",
-          agenda: event.agenda || [],
-          speakers: event.speakers || [],
-          sponsors: approvedSponsors,
-          tags: event.tags || [],
-          refundPolicy: event.refund_policy || "Full refund up to 48 hours before the event starts.",
-          contactEmail: event.contact_email || "support@ayojon.select",
-          organizerDescription: org?.description || "Verified Organizer on Aayojon",
-          tickets: ticketTypes.map((tt) => ({
-            id: tt.id,
-            name: tt.name,
-            description: tt.description,
-            priceMinor: tt.price_minor,
-            remaining: Math.max(0, tt.capacity - tt.sold_count),
-          })),
-          hasEnded: new Date(event.ends_at).getTime() < Date.now(),
-          related: relatedEvents,
-        };
-
-        setEventDetail(detail);
+        setEventDetail(buildPublicEventDetailFromSnapshot(snap, event));
+        setError(null);
         setLoading(false);
       })
       .catch((err) => {
@@ -1954,36 +2064,100 @@ export function useEventDetail(slug: string) {
   return { eventDetail, loading, error };
 }
 
+function buildTenantStateFromSnapshot(
+  snap: PublicMicrositeSnapshot | DatabaseState | null,
+  tenantHost: string | null
+): {
+  resolution: HostnameResolutionResult | null;
+  preloadedEventDetail: PublicEventDetail | null;
+  orgCatalogEvents: PublicEvent[];
+  categories: PublicCategory[];
+} {
+  if (!snap || !tenantHost) {
+    return {
+      resolution: null,
+      preloadedEventDetail: null,
+      orgCatalogEvents: [],
+      categories: [],
+    };
+  }
+  const resolved = resolveHostnameTarget(snap, tenantHost);
+  if (resolved.kind === "EVENT") {
+    return {
+      resolution: resolved,
+      preloadedEventDetail: buildPublicEventDetailFromSnapshot(snap, resolved.event),
+      orgCatalogEvents: [],
+      categories: [],
+    };
+  }
+  if (resolved.kind === "ORG") {
+    const catalog = transformDbToCatalog(snap);
+    const orgEventIds = new Set(resolved.events.map((e) => e.id));
+    return {
+      resolution: resolved,
+      preloadedEventDetail: null,
+      orgCatalogEvents: catalog.events.filter((e) => orgEventIds.has(e.id)),
+      categories: catalog.categories,
+    };
+  }
+  return {
+    resolution: resolved,
+    preloadedEventDetail: null,
+    orgCatalogEvents: [],
+    categories: [],
+  };
+}
+
 export function useHostnameTenant(tenantHost: string | null) {
-  const [loading, setLoading] = useState(Boolean(tenantHost));
-  const [resolution, setResolution] = useState<HostnameResolutionResult | null>(null);
-  const [orgCatalogEvents, setOrgCatalogEvents] = useState<PublicEvent[]>([]);
-  const [categories, setCategories] = useState<PublicCategory[]>([]);
+  const initial = buildTenantStateFromSnapshot(
+    cachedDb || readCachedMicrositeSnapshot(),
+    tenantHost
+  );
+  const [loading, setLoading] = useState(Boolean(tenantHost) && !initial.resolution);
+  const [resolution, setResolution] = useState<HostnameResolutionResult | null>(
+    initial.resolution
+  );
+  const [preloadedEventDetail, setPreloadedEventDetail] = useState<PublicEventDetail | null>(
+    initial.preloadedEventDetail
+  );
+  const [orgCatalogEvents, setOrgCatalogEvents] = useState<PublicEvent[]>(
+    initial.orgCatalogEvents
+  );
+  const [categories, setCategories] = useState<PublicCategory[]>(initial.categories);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!tenantHost) {
       setResolution(null);
+      setPreloadedEventDetail(null);
       setOrgCatalogEvents([]);
       setLoading(false);
       return;
     }
 
     let active = true;
-    setLoading(true);
-    fetchDatabaseState()
-      .then((db) => {
+    const cachedInitial = buildTenantStateFromSnapshot(
+      cachedDb || readCachedMicrositeSnapshot(),
+      tenantHost
+    );
+    if (cachedInitial.resolution) {
+      setResolution(cachedInitial.resolution);
+      setPreloadedEventDetail(cachedInitial.preloadedEventDetail);
+      setOrgCatalogEvents(cachedInitial.orgCatalogEvents);
+      setCategories(cachedInitial.categories);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
+
+    fetchPublicMicrositeState()
+      .then((snap) => {
         if (!active) return;
-        const resolved = resolveHostnameTarget(db, tenantHost);
-        setResolution(resolved);
-        if (resolved.kind === "ORG") {
-          const catalog = transformDbToCatalog(db);
-          const orgEventIds = new Set(resolved.events.map((e) => e.id));
-          setOrgCatalogEvents(catalog.events.filter((e) => orgEventIds.has(e.id)));
-          setCategories(catalog.categories);
-        } else {
-          setOrgCatalogEvents([]);
-        }
+        const next = buildTenantStateFromSnapshot(snap, tenantHost);
+        setResolution(next.resolution);
+        setPreloadedEventDetail(next.preloadedEventDetail);
+        setOrgCatalogEvents(next.orgCatalogEvents);
+        setCategories(next.categories);
         setLoading(false);
       })
       .catch((err) => {
@@ -1998,7 +2172,7 @@ export function useHostnameTenant(tenantHost: string | null) {
     };
   }, [tenantHost]);
 
-  return { loading, resolution, orgCatalogEvents, categories, error };
+  return { loading, resolution, preloadedEventDetail, orgCatalogEvents, categories, error };
 }
 
 export function useVenues() {

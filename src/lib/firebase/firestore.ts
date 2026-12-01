@@ -78,6 +78,95 @@ export function getFirestoreDb(): Firestore | null {
   }
 }
 
+export interface PublicMicrositeSnapshot {
+  events: EventRecord[];
+  ticket_types: TicketType[];
+  organizations: Organization[];
+  venues: Venue[];
+  categories: Category[];
+  sponsor_inquiries: SponsorInquiry[];
+}
+
+/**
+ * Fast parallel public catalog loader for event/organization subdomains and public pages.
+ * Runs 1 parallel batch (5 public collections) instead of 22 sequential reads.
+ */
+export async function loadPublicMicrositeStateFromFirestore(): Promise<PublicMicrositeSnapshot | null> {
+  const fs = getFirestoreDb();
+  if (!fs) return null;
+
+  try {
+    const [eventsSnapshot, ticketsSnapshot, orgsSnapshot, venuesSnapshot, catsSnapshot] =
+      await Promise.all([
+        getDocs(collection(fs, "events")),
+        getDocs(collection(fs, "ticket_types")).catch(() => null),
+        getDocs(collection(fs, "organizations")).catch(() => null),
+        getDocs(collection(fs, "venues")).catch(() => null),
+        getDocs(collection(fs, "categories")).catch(() => null),
+      ]);
+
+    const seed = createInitialSeed();
+
+    const eventsMap = new Map<string, EventRecord>();
+    seed.events.forEach((e) => eventsMap.set(e.id, e));
+    eventsSnapshot.forEach((d) => {
+      const ev = d.data() as EventRecord;
+      const hydratedCname = ev.custom_cname || defaultEventCname(ev.slug);
+      eventsMap.set(ev.id, {
+        ...ev,
+        custom_cname: hydratedCname,
+        cname_target: ev.cname_target || PLATFORM_CNAME_TARGET,
+        cname_status:
+          ev.cname_status || (isPlatformSubdomain(hydratedCname) ? "ACTIVE" : "PENDING_DNS"),
+      });
+    });
+
+    if (ticketsSnapshot) {
+      const ticketMap = new Map<string, TicketType>();
+      seed.ticket_types.forEach((t) => ticketMap.set(t.id, t));
+      ticketsSnapshot.forEach((d) => {
+        const tt = d.data() as TicketType;
+        ticketMap.set(tt.id, tt);
+      });
+      seed.ticket_types = Array.from(ticketMap.values());
+    }
+
+    if (orgsSnapshot) {
+      const orgMap = new Map<string, Organization>();
+      seed.organizations.forEach((o) => orgMap.set(o.id, o));
+      orgsSnapshot.forEach((d) => {
+        const o = d.data() as Organization;
+        orgMap.set(o.id, o);
+      });
+      seed.organizations = Array.from(orgMap.values());
+    }
+
+    if (venuesSnapshot && !venuesSnapshot.empty) {
+      const venues: Venue[] = [];
+      venuesSnapshot.forEach((d) => venues.push(d.data() as Venue));
+      if (venues.length > 0) seed.venues = venues;
+    }
+
+    if (catsSnapshot && !catsSnapshot.empty) {
+      const categories: Category[] = [];
+      catsSnapshot.forEach((d) => categories.push(d.data() as Category));
+      if (categories.length > 0) seed.categories = categories;
+    }
+
+    return {
+      events: Array.from(eventsMap.values()),
+      ticket_types: seed.ticket_types,
+      organizations: seed.organizations,
+      venues: seed.venues,
+      categories: seed.categories,
+      sponsor_inquiries: [],
+    };
+  } catch (err) {
+    console.warn("[Firestore] Fast public microsite load fallback:", err);
+    return null;
+  }
+}
+
 /**
  * Loads dynamic database state from Cloud Firestore.
  * Automatically seeds the database if collections are currently empty.

@@ -1,0 +1,269 @@
+/**
+ * Vercel Serverless Cross-Subdomain SSO Endpoint (/api/sso)
+ *
+ * Bridges Firebase Auth sessions across ayojon.select and all *.ayojon.select
+ * event subdomains using a single Domain=.ayojon.select HttpOnly HMAC cookie
+ * and zero-dependency RS256 Firebase Custom Tokens.
+ *
+ * Requires FIREBASE_SERVICE_ACCOUNT env var (JSON string or base64 JSON).
+ */
+import crypto from "crypto";
+
+export interface ServiceAccountCredentials {
+  project_id?: string;
+  client_email: string;
+  private_key: string;
+}
+
+export interface SsoCookiePayload {
+  uid: string;
+  email: string;
+  displayName: string;
+  photoURL: string | null;
+  iat: number;
+  exp: number;
+}
+
+const SSO_COOKIE_NAME = "__aayojon_sso";
+const SSO_COOKIE_TTL_SEC = 604800; // 7 days
+const CUSTOM_TOKEN_AUD =
+  "https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit";
+const DEFAULT_FIREBASE_WEB_API_KEY = "AIzaSyCMkAcVKZoH9_tp7L0Gv83Vh7MM_aLsWXA";
+
+export function parseServiceAccountEnv(raw?: string): ServiceAccountCredentials | null {
+  const trimmed = String(raw || "").trim();
+  if (!trimmed) return null;
+
+  let jsonText = trimmed;
+  if (!trimmed.startsWith("{")) {
+    try {
+      jsonText = Buffer.from(trimmed, "base64").toString("utf8");
+    } catch {
+      return null;
+    }
+  }
+
+  try {
+    const parsed = JSON.parse(jsonText) as Partial<ServiceAccountCredentials>;
+    if (!parsed?.client_email || !parsed?.private_key) {
+      return null;
+    }
+    return {
+      project_id: parsed.project_id,
+      client_email: String(parsed.client_email),
+      private_key: String(parsed.private_key).replace(/\\n/g, "\n"),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function mintFirebaseCustomToken(
+  sa: ServiceAccountCredentials,
+  uid: string,
+  nowSec = Math.floor(Date.now() / 1000)
+): string {
+  const headerB64 = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url");
+  const payloadB64 = Buffer.from(
+    JSON.stringify({
+      iss: sa.client_email,
+      sub: sa.client_email,
+      aud: CUSTOM_TOKEN_AUD,
+      iat: nowSec,
+      exp: nowSec + 3600,
+      uid,
+    })
+  ).toString("base64url");
+
+  const signingInput = `${headerB64}.${payloadB64}`;
+  const sig = crypto.sign("RSA-SHA256", Buffer.from(signingInput), sa.private_key).toString("base64url");
+  return `${signingInput}.${sig}`;
+}
+
+export function signSsoCookiePayload(payload: SsoCookiePayload, secret: string): string {
+  const bodyB64 = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
+  const sigB64 = crypto.createHmac("sha256", secret).update(bodyB64).digest("base64url");
+  return `${bodyB64}.${sigB64}`;
+}
+
+export function verifySsoCookieValue(
+  cookieVal: string,
+  secret: string,
+  nowSec = Math.floor(Date.now() / 1000)
+): SsoCookiePayload | null {
+  if (!cookieVal || !secret) return null;
+  const dotIdx = cookieVal.indexOf(".");
+  if (dotIdx <= 0) return null;
+
+  const bodyB64 = cookieVal.slice(0, dotIdx);
+  const sigB64 = cookieVal.slice(dotIdx + 1);
+  if (!bodyB64 || !sigB64) return null;
+
+  const expectedSigB64 = crypto.createHmac("sha256", secret).update(bodyB64).digest("base64url");
+  const sigBuf = Buffer.from(sigB64);
+  const expectedBuf = Buffer.from(expectedSigB64);
+  if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+    return null;
+  }
+
+  try {
+    const parsed = JSON.parse(Buffer.from(bodyB64, "base64url").toString("utf8")) as SsoCookiePayload;
+    if (!parsed?.uid || typeof parsed.exp !== "number" || parsed.exp <= nowSec) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function buildSsoCookieHeader(
+  value: string,
+  hostHeader: string,
+  clear = false
+): string {
+  const host = String(hostHeader || "").trim().toLowerCase().replace(/:\d+$/, "");
+  const isAyojonDomain = host === "ayojon.select" || host.endsWith(".ayojon.select");
+  const maxAge = clear ? 0 : SSO_COOKIE_TTL_SEC;
+  const encoded = clear ? "" : encodeURIComponent(value);
+
+  const parts = [
+    `${SSO_COOKIE_NAME}=${encoded}`,
+    "Path=/",
+    "HttpOnly",
+    "SameSite=Lax",
+    `Max-Age=${maxAge}`,
+  ];
+  if (isAyojonDomain) {
+    parts.push("Domain=.ayojon.select", "Secure");
+  }
+  return parts.join("; ");
+}
+
+function readCookieFromHeader(cookieHeader: string | undefined, name: string): string | null {
+  if (!cookieHeader) return null;
+  const prefix = `${name}=`;
+  for (const part of cookieHeader.split(";")) {
+    const trimmed = part.trim();
+    if (trimmed.startsWith(prefix)) {
+      try {
+        return decodeURIComponent(trimmed.slice(prefix.length));
+      } catch {
+        return trimmed.slice(prefix.length);
+      }
+    }
+  }
+  return null;
+}
+
+export default async function handler(req: any, res: any) {
+  res.setHeader?.("Cache-Control", "no-store");
+
+  const method = String(req?.method || "GET").toUpperCase();
+  const hostHeader = String(req?.headers?.host || "");
+  const serviceAccount = parseServiceAccountEnv(process.env.FIREBASE_SERVICE_ACCOUNT);
+  const hmacSecret = serviceAccount
+    ? crypto.createHash("sha256").update(serviceAccount.private_key).digest("hex")
+    : String(process.env.SSO_SECRET || "");
+
+  if (method === "DELETE") {
+    res.setHeader?.("Set-Cookie", buildSsoCookieHeader("", hostHeader, true));
+    return res.status(200).json({ ok: true });
+  }
+
+  if (method === "GET") {
+    if (!serviceAccount || !hmacSecret) {
+      return res.status(200).json({ ok: true, configured: false, authenticated: false });
+    }
+
+    const rawCookie = readCookieFromHeader(req?.headers?.cookie, SSO_COOKIE_NAME);
+    const session = rawCookie ? verifySsoCookieValue(rawCookie, hmacSecret) : null;
+    if (!session) {
+      return res.status(200).json({ ok: true, configured: true, authenticated: false });
+    }
+
+    const customToken = mintFirebaseCustomToken(serviceAccount, session.uid);
+    return res.status(200).json({
+      ok: true,
+      configured: true,
+      authenticated: true,
+      customToken,
+      user: {
+        uid: session.uid,
+        email: session.email,
+        displayName: session.displayName,
+        photoURL: session.photoURL,
+      },
+    });
+  }
+
+  if (method === "POST") {
+    if (!serviceAccount || !hmacSecret) {
+      return res.status(200).json({ ok: false, configured: false });
+    }
+
+    const body =
+      typeof req?.body === "string"
+        ? JSON.parse(req.body || "{}")
+        : (req?.body || {});
+    const idToken = String(body?.idToken || "").trim();
+    if (!idToken) {
+      return res.status(400).json({ ok: false, error: "Missing idToken" });
+    }
+
+    const webApiKey =
+      process.env.FIREBASE_WEB_API_KEY ||
+      process.env.VITE_FIREBASE_API_KEY ||
+      DEFAULT_FIREBASE_WEB_API_KEY;
+
+    try {
+      const lookupResp = await fetch(
+        `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(webApiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idToken }),
+          signal: AbortSignal.timeout(5000),
+        }
+      );
+      if (!lookupResp.ok) {
+        return res.status(401).json({ ok: false, error: "Invalid ID token" });
+      }
+      const lookupJson = (await lookupResp.json()) as {
+        users?: Array<{
+          localId?: string;
+          email?: string;
+          displayName?: string;
+          photoUrl?: string;
+        }>;
+      };
+      const acc = lookupJson?.users?.[0];
+      if (!acc?.localId) {
+        return res.status(401).json({ ok: false, error: "Invalid ID token" });
+      }
+
+      const nowSec = Math.floor(Date.now() / 1000);
+      const signed = signSsoCookiePayload(
+        {
+          uid: acc.localId,
+          email: acc.email || "",
+          displayName: acc.displayName || acc.email?.split("@")[0] || "User",
+          photoURL: acc.photoUrl || null,
+          iat: nowSec,
+          exp: nowSec + SSO_COOKIE_TTL_SEC,
+        },
+        hmacSecret
+      );
+
+      res.setHeader?.("Set-Cookie", buildSsoCookieHeader(signed, hostHeader, false));
+      return res.status(200).json({ ok: true, configured: true, uid: acc.localId });
+    } catch (err: any) {
+      return res.status(502).json({
+        ok: false,
+        error: err?.message || "Failed to verify ID token",
+      });
+    }
+  }
+
+  return res.status(405).json({ ok: false, error: "Method not allowed" });
+}

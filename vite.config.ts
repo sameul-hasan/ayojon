@@ -10,6 +10,9 @@ export default defineConfig(({ mode }) => {
     "GROQ_API_KEY",
     "FIREBASE_PROJECT_ID",
     "VITE_FIREBASE_PROJECT_ID",
+    "FIREBASE_SERVICE_ACCOUNT",
+    "FIREBASE_WEB_API_KEY",
+    "SSO_SECRET",
   ]) {
     if (env[key] && !process.env[key]) {
       process.env[key] = env[key];

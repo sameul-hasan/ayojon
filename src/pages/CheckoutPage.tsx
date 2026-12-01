@@ -9,15 +9,25 @@ import { PublicFooter } from "@/components/layout/PublicFooter";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { CheckoutFlow } from "@/components/event/CheckoutFlow";
 import { useEventDetail } from "@/lib/client-api";
+import type { PublicEventDetail } from "@/lib/public-events-shared";
 
-export function CheckoutPage() {
+export function CheckoutPage({
+  forcedSlug,
+  preloadedEvent,
+  isSubdomainMicrosite = false,
+}: {
+  forcedSlug?: string;
+  preloadedEvent?: PublicEventDetail | null;
+  isSubdomainMicrosite?: boolean;
+} = {}) {
   const { slug } = useParams<{ slug: string }>();
   const [searchParams] = useSearchParams();
   const ticketId = searchParams.get("ticket") || undefined;
   const qtyParam = parseInt(searchParams.get("qty") || "1", 10);
   const qty = Number.isFinite(qtyParam) && qtyParam > 0 ? qtyParam : 1;
 
-  const { eventDetail: event, loading, error } = useEventDetail(slug || "");
+  const effectiveSlug = forcedSlug || slug || "";
+  const { eventDetail: event, loading, error } = useEventDetail(effectiveSlug, preloadedEvent);
 
   if (loading) {
     return (
@@ -83,6 +93,7 @@ export function CheckoutPage() {
             initialTicketId={ticketId}
             initialQty={qty}
             ended={event.hasEnded || false}
+            backToEventHref={isSubdomainMicrosite ? "/" : `/events/${event.slug}`}
           />
         </main>
 
