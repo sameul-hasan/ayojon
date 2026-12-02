@@ -28,6 +28,7 @@ import { PresentNavBar } from "@/components/present/PresentNavBar";
 import {
   BookPage,
   SrsBlock,
+  TocEntry,
   buildSrsBook,
   searchSrsBook,
   tokenizeInline,
@@ -216,14 +217,58 @@ function InlineRichText({ text, highlightQuery }: { text: string; highlightQuery
   );
 }
 
+function resolveContentsItemTarget(
+  item: string,
+  tocEntries?: TocEntry[],
+  orderedIndex?: number
+): TocEntry | undefined {
+  if (!tocEntries || tocEntries.length === 0) return undefined;
+  const plain = item.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[`*]/g, "").trim();
+  const subMatch = plain.match(/^(\d+\.\d+)\b/);
+  if (subMatch) {
+    const code = subMatch[1];
+    const hit = tocEntries.find(
+      (e) =>
+        e.title.startsWith(`${code} `) ||
+        e.title.startsWith(`${code}.`) ||
+        e.title.toLowerCase().includes(code)
+    );
+    if (hit) return hit;
+  }
+
+  const labelOnly = plain
+    .replace(/\([^)]*\)/g, "")
+    .replace(/^\d+\.\s*/, "")
+    .trim()
+    .toLowerCase();
+  if (labelOnly.length >= 3) {
+    const byName = tocEntries.find((e) => {
+      const normalized = e.title.replace(/^\d+(\.\d+)?\.?\s*/, "").trim().toLowerCase();
+      return normalized.startsWith(labelOnly) || labelOnly.startsWith(normalized);
+    });
+    if (byName) return byName;
+  }
+
+  if (orderedIndex !== undefined) {
+    return tocEntries.find((e) => e.level === 2 && e.title.startsWith(`${orderedIndex}. `));
+  }
+  return undefined;
+}
+
 function SrsBlocksRenderer({
   blocks,
   onZoomDiagram,
   highlightQuery,
+  isContentsPage = false,
+  tocEntries,
+  onJumpToPage,
 }: {
   blocks: SrsBlock[];
   onZoomDiagram?: (item: DiagramPreviewItem) => void;
   highlightQuery?: string;
+  isContentsPage?: boolean;
+  tocEntries?: TocEntry[];
+  onJumpToPage?: (pageNumber: number) => void;
 }) {
   return (
     <div className="space-y-2.5">
@@ -275,19 +320,61 @@ function SrsBlocksRenderer({
                 start={block.startIndex ?? 1}
                 className="ml-5 list-decimal space-y-1 text-ink"
               >
-                {block.items.map((item, ii) => (
-                  <li key={ii} className="break-words pl-1 leading-[1.5]">
-                    <InlineRichText text={item} highlightQuery={highlightQuery} />
-                  </li>
-                ))}
+                {block.items.map((item, ii) => {
+                  const target =
+                    isContentsPage && onJumpToPage
+                      ? resolveContentsItemTarget(item, tocEntries, (block.startIndex ?? 1) + ii)
+                      : undefined;
+                  return (
+                    <li key={ii} className="break-words pl-1 leading-[1.5]">
+                      {target && onJumpToPage ? (
+                        <button
+                          type="button"
+                          onClick={() => onJumpToPage(target.pageNumber)}
+                          className="group flex w-full items-baseline justify-between gap-2 rounded-md px-1.5 py-0.5 text-left transition hover:bg-brand-50 hover:text-brand-700 cursor-pointer"
+                        >
+                          <span className="min-w-0 flex-1">
+                            <InlineRichText text={item} highlightQuery={highlightQuery} />
+                          </span>
+                          <span className="shrink-0 font-mono text-[10px] font-bold text-brand-700/75 group-hover:text-brand-700">
+                            p.{target.pageNumber}
+                          </span>
+                        </button>
+                      ) : (
+                        <InlineRichText text={item} highlightQuery={highlightQuery} />
+                      )}
+                    </li>
+                  );
+                })}
               </ol>
             ) : (
               <ul key={idx} className="ml-5 list-disc space-y-1 text-ink">
-                {block.items.map((item, ii) => (
-                  <li key={ii} className="break-words pl-1 leading-[1.5]">
-                    <InlineRichText text={item} highlightQuery={highlightQuery} />
-                  </li>
-                ))}
+                {block.items.map((item, ii) => {
+                  const target =
+                    isContentsPage && onJumpToPage
+                      ? resolveContentsItemTarget(item, tocEntries)
+                      : undefined;
+                  return (
+                    <li key={ii} className="break-words pl-1 leading-[1.5]">
+                      {target && onJumpToPage ? (
+                        <button
+                          type="button"
+                          onClick={() => onJumpToPage(target.pageNumber)}
+                          className="group flex w-full items-baseline justify-between gap-2 rounded-md px-1.5 py-0.5 text-left transition hover:bg-brand-50 hover:text-brand-700 cursor-pointer"
+                        >
+                          <span className="min-w-0 flex-1">
+                            <InlineRichText text={item} highlightQuery={highlightQuery} />
+                          </span>
+                          <span className="shrink-0 font-mono text-[10px] font-bold text-brand-700/75 group-hover:text-brand-700">
+                            p.{target.pageNumber}
+                          </span>
+                        </button>
+                      ) : (
+                        <InlineRichText text={item} highlightQuery={highlightQuery} />
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             );
 
@@ -382,6 +469,8 @@ function BookPaperLeaf({
   isBookmarked = false,
   onToggleBookmark,
   highlightQuery,
+  tocEntries,
+  onJumpToPage,
   disableOverflowScroll = false,
   isPrint = false,
 }: {
@@ -395,6 +484,8 @@ function BookPaperLeaf({
   isBookmarked?: boolean;
   onToggleBookmark?: (pageNumber: number) => void;
   highlightQuery?: string;
+  tocEntries?: TocEntry[];
+  onJumpToPage?: (pageNumber: number) => void;
   disableOverflowScroll?: boolean;
   isPrint?: boolean;
 }) {
@@ -503,6 +594,9 @@ function BookPaperLeaf({
             blocks={page.blocks}
             onZoomDiagram={onZoomDiagram}
             highlightQuery={highlightQuery}
+            isContentsPage={!isPrint && page.chapterTitle === "Contents"}
+            tocEntries={tocEntries}
+            onJumpToPage={onJumpToPage}
           />
         ) : (
           <div className="flex h-full flex-col items-center justify-center text-center text-ink-muted">
@@ -1545,6 +1639,8 @@ export function PresentSrsPage() {
                     isBookmarked={Boolean(spreadBaseLeft && bookmarks.includes(spreadBaseLeft.pageNumber))}
                     onToggleBookmark={toggleBookmark}
                     highlightQuery={activeHighlight}
+                    tocEntries={book.toc}
+                    onJumpToPage={(pageNum) => goToPage(pageNum)}
                   />
                   <BookPaperLeaf
                     page={spreadBaseRight}
@@ -1556,6 +1652,8 @@ export function PresentSrsPage() {
                     isBookmarked={Boolean(spreadBaseRight && bookmarks.includes(spreadBaseRight.pageNumber))}
                     onToggleBookmark={toggleBookmark}
                     highlightQuery={activeHighlight}
+                    tocEntries={book.toc}
+                    onJumpToPage={(pageNum) => goToPage(pageNum)}
                   />
 
                   <div
@@ -1654,6 +1752,8 @@ export function PresentSrsPage() {
                       isBookmarked={bookmarks.includes(singlePage.pageNumber)}
                       onToggleBookmark={toggleBookmark}
                       highlightQuery={activeHighlight}
+                      tocEntries={book.toc}
+                      onJumpToPage={(pageNum) => goToPage(pageNum)}
                     />
                   </motion.div>
                 </AnimatePresence>
@@ -1677,6 +1777,11 @@ export function PresentSrsPage() {
                   isBookmarked={bookmarks.includes(page.pageNumber)}
                   onToggleBookmark={toggleBookmark}
                   highlightQuery={activeHighlight}
+                  tocEntries={book.toc}
+                  onJumpToPage={(pageNum) => {
+                    setViewMode("spread");
+                    goToPage(pageNum);
+                  }}
                 />
               ))}
             </div>
@@ -1690,7 +1795,7 @@ export function PresentSrsPage() {
       {book && (
         <div className="hidden print:block">
           {book.pages.map((page) => (
-            <div key={page.pageNumber} className="present-print-slide">
+            <div key={page.pageNumber} className="present-print-book-page">
               <BookPaperLeaf
                 page={page}
                 totalPages={totalPages}

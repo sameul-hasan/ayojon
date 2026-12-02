@@ -408,7 +408,7 @@ export function PresentStartPage() {
               <h1 className="font-display text-xl font-extrabold leading-tight tracking-tight text-ink sm:text-2xl lg:text-[26px]">
                 Unified Event Discovery, Ticketing, Vendor RFQ &amp; AI Planning Platform
               </h1>
-              <p className="mt-1 text-xs leading-relaxed text-ink-muted sm:text-[13.5px]">
+              <p className="mt-1 text-xs leading-relaxed text-[#554b66] sm:text-[13.5px]">
                 Multi-tenant event ecosystem for Bangladesh uniting Participants, Organization Owners, Check-In Staff, Venues &amp; Sponsors, and Admins.
               </p>
             </div>
@@ -453,7 +453,7 @@ export function PresentStartPage() {
                       01
                     </button>
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                  <p className="mt-1 text-xs leading-relaxed text-[#554b66]">
                     Manual event coordination relies on scattered social posts, spreadsheets, and payment screenshots—causing fraud and bottlenecks.
                   </p>
                 </div>
@@ -468,7 +468,7 @@ export function PresentStartPage() {
                         onMouseEnter={() => setHoveredPair(pt.pairId)}
                         onMouseLeave={() => setHoveredPair(null)}
                         className={cn(
-                          "flex items-start gap-2 rounded-xl border px-3 py-2 text-[11.5px] font-medium leading-snug text-ink transition",
+                          "flex items-start gap-2 rounded-xl border px-3 py-2 text-[12.5px] font-medium leading-snug text-ink transition",
                           isMatched
                             ? "border-[#ff7867] bg-[#fff5f5] ring-1 ring-[#ff7867]/40"
                             : "border-line/70 bg-canvas/70"
@@ -509,7 +509,7 @@ export function PresentStartPage() {
                       02
                     </button>
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                  <p className="mt-1 text-xs leading-relaxed text-[#554b66]">
                     One unified platform connecting <strong>Participant</strong>, <strong>Org Owner</strong>, <strong>Check-In Staff</strong>, <strong>Venue &amp; Sponsor</strong>, and <strong>Admin</strong> portals.
                   </p>
                   <ul className="mt-2.5 grid grid-cols-2 gap-2">
@@ -521,7 +521,7 @@ export function PresentStartPage() {
                           onMouseEnter={() => setHoveredPair(item.pairId)}
                           onMouseLeave={() => setHoveredPair(null)}
                           className={cn(
-                            "flex items-center gap-1.5 rounded-xl border px-3 py-2 text-[11.5px] font-semibold text-ink transition",
+                            "flex items-center gap-1.5 rounded-xl border px-3 py-2 text-[12.5px] font-semibold text-ink transition",
                             isMatched
                               ? "border-brand-500 bg-brand-50 ring-1 ring-brand-300"
                               : "border-brand-200/70 bg-white"
@@ -595,12 +595,12 @@ export function PresentStartPage() {
                         </span>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-1">
-                            <h3 className="text-xs font-bold text-ink group-hover:text-brand-700">
+                            <h3 className="text-[13px] font-bold text-ink group-hover:text-brand-700">
                               {t.title}
                             </h3>
                             <ChevronRight className="size-3 shrink-0 text-ink-muted/60 opacity-0 transition group-hover:opacity-100 group-hover:text-brand-700 print:hidden" />
                           </div>
-                          <p className="mt-0.5 text-[11px] leading-snug text-ink-muted">{t.sub}</p>
+                          <p className="mt-0.5 text-[11.5px] leading-snug text-[#554b66]">{t.sub}</p>
                         </div>
                       </button>
                     </li>
@@ -635,7 +635,7 @@ export function PresentStartPage() {
                       04
                     </button>
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                  <p className="mt-1 text-xs leading-relaxed text-[#554b66]">
                     A conflict-free, fraud-proof event ecosystem that stops duplicate gate entry, automates BDT payouts, and streamlines vendor quotes &amp; sponsorships.
                   </p>
                 </div>
@@ -644,7 +644,7 @@ export function PresentStartPage() {
                   {OUTCOME_BADGES.map((b) => (
                     <div key={b.label} className="rounded-xl border border-brand-200/80 bg-white px-3.5 py-2.5 shadow-2xs">
                       <p className={cn("font-display text-lg font-black", b.cls)}>{b.metric}</p>
-                      <p className="text-[11px] font-semibold text-ink">{b.label}</p>
+                      <p className="text-xs font-semibold text-ink">{b.label}</p>
                     </div>
                   ))}
                 </div>

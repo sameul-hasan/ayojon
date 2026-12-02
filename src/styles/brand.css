@@ -284,9 +284,24 @@
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
 }
 
+@page slide-landscape {
+  size: 13.333in 7.5in;
+  margin: 0;
+}
+
+@page book-portrait {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
 @media print {
-  .present-print-deck,
+  .present-print-deck {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
   .present-print-slide {
+    page: slide-landscape;
     break-after: page;
     page-break-after: always;
     break-inside: avoid;
@@ -295,7 +310,18 @@
     print-color-adjust: exact;
   }
 
-  .present-print-slide:last-child {
+  .present-print-book-page {
+    page: book-portrait;
+    break-after: page;
+    page-break-after: always;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .present-print-slide:last-child,
+  .present-print-book-page:last-child {
     break-after: auto;
     page-break-after: auto;
   }
