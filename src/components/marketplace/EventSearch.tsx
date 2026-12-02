@@ -55,7 +55,7 @@ export function EventSearch({
         className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-btn bg-festive-cta px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:brightness-[1.06] transition-all md:col-span-2 lg:col-span-1"
       >
         <Search className="size-4" aria-hidden />
-        ACHOL
+        Search
       </button>
     </form>
   );
