@@ -7,6 +7,7 @@ This document describes **Aayojon.Select** (**Aayojon / আয়োজন**), a
 | Item | Description |
 |---|---|
 | **Project Name** | Aayojon (আয়োজন) / Aayojon.Select |
+| **Capstone Team (Section B1)** | Sameul Hasan (`232-35-334`) & Jannatul Ferdous Achol (`232-35-587`) |
 | **Main Purpose** | Event discovery, custom event microsites, ticketing, live payment account routing, venue/vendor RFQs, and gate check-in operations |
 | **Main Users** | Platform Owner, Organization Owners, Check-In / Gate Staff, Event Participants *(plus Venue Owners, Vendors, and Sponsors)* |
 | **Technology** | React 19, Vite 6, TypeScript, Tailwind CSS, Vercel Serverless (Node CommonJS), Firebase Auth & Cloud Firestore, Google Gemini API |
@@ -156,7 +157,7 @@ Event Participants are university students, professionals, and general attendees
 | **Operational** | **High.** Role-specific portals (`/admin`, `/organizer`, `/scanner`, `/provider`, `/sponsor`, `/wallet`) keep tasks focused. Event subdomains auto-provision with zero DNS setup required for `<slug>.ayojon.select`. |
 | **Economic** | **Sustainable.** Zero-upfront `COMMISSION_5` (`5%`) lowers organizer barriers, while paid tiers (`BASIC` ৳799 to `PREMIUM` ৳4,999) reduce commissions (`2.5%–0.5%`). Serverless hosting keeps idle infrastructure costs near zero. |
 | **Security** | **Strong.** Firebase Auth manages credentials; `/api/sso` uses `HttpOnly`, `Secure`, `SameSite=Lax`, HMAC-SHA256, and RS256 verification; `firestore.rules` enforces ownership, prevents role escalation, and protects atomic transactions. |
-| **Schedule** | **Completed.** All core modules, payment account controls, 16 manual UI test cases, and 110 automated test cases across 6 suites have been implemented and verified. |
+| **Schedule** | **Completed.** All core modules, payment account controls, 16 manual UI test cases, and 111 automated test cases across 6 suites have been implemented and verified. |
 
 ---
 
@@ -316,12 +317,12 @@ The AI pipeline (`api/rag-chat.ts`) runs six stages: (1) Query parsing & off-top
 | **Issue Date** | 2026-12-01 |
 | **Approver** | Platform Owner / Project Supervisor |
 | **Issue Status** | Final Verified |
-| **Tested By (Author)** | Aayojon QA & Engineering Team |
+| **Tested By (Author)** | Sameul Hasan (`232-35-334`) & Jannatul Ferdous Achol (`232-35-587`) — Aayojon QA & Engineering Team |
 
 ##### Document History
 | Date | Version | Description | Revised by |
 |---|---|---|---|
-| 2026-12-01 | Version 1.0 | Initial Manual UI, SIT, Defect & Retest Report for Aayojon.Select | Aayojon QA Team |
+| 2026-12-01 | Version 1.0 | Initial Manual UI, SIT, Defect & Retest Report for Aayojon.Select | Sameul Hasan & Jannatul Ferdous Achol |
 
 **i) Purpose:** Record Manual UI Test Cases, Execution Results, Issue Reports, System Integration Testing (SIT), and Retest Results for Aayojon.Select.  
 **ii) Scope:** Covers Participant, Organizer, Check-In / Gate, Admin, and Marketplace & AI modules across `ayojon.select` and `*.ayojon.select`.  
@@ -375,20 +376,20 @@ The AI pipeline (`api/rag-chat.ts`) runs six stages: (1) Query parsing & off-top
 | **SIT-03** | Receiving Account -> Payout & Booking | `ReceivingAccountCard`, Organizer, Provider, `BookingConfirmationModal` | Signed in as Organizer & Venue Owner | Saved bKash/Bank receiving account | Shown in Admin Ledger & Booking Modal | Bottom-Top Integration | **Pass** |
 | **SIT-04** | Atomic Checkout -> Wallet -> Scanner | `CheckoutFlow`, Firestore Tx, Wallet, `CheckInScanner` | `PUBLISHED` event with seats | Verified TrxID + QR scan | Ticket issued once; duplicate -> `ALREADY_USED` | End-to-End Integration | **Pass** |
 | **SIT-05** | AI RAG -> Structured RFQ Handoff | `/api/rag-chat`, Gemini/Fallback, `RfqBuilderWizard` | Open `/ai-event-assistant` | City, guest count & BDT budget query | Grounded venues + pre-filled RFQ form | Top-Bottom Integration | **Pass** |
-| **SIT-06** | Full Platform Integration | All Modules + RBAC + `firestore.rules` | Production build + 6 test suites | 110 automated + 16 manual UI cases | `100%` Pass (`0` errors) | Big Bang Integration | **Pass** |
+| **SIT-06** | Full Platform Integration | All Modules + RBAC + `firestore.rules` | Production build + 6 test suites | 111 automated + 16 manual UI cases | `100%` Pass (`0` errors) | Big Bang Integration | **Pass** |
 
 #### 9.10.2 Automation Testing
 Executed via `npm test` (`tests/test-runner.ts`), `npx tsc --noEmit`, and `npm run build`:
 
 | Automated Suite | Source File | Passed | Key Verified Coverage |
 |---|---|---|---|
-| **1. Domain QA Invariants** | `tests/qa-suite.test.ts` | **18 / 18** | Draft privacy, Basic ৳799 activation, idempotent duplicate webhooks, unpaid publish block, concurrent seat oversell lock, free capacity limits, redirect-without-webhook guard, duplicate QR `ALREADY_USED`, cross-organizer `403`, `<=5MB` upload rules, CNAME collision & DNS `ERROR` fallback, `5%` vs `0.5%–2.5%` commission ledger, cross-subdomain SSO tokens & `returnUrl` security, notification retry. |
+| **1. Domain QA Invariants** | `tests/qa-suite.test.ts` | **19 / 19** | Draft privacy, Basic ৳799 activation, idempotent duplicate webhooks, unpaid publish block, concurrent seat oversell lock, free capacity limits, redirect-without-webhook guard, duplicate QR `ALREADY_USED`, cross-organizer `403`, `<=5MB` upload rules, CNAME collision & DNS `ERROR` fallback, `5%` vs `0.5%–2.5%` commission ledger, cross-subdomain SSO tokens & `Origin`/`Sec-Fetch-Site` guards, notification retry. |
 | **2. Firebase Auth & Middleware** | `tests/firebase-auth.test.ts` | **8 / 8** | Email signup/signin, invalid credential errors, sign-out cleanup, session persistence, role mapping, persona bridge, API token verification (`withAuth`). |
 | **3. Venue & Services Marketplace** | `tests/marketplace-rfq.test.ts` | **8 / 8** | Venue catalog integrity, multi-step RFQs, itemized quote math, revision snapshots, lowest-bid comparison, scoped messaging, escrow deposit lock, AI budget synthesis. |
 | **4. Centralized RBAC Security** | `tests/rbac.test.ts` | **15 / 15** | Guest `401` blocks, cross-attendee ticket `403`, cross-organizer edit `403`, sponsor isolation, staff event scoping, admin privilege protection. |
 | **5. Persona Behavioral Matrix** | `tests/persona-behavioral-matrix.test.ts` | **50 / 50** | End-to-end multi-persona flows, permission boundaries, checkout rules, notifications, and multi-role context switching (`0` failures). |
 | **6. AI Assistant & Live-DB RAG** | `tests/ai-rag-assistant.test.ts` | **11 / 11** | Catalog merging, top-K retrieval, off-topic coach guardrails, `normalizeStructuredRfq`, Gemini multi-endpoint resolution, fallback synthesis. |
-| **Build & Type Check** | `tsconfig.json`, `vite.config.ts` | **PASS** | `npx tsc --noEmit` exited `0`; `npm run build` bundled cleanly in `1.61s`; **Total Automated Tests: 110 / 110 PASS**. |
+| **Build & Type Check** | `tsconfig.json`, `vite.config.ts` | **PASS** | `npx tsc --noEmit` exited `0`; `npm run build` bundled cleanly; **Total Automated Tests: 111 / 111 PASS**. |
 
 ---
 
@@ -416,8 +417,10 @@ Executed via `npm test` (`tests/test-runner.ts`), `npx tsc --noEmit`, and `npm r
 
 ## 10. Security and Deployment
 
-### 10.1 Cross-Subdomain SSO (`/api/sso`)
-The server endpoint verifies Firebase ID tokens using RS256 against Google's `securetoken@system.gserviceaccount.com` X.509 certificates and issues an `HttpOnly`, `Secure`, `SameSite=Lax` HMAC-SHA256 cookie (`__aayojon_sso`) on `Domain=.ayojon.select`. When a subdomain loads, `GET /api/sso` validates the cookie with `crypto.timingSafeEqual` and mints a 1-hour RS256 Firebase Custom Token to restore the session without redirects. Recommended future hardening includes explicit `Origin` / `Sec-Fetch-Site` enforcement and revocable session checks.
+### 10.1 Cross-Subdomain SSO (`/api/sso`) & Firestore Rule Hardening
+The server endpoint verifies Firebase ID tokens using RS256 against Google's `securetoken@system.gserviceaccount.com` X.509 certificates, enforces explicit `Origin` / `Sec-Fetch-Site` validation (`isTrustedSsoRequestOrigin`, blocking untrusted origins and cross-site requests with `403`), and issues an `HttpOnly`, `Secure`, `SameSite=Lax` HMAC-SHA256 cookie (`__aayojon_sso`) on `Domain=.ayojon.select`. When a subdomain loads, `GET /api/sso` validates the cookie with `crypto.timingSafeEqual` and mints a 1-hour RS256 Firebase Custom Token to restore the session without redirects.
+
+At the database layer, `firestore.rules` strictly restricts `__platform_payment_accounts__` and `categories` writes to `isAdmin()`, restricts `venues` writes to `isAdmin() | isVenueOwner() | isVendor()`, and scopes `organizations`, `organization_members`, `events`, and `ticket_types` writes to verified organizers/owners and admins. Recommended future hardening includes revocable server-side session checks in `/api/sso`.
 
 ### 10.2 Environment Configuration
 
@@ -461,5 +464,5 @@ The server endpoint verifies Firebase ID tokens using RS256 against Google's `se
 ### Future Work
 - Connect live production merchant settlement APIs (`SSLCommerz`, `bKash`, `Nagad`) with HMAC-signed IPN webhooks.
 - Automate custom-domain SSL/TLS provisioning via the Vercel Domains API.
-- Enforce strict `Origin` / `Sec-Fetch-Site` validation and Firebase token revocation checks in `/api/sso`.
+- Add Firebase refresh-token revocation checks and per-session audit telemetry in `/api/sso` (extending the implemented `Origin` / `Sec-Fetch-Site` guard).
 - Continue usability and security testing ahead of wider production rollout.

@@ -871,6 +871,11 @@ export async function runPersonaBehavioralTestSuite(): Promise<boolean> {
     assert(rules.includes("'AWAITING_VERIFICATION'"), "Expected AWAITING_VERIFICATION in isValidOrder");
     assert(rules.includes("isOrganizer() || isStaff() || isAdmin()"), "Expected Organizer & Staff access rules");
     assert(rules.includes("match /campaign_links/{linkId}"), "Expected campaign_links match rule");
+    assert(rules.includes("__platform_payment_accounts__"), "Expected __platform_payment_accounts__ admin lock");
+    assert(
+      /match \/categories\/\{catId\}\s*\{[^}]*allow write:\s*if isAdmin\(\);/s.test(rules),
+      "Expected categories writes restricted to isAdmin()"
+    );
   });
 
   // TC-PH6-01: Ticket Transfer End-to-End Revocation & Re-Minting

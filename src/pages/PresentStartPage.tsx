@@ -150,6 +150,7 @@ const WALKTHROUGH_LABELS: Record<number, string> = {
 };
 
 const PITCH_SUMMARY_TEXT = `Aayojon (আয়োজন) — Unified Event Discovery, Ticketing, Vendor RFQ & AI Planning Platform
+Capstone Team (Section B1): Sameul Hasan (232-35-334) & Jannatul Ferdous Achol (232-35-587)
 
 1. Real-Life Problem:
 - Counterfeit screenshots & oversold event capacity
@@ -410,6 +411,9 @@ export function PresentStartPage() {
               </h1>
               <p className="mt-1 text-xs leading-relaxed text-[#554b66] sm:text-[13.5px]">
                 Multi-tenant event ecosystem for Bangladesh uniting Participants, Organization Owners, Check-In Staff, Venues &amp; Sponsors, and Admins.
+              </p>
+              <p className="mt-1.5 font-mono text-[11px] font-semibold text-brand-700">
+                Capstone Team (Section B1): Sameul Hasan (232-35-334) · Jannatul Ferdous Achol (232-35-587)
               </p>
             </div>
           </header>

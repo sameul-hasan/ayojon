@@ -29,6 +29,7 @@ import {
 import { buildCanonicalPlatformUrl, extractTenantHostname, isTrustedReturnUrl } from "../src/lib/domain-routing";
 import {
   buildSsoCookieHeader,
+  isTrustedSsoRequestOrigin,
   mintFirebaseCustomToken,
   parseServiceAccountEnv,
   signSsoCookiePayload,
@@ -626,6 +627,59 @@ runCase("QA-017", "Cross-subdomain SSO token minting, .ayojon.select cookie flag
   assert.strictEqual(isTrustedReturnUrl("https://ayojon.select/wallet"), true);
   assert.strictEqual(isTrustedReturnUrl("https://evil.com/phish"), false);
   assert.strictEqual(isTrustedReturnUrl("//evil.com/phish"), false);
+});
+
+// QA-017B: /api/sso enforces Origin and Sec-Fetch-Site CSRF guards across subdomains
+runCase("QA-017B", "/api/sso enforces Origin and Sec-Fetch-Site guards across subdomains", () => {
+  assert.strictEqual(
+    isTrustedSsoRequestOrigin({ headers: { origin: "https://ayojon.select", "sec-fetch-site": "same-origin" } }, "POST"),
+    true
+  );
+  assert.strictEqual(
+    isTrustedSsoRequestOrigin({ headers: { origin: "https://diu-fest.ayojon.select", "sec-fetch-site": "same-site" } }, "POST"),
+    true
+  );
+  assert.strictEqual(
+    isTrustedSsoRequestOrigin({ headers: { origin: "https://ayojon.select", "sec-fetch-site": "same-origin" } }, "GET"),
+    true
+  );
+  assert.strictEqual(
+    isTrustedSsoRequestOrigin({ headers: { origin: "https://diu-fest.ayojon.select", "sec-fetch-site": "same-site" } }, "DELETE"),
+    true
+  );
+  assert.strictEqual(
+    isTrustedSsoRequestOrigin({ headers: { origin: "http://localhost:5173" } }, "POST"),
+    true
+  );
+  assert.strictEqual(
+    isTrustedSsoRequestOrigin({ headers: { origin: "http://fest.localhost:5173" } }, "POST"),
+    true
+  );
+
+  assert.strictEqual(
+    isTrustedSsoRequestOrigin({ headers: { origin: "https://evil.com" } }, "POST"),
+    false
+  );
+  assert.strictEqual(
+    isTrustedSsoRequestOrigin({ headers: { origin: "https://ayojon.select.evil.com" } }, "GET"),
+    false
+  );
+  assert.strictEqual(
+    isTrustedSsoRequestOrigin({ headers: { origin: "http://ayojon.select" } }, "DELETE"),
+    false
+  );
+  assert.strictEqual(
+    isTrustedSsoRequestOrigin({ headers: { origin: "https://ayojon.select", "sec-fetch-site": "cross-site" } }, "POST"),
+    false
+  );
+  assert.strictEqual(
+    isTrustedSsoRequestOrigin({ headers: { "sec-fetch-site": "cross-site" } }, "GET"),
+    false
+  );
+  assert.strictEqual(
+    isTrustedSsoRequestOrigin({ headers: { referer: "https://evil.com/csrf" } }, "POST"),
+    false
+  );
 });
 
 // QA-014: Email provider temporarily unavailable -> Job retries; no duplicate confirmation

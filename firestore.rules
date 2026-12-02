@@ -350,12 +350,41 @@ service cloud.firestore {
     // -------------------------------------------------------------------------
     match /organizations/{orgId} {
       allow read: if true;
-      allow write: if isAuthenticated() && isNotSuspended();
+
+      // Platform payment accounts config (__platform_payment_accounts__) is strictly admin-only.
+      allow create: if isAdmin() || (
+        orgId != '__platform_payment_accounts__' &&
+        isOrganizer() &&
+        isNotSuspended() &&
+        request.resource.data.owner_id == request.auth.uid &&
+        (!('verified_badge' in request.resource.data) || request.resource.data.verified_badge == false) &&
+        (!('status' in request.resource.data) || request.resource.data.status == 'ACTIVE')
+      );
+      allow update: if isAdmin() || (
+        orgId != '__platform_payment_accounts__' &&
+        isNotSuspended() &&
+        (resource.data.owner_id == request.auth.uid || (isOrganizer() && !('owner_id' in resource.data))) &&
+        areImmutableFieldsUnchanged(['id', 'owner_id', 'verified_badge', 'status'])
+      );
+      allow delete: if isAdmin();
     }
 
     match /organization_members/{memberId} {
       allow read: if isAuthenticated();
-      allow write: if isAuthenticated() && isNotSuspended();
+      allow create, update: if isAdmin() || (
+        isOrganizer() &&
+        isNotSuspended() &&
+        (!('organization_id' in request.resource.data) ||
+         !exists(/databases/$(database)/documents/organizations/$(request.resource.data.organization_id)) ||
+         get(/databases/$(database)/documents/organizations/$(request.resource.data.organization_id)).data.owner_id == request.auth.uid)
+      );
+      allow delete: if isAdmin() || (
+        isOrganizer() &&
+        isNotSuspended() &&
+        (!('organization_id' in resource.data) ||
+         !exists(/databases/$(database)/documents/organizations/$(resource.data.organization_id)) ||
+         get(/databases/$(database)/documents/organizations/$(resource.data.organization_id)).data.owner_id == request.auth.uid)
+      );
     }
 
     // -------------------------------------------------------------------------
@@ -365,12 +394,18 @@ service cloud.firestore {
       // Public events can be read by anyone (enables public discovery and home page)
       allow read: if true;
 
-      // Creation & updates allowed by authenticated organizers, creators, or admins
-      allow create, update: if isAuthenticated() && isNotSuspended();
-      allow delete: if (
-        (isAuthenticated() && resource.data.organizer_user_id == request.auth.uid) ||
-        isAdmin()
+      // Creation & updates allowed by admins or verified organizers scoped to their own events
+      allow create: if isAdmin() || (
+        isOrganizer() &&
+        isNotSuspended() &&
+        (!('organizer_user_id' in request.resource.data) || request.resource.data.organizer_user_id == request.auth.uid)
       );
+      allow update: if isAdmin() || (
+        isOrganizer() &&
+        isNotSuspended() &&
+        (resource.data.organizer_user_id == request.auth.uid || !('organizer_user_id' in resource.data))
+      );
+      allow delete: if isAdmin() || (isAuthenticated() && isNotSuspended() && resource.data.organizer_user_id == request.auth.uid);
     }
 
     // -------------------------------------------------------------------------
@@ -378,17 +413,17 @@ service cloud.firestore {
     // -------------------------------------------------------------------------
     match /ticket_types/{ticketTypeId} {
       allow read: if true;
-      allow write: if isAuthenticated() && isNotSuspended();
+      allow write: if (isOrganizer() || isAdmin()) && isNotSuspended();
     }
 
     match /categories/{catId} {
       allow read: if true;
-      allow write: if isAuthenticated() && isNotSuspended();
+      allow write: if isAdmin();
     }
 
     match /venues/{venueId} {
       allow read: if true;
-      allow write: if isAuthenticated() && isNotSuspended();
+      allow write: if (isAdmin() || isVenueOwner() || isVendor()) && isNotSuspended();
     }
 
     // -------------------------------------------------------------------------

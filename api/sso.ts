@@ -286,11 +286,60 @@ function readCookieFromHeader(cookieHeader: string | undefined, name: string): s
   return null;
 }
 
+function isTrustedOriginUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    const hostname = parsed.hostname.toLowerCase();
+    if (hostname === "ayojon.select" || hostname.endsWith(".ayojon.select")) {
+      return parsed.protocol === "https:";
+    }
+    if (hostname === "localhost" || hostname.endsWith(".localhost") || hostname === "127.0.0.1") {
+      return parsed.protocol === "http:" || parsed.protocol === "https:";
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+export function isTrustedSsoRequestOrigin(
+  req: { headers?: Record<string, any> } | undefined,
+  method: string
+): boolean {
+  const headers = req?.headers || {};
+  const origin = String(headers.origin || "").trim();
+  const referer = String(headers.referer || "").trim();
+  const secFetchSite = String(headers["sec-fetch-site"] || "").trim().toLowerCase();
+
+  if (secFetchSite === "cross-site") {
+    return false;
+  }
+
+  if (origin && !isTrustedOriginUrl(origin)) {
+    return false;
+  }
+
+  const normalizedMethod = String(method || "GET").toUpperCase();
+  if (normalizedMethod === "POST" || normalizedMethod === "DELETE") {
+    if (!origin && referer && !isTrustedOriginUrl(referer)) {
+      return false;
+    }
+    if (secFetchSite && secFetchSite !== "same-origin" && secFetchSite !== "same-site") {
+      return false;
+    }
+  }
+
+  return true;
+}
+
 export default async function handler(req: any, res: any) {
   try {
     res.setHeader?.("Cache-Control", "no-store");
 
     const method = String(req?.method || "GET").toUpperCase();
+    if (!isTrustedSsoRequestOrigin(req, method)) {
+      return res.status(403).json({ ok: false, error: "Untrusted request origin" });
+    }
     const hostHeader = String(req?.headers?.["x-forwarded-host"] || req?.headers?.host || "")
       .split(",")[0]
       .trim();

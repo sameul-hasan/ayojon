@@ -1,6 +1,7 @@
 # Aayojon (আয়োজন) — Project Proposal
 
 **Project Title:** Aayojon: Unified Event Discovery, Ticketing, Vendor RFQ & AI Planning Platform  
+**Capstone Team (Section B1):** Sameul Hasan (`232-35-334`) & Jannatul Ferdous Achol (`232-35-587`)  
 **Platform Type:** Multi-Tenant Web Application (Bangladesh Event Ecosystem)  
 **Documentation & Architecture:** Full SRS, 14 System/UML/DFD Diagrams, and UI/SIT Test Suites  
 
@@ -28,10 +29,10 @@ Event organization in Bangladesh is fragmented across disconnected spreadsheets,
 | **Admin** | Full platform governance: approve organizations, settle payouts, moderate listings, inspect audit logs & AI chat. |
 
 ## 4. Technology Stack & Architecture
-- **Frontend & Routing:** React, TypeScript, Vite / Next.js App Router, responsive minimal light UI.
-- **Backend & Persistence:** Firebase Authentication (email/password + role RBAC) and Cloud Firestore with atomic transactions (`runTransaction`) and dual-mode test adapter.
-- **AI & External Services:** `/api/rag-chat` live Firestore REST RAG pipeline (Google Gemini + Groq fallback), Google DNS DoH CNAME verification, and payment gateway webhooks.
+- **Frontend & Routing:** React 19, TypeScript, Vite 6, React Router v7, Tailwind CSS v4, responsive minimal light UI.
+- **Backend & Persistence:** Firebase Authentication (email/password + Google Auth + RBAC) and Cloud Firestore with atomic transactions (`runTransaction`), owner-scoped `firestore.rules`, and dual-mode test adapter.
+- **AI & External Services:** `/api/rag-chat` live Firestore REST RAG pipeline (Google Gemini + Groq fallback), `/api/sso` RS256 cross-subdomain SSO, Google DNS DoH CNAME verification, and payment verification flows.
 
 ## 5. Scope, Deliverables & Verification
-- **Deliverables:** Production web application, `firestore.rules` RBAC security rules, full IEEE-style SRS (`AYOJON_SRS.md/pdf/docx`), 14 technical diagrams (Block, Use Case, Architecture, DFD Levels 0–2, AI Pipeline, Activity, Sequence, Class, ERD), and structured UI/SIT test CSVs.
-- **Quality Assurance:** Automated unit/integration tests plus 4-tier E2E and manual UI test execution covering checkout idempotency, QR single-use enforcement, RBAC isolation, and AI fallback reliability.
+- **Deliverables:** Production web application, `firestore.rules` RBAC security rules, full IEEE-style SRS (`AYOJON_SRS.md/pdf/docx`), 14 technical diagrams (Block, Use Case, Architecture, DFD Levels 0–2, AI Pipeline, Activity, Sequence, Class, ERD), 4-week Project Journal, and structured UI/SIT test CSVs.
+- **Quality Assurance:** 111 automated tests across 6 suites (`19` Domain QA, `8` Auth, `8` Marketplace/RFQ, `15` RBAC, `50` Persona Matrix E2E, `11` AI RAG) plus 16 Manual UI and 6 SIT test cases covering checkout idempotency, QR single-use enforcement, RBAC isolation, `/api/sso` origin guards, and AI fallback reliability.

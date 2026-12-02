@@ -503,6 +503,20 @@ export function FinalSlideRenderer({
                     </span>
                   ))}
                 </div>
+
+                <div className="mt-4 inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-line bg-canvas/90 px-3.5 py-2 text-xs text-[#554b66]">
+                  <span className="font-mono text-[10.5px] font-bold tracking-wider text-brand-700 uppercase">
+                    Team · Section B1
+                  </span>
+                  <span className="h-3.5 w-px bg-line" aria-hidden="true" />
+                  <span className="font-semibold text-ink">
+                    Sameul Hasan <span className="font-mono text-[11px] text-ink-muted">(232-35-334)</span>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-semibold text-ink">
+                    Jannatul Ferdous Achol <span className="font-mono text-[11px] text-ink-muted">(232-35-587)</span>
+                  </span>
+                </div>
               </div>
 
               <div className="lg:col-span-6">
@@ -1195,7 +1209,7 @@ export function FinalSlideRenderer({
                 <div className="flex items-center justify-between rounded-xl border border-line bg-white px-3.5 py-2.5 text-xs shadow-2xs">
                   <span className="inline-flex items-center gap-2 font-semibold text-ink">
                     <Database className="size-4 text-brand-700" />
-                    14 QA Invariants + Manual UI / SIT Execution Passed
+                    111 Automated Tests (6 Suites) + Manual UI / SIT Passed
                   </span>
                 </div>
               </div>
