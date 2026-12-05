@@ -204,7 +204,7 @@ ayojon/
 
 All project documents, including the Project Overview, Development Journal, Team Contributions, Technical Documentation, and Project Timeline, are available here:
 
-[**View Aayojon Project Documentation**](তোমার-Notion-Project-Hub-Link)
+[**View Aayojon Project Documentation**] https://app.notion.com/p/Aayojon-Project-Journal-42dbd55cfa0180629babc31fd4dd1991?source=copy_link
 
 ---
 
