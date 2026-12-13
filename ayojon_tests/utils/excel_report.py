@@ -985,7 +985,7 @@ def export_web_qa_bundle(
             "failed": failed_count,
             "skipped": skipped_count,
             "pass_rate": pass_rate,
-            "automated_tests": len(run_data.get("node_results", [])) or total_run,
+            "automated_tests": run_data.get("automated_tests") or len(run_data.get("node_results", [])) or total_run,
             "sit_count": len(sit_rows),
             "open_defects": len(defects),
             "retest_resolved": total_resolved,

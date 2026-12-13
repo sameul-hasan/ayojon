@@ -145,6 +145,7 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo[Any]):
                 pass
 
 
+@pytest.hookimpl(trylast=True)
 def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
     """Persist JSON run history (xdist-safe) and build Excel report when requested."""
     tc_results: dict[str, dict[str, Any]] = getattr(session.config, "_ayojon_tc_results", {})
@@ -176,27 +177,42 @@ def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
     if not merged_tc and not merged_sit:
         return
 
+    if not session.config.getoption("--excel-report"):
+        return
+
     if LAST_RUN_JSON.exists():
         shutil.copy2(LAST_RUN_JSON, PREV_RUN_JSON)
 
     payload = {
         "timestamp": datetime.now().isoformat(timespec="seconds"),
         "exitstatus": exitstatus,
+        "automated_tests": session.testscollected,
         "tc_results": merged_tc,
         "sit_results": merged_sit,
     }
     LAST_RUN_JSON.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
-    if session.config.getoption("--excel-report"):
-        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        out_xlsx = REPORTS_DIR / f"Ayojon_Test_Report_{stamp}.xlsx"
-        generate_test_report(
-            YAML_PATH,
-            LAST_RUN_JSON,
-            PREV_RUN_JSON if PREV_RUN_JSON.exists() else None,
-            out_xlsx,
-        )
-        print(f"\n[ayojon_tests] Excel Report generated: {out_xlsx}")
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    out_xlsx = REPORTS_DIR / f"Ayojon_Test_Report_{stamp}.xlsx"
+    generate_test_report(
+        YAML_PATH,
+        LAST_RUN_JSON,
+        PREV_RUN_JSON if PREV_RUN_JSON.exists() else None,
+        out_xlsx,
+    )
+    print(f"\n[ayojon_tests] Excel Report generated: {out_xlsx}")
+
+
+def pytest_unconfigure(config: pytest.Config) -> None:
+    """Sync pytest-html output after all plugins finish flushing report.html."""
+    if getattr(config, "workerinput", None) is not None:
+        return
+    if not config.getoption("--excel-report", default=False):
+        return
+    src_html = REPORTS_DIR / "report.html"
+    dest_dir = Path(__file__).resolve().parent.parent / "public" / "present" / "testing"
+    if src_html.exists() and dest_dir.exists():
+        shutil.copy2(src_html, dest_dir / "report.html")
 
 
 # ---------------------------------------------------------------------------
