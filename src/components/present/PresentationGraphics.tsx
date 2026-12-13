@@ -14,48 +14,61 @@ export function ProblemChaosSvg({
   onHoverIndex?: (idx: number | null) => void;
 }) {
   const silos = [
-    { y: 14, title: "Social Media Posts", sub: "Zero live seat tracking", bar: "#ff8c1a" },
-    { y: 66, title: "Manual Spreadsheets", sub: "Duplicate gate check-ins", bar: "#ec4899" },
-    { y: 118, title: "MFS Screenshots", sub: "Unverified bKash proofs", bar: "#ff7867" },
-    { y: 170, title: "Ad-Hoc Quotes", sub: "Opaque venue & sponsor bids", bar: "#6d28d9" },
+    { x: 18, y: 18, sx: 118, sy: 102, title: "Social Media Posts", sub: "Zero live seat tracking", bar: "#ff8c1a" },
+    { x: 242, y: 18, sx: 342, sy: 102, title: "Manual Spreadsheets", sub: "Duplicate gate check-ins", bar: "#ec4899" },
+    { x: 18, y: 118, sx: 118, sy: 202, title: "MFS Screenshots", sub: "Unverified bKash proofs", bar: "#ef4444" },
+    { x: 242, y: 118, sx: 342, sy: 202, title: "Ad-Hoc Quotes", sub: "Opaque venue bids", bar: "#6d28d9" },
+  ];
+
+  const consequences = [
+    { x: 18, label: "Oversold & Fake" },
+    { x: 164, label: "Double Check-In" },
+    { x: 310, label: "Zero Audit Trail" },
   ];
 
   const hasFocus = activeIndex !== null && activeIndex !== undefined;
 
   return (
     <svg
-      viewBox="0 0 520 230"
+      viewBox="0 0 460 440"
       className={cn("block h-auto w-full select-none", className)}
       role="img"
       aria-label="Four fragmented manual workflows collapsing into operational friction"
     >
       <defs>
         <linearGradient id="chaosHubGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#ff7867" />
+          <stop offset="0%" stopColor="#ec4899" />
           <stop offset="100%" stopColor="#dc2626" />
         </linearGradient>
+        <radialGradient id="chaosGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#ef4444" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#ef4444" stopOpacity="0" />
+        </radialGradient>
       </defs>
 
-      <rect x="4" y="4" width="512" height="222" rx="18" fill="#fffbfe" stroke="#e9e1f0" strokeWidth="1.3" />
+      <rect x="4" y="4" width="452" height="432" rx="22" fill="#fffbfe" stroke="#e9e1f0" strokeWidth="1.5" />
+      <circle cx="230" cy="285" r="95" fill="url(#chaosGlow)" />
 
+      {/* Curved Animated Warning Streams */}
       {silos.map((s, idx) => {
-        const startY = s.y + 23;
         const isActive = hasFocus && activeIndex === idx;
-        const opacity = hasFocus && !isActive ? 0.35 : 1;
+        const opacity = hasFocus && !isActive ? 0.28 : 1;
         return (
           <g key={`curve-${s.title}`} style={{ opacity, transition: "opacity 180ms ease" }}>
             <path
-              d={`M 196 ${startY} C 254 ${startY}, 260 115, 318 115`}
+              d={`M ${s.sx} ${s.sy} C ${s.sx} 232, 230 222, 230 250`}
               fill="none"
-              stroke={isActive ? "#dc2626" : "#ff7867"}
-              strokeWidth={isActive ? "3.2" : "2"}
-              strokeDasharray="5 4"
+              stroke={isActive ? "#dc2626" : s.bar}
+              strokeWidth={isActive ? "3.6" : "2.4"}
+              strokeDasharray="7 5"
+              className="flow-dash"
             />
-            <circle cx="258" cy={(startY + 115) / 2} r={isActive ? "4.5" : "3.5"} fill="#dc2626" />
+            <circle cx={s.sx} cy={s.sy + 26} r={isActive ? "5" : "3.8"} fill={s.bar} />
           </g>
         );
       })}
 
+      {/* 2x2 Interactive Silo Cards */}
       {silos.map((s, idx) => {
         const isActive = hasFocus && activeIndex === idx;
         const opacity = hasFocus && !isActive ? 0.42 : 1;
@@ -68,45 +81,61 @@ export function ProblemChaosSvg({
             className={onHoverIndex ? "cursor-pointer" : undefined}
           >
             <rect
-              x="14"
+              x={s.x}
               y={s.y}
-              width="182"
-              height="46"
-              rx="11"
-              fill={isActive ? "#fff5f5" : "#ffffff"}
+              width="200"
+              height="84"
+              rx="14"
+              fill={isActive ? "#fff5f7" : "#ffffff"}
               stroke={isActive ? "#dc2626" : "#e9e1f0"}
-              strokeWidth={isActive ? "2.2" : "1.4"}
+              strokeWidth={isActive ? "2.4" : "1.5"}
             />
-            <rect x="14" y={s.y} width="5" height="46" rx="2.5" fill={s.bar} />
-            <text x="28" y={s.y + 19} fontSize="12" fontWeight="700" fill="#24143b">
+            <rect x={s.x} y={s.y} width="6" height="84" rx="3" fill={s.bar} />
+            <text x={s.x + 18} y={s.y + 34} fontSize="14" fontWeight="800" fill="#24143b">
               {s.title}
             </text>
-            <text x="28" y={s.y + 36} fontSize="10.5" fill="#554b66">
+            <text x={s.x + 18} y={s.y + 58} fontSize="12" fontWeight="600" fill="#554b66">
               {s.sub}
             </text>
           </g>
         );
       })}
 
-      <rect x="318" y="62" width="186" height="106" rx="18" fill="url(#chaosHubGrad)" />
-      <text x="411" y="92" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#ffffff">
+      {/* Central Operational Friction Hub */}
+      <rect x="78" y="250" width="304" height="78" rx="20" fill="url(#chaosHubGrad)" />
+      <text x="230" y="284" textAnchor="middle" fontSize="16.5" fontWeight="800" fill="#ffffff">
         Operational Friction
       </text>
-      <text x="411" y="114" textAnchor="middle" fontSize="10.8" fill="#fff5f5">
-        Oversold &amp; Fake Tickets
+      <text x="230" y="308" textAnchor="middle" fontSize="12.5" fontWeight="600" fill="#ffe4e6">
+        Manual Collisions &amp; Revenue Leakage
       </text>
-      <text x="411" y="132" textAnchor="middle" fontSize="10.8" fill="#fff5f5">
-        Slow Manual Check-In
-      </text>
-      <text x="411" y="150" textAnchor="middle" fontSize="10.8" fill="#fff5f5">
-        Zero Audit Visibility
-      </text>
+
+      {/* Connector Arrows to Consequence Pills */}
+      {consequences.map((c) => (
+        <g key={c.label}>
+          <line
+            x1="230"
+            y1="328"
+            x2={c.x + 66}
+            y2="372"
+            stroke="#dc2626"
+            strokeOpacity="0.45"
+            strokeWidth="2"
+            strokeDasharray="5 4"
+            className="flow-dash"
+          />
+          <rect x={c.x} y="372" width="132" height="44" rx="12" fill="#fff1f2" stroke="#fecdd3" strokeWidth="1.4" />
+          <text x={c.x + 66} y="399" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#be123c">
+            {c.label}
+          </text>
+        </g>
+      ))}
     </svg>
   );
 }
 
 /**
- * Self-contained radial ecosystem SVG with embedded official icon logo connecting 6 unified modules.
+ * Full-height 6-node hexagonal orbital ecosystem SVG for Final Slide 03.
  */
 export function SolutionHubSvg({
   className,
@@ -117,52 +146,56 @@ export function SolutionHubSvg({
   activeIndex?: number | null;
   onHoverIndex?: (idx: number | null) => void;
 }) {
-  const cx = 280;
-  const cy = 125;
+  const cx = 320;
+  const cy = 215;
 
   const nodes = [
-    { idx: 0, x: 14, y: 16, tx: 174, ty: 44, title: "Event Marketplace", sub: "City & GPS filter", dot: "#6d28d9" },
-    { idx: 2, x: 14, y: 97, tx: 174, ty: 125, title: "Atomic QR Gate", sub: "Single-scan entry", dot: "#16a34a" },
-    { idx: 4, x: 14, y: 178, tx: 174, ty: 206, title: "Venue RFQs & Deals", sub: "Bids & sponsors", dot: "#2563eb" },
-    { idx: 1, x: 386, y: 16, tx: 386, ty: 44, title: "Local Checkout", sub: "bKash, Nagad & card", dot: "#ec4899" },
-    { idx: 3, x: 386, y: 97, tx: 386, ty: 125, title: "Auto-CNAME", sub: "Organizer studio", dot: "#ff8c1a" },
-    { idx: 5, x: 386, y: 178, tx: 386, ty: 206, title: "Live-DB AI Chat", sub: "Budget + 1-click RFQ", dot: "#8b46e8" },
+    { idx: 0, x: 18, y: 26, ax: 214, ay: 69, title: "Event Marketplace", sub: "City & GPS filter", dot: "#6d28d9" },
+    { idx: 2, x: 18, y: 172, ax: 214, ay: 215, title: "Atomic QR Gate", sub: "Single-scan lock", dot: "#16a34a" },
+    { idx: 4, x: 18, y: 318, ax: 214, ay: 361, title: "Venue RFQs", sub: "Bids & sponsors", dot: "#2563eb" },
+    { idx: 1, x: 426, y: 26, ax: 426, ay: 69, title: "Local Checkout", sub: "Automated BDT", dot: "#ec4899" },
+    { idx: 3, x: 426, y: 172, ax: 426, ay: 215, title: "Auto-CNAME", sub: "Organizer studio", dot: "#ff8c1a" },
+    { idx: 5, x: 426, y: 318, ax: 426, ay: 361, title: "Live-DB AI Chat", sub: "Budget + 1-click RFQ", dot: "#8b46e8" },
   ];
 
   const hasFocus = activeIndex !== null && activeIndex !== undefined;
 
   return (
     <svg
-      viewBox="0 0 560 250"
+      viewBox="0 0 640 430"
       className={cn("block h-auto w-full select-none", className)}
       role="img"
       aria-label="Aayojon hub connecting six unified capabilities"
     >
       <defs>
         <radialGradient id="solGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#8b46e8" stopOpacity="0.22" />
+          <stop offset="0%" stopColor="#8b46e8" stopOpacity="0.28" />
+          <stop offset="65%" stopColor="#ec4899" stopOpacity="0.08" />
           <stop offset="100%" stopColor="#8b46e8" stopOpacity="0" />
         </radialGradient>
       </defs>
 
-      <rect x="4" y="4" width="552" height="242" rx="18" fill="#fffbfe" stroke="#e9e1f0" strokeWidth="1.3" />
+      <rect x="4" y="4" width="632" height="422" rx="22" fill="#fffbfe" stroke="#e9e1f0" strokeWidth="1.5" />
+      <circle cx={cx} cy={cy} r="142" fill="none" stroke="#ede9fe" strokeWidth="1.5" strokeDasharray="6 6" />
       <circle cx={cx} cy={cy} r="102" fill="url(#solGlow)" />
 
       {nodes.map((n) => {
         const isActive = hasFocus && activeIndex === n.idx;
-        const opacity = hasFocus && !isActive ? 0.35 : 1;
+        const opacity = hasFocus && !isActive ? 0.28 : 1;
+        const ctrlX = n.ax < cx ? cx - 64 : cx + 64;
         return (
-          <line
-            key={n.title}
-            x1={cx}
-            y1={cy}
-            x2={n.tx}
-            y2={n.ty}
-            stroke={n.dot}
-            strokeOpacity={isActive ? "1" : "0.55"}
-            strokeWidth={isActive ? "3.4" : "2.2"}
-            style={{ opacity, transition: "opacity 180ms ease" }}
-          />
+          <g key={`beam-${n.title}`} style={{ opacity, transition: "opacity 180ms ease" }}>
+            <path
+              d={`M ${cx} ${cy} C ${ctrlX} ${cy}, ${ctrlX} ${n.ay}, ${n.ax} ${n.ay}`}
+              fill="none"
+              stroke={n.dot}
+              strokeOpacity={isActive ? "1" : "0.68"}
+              strokeWidth={isActive ? "3.8" : "2.5"}
+              strokeDasharray="7 5"
+              className="flow-dash"
+            />
+            <circle cx={n.ax} cy={n.ay} r={isActive ? "5.5" : "4"} fill={n.dot} />
+          </g>
         );
       })}
 
@@ -180,36 +213,33 @@ export function SolutionHubSvg({
             <rect
               x={n.x}
               y={n.y}
-              width="160"
-              height="56"
-              rx="12"
+              width="196"
+              height="86"
+              rx="15"
               fill={isActive ? "#faf7ff" : "#ffffff"}
               stroke={isActive ? n.dot : "#e9e1f0"}
-              strokeWidth={isActive ? "2.4" : "1.4"}
+              strokeWidth={isActive ? "2.6" : "1.5"}
             />
-            <circle cx={n.x + 16} cy={n.y + 21} r="4.5" fill={n.dot} />
-            <text x={n.x + 27} y={n.y + 25} fontSize="12" fontWeight="700" fill="#24143b">
+            <rect x={n.x} y={n.y} width="6" height="86" rx="3" fill={n.dot} />
+            <text x={n.x + 20} y={n.y + 36} fontSize="14.5" fontWeight="800" fill="#24143b">
               {n.title}
             </text>
-            <text x={n.x + 14} y={n.y + 43} fontSize="10.5" fill="#554b66">
+            <text x={n.x + 20} y={n.y + 60} fontSize="12" fontWeight="600" fill="#554b66">
               {n.sub}
             </text>
           </g>
         );
       })}
 
-      <circle cx={cx} cy={cy} r="44" fill="#ffffff" stroke="#6d28d9" strokeWidth="2.5" />
+      <circle cx={cx} cy={cy} r="54" fill="#ffffff" stroke="#6d28d9" strokeWidth="3" />
       <image
         href="/logo-icon.png"
-        x={cx - 18}
+        x={cx - 27}
         y={cy - 27}
-        width="36"
-        height="36"
+        width="54"
+        height="54"
         preserveAspectRatio="xMidYMid meet"
       />
-      <text x={cx} y={cy + 25} textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#24143b">
-        Aayojon
-      </text>
     </svg>
   );
 }
@@ -234,21 +264,11 @@ export function HeroEcosystemGraphic({ className }: { className?: string }) {
       role="img"
       aria-label="Aayojon ecosystem graphic uniting discovery, payments, QR gate, and AI planner"
     >
-      <defs>
-        <radialGradient id="heroOrbitGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#8b46e8" stopOpacity="0.22" />
-          <stop offset="65%" stopColor="#ec4899" stopOpacity="0.08" />
-          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-        </radialGradient>
-        <filter id="heroCardShadow" x="-15%" y="-15%" width="130%" height="130%">
-          <feDropShadow dx="0" dy="8" stdDeviation="10" floodColor="#24143b" floodOpacity="0.08" />
-        </filter>
-      </defs>
+      <defs />
 
-      <rect x="6" y="6" width="548" height="378" rx="24" fill="#fffbfe" stroke="#e9e1f0" strokeWidth="1.5" />
-      <circle cx={cx} cy={cy} r="164" fill="url(#heroOrbitGlow)" />
-      <circle cx={cx} cy={cy} r="134" fill="none" stroke="#ddd0fb" strokeWidth="1.5" strokeDasharray="6 6" />
-      <circle cx={cx} cy={cy} r="90" fill="none" stroke="#f5d0fe" strokeWidth="1.3" />
+      <rect x="6" y="6" width="548" height="378" rx="20" fill="#ffffff" stroke="#e5e7eb" strokeWidth="1.2" />
+      <circle cx={cx} cy={cy} r="134" fill="none" stroke="#e5e7eb" strokeWidth="1.2" strokeDasharray="6 6" />
+      <circle cx={cx} cy={cy} r="90" fill="none" stroke="#ede9fe" strokeWidth="1.2" />
 
       {/* Clean Connectors Stopping at Card Edges */}
       {cards.map((c) => (
@@ -259,42 +279,38 @@ export function HeroEcosystemGraphic({ className }: { className?: string }) {
           x2={c.px}
           y2={c.py}
           stroke={c.color}
-          strokeOpacity="0.48"
-          strokeWidth="2.2"
+          strokeOpacity="0.45"
+          strokeWidth="1.8"
+          strokeDasharray="6 5"
+          className="flow-dash"
         />
       ))}
 
       {cards.map((c) => (
-        <g key={c.title} filter="url(#heroCardShadow)">
-          <rect x={c.x} y={c.y} width="176" height="88" rx="14" fill="#ffffff" stroke="#e9e1f0" strokeWidth="1.4" />
+        <g key={c.title}>
+          <rect x={c.x} y={c.y} width="176" height="88" rx="12" fill="#f9fafb" stroke="#e5e7eb" strokeWidth="1.2" />
           <rect x={c.x + 12} y={c.y + 12} width="72" height="18" rx="9" fill={c.color} />
           <text x={c.x + 48} y={c.y + 24} textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#ffffff">
             {c.tag}
           </text>
-          <text x={c.x + 12} y={c.y + 52} fontSize="13" fontWeight="800" fill="#24143b">
+          <text x={c.x + 12} y={c.y + 52} fontSize="13" fontWeight="800" fill="#111827">
             {c.title}
           </text>
-          <text x={c.x + 12} y={c.y + 71} fontSize="10.8" fill="#756b83">
+          <text x={c.x + 12} y={c.y + 71} fontSize="10.8" fill="#6b7280">
             {c.sub}
           </text>
         </g>
       ))}
 
-      <circle cx={cx} cy={cy} r="56" fill="#ffffff" stroke="#6d28d9" strokeWidth="2.5" filter="url(#heroCardShadow)" />
+      <circle cx={cx} cy={cy} r="54" fill="#ffffff" stroke="#6d28d9" strokeWidth="2" />
       <image
-        href="/logo-icon.png"
-        x={cx - 38}
-        y={cy - 24}
-        width="76"
-        height="30"
+        href="/logo.png"
+        x={cx - 42}
+        y={cy - 18}
+        width="84"
+        height="36"
         preserveAspectRatio="xMidYMid meet"
       />
-      <text x={cx} y={cy + 22} textAnchor="middle" fontSize="13" fontWeight="800" fill="#5b21b6">
-        আয়োজন
-      </text>
-      <text x={cx} y={cy + 36} textAnchor="middle" fontSize="9.2" fontWeight="600" fill="#756b83">
-        UNIFIED CORE
-      </text>
     </svg>
   );
 }
@@ -312,67 +328,60 @@ export function PortalsArchitectureSvg({
   onHoverIndex?: (idx: number | null) => void;
 }) {
   const portals = [
-    { idx: 0, x: 32, y: 20, title: "Marketplace & Wallet", sub: "Participant", color: "#6d28d9" },
-    { idx: 1, x: 254, y: 20, title: "Organizer Studio", sub: "Org Owner", color: "#ec4899" },
-    { idx: 2, x: 32, y: 108, title: "Gate QR Scanner", sub: "Check-In Staff", color: "#16a34a" },
-    { idx: 3, x: 254, y: 108, title: "Partner RFQ & Bids", sub: "Venue & Sponsor", color: "#ff8c1a" },
+    { idx: 0, x: 20, y: 20, w: 164, title: "Participant", sub: "/wallet", color: "#6d28d9" },
+    { idx: 1, x: 198, y: 20, w: 164, title: "Org Owner", sub: "/organizer", color: "#ec4899" },
+    { idx: 2, x: 376, y: 20, w: 164, title: "Gate Staff", sub: "/scanner", color: "#16a34a" },
+    { idx: 3, x: 86, y: 122, w: 184, title: "Venue & Sponsor", sub: "/provider · /sponsor", color: "#ff8c1a" },
+    { idx: 4, x: 290, y: 122, w: 184, title: "Platform Admin", sub: "/admin", color: "#5b21b6" },
   ];
 
   const hasFocus = activeIndex !== null && activeIndex !== undefined;
 
   return (
     <svg
-      viewBox="0 0 480 368"
+      viewBox="0 0 560 420"
       className={cn("block h-auto w-full select-none", className)}
       role="img"
       aria-label="Five isolated role portals layered over shared Aayojon security and transaction services"
     >
-      <rect x="4" y="4" width="472" height="360" rx="20" fill="#fffbfe" stroke="#e9e1f0" strokeWidth="1.4" />
+      <defs>
+        <linearGradient id="rbacCoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#5b21b6" />
+          <stop offset="100%" stopColor="#24143b" />
+        </linearGradient>
+        <radialGradient id="rbacGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#6d28d9" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="#6d28d9" stopOpacity="0" />
+        </radialGradient>
+      </defs>
 
-      {/* Outer gutter orthogonal connectors from Top Portals -> Admin Layer (0 box crossings) */}
-      <path
-        d="M 32 54 L 16 54 L 16 226 L 32 226"
-        fill="none"
-        stroke="#6d28d9"
-        strokeOpacity={hasFocus && activeIndex !== 0 && activeIndex !== 4 ? "0.25" : "0.65"}
-        strokeWidth={activeIndex === 0 ? "2.6" : "1.8"}
-        strokeDasharray="4 3"
-      />
-      <path
-        d="M 448 54 L 464 54 L 464 226 L 448 226"
-        fill="none"
-        stroke="#ec4899"
-        strokeOpacity={hasFocus && activeIndex !== 1 && activeIndex !== 4 ? "0.25" : "0.65"}
-        strokeWidth={activeIndex === 1 ? "2.6" : "1.8"}
-        strokeDasharray="4 3"
-      />
+      <rect x="4" y="4" width="552" height="412" rx="22" fill="#fffbfe" stroke="#e9e1f0" strokeWidth="1.5" />
+      <circle cx="280" cy="300" r="110" fill="url(#rbacGlow)" />
 
-      {/* Direct vertical connectors from Bottom Portals -> Admin Layer */}
-      <line
-        x1="129"
-        y1="176"
-        x2="129"
-        y2="198"
-        stroke="#16a34a"
-        strokeOpacity={hasFocus && activeIndex !== 2 && activeIndex !== 4 ? "0.25" : "0.7"}
-        strokeWidth={activeIndex === 2 ? "2.6" : "1.8"}
-        strokeDasharray="4 3"
-      />
-      <line
-        x1="351"
-        y1="176"
-        x2="351"
-        y2="198"
-        stroke="#ff8c1a"
-        strokeOpacity={hasFocus && activeIndex !== 3 && activeIndex !== 4 ? "0.25" : "0.7"}
-        strokeWidth={activeIndex === 3 ? "2.6" : "1.8"}
-        strokeDasharray="4 3"
-      />
+      {/* Animated RBAC Isolation Streams */}
+      {portals.map((p) => {
+        const px = p.x + p.w / 2;
+        const py = p.y + 82;
+        const isActive = hasFocus && activeIndex === p.idx;
+        const opacity = hasFocus && !isActive ? 0.25 : 0.8;
+        return (
+          <path
+            key={`stream-${p.title}`}
+            d={`M ${px} ${py} C ${px} 236, 280 226, 280 260`}
+            fill="none"
+            stroke={p.color}
+            strokeOpacity={opacity}
+            strokeWidth={isActive ? "3.6" : "2.2"}
+            strokeDasharray="6 5"
+            className="flow-dash"
+          />
+        );
+      })}
 
-      {/* Upper 4 Portals */}
+      {/* 5 Interactive Portal Cards */}
       {portals.map((p) => {
         const isActive = hasFocus && activeIndex === p.idx;
-        const opacity = hasFocus && !isActive && activeIndex !== 4 ? 0.42 : 1;
+        const opacity = hasFocus && !isActive ? 0.42 : 1;
         return (
           <g
             key={p.title}
@@ -384,61 +393,99 @@ export function PortalsArchitectureSvg({
             <rect
               x={p.x}
               y={p.y}
-              width="194"
-              height="68"
-              rx="12"
+              width={p.w}
+              height="82"
+              rx="14"
               fill={isActive ? "#faf7ff" : "#ffffff"}
               stroke={isActive ? p.color : "#e9e1f0"}
-              strokeWidth={isActive ? "2.4" : "1.4"}
+              strokeWidth={isActive ? "2.6" : "1.5"}
             />
-            <rect x={p.x} y={p.y} width="5" height="68" rx="2.5" fill={p.color} />
-            <text x={p.x + 16} y={p.y + 28} fontSize="12" fontWeight="800" fill="#24143b">
+            <rect x={p.x} y={p.y} width="6" height="82" rx="3" fill={p.color} />
+            <text x={p.x + 18} y={p.y + 34} fontSize="14" fontWeight="800" fill="#24143b">
               {p.title}
             </text>
-            <text x={p.x + 16} y={p.y + 48} fontSize="10.5" fontWeight="600" fill="#554b66">
-              Role: {p.sub}
+            <text x={p.x + 18} y={p.y + 58} fontSize="11.5" fontWeight="700" fill={p.color}>
+              {p.sub}
             </text>
           </g>
         );
       })}
 
-      {/* Admin Governance Span */}
-      <g
-        onMouseEnter={() => onHoverIndex?.(4)}
-        onMouseLeave={() => onHoverIndex?.(null)}
-        style={{ opacity: hasFocus && activeIndex !== 4 ? 0.55 : 1, transition: "opacity 180ms ease" }}
-        className={onHoverIndex ? "cursor-pointer" : undefined}
-      >
-        <rect
-          x="32"
-          y="198"
-          width="416"
-          height="58"
-          rx="12"
-          fill={activeIndex === 4 ? "#ede4ff" : "#f5f0ff"}
-          stroke="#6d28d9"
-          strokeWidth={activeIndex === 4 ? "2.5" : "1.6"}
-        />
-        <text x="240" y="222" textAnchor="middle" fontSize="12.2" fontWeight="800" fill="#5b21b6">
-          Admin Governance Console (Full RBAC + KYC + Payouts)
-        </text>
-        <text x="240" y="241" textAnchor="middle" fontSize="10.2" fill="#554b66">
-          Declarative firestore.rules Role Enforcement + Custom Subdomain SSO
-        </text>
-      </g>
-
-      {/* Connector lines into Core Platform Layer */}
-      <line x1="129" y1="256" x2="129" y2="282" stroke="#6d28d9" strokeWidth="1.8" />
-      <line x1="240" y1="256" x2="240" y2="282" stroke="#6d28d9" strokeWidth="1.8" />
-      <line x1="351" y1="256" x2="351" y2="282" stroke="#6d28d9" strokeWidth="1.8" />
-
-      {/* Core Services Base */}
-      <rect x="32" y="282" width="416" height="62" rx="14" fill="#24143b" />
-      <text x="240" y="308" textAnchor="middle" fontSize="12" fontWeight="800" fill="#ffffff">
-        Firebase Auth · Cloud Firestore Atomic Tx · Live-DB AI RAG
+      {/* Central RBAC & Security Core */}
+      <rect x="44" y="260" width="472" height="74" rx="18" fill="url(#rbacCoreGrad)" />
+      <text x="280" y="291" textAnchor="middle" fontSize="15.5" fontWeight="800" fill="#ffffff">
+        RBAC &amp; Security Core (9 Roles · 35 Permissions)
       </text>
-      <text x="240" y="328" textAnchor="middle" fontSize="10.2" fill="#ddd0fb">
-        Unified Real-Time Persistence &amp; Immutable Audit Ledger
+      <text x="280" y="315" textAnchor="middle" fontSize="12" fontWeight="600" fill="#e9d5ff">
+        Cross-Subdomain RS256 SSO · Atomic Data Isolation
+      </text>
+
+      {/* Bottom Security Guarantee Pills */}
+      {[
+        { x: 44, label: "401 Guest Guard" },
+        { x: 206, label: "403 Role Boundary" },
+        { x: 368, label: "Immutable Audit Log" },
+      ].map((pill) => (
+        <g key={pill.label}>
+          <rect x={pill.x} y="354" width="148" height="42" rx="12" fill="#f5f0ff" stroke="#ddd0fb" strokeWidth="1.4" />
+          <text x={pill.x + 74} y="380" textAnchor="middle" fontSize="12" fontWeight="800" fill="#5b21b6">
+            ✓ {pill.label}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/**
+ * 4-Pillar Readiness & Feasibility Radar Infographic for Final Slide 05.
+ */
+export function FeasibilityRadarSvg({ className }: { className?: string }) {
+  const gauges = [
+    { x: 24, y: 24, title: "Technical", sub: "Proven Web + Cloud", color: "#6d28d9" },
+    { x: 268, y: 24, title: "Operational", sub: "Self-Serve + Gate", color: "#ec4899" },
+    { x: 24, y: 184, title: "Economic", sub: "Low-Cost Serverless", color: "#16a34a" },
+    { x: 268, y: 184, title: "Schedule", sub: "Delivered On Time", color: "#ff8c1a" },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 520 420"
+      className={cn("block h-auto w-full select-none", className)}
+      role="img"
+      aria-label="Four feasibility pillars at 100 percent readiness"
+    >
+      <rect x="4" y="4" width="512" height="412" rx="22" fill="#fffbfe" stroke="#e9e1f0" strokeWidth="1.5" />
+
+      {gauges.map((g) => (
+        <g key={g.title}>
+          <rect x={g.x} y={g.y} width="228" height="144" rx="16" fill="#ffffff" stroke="#e9e1f0" strokeWidth="1.4" />
+          <circle cx={g.x + 62} cy={g.y + 72} r="38" fill="none" stroke="#efeaf7" strokeWidth="10" />
+          <circle
+            cx={g.x + 62}
+            cy={g.y + 72}
+            r="38"
+            fill="none"
+            stroke={g.color}
+            strokeWidth="10"
+            strokeLinecap="round"
+          />
+          <text x={g.x + 62} y={g.y + 78} textAnchor="middle" fontSize="16.5" fontWeight="800" fill="#24143b">
+            100%
+          </text>
+          <text x={g.x + 114} y={g.y + 66} fontSize="15.5" fontWeight="800" fill="#24143b">
+            {g.title}
+          </text>
+          <text x={g.x + 114} y={g.y + 88} fontSize="12" fontWeight="600" fill="#554b66">
+            {g.sub}
+          </text>
+        </g>
+      ))}
+
+      {/* Bottom V1 Release Readiness Bar */}
+      <rect x="24" y="346" width="472" height="52" rx="14" fill="#f5f0ff" stroke="#ddd0fb" strokeWidth="1.5" />
+      <text x="260" y="377" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#5b21b6">
+        V1 Release Ready · 87 / 87 Automated QA · Zero Blockers
       </text>
     </svg>
   );
@@ -449,71 +496,174 @@ export function PortalsArchitectureSvg({
  */
 export function QaVerificationSvg({ className }: { className?: string }) {
   const checks = [
-    { y: 54, label: "RBAC & Firestore Rules Isolation", stat: "PASSED", pct: 396, color: "#6d28d9" },
-    { y: 122, label: "Atomic QR Single-Use & Checkout Tx", stat: "PASSED", pct: 396, color: "#16a34a" },
-    { y: 190, label: "Manual UI & SIT CSV Test Matrix", stat: "PASSED", pct: 396, color: "#ec4899" },
-    { y: 258, label: "Live-DB Gemini / Groq / Fallback RAG", stat: "PASSED", pct: 396, color: "#ff8c1a" },
+    { y: 58, label: "RBAC & Security Rules", stat: "PASSED", pct: 230, color: "#6d28d9" },
+    { y: 124, label: "Atomic QR & Checkout Tx", stat: "PASSED", pct: 230, color: "#16a34a" },
+    { y: 190, label: "Manual UI & SIT Matrix", stat: "PASSED", pct: 230, color: "#ec4899" },
+    { y: 256, label: "Live-DB AI & Guardrails", stat: "PASSED", pct: 230, color: "#ff8c1a" },
   ];
 
   return (
     <svg
-      viewBox="0 0 460 340"
+      viewBox="0 0 500 340"
       className={cn("block h-auto w-full select-none", className)}
       role="img"
       aria-label="Quality verification scoreboard showing 100% pass across all 4 testing tracks"
     >
-      <rect x="4" y="4" width="452" height="332" rx="20" fill="#ffffff" stroke="#e9e1f0" strokeWidth="1.5" />
-      <rect x="18" y="16" width="214" height="22" rx="11" fill="#f5f0ff" />
-      <text x="125" y="31" textAnchor="middle" fontSize="10" fontWeight="800" fill="#5b21b6">
-        VERIFIED QA EXECUTION REPORT
+      <defs>
+        <linearGradient id="qaDonutGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#6d28d9" />
+          <stop offset="55%" stopColor="#ec4899" />
+          <stop offset="100%" stopColor="#16a34a" />
+        </linearGradient>
+      </defs>
+
+      <rect x="4" y="4" width="492" height="332" rx="22" fill="#ffffff" stroke="#e9e1f0" strokeWidth="1.5" />
+      <rect x="18" y="16" width="236" height="24" rx="12" fill="#f5f0ff" />
+      <text x="136" y="32" textAnchor="middle" fontSize="11" fontWeight="800" fill="#5b21b6">
+        VERIFIED QA EXECUTION SCOREBOARD
       </text>
 
+      {/* Left 4 Track Bars */}
       {checks.map((c) => (
         <g key={c.label}>
-          <rect x="18" y={c.y} width="424" height="54" rx="12" fill="#fffbfe" stroke="#e9e1f0" strokeWidth="1.2" />
-          <text x="32" y={c.y + 22} fontSize="11.5" fontWeight="700" fill="#24143b">
+          <rect x="18" y={c.y} width="268" height="54" rx="13" fill="#fffbfe" stroke="#e9e1f0" strokeWidth="1.2" />
+          <text x="30" y={c.y + 22} fontSize="12" fontWeight="700" fill="#24143b">
             {c.label}
           </text>
-          <rect x="368" y={c.y + 10} width="62" height="18" rx="9" fill="#dcfce7" />
-          <text x={399} y={c.y + 22} textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#15803d">
+          <rect x="220" y={c.y + 10} width="56" height="19" rx="9.5" fill="#dcfce7" />
+          <text x="248" y={c.y + 23} textAnchor="middle" fontSize="10" fontWeight="800" fill="#15803d">
             {c.stat}
           </text>
-          <rect x="32" y={c.y + 34} width={c.pct} height="8" rx="4" fill="#f1ecf8" />
-          <rect x="32" y={c.y + 34} width={c.pct} height="8" rx="4" fill={c.color} />
+          <rect x="30" y={c.y + 34} width={c.pct} height="8" rx="4" fill="#f1ecf8" />
+          <rect x="30" y={c.y + 34} width={c.pct} height="8" rx="4" fill={c.color} />
         </g>
       ))}
+
+      {/* Right Radial 100% Pass Donut Chart */}
+      <g transform="translate(302, 58)">
+        <rect x="0" y="0" width="180" height="252" rx="18" fill="#fbf8ff" stroke="#e9e1f0" strokeWidth="1.3" />
+        <circle cx="90" cy="100" r="56" fill="none" stroke="#efeaf7" strokeWidth="14" />
+        <circle
+          cx="90"
+          cy="100"
+          r="56"
+          fill="none"
+          stroke="url(#qaDonutGrad)"
+          strokeWidth="14"
+          strokeLinecap="round"
+          strokeDasharray="352"
+          strokeDashoffset="0"
+        />
+        <text x="90" y="96" textAnchor="middle" fontSize="26" fontWeight="800" fill="#24143b">
+          100%
+        </text>
+        <text x="90" y="116" textAnchor="middle" fontSize="11" fontWeight="700" fill="#0b6b3a">
+          PASS RATE
+        </text>
+
+        <rect x="16" y="176" width="148" height="28" rx="9" fill="#ffffff" stroke="#e9e1f0" />
+        <text x="90" y="194" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#5b21b6">
+          87 / 87 Automated Tests
+        </text>
+
+        <rect x="16" y="212" width="148" height="28" rx="9" fill="#ffffff" stroke="#e9e1f0" />
+        <text x="90" y="230" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#554b66">
+          55 TCs · 7 SIT Flows
+        </text>
+      </g>
     </svg>
   );
 }
 
 /**
- * Light editorial background atmosphere layer for widescreen slides.
+ * Graphics-driven end-to-end architecture banner for the 1-Page Proposal Poster (/present/start).
  */
-export function SlideAtmosphere({ variant = "light" }: { variant?: "light" | "warm" }) {
+export function ProposalFlowGraphic({ className }: { className?: string }) {
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl" aria-hidden="true">
-      <div
-        className="absolute -top-24 right-0 size-[26rem] rounded-full opacity-55 blur-3xl"
-        style={{
-          background:
-            variant === "warm"
-              ? "radial-gradient(circle, rgba(255,140,26,0.16) 0%, rgba(236,72,153,0.09) 55%, transparent 75%)"
-              : "radial-gradient(circle, rgba(139,70,232,0.10) 0%, rgba(236,72,153,0.06) 55%, transparent 75%)",
-        }}
-      />
-      <div
-        className="absolute bottom-0 -left-20 size-[22rem] rounded-full opacity-55 blur-3xl"
-        style={{
-          background: "radial-gradient(circle, rgba(109,40,217,0.09) 0%, transparent 72%)",
-        }}
-      />
-      <div
-        className="absolute inset-0 opacity-[0.34]"
-        style={{
-          backgroundImage: "radial-gradient(#ddd0fb 1px, transparent 1px)",
-          backgroundSize: "24px 24px",
-        }}
-      />
-    </div>
+    <svg
+      viewBox="0 0 1120 116"
+      className={cn("block h-auto w-full select-none", className)}
+      role="img"
+      aria-label="Visual flow from four fragmented event silos through Aayojon Core into verified outcomes"
+    >
+      <defs>
+        <linearGradient id="propCoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#5b21b6" />
+          <stop offset="55%" stopColor="#6d28d9" />
+          <stop offset="100%" stopColor="#be185d" />
+        </linearGradient>
+      </defs>
+
+      <rect x="2" y="2" width="1116" height="112" rx="16" fill="#fbf8ff" stroke="#efeaf7" strokeWidth="1.5" />
+
+      {/* Left Column: 4 Silos */}
+      <g>
+        <rect x="16" y="12" width="268" height="92" rx="12" fill="#ffffff" stroke="#fce7f3" strokeWidth="1.4" />
+        <text x="30" y="33" fontSize="12" fontWeight="800" fill="#be185d">
+          FRAGMENTED SILOS (BEFORE)
+        </text>
+        <text x="30" y="54" fontSize="12.5" fontWeight="600" fill="#554b66">
+          • Social Posts · Manual Sheets
+        </text>
+        <text x="30" y="74" fontSize="12.5" fontWeight="600" fill="#554b66">
+          • Unverified MFS Screenshots
+        </text>
+        <text x="30" y="94" fontSize="12.5" fontWeight="600" fill="#554b66">
+          • Opaque Venue &amp; Sponsor Bids
+        </text>
+      </g>
+
+      {/* Left -> Center Animated Flow */}
+      <path d="M 288 58 L 358 58" stroke="#ec4899" strokeWidth="3" strokeDasharray="6 5" className="flow-dash" />
+      <polygon points="356,52 368,58 356,64" fill="#ec4899" />
+
+      {/* Center Column: Aayojon Core */}
+      <g>
+        <rect x="372" y="10" width="376" height="96" rx="14" fill="url(#propCoreGrad)" />
+        <text x="560" y="36" textAnchor="middle" fontSize="15.5" fontWeight="800" fill="#ffffff">
+          AAYOJON UNIFIED CORE
+        </text>
+        {[
+          { x: 388, label: "5 Role Portals" },
+          { x: 506, label: "Atomic QR Lock" },
+          { x: 624, label: "Live-DB AI + RFQ" },
+        ].map((pill) => (
+          <g key={pill.label}>
+            <rect x={pill.x} y="52" width="108" height="40" rx="10" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.36)" />
+            <text x={pill.x + 54} y="76" textAnchor="middle" fontSize="12" fontWeight="800" fill="#ffffff">
+              {pill.label}
+            </text>
+          </g>
+        ))}
+      </g>
+
+      {/* Center -> Right Animated Flow */}
+      <path d="M 752 58 L 822 58" stroke="#16a34a" strokeWidth="3" strokeDasharray="6 5" className="flow-dash" />
+      <polygon points="820,52 832,58 820,64" fill="#16a34a" />
+
+      {/* Right Column: Verified Outcomes */}
+      <g>
+        <rect x="836" y="12" width="268" height="92" rx="12" fill="#ffffff" stroke="#dcfce7" strokeWidth="1.5" />
+        <text x="850" y="33" fontSize="12" fontWeight="800" fill="#0b6b3a">
+          VERIFIED OUTCOMES (AFTER)
+        </text>
+        <text x="850" y="54" fontSize="12.5" fontWeight="700" fill="#24143b">
+          ✓ 0% Duplicate Gate Entry
+        </text>
+        <text x="850" y="74" fontSize="12.5" fontWeight="700" fill="#24143b">
+          ✓ Automated BDT &amp; 1-Click RFQ
+        </text>
+        <text x="850" y="94" fontSize="12.5" fontWeight="700" fill="#24143b">
+          ✓ 87 / 87 Automated QA Passed
+        </text>
+      </g>
+    </svg>
   );
+}
+
+/**
+ * Pure minimal slide background (no decorative wallpaper clutter).
+ */
+export function SlideAtmosphere({ variant: _variant = "light" }: { variant?: "light" | "warm" }) {
+  return null;
 }

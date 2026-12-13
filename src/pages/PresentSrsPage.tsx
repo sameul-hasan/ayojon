@@ -224,16 +224,23 @@ function resolveContentsItemTarget(
 ): TocEntry | undefined {
   if (!tocEntries || tocEntries.length === 0) return undefined;
   const plain = item.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[`*]/g, "").trim();
-  const subMatch = plain.match(/^(\d+\.\d+)\b/);
+  const subMatch = plain.match(/^(\d+(?:\.\d+)+)\b/);
   if (subMatch) {
     const code = subMatch[1];
     const hit = tocEntries.find(
       (e) =>
         e.title.startsWith(`${code} `) ||
         e.title.startsWith(`${code}.`) ||
-        e.title.toLowerCase().includes(code)
+        e.title.toLowerCase() === code
     );
     if (hit) return hit;
+  }
+
+  const topMatch = plain.match(/^(\d+)\.\s+/);
+  if (topMatch) {
+    const chapNum = topMatch[1];
+    const topHit = tocEntries.find((e) => e.level === 2 && e.title.startsWith(`${chapNum}. `));
+    if (topHit) return topHit;
   }
 
   const labelOnly = plain
@@ -1520,13 +1527,7 @@ export function PresentSrsPage() {
 
                 <div className="relative flex flex-1 flex-col justify-between pl-2">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="inline-flex items-center gap-3 rounded-xl border border-brand-200 bg-white px-4 py-2 shadow-2xs">
-                      <img src="/logo.png" alt="Aayojon" className="h-8 w-auto object-contain" />
-                      <span className="h-5 w-px bg-line" />
-                      <span className="font-sans text-xs font-bold text-brand-700" lang="bn">
-                        আয়োজন
-                      </span>
-                    </div>
+                    <img src="/logo.png" alt="Aayojon" className="h-9 w-auto object-contain" />
                     <span className="rounded-full border border-brand-200 bg-brand-50 px-3 py-1 font-sans text-[11px] font-bold tracking-wider text-brand-700 uppercase">
                       {totalPages} Uniform Pages
                     </span>
@@ -1540,7 +1541,7 @@ export function PresentSrsPage() {
                       {book.title}
                     </h1>
                     <p className="mt-4 text-[15px] leading-relaxed text-ink-muted">
-                      Complete engineering reference covering Introduction, Stakeholders, Functional &amp; Non-Functional Requirements, Block Diagrams, Use Cases, DFD Levels 0–2, Live-DB AI Pipeline, Activity, Sequence, Class, ERD, Manual UI &amp; Automated Testing, and User Manual.
+                      Complete engineering reference covering Introduction, Stakeholders, Functional &amp; Non-Functional Requirements, Block Diagrams, Use Cases, DFD Levels 0–1, Activity, 6 Sequence Diagrams, Class Diagram, ERD, Testing, and User Manual.
                     </p>
                   </div>
 
@@ -1551,11 +1552,11 @@ export function PresentSrsPage() {
                     </div>
                     <div>
                       <p className="text-[10px] font-bold tracking-wider text-ink-muted uppercase">Diagrams</p>
-                      <p className="mt-0.5 font-bold text-ink">14 SVGs</p>
+                      <p className="mt-0.5 font-bold text-ink">17 Diagrams</p>
                     </div>
                     <div>
                       <p className="text-[10px] font-bold tracking-wider text-ink-muted uppercase">Test Suites</p>
-                      <p className="mt-0.5 font-bold text-ink">3 CSVs</p>
+                      <p className="mt-0.5 font-bold text-ink">3 CSVs · 76 Auto Tests</p>
                     </div>
                   </div>
 

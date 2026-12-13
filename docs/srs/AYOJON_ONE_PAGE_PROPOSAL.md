@@ -3,7 +3,7 @@
 **Project Title:** Aayojon: Unified Event Discovery, Ticketing, Vendor RFQ & AI Planning Platform  
 **Capstone Team (Section B1):** Sameul Hasan (`232-35-334`) & Jannatul Ferdous Achol (`232-35-587`)  
 **Platform Type:** Multi-Tenant Web Application (Bangladesh Event Ecosystem)  
-**Documentation & Architecture:** Full SRS, 14 System/UML/DFD Diagrams, and UI/SIT Test Suites  
+**Documentation & Architecture:** Full SRS, 17 System/UML/DFD Diagrams, and UI/SIT Test Suites  
 
 ---
 
@@ -34,5 +34,5 @@ Event organization in Bangladesh is fragmented across disconnected spreadsheets,
 - **AI & External Services:** `/api/rag-chat` live Firestore REST RAG pipeline (Google Gemini + Groq fallback), `/api/sso` RS256 cross-subdomain SSO, Google DNS DoH CNAME verification, and payment verification flows.
 
 ## 5. Scope, Deliverables & Verification
-- **Deliverables:** Production web application, `firestore.rules` RBAC security rules, full IEEE-style SRS (`AYOJON_SRS.md/pdf/docx`), 14 technical diagrams (Block, Use Case, Architecture, DFD Levels 0–2, AI Pipeline, Activity, Sequence, Class, ERD), 4-week Project Journal, and structured UI/SIT test CSVs.
-- **Quality Assurance:** 111 automated tests across 6 suites (`19` Domain QA, `8` Auth, `8` Marketplace/RFQ, `15` RBAC, `50` Persona Matrix E2E, `11` AI RAG) plus 16 Manual UI and 6 SIT test cases covering checkout idempotency, QR single-use enforcement, RBAC isolation, `/api/sso` origin guards, and AI fallback reliability.
+- **Deliverables:** Production web application, `firestore.rules` RBAC security rules, full IEEE-style SRS (`AYOJON_SRS.md/pdf/docx`), 17 technical diagrams (Block, Use Case, Architecture, DFD Levels 0–1, Activity, 6 Sequence Diagrams, Class, ERD), 4-week Project Journal, and structured UI/SIT test CSVs.
+- **Quality Assurance:** `ayojon_tests/` Pytest + Playwright automation suite (**76/76 live UI & API tests** across `48` TCs & `7` SITs with 6-sheet Excel & HTML reports) plus `20` Manual UI and `7` SIT test cases covering checkout idempotency, QR single-use enforcement, RBAC isolation, `/api/sso` origin guards, and AI fallback reliability.

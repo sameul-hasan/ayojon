@@ -281,14 +281,14 @@ export function PresentFinalPage() {
 
   const slideVariants = {
     enter: (dir: number) =>
-      shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: dir > 0 ? 40 : -40 },
-    center: { opacity: 1, x: 0 },
+      shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: dir > 0 ? 40 : -40, scale: 0.97 },
+    center: { opacity: 1, x: 0, scale: 1 },
     exit: (dir: number) =>
-      shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: dir > 0 ? -40 : 40 },
+      shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: dir > 0 ? -40 : 40, scale: 0.97 },
   };
 
   return (
-    <div ref={stageRef} className="min-h-screen bg-[#f4f0fa] text-ink print:min-h-0 print:bg-white">
+    <div ref={stageRef} className="present-stage-mesh min-h-screen text-ink print:min-h-0 print:bg-white">
       <div className="flex min-h-screen flex-col justify-between print:hidden">
         {!isFullscreen && (
           <PresentNavBar
@@ -451,7 +451,11 @@ export function PresentFinalPage() {
                 initial="enter"
                 animate="center"
                 exit="exit"
-                transition={{ duration: shouldReduceMotion ? 0.01 : 0.25, ease: "easeOut" }}
+                transition={
+                  shouldReduceMotion
+                    ? { duration: 0.01 }
+                    : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
+                }
                 className="w-full"
               >
                 <FinalSlideRenderer
@@ -587,7 +591,7 @@ export function PresentFinalPage() {
                 <span className="hidden md:inline">{autoPlay ? "Playing" : "Auto"}</span>
               </button>
 
-              <span className="ml-1 text-xs font-bold text-ink">
+              <span className="ml-1 text-xs font-bold text-[#111827]">
                 {activeSlide.number} · {activeSlide.shortTitle}
               </span>
             </div>
@@ -604,19 +608,26 @@ export function PresentFinalPage() {
                     aria-current={isActive ? "step" : undefined}
                     title={`${s.number} · ${s.shortTitle}`}
                     className={cn(
-                      "h-7 rounded-full px-2 font-mono text-[11px] font-bold transition cursor-pointer",
+                      "relative h-7 rounded-full px-2 font-mono text-[11px] font-bold transition cursor-pointer",
                       isActive
-                        ? "bg-brand-600 text-white shadow-xs"
-                        : "border border-line bg-white text-ink-muted hover:border-brand-200 hover:text-ink"
+                        ? "text-white"
+                        : "border border-[#E5E7EB] bg-white text-[#6B7280] hover:border-brand-300 hover:text-[#111827]"
                     )}
                   >
-                    {s.number}
+                    {isActive && (
+                      <motion.span
+                        layoutId={shouldReduceMotion ? undefined : "active-slide-pill"}
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        className="absolute inset-0 rounded-full bg-brand-600 shadow-xs"
+                      />
+                    )}
+                    <span className="relative z-10">{s.number}</span>
                   </button>
                 );
               })}
             </nav>
 
-            <p className="hidden font-mono text-[10.5px] text-ink-muted lg:block">
+            <p className="hidden font-mono text-[10.5px] text-[#6B7280] lg:block">
               ← → · N Notes · L Laser · G Grid · F Stage
             </p>
           </div>
@@ -636,7 +647,7 @@ export function PresentFinalPage() {
               <img src="/logo-icon.png" alt="Aayojon" className="size-7 object-contain" />
               <div>
                 <h2 className="font-display text-lg font-extrabold text-ink">
-                  Full Defense Presentation — 10 Slides
+                  Lab Final Project Show — 10 Slides
                 </h2>
                 <p className="text-xs text-ink-muted">
                   Click any slide card to jump directly · Press Esc to close

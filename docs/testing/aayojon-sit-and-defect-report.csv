@@ -18,13 +18,14 @@ Module Number,Module Name,Module Description
 7,Venue / Vendor RFQ & Sponsors,"Multi-step RFQ builder, itemized quotation revisions, Q&A threads, deposits, and sponsor bids."
 8,Live-DB AI RAG Assistant,"/api/rag-chat live Firestore retrieval, Gemini/Groq/fallback inference, and structuredRfq handoff."
 9,Firestore Security & Audit,"Declarative firestore.rules tenant isolation, role immutability, and immutable AuditLog records."
+10,Presentation & SRS Suite,"One-page Proposal (/present/start), 10-Slide Keynote (/present/final), 3D SRS Book (/present/srs), 17 diagrams & PDF."
 
 Summary Assessment (SIT),Total Number of Test Cases,% of Total Planned
-Run Test Cases For Integration Testing,6,100
-Test Cases Passed For Integration Testing,6,100
+Run Test Cases For Integration Testing,7,100
+Test Cases Passed For Integration Testing,7,100
 Test Cases Failed For Integration Testing,0,0
 Test Cases To Be Run For Integration Testing,0,0
-Test Cases Planned For Integration Testing,6,100
+Test Cases Planned For Integration Testing,7,100
 
 No,Test Name,Modules,Startup State,Input Specification,Output Specification,Integration Test Type,Status
 SIT-01,Cross-Subdomain SSO Bridge,"Identity & SSO, Event Router, Firebase Auth",Signed in on ayojon.select,Firebase idToken -> __aayojon_sso,Subdomain session restored silently via Custom Token,Top-Bottom Integration,Pass
@@ -32,4 +33,5 @@ SIT-02,Admin Payment Account -> Checkout Sync,"Admin, Firestore, Ticketing & Pay
 SIT-03,Receiving Account -> Payout & Booking,"Profile, Organizer, Provider, BookingModal",Signed in as Organizer & Venue Owner,Saved bKash/Bank receiving accounts,Surfaced in Admin Payout Ledger & Venue Booking Modal,Bottom-Top Integration,Pass
 SIT-04,Atomic Checkout -> Wallet -> Gate Scanner,"Ticketing, Firestore Tx, Wallet, Gate Scanner",PUBLISHED event with available seats,Verified TrxID + QR gate scan,Ticket minted once; duplicate scan rejected as ALREADY_USED,End-to-End Integration,Pass
 SIT-05,AI RAG -> Structured RFQ Handoff,"AI RAG Assistant, Firestore, RFQ Marketplace",Open /ai-event-assistant,"City, guest count & BDT budget query",Grounded Dhaka venues + pre-filled RfqBuilderWizard,Top-Bottom Integration,Pass
-SIT-06,Full Platform Integration,All 9 Modules + RBAC + firestore.rules,Production build + 6 test suites,110 automated + 16 manual UI cases,100% Pass with 0 TypeScript or runtime errors,Big Bang Integration,Pass
+SIT-06,Full Platform Integration,All 9 Modules + RBAC + firestore.rules,Production build + ayojon_tests Pytest,76 Pytest + 20 manual UI cases,100% Pass with 0 TypeScript or runtime errors,Big Bang Integration,Pass
+SIT-07,Presentation Suite & SRS Blueprint Delivery,"Presentation & SRS Suite, Vite Static Assets",Vite server running with public/present/*,"Navigate /present/start, /present/final, /present/srs + GET 17 diagrams, PDF & 3 CSVs",All slides, 6 sequence flows, 26/26 Contents jumps & downloads return HTTP 200,Top-Bottom Integration,Pass

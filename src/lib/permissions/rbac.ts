@@ -221,7 +221,6 @@ export const ROUTE_RULES: RouteRule[] = [
   { pathPattern: /^\/venues(\/.*)?$/, allowedRoles: ["guest", "attendee", "organizer", "sponsor", "staff", "venue_owner", "vendor", "admin"], requireAuth: false },
   { pathPattern: /^\/ai-event-assistant(\/.*)?$/, allowedRoles: ["guest", "attendee", "organizer", "sponsor", "staff", "venue_owner", "vendor", "admin"], requireAuth: false },
   { pathPattern: /^\/login(\/.*)?$/, allowedRoles: ["guest", "attendee", "organizer", "sponsor", "staff", "venue_owner", "vendor", "admin"], requireAuth: false },
-  { pathPattern: /^\/design(\/.*)?$/, allowedRoles: ["guest", "attendee", "organizer", "sponsor", "staff", "venue_owner", "vendor", "admin"], requireAuth: false },
 
   // Tickets Pass (Requires authentication - checked per ticket ownership)
   { pathPattern: /^\/tickets\/[^/]+$/, allowedRoles: ["attendee", "organizer", "staff", "admin", "super_admin"], requireAuth: true },

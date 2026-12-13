@@ -11,3 +11,11 @@ screenshots/
 .env.production
 .env.development
 tsconfig.tsbuildinfo
+
+# Python SQA Automation Suite
+ayojon_tests/.venv/
+ayojon_tests/.env
+ayojon_tests/reports/
+ayojon_tests/.pytest_cache/
+**/__pycache__/
+*.py[cod]

@@ -31,7 +31,7 @@ import {
   X,
 } from "lucide-react";
 import { PresentNavBar } from "@/components/present/PresentNavBar";
-import { SlideAtmosphere } from "@/components/present/PresentationGraphics";
+import { ProposalFlowGraphic } from "@/components/present/PresentationGraphics";
 import { cn } from "@/lib/ui/cn";
 
 type PairId = "fraud" | "mfs" | "gate" | "rfq";
@@ -48,10 +48,10 @@ const PROBLEM_POINTS: Array<{
 ];
 
 const SOLUTION_PILLARS: Array<{ pairId: PairId; label: string }> = [
-  { pairId: "fraud", label: "Firebase Auth RBAC" },
+  { pairId: "fraud", label: "Role-Isolated Auth RBAC" },
   { pairId: "gate", label: "Atomic QR Gate Check-In" },
   { pairId: "mfs", label: "Auto-CNAME & BDT Rails" },
-  { pairId: "rfq", label: "Gemini / Groq Live RAG" },
+  { pairId: "rfq", label: "Live-DB AI Assistant" },
 ];
 
 interface TaskModule {
@@ -71,7 +71,7 @@ const TASKS: TaskModule[] = [
     title: "Auth & 5 Role Portals",
     sub: "Secure RBAC across all user roles",
     detail:
-      "Firebase Authentication paired with Firestore security rules and cross-subdomain SSO separating Participant, Organization Owner, Check-In Staff, Venue/Sponsor, and Admin workspaces.",
+      "Multi-role cloud authentication paired with declarative security rules and cross-subdomain SSO separating Participant, Organization Owner, Check-In Staff, Venue/Sponsor, and Admin workspaces.",
     deliverable: "9 roles · 35 guarded permissions",
     deckSlide: 4,
   },
@@ -82,7 +82,7 @@ const TASKS: TaskModule[] = [
     sub: "City, category & GPS search",
     detail:
       "Unified public marketplace with division/city filtering, category chips, GPS proximity sorting, and curated branded event microsites.",
-    deliverable: "Live Firestore catalog & Near-You sort",
+    deliverable: "Live event catalog & Near-You sort",
     deckSlide: 5,
   },
   {
@@ -130,8 +130,8 @@ const TASKS: TaskModule[] = [
 const OUTCOME_BADGES = [
   { metric: "0%", label: "Duplicate Gate Entry", cls: "text-brand-700" },
   { metric: "BDT", label: "Automated MFS & Card", cls: "text-[#be185d]" },
-  { metric: "1-Click", label: "AI-to-RFQ Flow", cls: "text-brand-600" },
-  { metric: "5 Portals", label: "Unified Role Access", cls: "text-[#16a34a]" },
+  { metric: "87/87", label: "Automated QA Passed", cls: "text-[#16a34a]" },
+  { metric: "5 Portals", label: "Unified Role Access", cls: "text-brand-600" },
 ];
 
 const FUTURE_ITEMS = [
@@ -296,7 +296,7 @@ export function PresentStartPage() {
   return (
     <div
       ref={stageRef}
-      className="flex min-h-screen flex-col bg-[#f4f0fa] text-ink print:min-h-0 print:bg-white"
+      className="present-stage-mesh flex min-h-screen flex-col text-ink print:min-h-0 print:bg-white"
     >
       {!isFullscreen && (
         <PresentNavBar
@@ -379,62 +379,42 @@ export function PresentStartPage() {
         </div>
       )}
 
-      {/* Spacious Clean 16:9 Light Slide */}
-      <main className="flex flex-1 items-center justify-center px-4 py-3 sm:px-8 sm:py-4 print:p-0">
+      {/* Clean Single-Page Interactive Proposal Poster */}
+      <main className="flex flex-1 items-center justify-center px-4 py-2.5 sm:px-6 sm:py-3 print:p-0">
         <motion.article
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.28 }}
-          className="present-print-slide relative flex w-full max-w-[1440px] flex-col overflow-x-hidden rounded-3xl border border-line bg-white shadow-[0_24px_70px_-20px_rgba(36,20,59,0.14)] xl:min-h-[736px] print:max-w-none print:rounded-none print:border-none print:shadow-none"
+          transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+          className="present-print-slide glass-surface relative flex w-full max-w-[1400px] flex-col overflow-hidden rounded-3xl xl:h-[calc(100dvh-76px)] xl:max-h-[820px] print:h-auto print:max-w-none print:rounded-none print:border-none print:bg-white print:shadow-none"
         >
-          <SlideAtmosphere variant="warm" />
-          <div className="bg-festive-ribbon relative z-10 h-1.5 w-full shrink-0 rounded-t-3xl print:rounded-none" />
+          <div className="bg-festive-ribbon animate-ribbon-sheen h-1.5 w-full shrink-0" />
 
-          {/* PROMINENT LOGO HERO MASTHEAD */}
-          <header className="bg-festive-wash relative z-10 flex flex-col gap-4 border-b border-line px-6 py-3.5 sm:px-8 md:flex-row md:items-center">
-            <div className="inline-flex shrink-0 items-center gap-3.5 self-start rounded-2xl border border-brand-200/90 bg-white px-5 py-2.5 shadow-card md:self-center">
-              <img src="/logo.png" alt="Aayojon Logo" className="h-12 w-auto object-contain sm:h-14" />
-              <span className="h-8 w-px bg-line" />
-              <div className="flex flex-col">
-                <span className="text-sm font-extrabold text-brand-700" lang="bn">
-                  আয়োজন
-                </span>
-                <span className="font-mono text-[10px] font-semibold text-ink-muted uppercase">
-                  Event Platform
-                </span>
-              </div>
-            </div>
+          {/* CLEAN MASTHEAD */}
+          <header className="flex flex-col gap-3 border-b border-[#EFEAF7] px-6 py-3 sm:px-8 md:flex-row md:items-center md:justify-between">
+            <img src="/logo.png" alt="Aayojon" className="h-10 w-auto shrink-0 self-start object-contain sm:h-11 md:self-center" />
 
-            <div className="min-w-0 flex-1">
-              <h1 className="font-display text-xl font-extrabold leading-tight tracking-tight text-ink sm:text-2xl lg:text-[26px]">
-                Unified Event Discovery, Ticketing, Vendor RFQ &amp; AI Planning Platform
+            <div className="min-w-0 flex-1 md:pl-3">
+              <h1 className="font-display text-xl leading-tight font-extrabold tracking-tight text-[#111827] sm:text-2xl">
+                Unified Event Discovery, Ticketing, Vendor RFQ &amp; AI Planning
               </h1>
-              <p className="mt-1 text-xs leading-relaxed text-[#554b66] sm:text-[13.5px]">
-                Multi-tenant event ecosystem for Bangladesh uniting Participants, Organization Owners, Check-In Staff, Venues &amp; Sponsors, and Admins.
-              </p>
-              <p className="mt-1.5 font-mono text-[11px] font-semibold text-brand-700">
-                Capstone Team (Section B1): Sameul Hasan (232-35-334) · Jannatul Ferdous Achol (232-35-587)
+              <p className="mt-0.5 text-xs leading-snug text-[#4B5563] sm:text-sm">
+                Multi-tenant event platform for Bangladesh uniting Participants, Organization Owners, Gate Staff, Venues &amp; Sponsors, and Admins.
               </p>
             </div>
+            <p className="shrink-0 rounded-xl border border-[#EFEAF7] bg-[#FBF8FF] px-3 py-1.5 font-mono text-[11px] font-bold text-brand-700">
+              Section B1 · 232-35-334 &amp; 232-35-587
+            </p>
           </header>
 
-          {/* 3-TIER WIDESCREEN BODY */}
-          <div className="relative z-10 flex flex-1 flex-col justify-between gap-3.5 px-6 py-3.5 sm:px-8">
-            {/* TOP ROW: Real-Life Problem -> Proposed Solution */}
-            <div className="relative grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
-              {/* Directional Flow Bridge Badge (Desktop Only) */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-1/2 z-20 hidden size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-brand-200 bg-white text-brand-700 shadow-sm lg:flex print:hidden"
-              >
-                <ArrowRight className="size-4" />
-              </div>
-
+          {/* 3-TIER EDITORIAL BODY */}
+          <div className="flex flex-1 flex-col justify-between gap-2.5 px-6 py-3 sm:px-8">
+            {/* TOP ROW: Problem & Proposed Solution */}
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
               {/* Real-Life Problem */}
               <section
                 className={cn(
-                  "flex flex-col justify-between rounded-2xl border border-line border-t-4 border-t-[#ff7867] bg-white p-4 shadow-2xs lg:col-span-6",
-                  sectionSpotlightClass(1, "ring-2 ring-[#ff7867]/75 shadow-lg")
+                  "flex flex-col justify-between rounded-xl border border-[#EFEAF7] bg-[#FBF8FF] p-4 lg:col-span-6",
+                  sectionSpotlightClass(1, "ring-2 ring-[#be185d]/55 shadow-md")
                 )}
               >
                 <div>
@@ -444,25 +424,18 @@ export function PresentStartPage() {
                       onClick={() => toggleSpotlightSection(1)}
                       className="flex items-center gap-2 text-left cursor-pointer"
                     >
-                      <AlertTriangle className="size-4 text-[#dc2626]" />
-                      <h2 className="font-display text-base font-extrabold text-ink">
+                      <AlertTriangle className="size-4 text-[#DC2626]" />
+                      <h2 className="font-display text-base font-bold text-[#111827]">
                         Real-Life Problem
                       </h2>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleSpotlightSection(1)}
-                      className="rounded-full bg-[#fef2f2] px-2 py-0.5 font-mono text-[10px] font-bold text-[#dc2626] cursor-pointer"
-                    >
-                      01
-                    </button>
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[#554b66]">
-                    Manual event coordination relies on scattered social posts, spreadsheets, and payment screenshots—causing fraud and bottlenecks.
+                  <p className="mt-1 text-xs leading-relaxed text-[#4B5563]">
+                    Manual event coordination relies on scattered social posts, spreadsheets, and payment screenshots—causing fraud and gate bottlenecks.
                   </p>
                 </div>
 
-                <ul className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {PROBLEM_POINTS.map((pt) => {
                     const Icon = pt.icon;
                     const isMatched = hoveredPair === pt.pairId;
@@ -472,13 +445,13 @@ export function PresentStartPage() {
                         onMouseEnter={() => setHoveredPair(pt.pairId)}
                         onMouseLeave={() => setHoveredPair(null)}
                         className={cn(
-                          "flex items-start gap-2 rounded-xl border px-3 py-2 text-[12.5px] font-medium leading-snug text-ink transition",
+                          "flex items-start gap-2 rounded-lg border px-3 py-2 text-[12px] font-medium leading-snug text-[#111827] transition",
                           isMatched
-                            ? "border-[#ff7867] bg-[#fff5f5] ring-1 ring-[#ff7867]/40"
-                            : "border-line/70 bg-canvas/70"
+                            ? "border-[#be185d] bg-white"
+                            : "border-[#EFEAF7] bg-white/85"
                         )}
                       >
-                        <Icon className="mt-0.5 size-3.5 shrink-0 text-[#dc2626]" />
+                        <Icon className="mt-0.5 size-3.5 shrink-0 text-[#DC2626]" />
                         <span>{pt.text}</span>
                       </li>
                     );
@@ -486,11 +459,11 @@ export function PresentStartPage() {
                 </ul>
               </section>
 
-              {/* Proposed Solution (PROMINENT AT TOP) */}
+              {/* Proposed Solution */}
               <section
                 className={cn(
-                  "flex flex-col justify-between rounded-2xl border border-brand-200 border-t-4 border-t-brand-600 bg-gradient-to-br from-brand-50/75 via-white to-white p-4 shadow-xs lg:col-span-6",
-                  sectionSpotlightClass(2)
+                  "flex flex-col justify-between rounded-xl border border-[#EFEAF7] bg-white p-4 lg:col-span-6",
+                  sectionSpotlightClass(2, "ring-2 ring-brand-600/60 shadow-md")
                 )}
               >
                 <div>
@@ -501,22 +474,15 @@ export function PresentStartPage() {
                       className="flex items-center gap-2 text-left cursor-pointer"
                     >
                       <Lightbulb className="size-4 text-brand-700" />
-                      <h2 className="font-display text-base font-extrabold text-ink">
+                      <h2 className="font-display text-base font-bold text-ink">
                         Proposed Solution
                       </h2>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleSpotlightSection(2)}
-                      className="rounded-full bg-brand-100/80 px-2 py-0.5 font-mono text-[10px] font-bold text-brand-700 cursor-pointer"
-                    >
-                      02
                     </button>
                   </div>
                   <p className="mt-1 text-xs leading-relaxed text-[#554b66]">
                     One unified platform connecting <strong>Participant</strong>, <strong>Org Owner</strong>, <strong>Check-In Staff</strong>, <strong>Venue &amp; Sponsor</strong>, and <strong>Admin</strong> portals.
                   </p>
-                  <ul className="mt-2.5 grid grid-cols-2 gap-2">
+                  <ul className="mt-3 grid grid-cols-2 gap-2">
                     {SOLUTION_PILLARS.map((item) => {
                       const isMatched = hoveredPair === item.pairId;
                       return (
@@ -525,10 +491,10 @@ export function PresentStartPage() {
                           onMouseEnter={() => setHoveredPair(item.pairId)}
                           onMouseLeave={() => setHoveredPair(null)}
                           className={cn(
-                            "flex items-center gap-1.5 rounded-xl border px-3 py-2 text-[12.5px] font-semibold text-ink transition",
+                            "flex items-center gap-1.5 rounded-lg border px-3 py-2 text-[12px] font-semibold text-ink transition",
                             isMatched
-                              ? "border-brand-500 bg-brand-50 ring-1 ring-brand-300"
-                              : "border-brand-200/70 bg-white"
+                              ? "border-brand-600 bg-brand-50/50"
+                              : "border-[#EFEAF7] bg-[#FBF8FF]"
                           )}
                         >
                           <CheckCircle2 className="size-3.5 shrink-0 text-brand-600" />
@@ -538,73 +504,58 @@ export function PresentStartPage() {
                     })}
                   </ul>
                 </div>
-
-                <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-brand-200/80 bg-canvas-alt/70 px-3.5 py-2 text-[11px] font-bold text-ink">
-                  <span>5 Portals</span>
-                  <ArrowRight className="size-3.5 text-brand-600" />
-                  <span className="inline-flex items-center gap-1.5 text-brand-700">
-                    <img src="/logo-icon.png" alt="Aayojon" className="h-4 w-auto object-contain" />
-                    <span lang="bn">আয়োজন</span>
-                  </span>
-                  <ArrowRight className="size-3.5 text-brand-600" />
-                  <span>QR · BDT · AI</span>
-                </div>
               </section>
             </div>
 
-            {/* MIDDLE ROW: Simplified Tasks / Work & Expected Outcome */}
+            {/* VISUAL FLOW ARCHITECTURE BANNER */}
+            <div className="glass-card rounded-2xl p-1.5">
+              <ProposalFlowGraphic />
+            </div>
+
+            {/* MIDDLE ROW: Core Work & Expected Outcome */}
             <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
-              {/* Tasks / Work (Simplified 6 Core Modules, Click to Inspect) */}
+              {/* Tasks / Work (Clean 6 Modules, Click to Inspect) */}
               <section
                 className={cn(
-                  "flex flex-col justify-between rounded-2xl border border-line bg-white p-4 shadow-2xs lg:col-span-7",
-                  sectionSpotlightClass(3)
+                  "glass-card flex flex-col justify-between rounded-2xl p-5 lg:col-span-7",
+                  sectionSpotlightClass(3, "ring-2 ring-brand-600/60 shadow-md")
                 )}
               >
-                <div className="flex items-center justify-between gap-2 border-b border-line pb-2">
+                <div className="flex items-center justify-between gap-2 border-b border-[#EFEAF7] pb-2.5">
                   <button
                     type="button"
                     onClick={() => toggleSpotlightSection(3)}
                     className="flex items-center gap-2 text-left cursor-pointer"
                   >
                     <ListChecks className="size-4 text-brand-700" />
-                    <h2 className="font-display text-base font-extrabold text-ink">
+                    <h2 className="font-display text-base font-extrabold text-ink sm:text-lg">
                       Tasks / Work
                     </h2>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => toggleSpotlightSection(3)}
-                    className="font-mono text-[10px] font-bold text-brand-700 uppercase cursor-pointer"
-                  >
-                    03 · 6 Core Modules
-                  </button>
+                  <span className="font-mono text-[11px] font-bold text-brand-700 uppercase">
+                    6 Core Modules
+                  </span>
                 </div>
 
-                <ol className="mt-2.5 grid flex-1 grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <ol className="mt-3 grid flex-1 grid-cols-1 gap-2.5 sm:grid-cols-2">
                   {TASKS.map((t) => (
                     <li key={t.num}>
                       <button
                         type="button"
                         onClick={() => setSelectedTask(t)}
-                        className="group flex h-full w-full items-start gap-2.5 rounded-xl border border-line/80 bg-canvas/70 px-3 py-2 text-left transition hover:border-brand-300 hover:bg-brand-50/60 cursor-pointer"
+                        className="group flex h-full w-full items-start gap-3 rounded-xl border border-[#EFEAF7] bg-white/85 px-3.5 py-2.5 text-left transition hover:-translate-y-0.5 hover:border-brand-400 hover:bg-white hover:shadow-xs cursor-pointer"
                       >
-                        <span
-                          className={cn(
-                            "mt-0.5 shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] font-bold text-white",
-                            t.badge
-                          )}
-                        >
+                        <span className="mt-0.5 shrink-0 rounded-md bg-brand-50 px-1.5 py-0.5 font-mono text-[11px] font-bold text-brand-700">
                           {t.num}
                         </span>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-1">
-                            <h3 className="text-[13px] font-bold text-ink group-hover:text-brand-700">
+                            <h3 className="text-sm font-extrabold text-ink group-hover:text-brand-700 sm:text-[15px]">
                               {t.title}
                             </h3>
-                            <ChevronRight className="size-3 shrink-0 text-ink-muted/60 opacity-0 transition group-hover:opacity-100 group-hover:text-brand-700 print:hidden" />
+                            <ChevronRight className="size-3.5 shrink-0 text-[#9CA3AF] opacity-0 transition group-hover:opacity-100 group-hover:text-brand-700 print:hidden" />
                           </div>
-                          <p className="mt-0.5 text-[11.5px] leading-snug text-[#554b66]">{t.sub}</p>
+                          <p className="mt-0.5 text-xs leading-snug text-[#554b66] sm:text-[13px]">{t.sub}</p>
                         </div>
                       </button>
                     </li>
@@ -615,8 +566,8 @@ export function PresentStartPage() {
               {/* Expected Outcome */}
               <section
                 className={cn(
-                  "flex flex-col justify-between rounded-2xl border border-brand-200 bg-brand-50/70 p-4 lg:col-span-5",
-                  sectionSpotlightClass(4)
+                  "glass-card flex flex-col justify-between rounded-2xl p-5 lg:col-span-5",
+                  sectionSpotlightClass(4, "ring-2 ring-brand-600/60 shadow-md")
                 )}
               >
                 <div>
@@ -627,39 +578,32 @@ export function PresentStartPage() {
                       className="flex items-center gap-2 text-left cursor-pointer"
                     >
                       <Target className="size-4 text-brand-700" />
-                      <h2 className="font-display text-base font-extrabold text-ink">
+                      <h2 className="font-display text-base font-extrabold text-ink sm:text-lg">
                         Expected Outcome
                       </h2>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleSpotlightSection(4)}
-                      className="rounded-full bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-brand-700 cursor-pointer"
-                    >
-                      04
-                    </button>
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[#554b66]">
-                    A conflict-free, fraud-proof event ecosystem that stops duplicate gate entry, automates BDT payouts, and streamlines vendor quotes &amp; sponsorships.
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-[#554b66] sm:text-sm">
+                    A fraud-proof event ecosystem that prevents duplicate gate entry, automates BDT payouts, and streamlines vendor quotes &amp; sponsorships.
                   </p>
                 </div>
 
-                <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+                <div className="mt-3 grid grid-cols-2 gap-3">
                   {OUTCOME_BADGES.map((b) => (
-                    <div key={b.label} className="rounded-xl border border-brand-200/80 bg-white px-3.5 py-2.5 shadow-2xs">
-                      <p className={cn("font-display text-lg font-black", b.cls)}>{b.metric}</p>
-                      <p className="text-xs font-semibold text-ink">{b.label}</p>
+                    <div key={b.label} className="rounded-xl border border-[#EFEAF7] bg-white/95 px-4 py-3">
+                      <p className={cn("font-display text-2xl font-extrabold sm:text-3xl", b.cls)}>{b.metric}</p>
+                      <p className="mt-0.5 text-xs font-semibold text-[#554b66]">{b.label}</p>
                     </div>
                   ))}
                 </div>
               </section>
             </div>
 
-            {/* BOTTOM ROW: Understated / Low-Highlight Future Scope */}
+            {/* BOTTOM ROW: Quiet Future Scope */}
             <section
               className={cn(
-                "flex flex-col gap-2.5 rounded-xl border border-line/80 bg-canvas/90 px-4 py-2 lg:flex-row lg:items-center lg:gap-5",
-                sectionSpotlightClass(5)
+                "flex flex-col gap-2.5 rounded-xl border border-[#EFEAF7] bg-[#FBF8FF] px-4 py-2.5 lg:flex-row lg:items-center lg:gap-5",
+                sectionSpotlightClass(5, "ring-2 ring-brand-600/60 shadow-md")
               )}
             >
               <button
@@ -667,8 +611,8 @@ export function PresentStartPage() {
                 onClick={() => toggleSpotlightSection(5)}
                 className="flex shrink-0 items-center gap-2 cursor-pointer"
               >
-                <Rocket className="size-3.5 text-ink-muted" />
-                <h2 className="font-display text-xs font-bold tracking-wide text-ink-muted uppercase">
+                <Rocket className="size-3.5 text-brand-700" />
+                <h2 className="font-display text-xs font-bold tracking-wide text-brand-700 uppercase">
                   Future Scope
                 </h2>
               </button>
@@ -679,9 +623,9 @@ export function PresentStartPage() {
                   return (
                     <li
                       key={item.title}
-                      className="flex items-center gap-2 text-[11.5px] font-medium text-ink-muted"
+                      className="flex items-center gap-2 text-[11.5px] font-medium text-[#554b66]"
                     >
-                      <Icon className="size-3.5 shrink-0 text-ink-muted/80" />
+                      <Icon className="size-3.5 shrink-0 text-brand-600" />
                       <span className="truncate">{item.title}</span>
                     </li>
                   );
@@ -690,14 +634,29 @@ export function PresentStartPage() {
             </section>
           </div>
 
-          {/* Clean Slide Footer (No URL Text) */}
-          <footer className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-canvas-alt/65 px-6 py-2 sm:px-8">
-            <div className="flex items-center gap-2.5">
-              <img src="/ssl.png" alt="Local MFS and Card Rails" className="h-4 w-auto rounded object-contain" />
-              <span className="text-[11px] font-semibold text-ink">bKash · Nagad · Card · SSLCommerz</span>
+          {/* Clean Slide Footer */}
+          <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EFEAF7]/90 bg-white/65 px-6 py-2 backdrop-blur-md sm:px-8">
+            <div className="flex items-center gap-2.5 text-xs font-semibold text-ink">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-[#FBF8FF] px-3 py-1 text-[11px] font-bold text-brand-700">
+                Unified BDT Payments &amp; Atomic QR Gate
+              </span>
+              <span className="text-[#554b66]">5 Role Portals · 0% Duplicate Entry</span>
             </div>
-            <div className="font-mono text-[10.5px] font-semibold text-ink-muted">
-              React 19 · TypeScript · Tailwind v4 · Firebase Auth · Cloud Firestore · Gemini / Groq AI
+            <div className="flex flex-wrap items-center gap-2.5">
+              <a
+                href="https://app.notion.com/p/Aayojon-Project-Journal-42dbd55cfa0180629babc31fd4dd1991?source=copy_link"
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-xl border border-[#EFEAF7] bg-white px-3 py-1.5 text-[11px] font-bold text-ink transition hover:border-brand-300 hover:bg-brand-50 print:hidden"
+              >
+                Project Journal (Notion) ↗
+              </a>
+              <Link
+                href="/present/qa"
+                className="rounded-xl border border-brand-200 bg-[#FBF8FF] px-3 py-1.5 text-[11px] font-bold text-brand-700 transition hover:bg-brand-100 print:hidden"
+              >
+                6-Sheet QA &amp; Excel →
+              </Link>
             </div>
           </footer>
         </motion.article>

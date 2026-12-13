@@ -460,7 +460,7 @@ export function createInitialSeed(): DatabaseState {
         agenda: [
           { time: "08:30 AM", title: "Team Check-In & Kit Distribution", speaker: "ECE Atrium" },
           { time: "10:00 AM", title: "Hackathon Problem Statement Reveal", speaker: "Prof. A. K. M. Ashikur Rahman" },
-          { time: "04:00 PM", title: "Mentor Checkpoints & Judge Walkthrough", speaker: "Industry Jury Panel" },
+          { time: "04:00 PM", title: "Mentor Checkpoints & Project Walkthrough", speaker: "Industry Mentor Panel" },
         ],
         speakers: [
           { name: "Prof. Dr. Saifur Rahman", role: "Faculty Advisor", org: "Dept. of CSE, BUET" },

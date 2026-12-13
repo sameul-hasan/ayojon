@@ -46,6 +46,9 @@ export function remapSrsHref(rawHref: string): string {
   if (trimmed.startsWith("../diagrams/svg/")) {
     return `/present/diagrams/${trimmed.slice("../diagrams/svg/".length)}`;
   }
+  if (trimmed.startsWith("../diagrams/png/")) {
+    return `/present/diagrams/${trimmed.slice("../diagrams/png/".length)}`;
+  }
   if (trimmed.startsWith("../testing/")) {
     return `/present/testing/${trimmed.slice("../testing/".length)}`;
   }
@@ -348,7 +351,7 @@ export function buildSrsBook(md: string): ParsedSrsBook {
     }
 
     if (b.kind === "heading" && b.level === 2) {
-      if (usedPx > 250) {
+      if ((currentChapter === "Contents" && currentBlocks.length > 0) || usedPx > 250) {
         finalizePage(true);
       }
       currentChapter = b.text;

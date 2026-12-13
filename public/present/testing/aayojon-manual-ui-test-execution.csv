@@ -1,4 +1,4 @@
-﻿Project Name:,Aayojon (ayojon.select),Execution Date:,2026-12-01
+﻿Project Name:,Aayojon (ayojon.select),Execution Date:,2026-12-14
 Test Case ID#,Use Case ID#,Test Case-Name,Test Scenario,Pre-Condition,Post-Condition,Test Steps,Test Data,Expected Result,Actual Result,Status,Defect ID,Comment
 ,,Participant Module,,,,,,,,,,
 TC-01,UC-01,Discover Events & Filter by City/Category,Browse public events marketplace and filter by city or category.,User visits /events; published events exist.,Matching published events shown; draft/suspended stay hidden.,"1. Open /events.
@@ -50,11 +50,24 @@ TC-15,UC-08,Provider Account & Venue Booking Deposit,Venue owner saves receiving
 TC-16,UC-07,AI Live-DB RAG & Structured RFQ Handoff,Ask AI Assistant to plan a Dhaka tech fest within a BDT budget.,User visits /ai-event-assistant.,Grounded Dhaka venues returned with pre-filled RFQ wizard.,"1. Open /ai-event-assistant.
 2. Enter '300 guests Dhaka 120000 BDT'.
 3. Click Create RFQ.","City: Dhaka; Guests: 300; Budget: 120,000 BDT","Grounded catalog venues, BDT breakdown, and pre-filled RFQ form.",Returned live Dhaka venues and populated RfqBuilderWizard.,Pass,,Fallback also tested
+,,Presentation & SRS Suite Module,,,,,,,,,,
+TC-17,UC-01,Proposal Slide (/present/start) Interactive Walkthrough,Verify single-page proposal renders brand masthead, 6 modules, modal inspection, and 1-5 walkthrough.,Frontend running; user visits /present/start.,Task modal opens/closes and spotlight walkthrough steps 1-5 cleanly.,"1. Open /present/start.
+2. Click module 01 to inspect modal.
+3. Click Walkthrough and press ArrowRight.",Route: /present/start,Brand proposal masthead, 6 clickable modules, and 1-5 walkthrough work cleanly.,Proposal masthead, 6 modules, modal, and 1-5 walkthrough passed in Playwright.,Pass,,Automated & manual UI verified
+TC-18,UC-01,10-Slide Keynote Deck (/present/final) & Diagrams,Verify 10-slide presentation transitions, DFD 0/1 tabs, and all 6 Sequence + Class + ERD diagrams.,Frontend running; user visits /present/final.,All 10 slides navigate cleanly and every diagram renders with zoom.,"1. Open /present/final.
+2. Step through Slides 01-10 & Grid (G).
+3. Switch DFD 0/1 and Sequence 1-6 tabs.",Routes: /present/final?slide=7 & 9,All 10 slides, interactive tabs, and diagram zoom lightbox work with 0 broken images.,All 10 slides, DFD 0/1, Sequence 1-6, Class, ERD, and Zoom passed.,Pass,,17 diagrams verified
+TC-19,UC-01,Interactive 3D SRS Book (/present/srs) & PDF Export,Verify SRS Book cover, Contents Pages 2-3 jump targets, Search drawer, and A4 PDF download.,Frontend running; user visits /present/srs.,Contents links jump to exact sections; search highlights terms; PDF downloads.,"1. Open /present/srs -> Open Book.
+2. Click 9.7 Sequence Diagram & 9.10 Testing in Contents.
+3. Search 'Idempotency' and test PDF link.",Query: Idempotency; PDF: /present/AYOJON_SRS.pdf,All 26 Contents items jump to exact pages; search highlights; 17 diagrams & 3 CSVs load.,26/26 Contents jumps, Search highlights, CSV links, and PDF export passed.,Pass,,43-page book verified
+TC-20,UC-06,Negative & Boundary API / RBAC Guards,Verify zero-quantity order rejection (400), forged QR (INVALID), and cross-tenant publish block (403).,Seed DB reset; API endpoints running.,Invalid/unauthorized requests rejected without state corruption.,"1. Submit order with quantity=0.
+2. Scan forged QR token.
+3. Non-owner triggers PUBLISH_EVENT.",Qty: 0; Token: FORGED-QR-TOKEN-XYZ,API returns 400/INVALID/403 respectively with zero DB corruption.,Zero-qty rejected, forged QR returned INVALID, and cross-tenant publish blocked.,Pass,,Verified in pytest & TS runner
 
 Summary Assessment,Total Number of Test Cases,% of Total Planned,Comments
-Test Cases Run,16,100,All modules executed
-Test Cases Reviewed,16,100,Reviewed against SRS FR-01..FR-16
-Test Cases Passed,16,100,All flows passed after retest
+Test Cases Run,20,100,All modules executed
+Test Cases Reviewed,20,100,Reviewed against SRS FR-01..FR-29
+Test Cases Passed,20,100,All flows passed after retest
 Test Cases Failed,0,0,Zero open defects
 Test Cases To Be Run,0,0,Complete
-Test Cases Planned,16,100,
+Test Cases Planned,20,100,

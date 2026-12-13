@@ -1,16 +1,17 @@
 import React from "react";
+import { motion, useReducedMotion } from "motion/react";
 import Link from "@/components/ui/Link";
-import { ArrowLeft, BookOpen, FileText, Presentation } from "lucide-react";
+import { ArrowLeft, BookOpen, ExternalLink, FileSpreadsheet, FileText, Presentation } from "lucide-react";
 import { cn } from "@/lib/ui/cn";
 
 export interface PresentNavBarProps {
-  active: "start" | "final" | "srs";
+  active: "start" | "final" | "srs" | "qa";
   actions?: React.ReactNode;
   className?: string;
 }
 
 const NAV_TABS: Array<{
-  id: "start" | "final" | "srs";
+  id: "start" | "final" | "srs" | "qa";
   href: string;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
@@ -18,13 +19,15 @@ const NAV_TABS: Array<{
   { id: "start", href: "/present/start", label: "Proposal Slide", icon: FileText },
   { id: "final", href: "/present/final", label: "Full Presentation", icon: Presentation },
   { id: "srs", href: "/present/srs", label: "SRS Book", icon: BookOpen },
+  { id: "qa", href: "/present/qa", label: "QA & Excel", icon: FileSpreadsheet },
 ];
 
 export function PresentNavBar({ active, actions, className }: PresentNavBarProps) {
+  const shouldReduceMotion = useReducedMotion();
   return (
     <header
       className={cn(
-        "sticky top-0 z-30 border-b border-line bg-white/92 backdrop-blur-md print:hidden",
+        "sticky top-0 z-30 border-b border-[#EFEAF7]/90 bg-white/80 backdrop-blur-xl print:hidden",
         className
       )}
     >
@@ -38,14 +41,8 @@ export function PresentNavBar({ active, actions, className }: PresentNavBarProps
             <ArrowLeft className="size-3.5 text-brand-700" />
             <span>Aayojon</span>
           </Link>
-          <div className="hidden items-center gap-2 sm:flex">
-            <img src="/logo-icon.png" alt="Aayojon" className="size-6 object-contain" />
-            <span className="font-display text-sm font-extrabold tracking-tight text-ink">
-              Aayojon
-            </span>
-            <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-700" lang="bn">
-              আয়োজন
-            </span>
+          <div className="hidden items-center sm:flex">
+            <img src="/logo.png" alt="Aayojon" className="h-7 w-auto object-contain" />
           </div>
         </div>
 
@@ -63,21 +60,39 @@ export function PresentNavBar({ active, actions, className }: PresentNavBarProps
                 href={tab.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition",
+                  "relative inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition",
                   isActive
-                    ? "bg-brand-600 text-white shadow-xs"
+                    ? "text-white"
                     : "text-ink-muted hover:bg-surface hover:text-ink"
                 )}
               >
-                <Icon className="size-3.5 shrink-0" />
-                <span>{tab.label}</span>
+                {isActive && (
+                  <motion.span
+                    layoutId={shouldReduceMotion ? undefined : "present-nav-pill"}
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    className="absolute inset-0 rounded-xl bg-brand-600 shadow-xs"
+                  />
+                )}
+                <Icon className="relative z-10 size-3.5 shrink-0" />
+                <span className="relative z-10">{tab.label}</span>
               </Link>
             );
           })}
         </nav>
 
         {/* Right Actions Slot */}
-        <div className="flex items-center gap-2">{actions}</div>
+        <div className="flex items-center gap-2">
+          <a
+            href="https://app.notion.com/p/Aayojon-Project-Journal-42dbd55cfa0180629babc31fd4dd1991?source=copy_link"
+            target="_blank"
+            rel="noreferrer"
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-[#EFEAF7] bg-[#FBF8FF] px-3 py-1.5 text-xs font-semibold text-brand-700 transition hover:border-brand-300 hover:bg-brand-50"
+          >
+            <ExternalLink className="size-3.5" />
+            <span>Journal</span>
+          </a>
+          {actions}
+        </div>
       </div>
     </header>
   );

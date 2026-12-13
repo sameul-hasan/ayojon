@@ -88,7 +88,17 @@ function createApiMiddleware() {
           return;
         }
         if (isRagChat) {
-          const parsedBody = body ? JSON.parse(body) : {};
+          let parsedBody: Record<string, any> = {};
+          if (body.trim()) {
+            try {
+              parsedBody = JSON.parse(body);
+            } catch {
+              return sendJson(400, { error: "Invalid JSON payload" });
+            }
+          }
+          if (!parsedBody || typeof parsedBody !== "object" || Array.isArray(parsedBody)) {
+            return sendJson(400, { error: "JSON object body is required" });
+          }
           const localItems = mapDocsToRagItems({
             venues: db.venue_profiles,
             partnerVenues: PARTNER_VENUES,

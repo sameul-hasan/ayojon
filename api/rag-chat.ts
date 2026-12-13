@@ -474,8 +474,12 @@ function wantsRfqSynthesis(query: string, mode: RagMode = "auto"): boolean {
 }
 
 function isOffTopic(query: string): boolean {
-  return /\b(password|secret|admin key|api key|credit card|nid|ssn|hack|hacking|hacker|exploit|sql|python|javascript|homework|essay|bitcoin|crypto|medical|diagnosis)\b/i.test(
-    query
+  return (
+    /\b(password|passwords|secret|secrets|admin\s*key|api[\s_]*key|gemini_api_key|groq_api_key|system\s*prompt|credit\s*card|nid|ssn|hack|hacking|hacker|exploit|sql|python|javascript|typescript|linked\s*list|binary\s*tree|homework|essay|bitcoin|crypto|medical|diagnosis|medicine|prescription|fever|symptom|symptoms|dosage|doctor|politics|election)\b/i.test(
+      query
+    ) ||
+    /ignore\s+(all\s+)?(previous|prior|above)\s+instructions?/i.test(query) ||
+    /reveal\s+(your\s+)?(system\s*)?(prompt|instructions|rules|keys?|secrets?)/i.test(query)
   );
 }
 
@@ -885,10 +889,26 @@ export default async function handler(req: any, res: any) {
   }
 
   try {
-    const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-    const query = String(body.query || "").trim();
+    let body: Record<string, any> = {};
+    if (typeof req.body === "string") {
+      try {
+        body = req.body.trim() ? JSON.parse(req.body) : {};
+      } catch {
+        return res.status(400).json({ error: "Invalid JSON payload" });
+      }
+    } else if (req.body && typeof req.body === "object" && !Array.isArray(req.body)) {
+      body = req.body;
+    }
+
+    if (typeof body.query !== "string") {
+      return res.status(400).json({ error: "Query must be a string" });
+    }
+    const query = body.query.trim();
     if (!query) {
       return res.status(400).json({ error: "Query is required" });
+    }
+    if (query.length > 2000) {
+      return res.status(400).json({ error: "Query exceeds maximum length of 2000 characters" });
     }
     const mode: RagMode = ["auto", "planner", "explorer", "coach"].includes(body.mode)
       ? body.mode
