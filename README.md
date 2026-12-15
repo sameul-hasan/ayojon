@@ -28,7 +28,7 @@ All presentation views share a unified **pure light theme** (`#FFFFFF` & `#f4f0f
 | :--- | :--- | :--- |
 | **1-Page Proposal Poster** | [`/present/start`](http://localhost:5173/present/start) | Minimal Lab Final overview with interactive problem/solution walkthrough & 6 module modals |
 | **10-Slide Keynote Deck** | [`/present/final`](http://localhost:5173/present/final) | Animated 16:9 presentation with interactive SVG diagrams, DFD/Sequence/UML zoom, speaker notes (`N`), laser pointer (`L`), & PDF export |
-| **3D SRS Book** | [`/present/srs`](http://localhost:5173/present/srs) | Page-turning Software Requirements Specification (`AYOJON_SRS.md` & PDF) with full-text search, bookmarks, & 23 embedded diagrams (Color + B&W) |
+| **3D SRS Book** | [`/present/srs`](http://localhost:5173/present/srs) | Page-turning Software Requirements Specification (`AYOJON_SRS.md` & PDF) with full-text search, bookmarks, & 26 embedded diagrams (Color + B&W) |
 | **6-Sheet QA & Excel Viewer** | [`/present/qa`](http://localhost:5173/present/qa) | Live interactive viewer for the 6-sheet Excel report (`About_Document`, `Test_Case`, `Test case Execution`, `Issue_Report`, `SIT`, `Retest_report`) |
 
 ### QA Deliverables, Submissions & Project Journal
@@ -156,7 +156,7 @@ ayojon/
 ├── package.json                # Scripts (dev, build, typecheck, test)
 ├── vite.config.ts              # Vite configuration & dev API middleware
 ├── docs/
-│   ├── diagrams/               # 23 architecture, DFD, State, Activity, Sequence, Class, ERD & Deployment diagrams (Color + B&W)
+│   ├── diagrams/               # 26 architecture, DFD, State, Activity, Sequence, Class, ERD & Deployment diagrams (Color + B&W)
 │   ├── srs/                    # AYOJON_SRS.{md,pdf,docx} & AYOJON_ONE_PAGE_PROPOSAL.*
 │   └── testing/                # Manual UI test cases, execution & SIT CSVs
 ├── public/

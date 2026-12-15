@@ -129,9 +129,9 @@ export const FINAL_SLIDES: FinalSlideMeta[] = [
     shortTitle: "UML & ERD Models",
     sectionTag: "UML BEHAVIORAL & STRUCTURAL DESIGN",
     paceLabel: "~65s",
-    summary: "3 Swimlane Activity flows, 6 Sequence diagrams, 12-entity UML 2.5 Class Diagram, and Crow's Foot ERD.",
+    summary: "6 Swimlane Activity flows, 6 Sequence diagrams, 12-entity UML 2.5 Class Diagram, and Crow's Foot ERD.",
     speakerNotes: [
-      "Explore 3 detailed Swimlane Activity flows (Fig. 9.6.1–9.6.3), 6 Sequence diagrams with alt frames (Fig. 9.7.1–9.7.6), Class Diagram (Fig. 9.8), and Crow's Foot ERD (Fig. 9.9).",
+      "Explore 6 detailed Swimlane Activity flows (Fig. 9.6.1–9.6.6), 6 Sequence diagrams with alt frames (Fig. 9.7.1–9.7.6), Class Diagram (Fig. 9.8), and Crow's Foot ERD (Fig. 9.9).",
       "Design Reasoning: All 12 core entities map 1:1 across src/lib/types.ts, UML Class multiplicities, ERD PK/FK constraints, and DFD stores D1–D6.",
     ],
   },
@@ -141,7 +141,7 @@ export const FINAL_SLIDES: FinalSlideMeta[] = [
     shortTitle: "Testing & Live Demo",
     sectionTag: "TESTING & OUTCOME",
     paceLabel: "~60s",
-    summary: "Verified with 87 automated Playwright/API tests (4 AI defects solved), 20 manual UI cases, and 23 design diagrams.",
+    summary: "Verified with 87 automated Playwright/API tests (4 AI defects solved), 20 manual UI cases, and 26 design diagrams.",
     speakerNotes: [
       "Summarize verified quality: 87/87 automated Playwright + API checks (including 4 Run 1 AI defects resolved in Retest_report), 20/20 manual UI, 7/7 SIT.",
       "Launch directly into the live Marketplace, 6-Sheet QA Workbook, or SRS Book for the project show demo.",
@@ -228,7 +228,7 @@ export const FEASIBILITY_PILLARS = [
   { icon: Cpu, title: "Technical", badge: "Proven Stack", desc: "Modern web frontend, cloud auth, atomic transactions & resilient AI APIs." },
   { icon: ShieldCheck, title: "Operational", badge: "Zero Training", desc: "Familiar MFS checkout, camera QR scanning & 5 isolated role workspaces." },
   { icon: CreditCard, title: "Economic", badge: "Low Cost", desc: "Serverless edge/Firestore scaling with commission-based BDT revenue." },
-  { icon: CheckCircle2, title: "Schedule", badge: "Completed", desc: "Delivered end-to-end with SRS, 23 diagrams & 87 automated tests." },
+  { icon: CheckCircle2, title: "Schedule", badge: "Completed", desc: "Delivered end-to-end with SRS, 26 diagrams & 87 automated tests." },
 ];
 
 export const ARCH_TABS = [
@@ -308,6 +308,27 @@ export const ACTIVITY_SUBTABS = [
     caption: "Fig. 9.6.3: Swimlane Activity Diagram — Role Onboarding, DoH CNAME Verification & Admin Governance",
     takeaway: "Design Reasoning: All sign-ups begin strictly as ATTENDEE; privileged portals unlock only after Admin KYC approval + AuditLog, followed by Google DoH CNAME verification.",
   },
+  {
+    id: "act4",
+    label: "4. Discovery & SSO",
+    src: "/present/diagrams/06d-activity-discovery-sso.svg",
+    caption: "Fig. 9.6.4: Swimlane Activity Diagram — Event Discovery, GPS Proximity & Cross-Subdomain SSO Handoff",
+    takeaway: "Design Reasoning: Combines Haversine GPS sorting with /api/sso HMAC cookie verification and 1-hour RS256 custom token minting for zero-relogin *.ayojon.select microsite checkout.",
+  },
+  {
+    id: "act5",
+    label: "5. QR Gate Scanner",
+    src: "/present/diagrams/06e-activity-qr-gate-scanner.svg",
+    caption: "Fig. 9.6.5: Swimlane Activity Diagram — Detailed Atomic QR Gate Check-In & Replay Prevention",
+    takeaway: "Design Reasoning: Enforces event-scoped Gate Staff assignment (403) and sequential Match Event -> Gate Open -> status==VALID guards before atomic VALID -> USED commit.",
+  },
+  {
+    id: "act6",
+    label: "6. Moderation & Payout",
+    src: "/present/diagrams/06f-activity-moderation-payout.svg",
+    caption: "Fig. 9.6.6: Swimlane Activity Diagram — Abuse Moderation, Account Suspension & Organizer Payout Settlement",
+    takeaway: "Design Reasoning: Routes participant abuse flags to Admin suspension + AuditLog while reconciling Organizer PAID TrxID ledgers before releasing BDT payouts.",
+  },
 ];
 
 export const SEQUENCE_SUBTABS = [
@@ -358,10 +379,10 @@ export const SEQUENCE_SUBTABS = [
 export const UML_TABS = [
   {
     id: "activity",
-    label: "Activity",
+    label: "Activity (6)",
     src: "/present/diagrams/06-activity-diagram.svg",
     caption: "Fig. 9.6.1: Detailed Swimlane Activity Diagram — Event Publish, Idempotent BDT Checkout, TrxID Verify & Atomic QR Gate",
-    takeaway: "Design Reasoning: Three detailed multi-swimlane UML Activity diagrams modeling ticketing/QR gate, AI-to-RFQ negotiation, and KYC/CNAME governance.",
+    takeaway: "Design Reasoning: Six detailed multi-swimlane UML Activity diagrams covering Ticketing/QR Gate, AI-to-RFQ, KYC/CNAME, Discovery & SSO, QR Scanner Guards, and Moderation & Payouts.",
   },
   {
     id: "sequence",

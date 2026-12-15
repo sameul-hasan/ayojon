@@ -150,7 +150,7 @@ export function FinalSlideRenderer({
               {[
                 { to: 5, suffix: "", lbl: "Role-Isolated Portals" },
                 { to: 0, suffix: "%", lbl: "Duplicate Gate Entry" },
-                { to: 23, suffix: "", lbl: "Verified Diagrams" },
+                { to: 26, suffix: "", lbl: "Verified Diagrams" },
                 { to: 87, suffix: "", lbl: "Automated Pytest Checks" },
               ].map((k, ki) => (
                 <Reveal key={k.lbl} animate={animate} i={3 + ki} className="px-3 text-center">
@@ -712,7 +712,7 @@ export function FinalSlideRenderer({
             <SlideHeading
               eyebrow="9.6–9.9 · UML & ERD Design"
               title="UML Behavioral, Class & Entity-Relationship Models"
-              subtitle="3 detailed Swimlane Activity flows, 6 Sequence diagrams, 12-class Domain UML & Crow's Foot ERD."
+              subtitle="6 detailed Swimlane Activity flows, 6 Sequence diagrams, 12-class Domain UML & Crow's Foot ERD."
               right={
                 !isPrint ? (
                   <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#EFEAF7] bg-[#FBF8FF] p-1">
@@ -830,7 +830,7 @@ export function FinalSlideRenderer({
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   {[
                     { to: 0, suffix: "%", lbl: "Duplicate Gate Entry" },
-                    { to: 23, suffix: "", lbl: "Verified Diagrams" },
+                    { to: 26, suffix: "", lbl: "Verified Diagrams" },
                     { to: 87, suffix: "", lbl: "Automated Pytest" },
                     { to: 20, suffix: "", lbl: "Manual UI Cases" },
                   ].map((m, mi) => (

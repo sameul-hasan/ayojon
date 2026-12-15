@@ -14,6 +14,18 @@
 
 **Design Reasoning:** Demonstrates security-by-default onboarding: every new user starts as `ATTENDEE`, privileged portals unlock only after Admin KYC approval + `AuditLog` persistence, and custom event domains loop through Google DNS-over-HTTPS verification until CNAME propagation succeeds.
 
+![Fig. 9.6.4: Swimlane Activity Diagram — Event Discovery, GPS Proximity & Cross-Subdomain SSO Handoff](../diagrams/svg/06d-activity-discovery-sso.svg)
+
+**Design Reasoning:** Captures how visitors filter events or sort by Haversine GPS proximity before navigating to `<slug>.ayojon.select`, where `/api/sso` bridges the browser Same-Origin boundary via `HMAC`-signed `HttpOnly` cookies and silent `RS256` custom tokens.
+
+![Fig. 9.6.5: Swimlane Activity Diagram — Detailed Atomic QR Gate Check-In & Replay Prevention](../diagrams/svg/06e-activity-qr-gate-scanner.svg)
+
+**Design Reasoning:** Expands the gate scanner's `CheckInScanResult` decision cascade—verifying staff event assignment (`403`), event match (`INVALID`/`WRONG_EVENT`), entry window (`GATE_CLOSED_EXPIRED`), and `status == VALID` inside an atomic `runTransaction()` before committing `USED`.
+
+![Fig. 9.6.6: Swimlane Activity Diagram — Abuse Moderation, Account Suspension & Organizer Payout Settlement](../diagrams/svg/06f-activity-moderation-payout.svg)
+
+**Design Reasoning:** Models Platform Admin governance across both participant abuse moderation (`SUSPENDED` + `AuditLog`) and financial payout reconciliation against `PAID` `TrxID` order ledgers before releasing BDT disbursements.
+
 ## 2. Sequence Diagram
 
 ![Fig. 9.7.1: Auth & Cross-Domain SSO Sequence Diagram](../diagrams/svg/07a-seq-user-registration-login.svg)

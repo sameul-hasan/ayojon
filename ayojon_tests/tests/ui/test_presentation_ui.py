@@ -84,13 +84,16 @@ def test_final_deck_dfd_and_uml_diagrams_load(page: Page, base_url: str) -> None
     assert bw_img.evaluate("el => el.complete && el.naturalWidth > 0")
     page.get_by_role("button", name="Color", exact=True).click()
 
-    # Slide 09: Activity (3 sub-tabs), Sequence (6 sub-tabs), Class Diagram, Database ERD
+    # Slide 09: Activity (6 sub-tabs), Sequence (6 sub-tabs), Class Diagram, Database ERD
     page.goto(f"{base_url}/present/final?slide=9", wait_until="networkidle")
     _assert_visible_diagram_loaded(page)
     for act_label in [
         "1. Event, TrxID & QR Gate",
         "2. AI & Vendor RFQ",
         "3. Role KYC & CNAME",
+        "4. Discovery & SSO",
+        "5. QR Gate Scanner",
+        "6. Moderation & Payout",
     ]:
         page.get_by_role("button", name=act_label, exact=True).click()
         _assert_visible_diagram_loaded(page)

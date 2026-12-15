@@ -330,10 +330,20 @@ export function buildSrsBook(md: string): ParsedSrsBook {
         chapterTitle: currentChapter,
         blocks: currentBlocks,
       });
+      const carriedTitles = new Set(
+        carriedHeadings
+          .filter((h): h is Extract<SrsBlock, { kind: "heading" }> => h.kind === "heading")
+          .map((h) => h.text)
+      );
+      const remainingToc: Array<{ title: string; level: 2 | 3 }> = [];
       for (const item of pendingToc) {
-        toc.push({ title: item.title, level: item.level, pageNumber });
+        if (carriedTitles.has(item.title)) {
+          remainingToc.push(item);
+        } else {
+          toc.push({ title: item.title, level: item.level, pageNumber });
+        }
       }
-      pendingToc = [];
+      pendingToc = remainingToc;
     }
 
     currentBlocks = [];
@@ -364,11 +374,11 @@ export function buildSrsBook(md: string): ParsedSrsBook {
     }
 
     if (b.kind === "heading" && b.level === 3) {
-      pendingToc.push({ title: b.text, level: 3 });
       const hPx = estimateStaticBlockHeight(b);
       if (usedPx + hPx + 65 > PAGE_CONTENT_BUDGET_PX && usedPx > 120) {
         finalizePage(true);
       }
+      pendingToc.push({ title: b.text, level: 3 });
       currentBlocks.push(b);
       usedPx += hPx;
       continue;

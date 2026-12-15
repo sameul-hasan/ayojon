@@ -3,7 +3,7 @@
 **Project Title:** Aayojon: Unified Event Discovery, Ticketing, Vendor RFQ & AI Planning Platform  
 **Capstone Team (Section B1):** Sameul Hasan (`232-35-334`) & Jannatul Ferdous Achol (`232-35-587`)  
 **Platform Type:** Multi-Tenant Web Application (Bangladesh Event Ecosystem)  
-**Documentation & Architecture:** Full SRS, 23 System/UML/DFD Diagrams, and Automated + Manual UI/SIT Test Suites  
+**Documentation & Architecture:** Full SRS, 26 System/UML/DFD Diagrams, and Automated + Manual UI/SIT Test Suites  
 
 ---
 
@@ -34,5 +34,5 @@ Event organization in Bangladesh is fragmented across disconnected spreadsheets,
 - **AI & External Services:** `/api/rag-chat` live Firestore REST RAG pipeline (Google Gemini + Groq fallback), `/api/sso` RS256 cross-subdomain SSO, Google DNS DoH CNAME verification, and payment verification flows.
 
 ## 5. Scope, Deliverables & Verification
-- **Deliverables:** Production web application, `firestore.rules` RBAC security rules, full IEEE-style SRS (`AYOJON_SRS.md/pdf/docx` + B&W print edition), 23 technical diagrams (Color + B&W), Notion Project Journal, and structured UI/SIT test CSVs.
+- **Deliverables:** Production web application, `firestore.rules` RBAC security rules, full IEEE-style SRS (`AYOJON_SRS.md/pdf/docx` + B&W print edition), 26 technical diagrams (Color + B&W), Notion Project Journal, and structured UI/SIT test CSVs.
 - **Quality Assurance:** `ayojon_tests/` Pytest + Playwright automation suite (**87/87 live UI & API tests** across `55` TCs & `7` SITs with 6-sheet Excel & HTML reports) plus `20` Manual UI and `7` SIT test cases covering checkout idempotency, QR single-use enforcement, RBAC isolation, `/api/sso` origin guards, and AI fallback reliability.
