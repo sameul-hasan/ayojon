@@ -6,6 +6,13 @@ export interface DiagramPreviewItem {
   caption: string;
 }
 
+export function toDiagramVariantSrc(src: string, bw: boolean): string {
+  if (!src.startsWith("/present/diagrams/")) return src;
+  const rest = src.slice("/present/diagrams/".length);
+  const clean = rest.startsWith("bw/") ? rest.slice(3) : rest;
+  return bw ? `/present/diagrams/bw/${clean}` : `/present/diagrams/${clean}`;
+}
+
 export interface DiagramLightboxProps {
   diagram: DiagramPreviewItem | null;
   onClose: () => void;
@@ -16,9 +23,11 @@ export interface DiagramLightboxProps {
  */
 export function DiagramLightbox({ diagram, onClose }: DiagramLightboxProps) {
   const [zoom, setZoom] = useState(1);
+  const [isBw, setIsBw] = useState(false);
 
   useEffect(() => {
     setZoom(1);
+    setIsBw(Boolean(diagram?.src.includes("/present/diagrams/bw/")));
   }, [diagram]);
 
   useEffect(() => {
@@ -45,6 +54,7 @@ export function DiagramLightbox({ diagram, onClose }: DiagramLightboxProps) {
   if (!diagram) return null;
 
   const zoomPct = Math.round(zoom * 100);
+  const activeSrc = toDiagramVariantSrc(diagram.src, isBw);
 
   return (
     <div
@@ -106,8 +116,18 @@ export function DiagramLightbox({ diagram, onClose }: DiagramLightboxProps) {
               )}
             </div>
 
+            <button
+              type="button"
+              onClick={() => setIsBw((prev) => !prev)}
+              aria-label="Toggle black and white diagram"
+              aria-pressed={isBw}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-brand-200 hover:bg-brand-50 cursor-pointer"
+            >
+              <span>{isBw ? "Color" : "B&W"}</span>
+            </button>
+
             <a
-              href={diagram.src}
+              href={activeSrc}
               download
               className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-brand-200 hover:bg-brand-50"
             >
@@ -128,7 +148,7 @@ export function DiagramLightbox({ diagram, onClose }: DiagramLightboxProps) {
 
         <div className="flex-1 overflow-auto bg-canvas/50 p-4 sm:p-6">
           <img
-            src={diagram.src}
+            src={activeSrc}
             alt={diagram.caption}
             style={
               zoom > 1

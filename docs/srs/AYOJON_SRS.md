@@ -8,7 +8,7 @@ This document describes Aayojon.Select, a web platform that helps people discove
 | --- | --- |
 | Project name | Aayojon (আয়োজন) / Aayojon.Select |
 | Main purpose | Event discovery, event microsites, ticketing, venue/vendor requests and event operations |
-| Main users | Platform owner, organization owners, judges/gate staff and participants |
+| Main users | Platform owner, organization owners, gate staff, participants, and venue/vendor partners |
 | Technology | React, Vite, TypeScript, Tailwind CSS, Vercel serverless, Firebase Auth/Firestore, Gemini API |
 | Document basis | Project architecture and implementation notes supplied for this project |
 
@@ -32,11 +32,15 @@ This document describes Aayojon.Select, a web platform that helps people discove
 - 9.5 System Design
 - 9.5.1 DFD Level 0
 - 9.5.2 DFD Level 1
+- 9.5.3 AI Pipeline
+- 9.5.4 State Machine Lifecycle
 - 9.6 Activity Diagram
 - 9.7 Sequence Diagram
 - 9.8 Class Diagram
 - 9.9 ERD
 - 9.10 Testing
+- 9.10.1 Manual UI Testing
+- 9.10.2 Automation Testing
 - 9.11 User Manual
 - 10. Security and Deployment
 - 11. Glossary and Future Work
@@ -73,7 +77,6 @@ Aayojon.Select aims to reduce these problems by providing one place for event in
 | Gate scanner | Assigned staff scan tickets; a successful ticket is marked used, while repeat scans are rejected. |
 | Organizer packages | Organizers can use a commission option or paid hosting packages with different commission rates. |
 | Venue and vendor RFQ | Organizers request quotations, receive itemized offers, ask questions and compare revisions. |
-| Sponsor marketplace | Sponsors can browse events seeking sponsorship and submit proposals. |
 | AI event assistant | The assistant answers using available event/venue catalog information and can prepare RFQ details. |
 | Admin and permissions | Role-based permissions, verification, moderation and audit records support platform management. |
 
@@ -100,10 +103,10 @@ The platform owner checks the admin area and sees a report about a suspicious li
 | Stakeholder | Main responsibilities |
 | --- | --- |
 | Platform Owner | Manage platform-wide settings, verify applications/providers, review abuse reports, suspend or restore listings and inspect records. |
-| Organization Owner | Create and manage organizations and events, configure event pages, ticket types, packages, staff, RFQs and sponsorship requests. |
+| Organization Owner | Create and manage organizations and events, configure event pages, ticket types, packages, staff, and vendor RFQs. |
 | Gate Staff | Work with assigned events, verify tickets and check entry or competition eligibility based on ticket category. |
 | Event Participants | Find events, register or buy tickets, access QR passes, use the wallet and report suspicious listings. |
-| Venue Owners, Vendors and Sponsors | Supporting users who respond to venue/vendor requests or event sponsorship opportunities. |
+| Venue Owners and Service Vendors | Supporting partners who list spaces/services and respond to organizer RFQs with itemized quotations. |
 
 ## 5. User Profiles
 
@@ -117,7 +120,7 @@ An organization owner may be a university club president, event coordinator or c
 
 ### 5.3 Gate Staff
 
-Judges and gate staff may be volunteers or event team members using a phone or tablet. They need a simple scanner, clear feedback and access only to the events they are assigned. The process should be quick because it is used during busy entry periods.
+Gate staff may be volunteers or event team members using a phone or tablet. They need a simple scanner, clear feedback and access only to the events they are assigned. The process should be quick because it is used during busy entry periods.
 
 ### 5.4 Event Participant
 
@@ -134,7 +137,6 @@ Participants are students, professionals or members of the public who attend eve
 - QR ticket generation and single-use gate check-in.
 - Organizer packages and commission calculation.
 - Venue/vendor RFQs, quotations, revisions and provider communication.
-- Sponsorship proposal workflows.
 - AI assistant using catalog information, with fallback behavior.
 - Role-based access, verification, moderation and audit records.
 ### 6.2 Not included in the current release
@@ -155,21 +157,35 @@ Participants are students, professionals or members of the public who attend eve
 
 ## 8. Stakeholder Block Diagrams
 
-### Block Platform Owner
+### 8.1 Block Diagram — Platform Owner (Admin)
 
 ![Fig. 8.1: Block Diagram — Platform Owner](../diagrams/svg/02a-block-platform-owner.svg)
 
-### Block Organization Owner
+**Design Reasoning:** Isolates privileged platform governance (`35` RBAC permissions, KYC role approvals, receiving-account setup, and abuse moderation) inside `/admin` and pairs every state mutation with an immutable `AuditLog` entry.
+
+### 8.2 Block Diagram — Organization Owner
 
 ![Fig. 8.2: Block Diagram — Organization Owner](../diagrams/svg/02b-block-organization-owner.svg)
 
-### Block gate staff
+**Design Reasoning:** Scopes event creation, hosting package selection, DNS-over-HTTPS CNAME verification, and TrxID payout queues strictly to the organizer's tenant `organization_id` so multi-tenant event studios never leak across organizations.
+
+### 8.3 Block Diagram — Check-In / Gate Staff
 
 ![Fig. 8.3: Block Diagram — Check-In / Gate Staff](../diagrams/svg/02c-block-checkin-staff.svg)
 
-### Block Participant
+**Design Reasoning:** Enforces least-privilege separation at venue entrances: Gate Staff only access `/scanner` for assigned `event_id`s and execute an atomic `VALID -> USED` Firestore transaction, guaranteeing `0%` duplicate gate entry without exposing financial metrics.
+
+### 8.4 Block Diagram — Event Participant
 
 ![Fig. 8.4: Block Diagram — Event Participant](../diagrams/svg/02d-block-event-participant.svg)
+
+**Design Reasoning:** Separates public discovery (`/events`, GPS proximity) from authenticated checkout (`Idempotency-Key`, BDT TrxID proof) and offline-friendly SHA-256 QR pass storage in `/wallet` via shared RS256 cross-subdomain SSO.
+
+### 8.5 Block Diagram — Venue & Service Vendor Partners
+
+![Fig. 8.5: Block Diagram — Venue & Service Vendor Partners](../diagrams/svg/02e-block-venue-vendor.svg)
+
+**Design Reasoning:** Replaces scattered phone and social-chat negotiations with a structured `/provider` workspace where venue owners and service vendors respond to organizer RFQs with itemized BDT line items and lock verified event dates.
 
 ## 9. Software Requirements Specification
 
@@ -198,7 +214,7 @@ The requirements below describe the expected behavior of the current Aayojon.Sel
 | FR-17 | The system shall allow organizers to create venue/vendor quotation requests. |
 | FR-18 | The system shall allow providers to submit and revise itemized quotations. |
 | FR-19 | The system shall support quotation questions and booking/deposit workflow. |
-| FR-20 | The system shall allow sponsors to submit proposals to eligible events. |
+| FR-20 | The system shall lock confirmed venue booking dates once an organizer accepts a quotation. |
 | FR-21 | The system shall provide AI-assisted event and venue planning grounded in available catalog data. |
 | FR-22 | The system shall allow users to submit abuse reports. |
 | FR-23 | The system shall allow authorized administrators to review and act on reports. |
@@ -224,6 +240,8 @@ The requirements below describe the expected behavior of the current Aayojon.Sel
 ### 9.3 Use Case Diagram
 
 ![Fig. 9.3: UML Use Case Diagram](../diagrams/svg/03-use-case-diagram.svg)
+
+**Design Reasoning:** Models 5 real Aayojon external actors (`Event Participant`, `Organization Owner`, `Venue / Vendor`, `Gate Staff`, `Platform Admin`) across 12 concrete use cases inside the `<<system>>` boundary, using explicit `<<include>>` (`UC-02 -> UC-08` SSO, `UC-04 -> UC-11` Hosting Package & DNS) and `<<extend>>` (`UC-09 -> UC-02` paid TrxID proof, `UC-06 -> UC-05` 1-click AI-to-RFQ prefill) stereotypes.
 
 ### 9.4 Use Case Descriptions
 
@@ -261,7 +279,7 @@ Result: RFQ and quotation status are updated, and accepted booking details are s
 
 #### UC-05: Check ticket at the gate
 
-Actors: Judge / Gate Staff
+Actors: Gate Staff
 
 Main flow: Sign in; select assigned event; scan QR; system validates ticket, event and status; valid ticket is marked used.
 
@@ -297,50 +315,123 @@ Aayojon.Select is organized into a web client, serverless endpoints and managed 
 
 ![Fig. 9.5: Aayojon.Select System Architecture](../diagrams/svg/01-system-architecture.svg)
 
+**Design Reasoning:** Organizes Aayojon into 4 decoupled tiers—Multi-Tenant Edge (`*.ayojon.select` + DoH CNAME), 5 Role-Isolated React 19 Portals, Serverless Transactional APIs (`/api/sso`, `/api/v1/*`, `/api/rag-chat`), and Managed Cloud Persistence (Firebase Auth, Firestore RBAC rules, BDT rails, Gemini/Groq cascade)—so authentication cookies and tenant routing stay clean and auditable.
+
 ### 9.5.1 DFD Level 0
 
 ![Fig. 9.5.1: Data Flow Diagram — Level 0](../diagrams/svg/04-dfd-level-0.svg)
+
+**Design Reasoning:** Establishes a strict context-balanced boundary around Process `0.0` with exactly 6 external entities (`Event Participant`, `Organization Owner`, `Venue & Vendor Partner`, `Gate Staff`, `Platform Admin`, `External Cloud Services`) matching Level 1 1:1.
 
 ### 9.5.2 DFD Level 1
 
 ![Fig. 9.5.2: Data Flow Diagram — Level 1](../diagrams/svg/05-dfd-level-1.svg)
 
+**Design Reasoning:** Decomposes Process `0.0` into 7 numbered processes (`1.0`–`7.0`) and 6 open-ended Gane-Sarson data stores (`D1`–`D6`), ensuring every data store is accessed only through a numbered process (zero store-to-store shortcuts).
+
+### 9.5.3 AI Pipeline
+
+![Fig. 9.5.3: AI Live-DB RAG & Structured RFQ Pipeline](../diagrams/svg/05b-ai-pipeline.svg)
+
+The `/api/rag-chat` Live-DB AI Assistant follows a 6-stage grounded pipeline:
+
+1. **Input Guard & Off-Topic Filter**: Rejects non-string, blank, >2000-character, or malformed JSON inputs (`HTTP 400`), and blocks prompt-injection, credential, coding, and unrelated off-topic probes (`source: "guardrail"`).
+2. **Live Catalog + Cache Merge**: Queries live platform events, ticket tiers, partner venues, and vendor services (`60s` TTL cache).
+3. **City-Locked Context Builder**: Extracts city, guests, and budget intent, filtering Top-6 grounded records strictly to the requested city.
+4. **Resilient Multi-Model Cascade**: Routes prompts across Google Gemini and Groq Llama-3.3-70B with automatic deterministic live-DB budget synthesis when external keys are unavailable or rate-limited.
+5. **Mode-Aware Output Normalizer**: Enforces BDT line-item sums equal to total budget and suppresses unsolicited RFQs in `explorer`/`coach` turns.
+6. **1-Click Structured RFQ Handoff**: Emits a validated `budgetBreakdown` + `structuredRfq` payload in `planner` mode for 1-click Organizer RFQ Wizard prefill.
+
+**Design Reasoning:** Grounding prompts in a 60s city-locked catalog cache + deterministic budget synthesizer eliminates hallucinated venues/prices, while Stage 1 regex and schema checks (verified by `TC-52` and `TC-53`) block prompt injection before any LLM call.
+
+### 9.5.4 State Machine Lifecycle
+
+![Fig. 9.5.4: UML State Machine Diagram — Order, One-Way Atomic QR Ticket & RFQ Lifecycles](../diagrams/svg/05c-state-machine-lifecycle.svg)
+
+**Design Reasoning:** Models three safety-critical lifecycles explicitly: (A) asynchronous MFS `TrxID` verification (`PENDING -> AWAITING_VERIFICATION -> PAID` or `FAILED`), (B) an irreversible one-way atomic `VALID -> USED` QR ticket lock that rejects all 2nd+ scans as `ALREADY_USED`, and (C) multi-round `OPEN_RFQ -> QUOTED <-> REVISION_REQUESTED -> ACCEPTED_LOCKED` venue date reservations.
+
 ### 9.6 Activity Diagram
 
-![Fig. 9.6: End-to-End Swimlane Activity Diagram](../diagrams/svg/06-activity-diagram.svg)
+![Fig. 9.6.1: Detailed Swimlane Activity Diagram — Event Publish, Idempotent BDT Checkout, TrxID Verify & Atomic QR Gate](../diagrams/svg/06-activity-diagram.svg)
+
+**Design Reasoning:** Captures the 5-swimlane end-to-end operational spine across `Organization Owner`, `Aayojon Core & SSO API`, `Event Participant`, `Verifier (Org / Admin)`, and `Gate Staff (/scanner)`, including 5 decision diamonds (`Pkg Valid?`, `Seats > 0?`, `Paid Tier?`, `Approved?`, `VALID?`) and parallel fork/join notification bars.
+
+![Fig. 9.6.2: Swimlane Activity Diagram — Live-DB AI Planning & Multi-Vendor RFQ Negotiation Flow](../diagrams/svg/06b-activity-ai-rfq-marketplace.svg)
+
+**Design Reasoning:** Details how an Organizer moves from guarded Live-DB AI budget synthesis to parallel Venue Owner and Service Vendor (AV/Catering) quotation bidding, including the iterative `[Request Revision]` negotiation loop prior to locking event dates.
+
+![Fig. 9.6.3: Swimlane Activity Diagram — Role Onboarding, DoH CNAME Verification & Admin Governance](../diagrams/svg/06c-activity-onboarding-governance.svg)
+
+**Design Reasoning:** Demonstrates security-by-default onboarding: every new user starts as `ATTENDEE`, privileged portals unlock only after Admin KYC approval + `AuditLog` persistence, and custom event domains loop through Google DNS-over-HTTPS verification until CNAME propagation succeeds.
 
 ### 9.7 Sequence Diagram
 
-![Fig. 1: User Registration & Login Sequence Diagram](../diagrams/png/07a-seq-user-registration-login.png)
+![Fig. 9.7.1: Auth & Cross-Domain SSO Sequence Diagram](../diagrams/svg/07a-seq-user-registration-login.svg)
 
-![Fig. 2: Event Creation Sequence Diagram](../diagrams/png/07b-seq-event-creation.png)
+**Design Reasoning:** Enforces `Origin` and `Sec-Fetch-Site` CSRF validation before verifying Firebase RS256 ID tokens and issuing an `HttpOnly` `.ayojon.select` shared SSO cookie (`[alt]` frame blocks untrusted origins with `403`).
 
-![Fig. 3: Event Browsing & Selection Sequence Diagram](../diagrams/png/07c-seq-event-browsing-selection.png)
+![Fig. 9.7.2: Event Creation & Package Publish Sequence Diagram](../diagrams/svg/07b-seq-event-creation.svg)
 
-![Fig. 4: Event Booking & Registration Sequence Diagram](../diagrams/png/07d-seq-event-booking-registration.png)
+**Design Reasoning:** Decouples private `DRAFT` authoring from public `PUBLISHED` catalog visibility so unverified paid hosting packages are blocked (`403`) while optional custom CNAMEs are verified via Google DNS-over-HTTPS.
 
-![Fig. 5: Payment Processing Sequence Diagram](../diagrams/png/07e-seq-payment-processing.png)
+![Fig. 9.7.3: Ticket Booking & TrxID Payment Verification Sequence Diagram](../diagrams/svg/07c-seq-event-browsing-selection.svg)
 
-![Fig. 6: Admin Management Sequence Diagram](../diagrams/png/07f-seq-admin-management.png)
+**Design Reasoning:** Combines client `Idempotency-Key` headers with `AWAITING_VERIFICATION` queuing for Bangladesh MFS `TrxID` proofs so duplicate clicks never double-charge and QR passes mint atomically only on approval.
+
+![Fig. 9.7.4: Atomic QR Gate Check-In Sequence Diagram](../diagrams/svg/07d-seq-event-booking-registration.svg)
+
+**Design Reasoning:** Executes event-assignment checks and `VALID -> USED` status updates inside a single atomic Firestore transaction so concurrent or replayed gate scans deterministically return `ALREADY_USED`.
+
+![Fig. 9.7.5: Live-DB AI Chat to Venue RFQ & Quotation Sequence Diagram](../diagrams/svg/07e-seq-payment-processing.svg)
+
+**Design Reasoning:** Links `/api/rag-chat` city-locked retrieval directly to `SUBMIT_VENUE_RFQ` so organizers convert AI budget splits into itemized vendor quotations with one click while off-topic probes return `source='guardrail'`.
+
+![Fig. 9.7.6: Admin Role Approval & Moderation Sequence Diagram](../diagrams/svg/07f-seq-admin-management.svg)
+
+**Design Reasoning:** Pairs every `ADMIN`/`SUPER_ADMIN` role elevation or account suspension with an append-only `AuditLog` write and blocks subsequent mutations from suspended actors (`403`).
 
 ### 9.8 Class Diagram
 
-![Fig. 9.8: UML Class Diagram](../diagrams/png/08-class-diagram.png)
+![Fig. 9.8: UML Class Diagram](../diagrams/svg/08-class-diagram.svg)
+
+**Design Reasoning:** Synchronizes all 12 core domain entities from `src/lib/types.ts` in strict 3-compartment UML 2.5 notation (`+/-` visibility, types, operations) with explicit Composition (`◆` e.g. `Order ◆-> TicketRecord`, `EventRecord ◆-> TicketType`), Aggregation (`◇`), and multiplicities.
 
 ### 9.9 ERD
 
 ![Fig. 9.9: Entity-Relationship Diagram (ERD)](../diagrams/svg/09-erd.svg)
 
+**Design Reasoning:** Maps the 12 domain classes to physical Crow's Foot collections (`PK`, `FK`, `UQ` constraints and column types) tagged directly to DFD data stores `D1`–`D6` for full architectural traceability.
+
 ### 9.10 Testing
 
-System quality is verified through 20 structured manual UI/functional test cases, 7 System Integration Testing (SIT) flows, and 76 live Playwright & API pytest checks (`ayojon_tests/`).
+System quality is verified through **20 structured manual UI/functional test cases**, **7 System Integration Testing (SIT) flows**, and **87 automated Playwright & API pytest checks** (`ayojon_tests/`) across **55 Test Cases** (`TC-01`–`TC-55`).
 
-| Suite / Artifact | Coverage Scope | Verification Result |
+#### 9.10.1 Manual UI Testing
+
+| Artifact | Coverage Scope | Result |
 | --- | --- | --- |
-| [Manual UI Test Cases (CSV)](../testing/aayojon-manual-ui-test-cases.csv) | 20 test cases across Participant, Organizer, Gate, Admin, Marketplace/AI, and Presentation/SRS modules | Verified |
-| [Manual UI Test Execution (CSV)](../testing/aayojon-manual-ui-test-execution.csv) | 20 / 20 executed UI & functional runs across all 5 role portals & `/present/*` (0 open defects) | 20 / 20 Passed |
-| [SIT & Defect Report (CSV)](../testing/aayojon-sit-and-defect-report.csv) | 7 / 7 end-to-end cross-role & presentation integration flows and 3 / 3 resolved defects | 7 / 7 Passed |
-| Automated Pytest + Playwright (`ayojon_tests/`) | 48 TCs & 7 SITs running live against Vite UI + API with 6-sheet Excel & HTML reports | 76 / 76 Passed |
+| [Manual UI Test Cases (CSV)](../testing/aayojon-manual-ui-test-cases.csv) | 20 structured UI test cases across Participant, Organizer, Gate Staff, Admin, Marketplace/AI, and Presentation modules | Verified |
+| [Manual UI Test Execution (CSV)](../testing/aayojon-manual-ui-test-execution.csv) | 20 / 20 executed browser UI & RBAC checks across all role portals & `/present/*` (0 open defects) | 20 / 20 Passed |
+| [SIT & Defect Report (CSV)](../testing/aayojon-sit-and-defect-report.csv) | 7 / 7 end-to-end cross-role & presentation integration flows with 3 / 3 resolved defects | 7 / 7 Passed |
+
+#### 9.10.2 Automation Testing
+
+The consolidated `ayojon_tests/` Pytest + Playwright suite executes **87 automated UI & API tests** (`55` Test Cases, `7` SITs), exporting a 6-sheet Excel report (`About_Document`, `Test_Case`, `Test case Execution`, `Issue_Report`, `SIT`, `Retest_report`) and syncing `/present/qa`:
+
+| Metric / Track | Run 1 (Pre-Fix AI Audit) | Run 2 (Post-Fix Retest) |
+| --- | --- | --- |
+| Total Automated Tests | 87 Executed (`81` Passed, `6` Failed) | **87 / 87 Passed (100%)** |
+| Planned Test Cases (`TC-01`–`TC-55`) | 51 Passed, 4 Failed (`TC-52`–`TC-55`) | **55 / 55 Passed (100%)** |
+| SIT Integration Flows (`SIT-01`–`SIT-07`) | 7 / 7 Passed | **7 / 7 Passed** |
+
+**Resolved AI Defects Recorded in `Retest_report`:**
+
+| Defect ID | Test Case | Run 1 Failure Symptom | Resolution & Retest Status |
+| --- | --- | --- | --- |
+| `AYO-001` | `TC-52` | Prompt-injection & medical off-topic probes bypassed `isOffTopic()` and reached live LLM | Strengthened guardrail regexes in `api/rag-chat.ts` — **Solved** |
+| `AYO-002` | `TC-53` | Non-string `query` coerced to string and returned `200` instead of `400` | Enforced strict `typeof body.query === "string"`, max length, & JSON parse `400` — **Solved** |
+| `AYO-003` | `TC-54` | Guest 401 helper mismatch & `/ai-event-assistant` `networkidle` timeout | Updated `assert_unauthenticated_401()` & `domcontentloaded` wait — **Solved** |
+| `AYO-004` | `TC-55` | `/ai-event-assistant` `networkidle` timeout during guardrail UI test | Verified guardrail refusal & `New chat` reset on `domcontentloaded` — **Solved** |
 
 ### 9.11 User Manual
 
@@ -376,18 +467,29 @@ System quality is verified through 20 structured manual UI/functional test cases
 22. Review abuse reports and relevant listing details.
 23. Take an action when needed and include a reason.
 24. Check audit records and platform summaries.
-#### E. Venue, Vendor and Sponsor users
+#### E. Venue and Service Vendor Partners
 
-25. Apply for the relevant account role and complete verification if required.
-26. Open the provider or sponsor workspace after approval.
-27. Review RFQs or sponsorship opportunities.
-28. Submit a quotation or proposal and respond to questions.
-29. Follow the request/proposal status in the workspace.
+25. Apply for the Venue Owner or Service Vendor role and complete verification if required.
+26. Open the `/provider` workspace after approval.
+27. Review incoming organizer RFQs and facility specifications.
+28. Submit an itemized quotation and respond to revision requests.
+29. Follow the booking status and date-lock confirmation in the workspace.
 ## 10. Security and Deployment
 
-### 10.1 Cross-subdomain SSO
+![Fig. 10.1: UML 2.5 Deployment & Security Boundary Topology](../diagrams/svg/10-deployment-security-topology.svg)
 
-The system uses a server endpoint to verify Firebase ID tokens and issue an HttpOnly cookie for supported subdomains. When a subdomain needs to restore a session, the endpoint validates the cookie and creates a Firebase custom token. The implementation notes describe Secure and SameSite=Lax cookie settings, HMAC verification and RS256 token handling. The source documentation also recommends additional origin and request-site checks as further hardening.
+**Design Reasoning:** Separates untrusted PWA client browsers from Vercel Edge & Serverless guards (`POST /api/sso`, `POST /api/rag-chat`, `REST /api/v1/*`) and Cloud Firestore RBAC/atomic transactions. All 23 engineering diagrams are also published in a high-contrast Black-and-White print edition (`docs/diagrams/bw/` and `/present/diagrams/bw/`).
+
+### 10.1 Cross-Subdomain SSO — Why It Is Used and How It Works
+
+**Why Cross-Subdomain SSO Is Used:**  
+Aayojon hosts its main marketplace on `ayojon.select` while giving every published event its own branded microsite at `<slug>.ayojon.select`. Under the browser Same-Origin Policy, client-side Firebase Auth storage (`IndexedDB` / `localStorage`) is strictly isolated per hostname—meaning a user signed in on `ayojon.select` would otherwise appear logged out on `techfest.ayojon.select` and be forced to sign in again before buying tickets. `api/sso.ts` bridges this boundary seamlessly while keeping session secrets out of browser JavaScript (`HttpOnly` cookies).
+
+**How `/api/sso` Works Step-by-Step:**
+1. **Origin & CSRF Guard (`isTrustedSsoRequestOrigin`)**: Every request checks `Origin`, `Referer`, and `Sec-Fetch-Site` headers. Requests from `cross-site` or untrusted domains are rejected immediately with `403 Forbidden`; only `https://*.ayojon.select`, `https://ayojon.select`, and local dev hosts are permitted.
+2. **Session Minting (`POST /api/sso`)**: After client sign-in, the browser sends the Firebase RS256 ID Token to `POST /api/sso`. The serverless handler verifies the RS256 signature against Google's X.509 SecureToken certificates, signs a 7-day payload (`uid`, `email`, `displayName`, `iat`, `exp`) with `HMAC-SHA256`, and sets the `__aayojon_sso` cookie with `Domain=.ayojon.select; Path=/; HttpOnly; Secure; SameSite=Lax`.
+3. **Silent Subdomain Restore (`GET /api/sso`)**: When the user navigates to `<slug>.ayojon.select`, the app calls `GET /api/sso`. The server reads `__aayojon_sso`, verifies the HMAC signature using constant-time `crypto.timingSafeEqual` and expiration check, mints a 1-hour `RS256` Firebase Custom Token (`mintFirebaseCustomToken`), and returns it so the client calls `signInWithCustomToken()` without any login prompt.
+4. **Global Sign-Out (`DELETE /api/sso`)**: Logging out sends `DELETE /api/sso`, which clears `__aayojon_sso` (`Max-Age=0`) across `.ayojon.select` so all event microsites sign out simultaneously.
 
 ### 10.2 Environment configuration
 

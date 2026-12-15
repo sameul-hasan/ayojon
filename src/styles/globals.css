@@ -1057,6 +1057,9 @@
   .max-h-\[210px\] {
     max-height: 210px;
   }
+  .max-h-\[260px\] {
+    max-height: 260px;
+  }
   .max-h-\[295px\] {
     max-height: 295px;
   }
@@ -1943,6 +1946,9 @@
   }
   .border-indigo-300 {
     border-color: var(--color-indigo-300);
+  }
+  .border-ink {
+    border-color: var(--color-ink);
   }
   .border-line {
     border-color: var(--color-line);
@@ -5432,11 +5438,6 @@
       font-size: 11px;
     }
   }
-  .sm\:text-\[13\.5px\] {
-    @media (width >= 40rem) {
-      font-size: 13.5px;
-    }
-  }
   .sm\:text-\[13px\] {
     @media (width >= 40rem) {
       font-size: 13px;
@@ -5657,6 +5658,11 @@
   .lg\:inline-block {
     @media (width >= 64rem) {
       display: inline-block;
+    }
+  }
+  .lg\:inline-flex {
+    @media (width >= 64rem) {
+      display: inline-flex;
     }
   }
   .lg\:h-\[720px\] {

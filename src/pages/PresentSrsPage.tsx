@@ -23,7 +23,7 @@ import {
   X,
   ZoomIn,
 } from "lucide-react";
-import { DiagramLightbox, DiagramPreviewItem } from "@/components/present/DiagramLightbox";
+import { DiagramLightbox, DiagramPreviewItem, toDiagramVariantSrc } from "@/components/present/DiagramLightbox";
 import { PresentNavBar } from "@/components/present/PresentNavBar";
 import {
   BookPage,
@@ -269,6 +269,7 @@ function SrsBlocksRenderer({
   isContentsPage = false,
   tocEntries,
   onJumpToPage,
+  bwDiagrams = false,
 }: {
   blocks: SrsBlock[];
   onZoomDiagram?: (item: DiagramPreviewItem) => void;
@@ -276,6 +277,7 @@ function SrsBlocksRenderer({
   isContentsPage?: boolean;
   tocEntries?: TocEntry[];
   onJumpToPage?: (pageNumber: number) => void;
+  bwDiagrams?: boolean;
 }) {
   return (
     <div className="space-y-2.5">
@@ -428,19 +430,20 @@ function SrsBlocksRenderer({
               </pre>
             );
 
-          case "diagram":
+          case "diagram": {
+            const diagramSrc = toDiagramVariantSrc(block.src, Boolean(bwDiagrams));
             return (
               <figure key={idx} className="my-2 rounded-lg border border-line bg-white p-2 shadow-2xs">
                 <button
                   type="button"
-                  onClick={() => onZoomDiagram?.({ src: block.src, caption: block.alt })}
+                  onClick={() => onZoomDiagram?.({ src: diagramSrc, caption: block.alt })}
                   className={cn(
                     "group relative block w-full overflow-hidden rounded bg-white text-center",
                     onZoomDiagram ? "cursor-zoom-in" : "cursor-default"
                   )}
                 >
                   <img
-                    src={block.src}
+                    src={diagramSrc}
                     alt={block.alt}
                     className="mx-auto block h-auto max-h-[295px] w-full object-contain"
                   />
@@ -456,6 +459,7 @@ function SrsBlocksRenderer({
                 </figcaption>
               </figure>
             );
+          }
 
           case "hr":
             return <hr key={idx} className="my-2 border-t border-line" />;
@@ -480,6 +484,7 @@ function BookPaperLeaf({
   onJumpToPage,
   disableOverflowScroll = false,
   isPrint = false,
+  bwDiagrams = false,
 }: {
   page?: BookPage;
   totalPages: number;
@@ -495,6 +500,7 @@ function BookPaperLeaf({
   onJumpToPage?: (pageNumber: number) => void;
   disableOverflowScroll?: boolean;
   isPrint?: boolean;
+  bwDiagrams?: boolean;
 }) {
   const allowZoomScroll = !disableOverflowScroll && fontScale > 13.5;
 
@@ -604,6 +610,7 @@ function BookPaperLeaf({
             isContentsPage={!isPrint && page.chapterTitle === "Contents"}
             tocEntries={tocEntries}
             onJumpToPage={onJumpToPage}
+            bwDiagrams={bwDiagrams}
           />
         ) : (
           <div className="flex h-full flex-col items-center justify-center text-center text-ink-muted">
@@ -689,6 +696,7 @@ export function PresentSrsPage() {
   const [fontScale, setFontScale] = useState(13);
   const [focusMode, setFocusMode] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
+  const [bwDiagrams, setBwDiagrams] = useState(false);
   const [zoomDiagram, setZoomDiagram] = useState<DiagramPreviewItem | null>(null);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -1202,6 +1210,21 @@ export function PresentSrsPage() {
                 <Maximize2 className="size-3.5 text-brand-700" />
               </button>
 
+              <button
+                type="button"
+                onClick={() => setBwDiagrams((prev) => !prev)}
+                aria-pressed={bwDiagrams}
+                title="Switch diagrams between Color and Black & White"
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer",
+                  bwDiagrams
+                    ? "border-ink bg-ink text-white"
+                    : "border-line bg-white text-ink hover:border-brand-200 hover:bg-brand-50"
+                )}
+              >
+                <span>{bwDiagrams ? "Color Diagrams" : "B&W Diagrams"}</span>
+              </button>
+
               <a
                 href="/present/AYOJON_SRS.pdf"
                 download="AYOJON_SRS.pdf"
@@ -1642,6 +1665,7 @@ export function PresentSrsPage() {
                     highlightQuery={activeHighlight}
                     tocEntries={book.toc}
                     onJumpToPage={(pageNum) => goToPage(pageNum)}
+                    bwDiagrams={bwDiagrams}
                   />
                   <BookPaperLeaf
                     page={spreadBaseRight}
@@ -1655,6 +1679,7 @@ export function PresentSrsPage() {
                     highlightQuery={activeHighlight}
                     tocEntries={book.toc}
                     onJumpToPage={(pageNum) => goToPage(pageNum)}
+                    bwDiagrams={bwDiagrams}
                   />
 
                   <div
@@ -1755,6 +1780,7 @@ export function PresentSrsPage() {
                       highlightQuery={activeHighlight}
                       tocEntries={book.toc}
                       onJumpToPage={(pageNum) => goToPage(pageNum)}
+                      bwDiagrams={bwDiagrams}
                     />
                   </motion.div>
                 </AnimatePresence>
@@ -1783,6 +1809,7 @@ export function PresentSrsPage() {
                     setViewMode("spread");
                     goToPage(pageNum);
                   }}
+                  bwDiagrams={bwDiagrams}
                 />
               ))}
             </div>
@@ -1804,6 +1831,7 @@ export function PresentSrsPage() {
                 side="single"
                 isPrint
                 disableOverflowScroll
+                bwDiagrams={bwDiagrams}
               />
             </div>
           ))}

@@ -30,6 +30,8 @@ import {
   SolutionHubSvg,
 } from "@/components/present/PresentationGraphics";
 import {
+  ACTIVITY_SUBTABS,
+  ARCH_TABS,
   DFD_TABS,
   FEASIBILITY_PILLARS,
   FINAL_SLIDES,
@@ -51,7 +53,7 @@ import {
 } from "@/components/present/SlidePrimitives";
 import { cn } from "@/lib/ui/cn";
 
-export { DFD_TABS, FINAL_SLIDES, SEQUENCE_SUBTABS, UML_TABS };
+export { ACTIVITY_SUBTABS, ARCH_TABS, DFD_TABS, FINAL_SLIDES, SEQUENCE_SUBTABS, UML_TABS };
 export type { FinalSlideMeta } from "@/components/present/deckData";
 
 export interface FinalSlideRendererProps {
@@ -67,15 +69,37 @@ export function FinalSlideRenderer({
   onZoomDiagram,
   onPrint,
 }: FinalSlideRendererProps) {
+  const [archTab, setArchTab] = useState(0);
   const [dfdTab, setDfdTab] = useState(0);
   const [umlTab, setUmlTab] = useState(0);
+  const [actSubTab, setActSubTab] = useState(0);
   const [seqSubTab, setSeqSubTab] = useState(0);
   const [problemHover, setProblemHover] = useState<number | null>(null);
   const [solutionHover, setSolutionHover] = useState<number | null>(null);
   const [portalHover, setPortalHover] = useState<number | null>(null);
+  const [selectedStakeholder, setSelectedStakeholder] = useState(0);
+  const [stakeholderView, setStakeholderView] = useState<"block" | "hub">("block");
+  const [bwDiagrams, setBwDiagrams] = useState(false);
   const [aiStepHover, setAiStepHover] = useState<number | null>(null);
   const shouldReduceMotion = useReducedMotion();
   const animate = !isPrint && !shouldReduceMotion;
+
+  const bwToggleBtn = !isPrint ? (
+    <button
+      type="button"
+      onClick={() => setBwDiagrams((prev) => !prev)}
+      aria-pressed={bwDiagrams}
+      title="Switch between Color and Black & White print diagrams"
+      className={cn(
+        "rounded-lg border px-2.5 py-1 text-xs font-bold transition cursor-pointer",
+        bwDiagrams
+          ? "border-ink bg-ink text-white"
+          : "border-[#EFEAF7] bg-white text-[#554b66] hover:text-ink"
+      )}
+    >
+      {bwDiagrams ? "Color" : "B&W"}
+    </button>
+  ) : null;
 
   const meta = FINAL_SLIDES[index] ?? FINAL_SLIDES[0];
 
@@ -98,7 +122,7 @@ export function FinalSlideRenderer({
                 </h1>
 
                 <p className="mt-4 max-w-[36rem] text-base leading-relaxed text-[#3d3352] sm:text-lg">
-                  Built for Bangladesh&apos;s event ecosystem—uniting Participants, Organization Owners, Gate Staff, Venues &amp; Sponsors, and Admins in one platform.
+                  Built for Bangladesh&apos;s event ecosystem—uniting Participants, Organization Owners, Gate Staff, Venues &amp; Vendors, and Admins in one platform.
                 </p>
 
                 <div className="mt-5 flex flex-wrap gap-2.5">
@@ -126,7 +150,7 @@ export function FinalSlideRenderer({
               {[
                 { to: 5, suffix: "", lbl: "Role-Isolated Portals" },
                 { to: 0, suffix: "%", lbl: "Duplicate Gate Entry" },
-                { to: 17, suffix: "", lbl: "Verified Diagrams" },
+                { to: 23, suffix: "", lbl: "Verified Diagrams" },
                 { to: 87, suffix: "", lbl: "Automated Pytest Checks" },
               ].map((k, ki) => (
                 <Reveal key={k.lbl} animate={animate} i={3 + ki} className="px-3 text-center">
@@ -288,22 +312,51 @@ export function FinalSlideRenderer({
         </SlideFrame>
       );
 
-    // 04 — STAKEHOLDERS & PORTALS
-    case 3:
+    // 04 — STAKEHOLDERS & BLOCK DESIGN DIAGRAMS
+    case 3: {
+      const activeStakeholderIdx = portalHover ?? selectedStakeholder;
+      const activeStakeholder = STAKEHOLDERS[activeStakeholderIdx] ?? STAKEHOLDERS[0];
       return (
         <SlideFrame meta={meta} isPrint={isPrint}>
-          <div className="flex flex-1 flex-col justify-between gap-4">
+          <div className="flex flex-1 flex-col justify-between gap-3.5">
             <SlideHeading
-              eyebrow="Who It Serves"
-              title="Stakeholders & Role-Isolated Portals"
-              subtitle="Five authenticated workspaces guarded by 9 roles and 35 declarative permissions."
+              eyebrow="8. Stakeholders & Block Design"
+              title="Stakeholders & Role-Isolated Block Diagrams"
+              subtitle="Click any stakeholder role to inspect its Input → Guarded Boundary → Output block diagram (Fig. 8.1–8.5)."
+              right={
+                !isPrint ? (
+                  <div className="flex items-center gap-1 rounded-xl border border-[#EFEAF7] bg-[#FBF8FF] p-1">
+                    <button
+                      type="button"
+                      onClick={() => setStakeholderView("block")}
+                      className={cn(
+                        "rounded-lg px-3 py-1 text-xs font-bold transition cursor-pointer",
+                        stakeholderView === "block" ? "bg-brand-600 text-white" : "text-[#554b66] hover:text-ink"
+                      )}
+                    >
+                      Block Diagram (Fig. 8)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setStakeholderView("hub")}
+                      className={cn(
+                        "rounded-lg px-3 py-1 text-xs font-bold transition cursor-pointer",
+                        stakeholderView === "hub" ? "bg-brand-600 text-white" : "text-[#554b66] hover:text-ink"
+                      )}
+                    >
+                      5-Portal RBAC Hub
+                    </button>
+                    {bwToggleBtn}
+                  </div>
+                ) : undefined
+              }
             />
 
-            <div className="grid flex-1 grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:col-span-6">
+            <div className="grid flex-1 grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:col-span-5">
                 {STAKEHOLDERS.map((s, idx) => {
                   const Icon = s.icon;
-                  const active = portalHover === idx;
+                  const active = activeStakeholderIdx === idx;
                   return (
                     <GlassTiltCard
                       key={s.role}
@@ -311,48 +364,68 @@ export function FinalSlideRenderer({
                       i={idx}
                       onMouseEnter={() => setPortalHover(idx)}
                       onMouseLeave={() => setPortalHover(null)}
+                      onClick={() => {
+                        setSelectedStakeholder(idx);
+                        setStakeholderView("block");
+                      }}
                       className={cn(
-                        "flex items-start gap-3 p-3.5",
+                        "flex items-start gap-2.5 p-3 cursor-pointer",
                         idx === 4 && "sm:col-span-2",
                         active ? "border-brand-500 bg-white shadow-sm" : "border-[#EFEAF7]"
                       )}
                     >
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-700 shadow-2xs">
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-white text-brand-700 shadow-2xs">
                         <Icon className="size-4" />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center justify-between gap-1.5">
-                          <h3 className="text-sm font-extrabold text-ink sm:text-base">{s.role}</h3>
-                          <span className="font-mono text-[11px] font-bold text-brand-700">{s.route}</span>
+                        <div className="flex flex-wrap items-center justify-between gap-1">
+                          <h3 className="text-sm font-extrabold text-ink">{s.role}</h3>
+                          <span className="font-mono text-[10.5px] font-bold text-brand-700">{s.route}</span>
                         </div>
-                        <p className="mt-1 text-xs leading-snug text-[#3d3352] sm:text-[13.5px]">{s.desc}</p>
+                        <p className="mt-0.5 text-xs leading-snug text-[#3d3352]">{s.desc}</p>
                       </div>
                     </GlassTiltCard>
                   );
                 })}
               </div>
 
-              <Reveal
-                animate={animate}
-                i={3}
-                className="glass-card flex flex-col justify-between rounded-2xl p-4 lg:col-span-6"
-              >
-                <div className="mb-2 flex items-center justify-between font-mono text-xs font-bold tracking-wider text-brand-700 uppercase">
-                  <span>RBAC Isolation</span>
-                  <span>9 Roles · 35 Permissions</span>
-                </div>
-                <div className="flex flex-1 items-center">
-                  <PortalsArchitectureSvg
-                    className="w-full"
-                    activeIndex={portalHover}
-                    onHoverIndex={setPortalHover}
-                  />
-                </div>
-              </Reveal>
+              <div className="flex flex-col justify-between gap-2.5 lg:col-span-7">
+                {stakeholderView === "block" ? (
+                  <>
+                    <div className="flex-1">
+                      <DiagramCard
+                        src={activeStakeholder.diagramSrc}
+                        caption={activeStakeholder.diagramCaption}
+                        onZoom={onZoomDiagram}
+                        bw={bwDiagrams}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between gap-2 rounded-xl border border-[#EFEAF7] bg-[#FBF8FF] px-3.5 py-2 text-xs">
+                      <span className="font-bold text-brand-700">{activeStakeholder.role}:</span>
+                      <span className="flex-1 text-[#554b66]">{activeStakeholder.reasoning}</span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="glass-card flex flex-1 flex-col justify-between rounded-2xl p-4">
+                    <div className="mb-2 flex items-center justify-between font-mono text-xs font-bold tracking-wider text-brand-700 uppercase">
+                      <span>RBAC Isolation</span>
+                      <span>9 Roles · 35 Permissions</span>
+                    </div>
+                    <div className="flex flex-1 items-center">
+                      <PortalsArchitectureSvg
+                        className="w-full"
+                        activeIndex={portalHover ?? selectedStakeholder}
+                        onHoverIndex={setPortalHover}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </SlideFrame>
       );
+    }
 
     // 05 — SCOPE & FEASIBILITY
     case 4:
@@ -376,7 +449,7 @@ export function FinalSlideRenderer({
                       "Multi-tenant event & venue catalog + GPS proximity filter",
                       "BDT checkout, promo tiers, deposit accounts & payouts",
                       "Atomic single-scan QR ticketing & gate scanner portal",
-                      "Auto-CNAME custom subdomains + Venue RFQs & Sponsors",
+                      "Auto-CNAME custom subdomains + Venue & Vendor RFQs",
                       "Live-DB AI assistant + Admin governance console",
                     ].map((item) => (
                       <li key={item} className="flex items-start gap-2">
@@ -413,60 +486,91 @@ export function FinalSlideRenderer({
         </SlideFrame>
       );
 
-    // 06 — SYSTEM ARCHITECTURE & USE CASE
-    case 5:
+    // 06 — SYSTEM ARCHITECTURE, USE CASE & DEPLOYMENT TOPOLOGY
+    case 5: {
+      const currentArch = ARCH_TABS[archTab] ?? ARCH_TABS[0];
       return (
         <SlideFrame meta={meta} isPrint={isPrint}>
           <div className="flex flex-1 flex-col justify-between gap-3">
             <SlideHeading
-              eyebrow="Architecture"
-              title="System Architecture & UML Use Case Model"
-              subtitle="Click either diagram to inspect full-resolution technical blueprints."
+              eyebrow="9.3, 9.5 & 10.1 · Architecture & Topology"
+              title="System Architecture, UML Use Case & Deployment"
+              subtitle="Click any diagram to inspect full-resolution vector blueprints and security boundaries."
               right={
-                <span className="rounded-full bg-brand-50 px-3 py-1 font-mono text-[11px] font-bold text-brand-700">
-                  FIG. 9.5 &amp; FIG. 9.3
-                </span>
+                !isPrint ? (
+                  <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#EFEAF7] bg-[#FBF8FF] p-1">
+                    {ARCH_TABS.map((t, i) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setArchTab(i)}
+                        className={cn(
+                          "rounded-lg px-2.5 py-1 text-xs font-bold transition cursor-pointer",
+                          i === archTab ? "bg-brand-600 text-white" : "text-[#554b66] hover:text-ink"
+                        )}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                    {bwToggleBtn}
+                  </div>
+                ) : (
+                  <span className="rounded-full bg-brand-50 px-3 py-1 font-mono text-[11px] font-bold text-brand-700">
+                    FIG. 9.5 · 9.3 · 10.1
+                  </span>
+                )
               }
             />
 
-            <div className="grid flex-1 grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
-              <DiagramCard
-                src="/present/diagrams/01-system-architecture.svg"
-                caption="Fig. 9.5: System Architecture Diagram"
-                onZoom={onZoomDiagram}
-              />
-              <DiagramCard
-                src="/present/diagrams/03-use-case-diagram.svg"
-                caption="Fig. 9.3: UML Use Case Diagram"
-                onZoom={onZoomDiagram}
-              />
-            </div>
+            {isPrint || currentArch.id === "dual" ? (
+              <div className="grid flex-1 grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
+                <DiagramCard
+                  src="/present/diagrams/01-system-architecture.svg"
+                  caption="Fig. 9.5: System Architecture Diagram"
+                  onZoom={onZoomDiagram}
+                  bw={bwDiagrams}
+                />
+                <DiagramCard
+                  src="/present/diagrams/03-use-case-diagram.svg"
+                  caption="Fig. 9.3: UML Use Case Diagram"
+                  onZoom={onZoomDiagram}
+                  bw={bwDiagrams}
+                />
+              </div>
+            ) : (
+              <div className="flex-1">
+                <DiagramCard
+                  src={currentArch.src}
+                  caption={currentArch.caption}
+                  onZoom={onZoomDiagram}
+                  bw={bwDiagrams}
+                />
+              </div>
+            )}
 
-            <div className="grid grid-cols-1 gap-2 rounded-xl border border-[#EFEAF7] bg-[#FBF8FF] px-4 py-2 text-xs font-semibold text-ink sm:grid-cols-3">
-              <span className="flex items-center justify-center gap-1.5">
-                <Globe className="size-3.5 text-brand-700" /> Wildcard Subdomains &amp; DoH CNAME
-              </span>
-              <span className="flex items-center justify-center gap-1.5">
-                <ShieldCheck className="size-3.5 text-brand-700" /> Cross-Subdomain RS256 SSO
-              </span>
-              <span className="flex items-center justify-center gap-1.5">
-                <Database className="size-3.5 text-brand-700" /> Declarative Atomic Security Rules
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#EFEAF7] bg-[#FBF8FF] px-4 py-2 text-xs">
+              <span className="flex-1 font-medium text-[#3d3352]">{currentArch.takeaway}</span>
+              <span className="hidden items-center gap-3 font-semibold text-brand-700 lg:inline-flex">
+                <span className="inline-flex items-center gap-1"><Globe className="size-3.5" /> DoH CNAME</span>
+                <span className="inline-flex items-center gap-1"><ShieldCheck className="size-3.5" /> RS256 SSO</span>
+                <span className="inline-flex items-center gap-1"><Database className="size-3.5" /> Atomic RBAC</span>
               </span>
             </div>
           </div>
         </SlideFrame>
       );
+    }
 
-    // 07 — DATA FLOW DIAGRAMS (LEVEL 0 & 1)
+    // 07 — DATA FLOW DIAGRAMS (LEVEL 0 & 1) & STATE MACHINE LIFECYCLE
     case 6: {
       const current = DFD_TABS[dfdTab] ?? DFD_TABS[0];
       return (
         <SlideFrame meta={meta} isPrint={isPrint}>
           <div className="flex flex-1 flex-col justify-between gap-3">
             <SlideHeading
-              eyebrow="Data Flow"
-              title="Data Flow Diagrams (Level 0 & Level 1)"
-              subtitle="Progressive decomposition from context boundary to core platform processes."
+              eyebrow="9.5.1, 9.5.2 & 9.5.4 · Data Flow & State Lifecycle"
+              title="Data Flow Diagrams (DFD 0/1) & State Machine"
+              subtitle="Context-balanced Gane-Sarson processes (D1–D6) plus one-way atomic QR & TrxID lifecycles."
               right={
                 !isPrint ? (
                   <div className="flex items-center gap-1 rounded-xl border border-[#EFEAF7] bg-[#FBF8FF] p-1">
@@ -483,6 +587,7 @@ export function FinalSlideRenderer({
                         {t.label}
                       </button>
                     ))}
+                    {bwToggleBtn}
                   </div>
                 ) : undefined
               }
@@ -506,7 +611,7 @@ export function FinalSlideRenderer({
                       transition={{ duration: 0.2 }}
                       className="h-full"
                     >
-                      <DiagramCard src={current.src} caption={current.caption} onZoom={onZoomDiagram} />
+                      <DiagramCard src={current.src} caption={current.caption} onZoom={onZoomDiagram} bw={bwDiagrams} />
                     </motion.div>
                   </AnimatePresence>
                 </div>
@@ -527,17 +632,19 @@ export function FinalSlideRenderer({
         <SlideFrame meta={meta} isPrint={isPrint}>
           <div className="flex flex-1 flex-col justify-between gap-4">
             <SlideHeading
-              eyebrow="AI Engine"
+              eyebrow="9.5.3 · AI Pipeline"
               title="Live-DB AI Assistant Architecture"
               subtitle="Resilient retrieval-augmented generation grounded in live platform inventory."
+              right={bwToggleBtn}
             />
 
             <div className="grid flex-1 grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
               <div className="flex lg:col-span-7">
                 <DiagramCard
                   src="/present/diagrams/05b-ai-pipeline.svg"
-                  caption="AI Live-DB RAG & Structured RFQ Pipeline"
+                  caption="Fig. 9.5.3: Live-DB AI Event Assistant & Guarded RAG Pipeline"
                   onZoom={onZoomDiagram}
+                  bw={bwDiagrams}
                 />
               </div>
 
@@ -545,23 +652,23 @@ export function FinalSlideRenderer({
                 {[
                   {
                     num: "01",
-                    title: "Live Platform Inventory Cache",
-                    desc: "Queries live events, tickets, venues & vendor services blended with partner fallback catalog (60s TTL).",
+                    title: "Stage 1 · Prompt-Injection & Safety Guardrail",
+                    desc: "Validates string <= 2000 chars and blocks prompt-injection, PII probes, and medical/coding off-topic queries before LLM calls.",
                   },
                   {
                     num: "02",
-                    title: "Intent & City-Locked Retrieval",
-                    desc: "Filters results strictly by user city and budget intent before injecting records into prompts.",
+                    title: "Stages 2–3 · 60s Live Catalog & City Lock",
+                    desc: "Blends live Firestore events/tiers with partner venues and locks retrieval strictly to the user's requested city.",
                   },
                   {
                     num: "03",
-                    title: "Multi-Model + Deterministic Fallback",
-                    desc: "Routes across Gemini endpoints with automatic Groq API and local deterministic budget synthesis.",
+                    title: "Stages 4–5 · Multi-Model Cascade & Sum Check",
+                    desc: "Routes Gemini -> Groq Llama-3.3 -> local deterministic fallback while validating BDT line items sum to total budget.",
                   },
                   {
                     num: "04",
-                    title: "Structured RFQ Wizard Handoff",
-                    desc: "Normalizes JSON budgets and structuredRfq payloads directly into RfqBuilderWizard.",
+                    title: "Stage 6 · 1-Click Structured RFQ Handoff",
+                    desc: "Suppresses RFQ noise in explorer/coach modes and prefills Organizer RFQ Wizard directly in planner mode.",
                   },
                 ].map((step, sIdx) => {
                   const active = aiStepHover === sIdx;
@@ -594,16 +701,18 @@ export function FinalSlideRenderer({
     // 09 — UML BEHAVIORAL & DATABASE MODELS
     case 8: {
       const baseTab = UML_TABS[umlTab] ?? UML_TABS[0];
+      const isActivityTab = baseTab.id === "activity";
       const isSequenceTab = baseTab.id === "sequence";
+      const activeAct = ACTIVITY_SUBTABS[actSubTab] ?? ACTIVITY_SUBTABS[0];
       const activeSeq = SEQUENCE_SUBTABS[seqSubTab] ?? SEQUENCE_SUBTABS[0];
-      const current = isSequenceTab ? activeSeq : baseTab;
+      const current = isActivityTab ? activeAct : isSequenceTab ? activeSeq : baseTab;
       return (
         <SlideFrame meta={meta} isPrint={isPrint}>
           <div className="flex flex-1 flex-col justify-between gap-3">
             <SlideHeading
-              eyebrow="Domain Models"
-              title="UML Behavioral & Entity-Relationship Models"
-              subtitle="Activity flow, 6 Sequence diagrams, Domain Class architecture & Database ERD."
+              eyebrow="9.6–9.9 · UML & ERD Design"
+              title="UML Behavioral, Class & Entity-Relationship Models"
+              subtitle="3 detailed Swimlane Activity flows, 6 Sequence diagrams, 12-class Domain UML & Crow's Foot ERD."
               right={
                 !isPrint ? (
                   <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#EFEAF7] bg-[#FBF8FF] p-1">
@@ -620,10 +729,34 @@ export function FinalSlideRenderer({
                         {t.label}
                       </button>
                     ))}
+                    {bwToggleBtn}
                   </div>
                 ) : undefined
               }
             />
+
+            {!isPrint && isActivityTab && (
+              <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#EFEAF7] bg-[#FBF8FF] px-2.5 py-1.5">
+                <span className="mr-1 font-mono text-[10px] font-bold tracking-wider text-brand-700 uppercase">
+                  Swimlane Activity:
+                </span>
+                {ACTIVITY_SUBTABS.map((a, ai) => (
+                  <button
+                    key={a.id}
+                    type="button"
+                    onClick={() => setActSubTab(ai)}
+                    className={cn(
+                      "rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer",
+                      ai === actSubTab
+                        ? "bg-brand-600 text-white shadow-2xs"
+                        : "bg-white text-[#554b66] hover:bg-brand-50 hover:text-brand-700"
+                    )}
+                  >
+                    {a.label}
+                  </button>
+                ))}
+              </div>
+            )}
 
             {!isPrint && isSequenceTab && (
               <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#EFEAF7] bg-[#FBF8FF] px-2.5 py-1.5">
@@ -666,7 +799,7 @@ export function FinalSlideRenderer({
                       transition={{ duration: 0.2 }}
                       className="h-full"
                     >
-                      <DiagramCard src={current.src} caption={current.caption} onZoom={onZoomDiagram} />
+                      <DiagramCard src={current.src} caption={current.caption} onZoom={onZoomDiagram} bw={bwDiagrams} />
                     </motion.div>
                   </AnimatePresence>
                 </div>
@@ -687,9 +820,9 @@ export function FinalSlideRenderer({
         <SlideFrame meta={meta} isPrint={isPrint}>
           <div className="flex flex-1 flex-col justify-between gap-4">
             <SlideHeading
-              eyebrow="Verification & Demo"
+              eyebrow="9.10 Testing & 9.11 Live Demo"
               title="Quality Verification, Outcome & Future Scope"
-              subtitle="Verified across 87 live Playwright & API pytest checks, 20 manual UI cases, and 7 SIT integration flows."
+              subtitle="9.10.1 Manual UI (20/20) · 9.10.2 Automation (87/87 · 4 AI Defects Solved) · 9.11 Flow: Discover → Checkout → QR Gate → AI RFQ"
             />
 
             <div className="grid flex-1 grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
@@ -697,7 +830,7 @@ export function FinalSlideRenderer({
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   {[
                     { to: 0, suffix: "%", lbl: "Duplicate Gate Entry" },
-                    { to: 17, suffix: "", lbl: "Verified Diagrams" },
+                    { to: 23, suffix: "", lbl: "Verified Diagrams" },
                     { to: 87, suffix: "", lbl: "Automated Pytest" },
                     { to: 20, suffix: "", lbl: "Manual UI Cases" },
                   ].map((m, mi) => (
@@ -722,7 +855,7 @@ export function FinalSlideRenderer({
                       <h3 className="text-sm font-extrabold text-ink uppercase">Expected Outcome</h3>
                     </div>
                     <p className="mt-2 text-sm leading-relaxed text-[#3d3352] sm:text-[15px]">
-                      A unified event ecosystem automating BDT ticketing, single-scan QR entry, vendor RFQs, sponsor matching, and AI-guided planning.
+                      A unified event ecosystem automating BDT ticketing, single-scan QR entry, itemized vendor RFQs, and AI-guided planning.
                     </p>
                   </Reveal>
 
@@ -754,6 +887,13 @@ export function FinalSlideRenderer({
                       className="inline-flex items-center gap-1.5 rounded-xl border border-[#EFEAF7] bg-white px-3.5 py-2 text-xs font-semibold text-ink hover:bg-[#FBF8FF]"
                     >
                       <Download className="size-3.5 text-brand-700" /> Excel Report
+                    </a>
+                    <a
+                      href="/present/AYOJON_Lab_Final_Presentation.pptx"
+                      download="AYOJON_Lab_Final_Presentation.pptx"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-brand-200 bg-[#FBF8FF] px-3.5 py-2 text-xs font-bold text-brand-700 hover:bg-brand-100"
+                    >
+                      <Download className="size-3.5" /> Download PPTX
                     </a>
                     <a
                       href="https://app.notion.com/p/Aayojon-Project-Journal-42dbd55cfa0180629babc31fd4dd1991?source=copy_link"

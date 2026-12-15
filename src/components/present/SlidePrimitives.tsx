@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { ZoomIn } from "lucide-react";
-import { DiagramPreviewItem } from "@/components/present/DiagramLightbox";
+import { DiagramPreviewItem, toDiagramVariantSrc } from "@/components/present/DiagramLightbox";
 import { FINAL_SLIDES, FinalSlideMeta } from "@/components/present/deckData";
 import { cn } from "@/lib/ui/cn";
 
@@ -109,6 +109,7 @@ export function GlassTiltCard({
   className,
   onMouseEnter,
   onMouseLeave,
+  onClick,
   children,
 }: {
   animate: boolean;
@@ -116,6 +117,7 @@ export function GlassTiltCard({
   className?: string;
   onMouseEnter?: () => void;
   onMouseLeave?: () => void;
+  onClick?: () => void;
   children: React.ReactNode;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -150,6 +152,7 @@ export function GlassTiltCard({
       onMouseMove={handleMove}
       onMouseEnter={onMouseEnter}
       onMouseLeave={handleLeave}
+      onClick={onClick}
       className={cn("glass-card rounded-2xl transition-colors", className)}
     >
       {children}
@@ -257,17 +260,20 @@ export function DiagramCard({
   badge,
   onZoom,
   compact = false,
+  bw = false,
 }: {
   src: string;
   caption: string;
   badge?: string;
   onZoom?: (item: DiagramPreviewItem) => void;
   compact?: boolean;
+  bw?: boolean;
 }) {
+  const displaySrc = toDiagramVariantSrc(src, Boolean(bw));
   return (
     <button
       type="button"
-      onClick={() => onZoom?.({ src, caption })}
+      onClick={() => onZoom?.({ src: displaySrc, caption })}
       className={cn(
         "group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-[#EFEAF7] bg-white text-left transition hover:border-brand-300 hover:shadow-card",
         onZoom ? "cursor-zoom-in" : "cursor-default"
@@ -282,7 +288,7 @@ export function DiagramCard({
       </div>
       <div className="flex flex-1 items-center justify-center bg-white p-3">
         <img
-          src={src}
+          src={displaySrc}
           alt={caption}
           className={cn(
             "h-auto w-full rounded-lg bg-white object-contain",

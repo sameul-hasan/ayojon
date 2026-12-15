@@ -1,177 +1,76 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="880" viewBox="0 0 1560 880">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 820" width="1440" height="820" role="img" aria-label="Fig. 9.5.2: Data Flow Diagram — Level 1 (7 Core Processes &amp; D1–D6 Data Stores)">
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#000000"/>
-    </marker>
     <style>
-      text { font-family: 'Times New Roman', Times, serif; fill: #000000; }
-      .box-title { font-size: 16px; font-weight: bold; }
-      .box-sub { font-size: 13px; font-weight: normal; }
-      .flow-lbl { font-size: 12.5px; font-weight: normal; }
-      .caption { font-size: 16px; font-weight: bold; }
+      .sans:not([fill]) { fill: #1E1333; }
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono:not([fill]) { fill: #3B2A59; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .caption { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 800; fill: #24143B; }
+      .h-title:not([fill]) { fill: #1E1333; }
+      .h-title { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13.5px; font-weight: 700; }
+      .h-sub:not([fill]) { fill: #554B66; }
+      .h-sub { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11.5px; font-weight: 500; }
+      .badge { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; }
+      .edge-lbl:not([fill]) { fill: #3B2A59; }
+      .edge-lbl { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 600; }
     </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4C3B6E"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#5B21B6"/>
+    </marker>
+    <marker id="arrow-open" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#5B21B6" stroke-width="1.6"/>
+    </marker>
+    <marker id="diamond-filled" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="11" markerHeight="8" orient="auto">
+      <path d="M 1 5 L 8 1 L 15 5 L 8 9 z" fill="#5B21B6" stroke="#5B21B6" stroke-width="1"/>
+    </marker>
+    <marker id="diamond-hollow" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="11" markerHeight="8" orient="auto">
+      <path d="M 1 5 L 8 1 L 15 5 L 8 9 z" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.5"/>
+    </marker>
   </defs>
-  <rect x="0" y="0" width="1560" height="880" fill="#FFFFFF"/>
-  <rect data-outline="1" x="14" y="14" width="1532" height="852" fill="none" stroke="#000000" stroke-width="1.5"/>
-  <rect x="55" y="60" width="205" height="86" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-  <text x="157.5" y="82" text-anchor="middle" class="box-sub">Entity</text>
-  <text x="157.5" y="104" text-anchor="middle" class="box-title">Participant</text>
-  <text x="157.5" y="126" text-anchor="middle" class="box-sub">Buys tickets</text>
-  <rect x="55" y="215" width="205" height="86" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-  <text x="157.5" y="237" text-anchor="middle" class="box-sub">Entity</text>
-  <text x="157.5" y="259" text-anchor="middle" class="box-title">Org Owner</text>
-  <text x="157.5" y="281" text-anchor="middle" class="box-sub">Hosts events</text>
-  <rect x="55" y="370" width="205" height="86" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-  <text x="157.5" y="392" text-anchor="middle" class="box-sub">Entity</text>
-  <text x="157.5" y="414" text-anchor="middle" class="box-title">Payment &amp; DNS</text>
-  <text x="157.5" y="436" text-anchor="middle" class="box-sub">Gateway &amp; domain</text>
-  <rect x="55" y="525" width="205" height="86" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-  <text x="157.5" y="547" text-anchor="middle" class="box-sub">Entity</text>
-  <text x="157.5" y="569" text-anchor="middle" class="box-title">Gate Staff</text>
-  <text x="157.5" y="591" text-anchor="middle" class="box-sub">Scans tickets</text>
-  <rect x="365" y="60" width="270" height="90" rx="18" ry="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-  <line x1="365" y1="86" x2="635" y2="86" stroke="#000000" stroke-width="1.2"/>
-  <text x="500" y="78" text-anchor="middle" class="box-sub">1.0</text>
-  <text x="500" y="109" text-anchor="middle" class="box-title">User &amp; Role Access</text>
-  <text x="500" y="132" text-anchor="middle" class="box-sub">Login &amp; role verification</text>
-  <rect x="365" y="215" width="270" height="90" rx="18" ry="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-  <line x1="365" y1="241" x2="635" y2="241" stroke="#000000" stroke-width="1.2"/>
-  <text x="500" y="233" text-anchor="middle" class="box-sub">2.0</text>
-  <text x="500" y="264" text-anchor="middle" class="box-title">Events &amp; Domains</text>
-  <text x="500" y="287" text-anchor="middle" class="box-sub">Event setup &amp; custom URL</text>
-  <rect x="365" y="370" width="270" height="90" rx="18" ry="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-  <line x1="365" y1="396" x2="635" y2="396" stroke="#000000" stroke-width="1.2"/>
-  <text x="500" y="388" text-anchor="middle" class="box-sub">3.0</text>
-  <text x="500" y="419" text-anchor="middle" class="box-title">Ticketing &amp; Payments</text>
-  <text x="500" y="442" text-anchor="middle" class="box-sub">Checkout, promos &amp; deposits</text>
-  <rect x="365" y="525" width="270" height="90" rx="18" ry="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-  <line x1="365" y1="551" x2="635" y2="551" stroke="#000000" stroke-width="1.2"/>
-  <text x="500" y="543" text-anchor="middle" class="box-sub">4.0</text>
-  <text x="500" y="574" text-anchor="middle" class="box-title">Gate Check-In</text>
-  <text x="500" y="597" text-anchor="middle" class="box-sub">Verify QR &amp; stop reuse</text>
-  <rect x="725" y="55" width="205" height="80" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-  <line x1="765" y1="55" x2="765" y2="135" stroke="#000000" stroke-width="1.4"/>
-  <text x="745" y="100" text-anchor="middle" class="box-title">D1</text>
-  <text x="847.5" y="85" text-anchor="middle" class="box-title">Users &amp; Orgs</text>
-  <text x="847.5" y="107" text-anchor="middle" class="box-sub">Profiles &amp; roles</text>
-  <rect x="725" y="165" width="205" height="80" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-  <line x1="765" y1="165" x2="765" y2="245" stroke="#000000" stroke-width="1.4"/>
-  <text x="745" y="210" text-anchor="middle" class="box-title">D6</text>
-  <text x="847.5" y="195" text-anchor="middle" class="box-title">Audit Logs</text>
-  <text x="847.5" y="217" text-anchor="middle" class="box-sub">Admin actions</text>
-  <rect x="725" y="275" width="205" height="80" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-  <line x1="765" y1="275" x2="765" y2="355" stroke="#000000" stroke-width="1.4"/>
-  <text x="745" y="320" text-anchor="middle" class="box-title">D5</text>
-  <text x="847.5" y="305" text-anchor="middle" class="box-title">Payouts &amp; Deals</text>
-  <text x="847.5" y="327" text-anchor="middle" class="box-sub">Settlement ledger</text>
-  <rect x="725" y="385" width="205" height="80" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-  <line x1="765" y1="385" x2="765" y2="465" stroke="#000000" stroke-width="1.4"/>
-  <text x="745" y="430" text-anchor="middle" class="box-title">D2</text>
-  <text x="847.5" y="415" text-anchor="middle" class="box-title">Events &amp; URLs</text>
-  <text x="847.5" y="437" text-anchor="middle" class="box-sub">Event &amp; domain data</text>
-  <rect x="725" y="495" width="205" height="80" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-  <line x1="765" y1="495" x2="765" y2="575" stroke="#000000" stroke-width="1.4"/>
-  <text x="745" y="540" text-anchor="middle" class="box-title">D3</text>
-  <text x="847.5" y="525" text-anchor="middle" class="box-title">Orders &amp; QR</text>
-  <text x="847.5" y="547" text-anchor="middle" class="box-sub">Tickets &amp; check-ins</text>
-  <rect x="725" y="605" width="205" height="80" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-  <line x1="765" y1="605" x2="765" y2="685" stroke="#000000" stroke-width="1.4"/>
-  <text x="745" y="650" text-anchor="middle" class="box-title">D4</text>
-  <text x="847.5" y="635" text-anchor="middle" class="box-title">Venues &amp; RFQs</text>
-  <text x="847.5" y="657" text-anchor="middle" class="box-sub">Listings &amp; quotes</text>
-  <rect x="1020" y="60" width="270" height="95" rx="18" ry="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-  <line x1="1020" y1="86" x2="1290" y2="86" stroke="#000000" stroke-width="1.2"/>
-  <text x="1155" y="78" text-anchor="middle" class="box-sub">7.0</text>
-  <text x="1155" y="109" text-anchor="middle" class="box-title">Admin Governance</text>
-  <text x="1155" y="132" text-anchor="middle" class="box-sub">Org approval &amp; payouts</text>
-  <rect x="1020" y="355" width="270" height="95" rx="18" ry="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-  <line x1="1020" y1="381" x2="1290" y2="381" stroke="#000000" stroke-width="1.2"/>
-  <text x="1155" y="373" text-anchor="middle" class="box-sub">5.0</text>
-  <text x="1155" y="404" text-anchor="middle" class="box-title">RFQs &amp; Sponsors</text>
-  <text x="1155" y="427" text-anchor="middle" class="box-sub">Quotes &amp; sponsor bids</text>
-  <rect x="1020" y="580" width="270" height="95" rx="18" ry="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-  <line x1="1020" y1="606" x2="1290" y2="606" stroke="#000000" stroke-width="1.2"/>
-  <text x="1155" y="598" text-anchor="middle" class="box-sub">6.0</text>
-  <text x="1155" y="629" text-anchor="middle" class="box-title">AI Assistant</text>
-  <text x="1155" y="652" text-anchor="middle" class="box-sub">Search &amp; budget help</text>
-  <rect x="1355" y="64" width="160" height="86" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-  <text x="1435" y="86" text-anchor="middle" class="box-sub">Entity</text>
-  <text x="1435" y="108" text-anchor="middle" class="box-title">Admin</text>
-  <text x="1435" y="130" text-anchor="middle" class="box-sub">Full control</text>
-  <rect x="1355" y="360" width="160" height="86" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-  <text x="1435" y="382" text-anchor="middle" class="box-sub">Entity</text>
-  <text x="1435" y="404" text-anchor="middle" class="box-title">Venue &amp; Sponsor</text>
-  <text x="1435" y="426" text-anchor="middle" class="box-sub">Quotes &amp; deals</text>
-  <rect x="1355" y="585" width="160" height="86" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-  <text x="1435" y="607" text-anchor="middle" class="box-sub">Entity</text>
-  <text x="1435" y="629" text-anchor="middle" class="box-title">Gemini / Groq</text>
-  <text x="1435" y="651" text-anchor="middle" class="box-sub">AI engine</text>
-  <path d="M 260 103 L 365 103" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
-  <path d="M 55 103 L 32 103 L 32 492 L 328 492 L 328 442 L 365 442" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
-  <path d="M 260 258 L 365 258" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
-  <path d="M 260 392 L 312 392 L 312 288 L 365 288" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
-  <path d="M 260 422 L 365 422" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
-  <path d="M 260 568 L 365 568" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
-  <path d="M 500 305 L 500 370" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
-  <path d="M 500 460 L 500 525" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
-  <path d="M 635 95 L 725 95" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
-  <path d="M 635 260 L 700 260 L 700 425 L 725 425" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
-  <path d="M 635 415 L 678 415 L 678 525 L 725 525" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
-  <path d="M 635 558 L 725 558" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
-  <path d="M 1020 95 L 930 95" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
-  <path d="M 1020 132 L 992 132 L 992 205 L 930 205" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
-  <path d="M 1090 155 L 1090 312 L 930 312" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
-  <path d="M 1020 380 L 975 380 L 975 340 L 930 340" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
-  <path d="M 1020 430 L 975 430 L 975 632 L 930 632" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
-  <path d="M 1020 660 L 930 660" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
-  <path d="M 1155 580 L 1155 450" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
-  <path d="M 1355 107 L 1290 107" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
-  <path d="M 1355 403 L 1290 403" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
-  <path d="M 1355 628 L 1290 628" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="miter" marker-end="url(#arrow)"/>
-  <rect x="257" y="79" width="110" height="19" fill="#FFFFFF" stroke="none"/>
-  <text x="312" y="91" text-anchor="middle" class="flow-lbl">Login &amp; profile</text>
-  <rect x="113" y="470" width="84" height="19" fill="#FFFFFF" stroke="none"/>
-  <text x="155" y="482" text-anchor="middle" class="flow-lbl">Buy tickets</text>
-  <rect x="260.5" y="234" width="103" height="19" fill="#FFFFFF" stroke="none"/>
-  <text x="312" y="246" text-anchor="middle" class="flow-lbl">Event &amp; domain</text>
-  <rect x="273.5" y="336" width="77" height="19" fill="#FFFFFF" stroke="none"/>
-  <text x="312" y="348" text-anchor="middle" class="flow-lbl">DNS verify</text>
-  <rect x="260.5" y="398" width="103" height="19" fill="#FFFFFF" stroke="none"/>
-  <text x="312" y="410" text-anchor="middle" class="flow-lbl">Payment status</text>
-  <rect x="283" y="544" width="58" height="19" fill="#FFFFFF" stroke="none"/>
-  <text x="312" y="556" text-anchor="middle" class="flow-lbl">Scan QR</text>
-  <rect x="455" y="328" width="90" height="19" fill="#FFFFFF" stroke="none"/>
-  <text x="500" y="340" text-anchor="middle" class="flow-lbl">Ticket tiers</text>
-  <rect x="464.5" y="483" width="71" height="19" fill="#FFFFFF" stroke="none"/>
-  <text x="500" y="495" text-anchor="middle" class="flow-lbl">QR ticket</text>
-  <rect x="657.5" y="71" width="45" height="19" fill="#FFFFFF" stroke="none"/>
-  <text x="680" y="83" text-anchor="middle" class="flow-lbl">Users</text>
-  <rect x="674.5" y="236" width="51" height="19" fill="#FFFFFF" stroke="none"/>
-  <text x="700" y="248" text-anchor="middle" class="flow-lbl">Events</text>
-  <rect x="652.5" y="476" width="51" height="19" fill="#FFFFFF" stroke="none"/>
-  <text x="678" y="488" text-anchor="middle" class="flow-lbl">Orders</text>
-  <rect x="648" y="534" width="64" height="19" fill="#FFFFFF" stroke="none"/>
-  <text x="680" y="546" text-anchor="middle" class="flow-lbl">Check-in</text>
-  <rect x="939.5" y="71" width="71" height="19" fill="#FFFFFF" stroke="none"/>
-  <text x="975" y="83" text-anchor="middle" class="flow-lbl">Approvals</text>
-  <rect x="936.5" y="180" width="77" height="19" fill="#FFFFFF" stroke="none"/>
-  <text x="975" y="192" text-anchor="middle" class="flow-lbl">Audit logs</text>
-  <rect x="981" y="288" width="58" height="19" fill="#FFFFFF" stroke="none"/>
-  <text x="1010" y="300" text-anchor="middle" class="flow-lbl">Payouts</text>
-  <rect x="952.5" y="384" width="45" height="19" fill="#FFFFFF" stroke="none"/>
-  <text x="975" y="396" text-anchor="middle" class="flow-lbl">Deals</text>
-  <rect x="949.5" y="508" width="51" height="19" fill="#FFFFFF" stroke="none"/>
-  <text x="975" y="520" text-anchor="middle" class="flow-lbl">Quotes</text>
-  <rect x="946" y="636" width="58" height="19" fill="#FFFFFF" stroke="none"/>
-  <text x="975" y="648" text-anchor="middle" class="flow-lbl">Catalog</text>
-  <rect x="1119.5" y="503" width="71" height="19" fill="#FFFFFF" stroke="none"/>
-  <text x="1155" y="515" text-anchor="middle" class="flow-lbl">Draft RFQ</text>
-  <rect x="1290" y="83" width="64" height="19" fill="#FFFFFF" stroke="none"/>
-  <text x="1322" y="95" text-anchor="middle" class="flow-lbl">Controls</text>
-  <rect x="1273.5" y="379" width="97" height="19" fill="#FFFFFF" stroke="none"/>
-  <text x="1322" y="391" text-anchor="middle" class="flow-lbl">Quotes &amp; bids</text>
-  <rect x="1290" y="604" width="64" height="19" fill="#FFFFFF" stroke="none"/>
-  <text x="1322" y="616" text-anchor="middle" class="flow-lbl">AI reply</text>
-  <text x="780" y="852" text-anchor="middle" class="caption">Fig. 9.5.2: Data Flow Diagram — Level 1</text>
+  <rect x="0" y="0" width="1440" height="820" fill="#FFFFFF"/>
+  <rect x="8" y="8" width="1424" height="804" rx="14" fill="#FFFFFF" stroke="#E5DDF3" stroke-width="1.5"/>
+
+<rect x="36" y="60" width="200" height="74" rx="6" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.8"/><rect x="36" y="60" width="200" height="18" rx="4" fill="#5B21B6"/><text x="136.0" y="73" text-anchor="middle" class="badge" fill="#FFFFFF">EXTERNAL ENTITY</text><text x="136.0" y="100" text-anchor="middle" class="h-title">Event Participant</text><text x="136.0" y="118" text-anchor="middle" class="h-sub">Discovery, checkout &amp; wallet</text>
+<rect x="36" y="366" width="200" height="74" rx="6" fill="#FFFFFF" stroke="#BE185D" stroke-width="1.8"/><rect x="36" y="366" width="200" height="18" rx="4" fill="#BE185D"/><text x="136.0" y="379" text-anchor="middle" class="badge" fill="#FFFFFF">EXTERNAL ENTITY</text><text x="136.0" y="406" text-anchor="middle" class="h-title">Organization Owner</text><text x="136.0" y="424" text-anchor="middle" class="h-sub">Events, CNAME &amp; RFQs</text>
+<rect x="36" y="566" width="200" height="74" rx="6" fill="#FFFFFF" stroke="#C2410C" stroke-width="1.8"/><rect x="36" y="566" width="200" height="18" rx="4" fill="#C2410C"/><text x="136.0" y="579" text-anchor="middle" class="badge" fill="#FFFFFF">EXTERNAL ENTITY</text><text x="136.0" y="606" text-anchor="middle" class="h-title">Venue &amp; Vendor Partner</text><text x="136.0" y="624" text-anchor="middle" class="h-sub">Spaces, AV &amp; itemized quotes</text>
+<rect x="1204" y="60" width="200" height="74" rx="6" fill="#FFFFFF" stroke="#24143B" stroke-width="1.8"/><rect x="1204" y="60" width="200" height="18" rx="4" fill="#24143B"/><text x="1304.0" y="73" text-anchor="middle" class="badge" fill="#FFFFFF">EXTERNAL ENTITY</text><text x="1304.0" y="100" text-anchor="middle" class="h-title">Platform Admin</text><text x="1304.0" y="118" text-anchor="middle" class="h-sub">RBAC, moderation &amp; audit</text>
+<rect x="1204" y="256" width="200" height="74" rx="6" fill="#FFFFFF" stroke="#15803D" stroke-width="1.8"/><rect x="1204" y="256" width="200" height="18" rx="4" fill="#15803D"/><text x="1304.0" y="269" text-anchor="middle" class="badge" fill="#FFFFFF">EXTERNAL ENTITY</text><text x="1304.0" y="296" text-anchor="middle" class="h-title">Gate Staff</text><text x="1304.0" y="314" text-anchor="middle" class="h-sub">Assigned QR gate scanner</text>
+<rect x="1204" y="520" width="200" height="74" rx="6" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8"/><rect x="1204" y="520" width="200" height="18" rx="4" fill="#0F766E"/><text x="1304.0" y="533" text-anchor="middle" class="badge" fill="#FFFFFF">EXTERNAL ENTITY</text><text x="1304.0" y="560" text-anchor="middle" class="h-title">External Cloud Services</text><text x="1304.0" y="578" text-anchor="middle" class="h-sub">Firebase, MFS, DNS &amp; LLMs</text>
+<rect x="310" y="52" width="240" height="82" rx="14" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.8"/><path d="M 310 76 L 550 76" stroke="#5B21B6" stroke-width="1.3"/><text x="430.0" y="69" text-anchor="middle" class="badge" fill="#5B21B6">PROCESS 1.0</text><text x="430.0" y="98" text-anchor="middle" class="h-title">Auth &amp; Role Access</text><text x="430.0" y="116" text-anchor="middle" class="h-sub">SSO &amp; RBAC verification</text>
+<rect x="310" y="202" width="240" height="82" rx="14" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.8"/><path d="M 310 226 L 550 226" stroke="#5B21B6" stroke-width="1.3"/><text x="430.0" y="219" text-anchor="middle" class="badge" fill="#5B21B6">PROCESS 3.0</text><text x="430.0" y="248" text-anchor="middle" class="h-title">Ticketing &amp; BDT Verify</text><text x="430.0" y="266" text-anchor="middle" class="h-sub">Orders, TrxID &amp; QR minting</text>
+<rect x="310" y="362" width="240" height="82" rx="14" fill="#FFFFFF" stroke="#BE185D" stroke-width="1.8"/><path d="M 310 386 L 550 386" stroke="#BE185D" stroke-width="1.3"/><text x="430.0" y="379" text-anchor="middle" class="badge" fill="#BE185D">PROCESS 2.0</text><text x="430.0" y="408" text-anchor="middle" class="h-title">Event &amp; CNAME Studio</text><text x="430.0" y="426" text-anchor="middle" class="h-sub">Packages, microsites &amp; DNS</text>
+<rect x="310" y="532" width="240" height="82" rx="14" fill="#FFFFFF" stroke="#C2410C" stroke-width="1.8"/><path d="M 310 556 L 550 556" stroke="#C2410C" stroke-width="1.3"/><text x="430.0" y="549" text-anchor="middle" class="badge" fill="#C2410C">PROCESS 5.0</text><text x="430.0" y="578" text-anchor="middle" class="h-title">Venue RFQ &amp; Quotations</text><text x="430.0" y="596" text-anchor="middle" class="h-sub">Itemized briefs &amp; bids</text>
+<rect x="890" y="52" width="240" height="82" rx="14" fill="#FFFFFF" stroke="#24143B" stroke-width="1.8"/><path d="M 890 76 L 1130 76" stroke="#24143B" stroke-width="1.3"/><text x="1010.0" y="69" text-anchor="middle" class="badge" fill="#24143B">PROCESS 7.0</text><text x="1010.0" y="98" text-anchor="middle" class="h-title">Admin Governance</text><text x="1010.0" y="116" text-anchor="middle" class="h-sub">Role KYC, moderation &amp; logs</text>
+<rect x="890" y="252" width="240" height="82" rx="14" fill="#FFFFFF" stroke="#15803D" stroke-width="1.8"/><path d="M 890 276 L 1130 276" stroke="#15803D" stroke-width="1.3"/><text x="1010.0" y="269" text-anchor="middle" class="badge" fill="#15803D">PROCESS 4.0</text><text x="1010.0" y="298" text-anchor="middle" class="h-title">Atomic QR Gate Check-In</text><text x="1010.0" y="316" text-anchor="middle" class="h-sub">Single-scan VALID-&gt;USED</text>
+<rect x="890" y="512" width="240" height="82" rx="14" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8"/><path d="M 890 536 L 1130 536" stroke="#0F766E" stroke-width="1.3"/><text x="1010.0" y="529" text-anchor="middle" class="badge" fill="#0F766E">PROCESS 6.0</text><text x="1010.0" y="558" text-anchor="middle" class="h-title">Live-DB AI Assistant</text><text x="1010.0" y="576" text-anchor="middle" class="h-sub">Guarded RAG &amp; 1-click RFQ</text>
+<rect x="615" y="56" width="210" height="44" fill="#FAF8FF"/><path d="M 825 56 L 615 56 L 615 100 L 825 100" fill="none" stroke="#5B21B6" stroke-width="1.7"/><line x1="653" y1="56" x2="653" y2="100" stroke="#5B21B6" stroke-width="1.5"/><text x="634" y="82.0" text-anchor="middle" class="badge" fill="#5B21B6">D1</text><text x="663" y="82.0" class="h-title">Users, Roles &amp; Apps</text>
+<rect x="615" y="144" width="210" height="44" fill="#FAF8FF"/><path d="M 825 144 L 615 144 L 615 188 L 825 188" fill="none" stroke="#5B21B6" stroke-width="1.7"/><line x1="653" y1="144" x2="653" y2="188" stroke="#5B21B6" stroke-width="1.5"/><text x="634" y="170.0" text-anchor="middle" class="badge" fill="#5B21B6">D6</text><text x="663" y="170.0" class="h-title">Immutable Audit Logs</text>
+<rect x="615" y="248" width="210" height="44" fill="#FAF8FF"/><path d="M 825 248 L 615 248 L 615 292 L 825 292" fill="none" stroke="#5B21B6" stroke-width="1.7"/><line x1="653" y1="248" x2="653" y2="292" stroke="#5B21B6" stroke-width="1.5"/><text x="634" y="274.0" text-anchor="middle" class="badge" fill="#5B21B6">D3</text><text x="663" y="274.0" class="h-title">Orders, Tickets &amp; Scans</text>
+<rect x="615" y="378" width="210" height="44" fill="#FAF8FF"/><path d="M 825 378 L 615 378 L 615 422 L 825 422" fill="none" stroke="#5B21B6" stroke-width="1.7"/><line x1="653" y1="378" x2="653" y2="422" stroke="#5B21B6" stroke-width="1.5"/><text x="634" y="404.0" text-anchor="middle" class="badge" fill="#5B21B6">D2</text><text x="663" y="404.0" class="h-title">Orgs, Events &amp; Tiers</text>
+<rect x="615" y="508" width="210" height="44" fill="#FAF8FF"/><path d="M 825 508 L 615 508 L 615 552 L 825 552" fill="none" stroke="#5B21B6" stroke-width="1.7"/><line x1="653" y1="508" x2="653" y2="552" stroke="#5B21B6" stroke-width="1.5"/><text x="634" y="534.0" text-anchor="middle" class="badge" fill="#5B21B6">D4</text><text x="663" y="534.0" class="h-title">Venues, RFQs &amp; Quotes</text>
+<rect x="615" y="618" width="210" height="44" fill="#FAF8FF"/><path d="M 825 618 L 615 618 L 615 662 L 825 662" fill="none" stroke="#5B21B6" stroke-width="1.7"/><line x1="653" y1="618" x2="653" y2="662" stroke="#5B21B6" stroke-width="1.5"/><text x="634" y="644.0" text-anchor="middle" class="badge" fill="#5B21B6">D5</text><text x="663" y="644.0" class="h-title">Packages &amp; Payouts</text>
+<line x1="236" y1="88" x2="310" y2="88" stroke="#4C3B6E" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="236" y1="114" x2="310" y2="232" stroke="#4C3B6E" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="236" y1="396" x2="310" y2="396" stroke="#4C3B6E" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="236" y1="424" x2="310" y2="548" stroke="#4C3B6E" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="236" y1="602" x2="310" y2="588" stroke="#4C3B6E" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="1204" y1="92" x2="1130" y2="92" stroke="#4C3B6E" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="1204" y1="292" x2="1130" y2="292" stroke="#4C3B6E" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="1130" y1="542" x2="1204" y2="542" stroke="#4C3B6E" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="1204" y1="574" x2="1130" y2="574" stroke="#4C3B6E" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="550" y1="78" x2="615" y2="78" stroke="#5B21B6" stroke-width="1.45" marker-end="url(#arrow-purple)"/>
+<line x1="550" y1="256" x2="615" y2="266" stroke="#5B21B6" stroke-width="1.45" marker-end="url(#arrow-purple)"/>
+<line x1="550" y1="400" x2="615" y2="400" stroke="#5B21B6" stroke-width="1.45" marker-end="url(#arrow-purple)"/>
+<line x1="550" y1="554" x2="615" y2="530" stroke="#5B21B6" stroke-width="1.45" marker-end="url(#arrow-purple)"/>
+<line x1="550" y1="588" x2="615" y2="638" stroke="#5B21B6" stroke-width="1.45" marker-end="url(#arrow-purple)"/>
+<line x1="890" y1="78" x2="825" y2="78" stroke="#5B21B6" stroke-width="1.45" marker-end="url(#arrow-purple)"/>
+<line x1="890" y1="108" x2="825" y2="166" stroke="#5B21B6" stroke-width="1.45" marker-end="url(#arrow-purple)"/>
+<line x1="890" y1="286" x2="825" y2="274" stroke="#5B21B6" stroke-width="1.45" marker-end="url(#arrow-purple)"/>
+<line x1="825" y1="412" x2="890" y2="538" stroke="#5B21B6" stroke-width="1.45" marker-end="url(#arrow-purple)"/>
+<line x1="825" y1="536" x2="890" y2="566" stroke="#5B21B6" stroke-width="1.45" marker-end="url(#arrow-purple)"/>
+  <text x="720" y="798" text-anchor="middle" class="caption">Fig. 9.5.2: Data Flow Diagram — Level 1 (7 Core Processes &amp; D1–D6 Data Stores)</text>
 </svg>

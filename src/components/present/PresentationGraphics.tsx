@@ -152,7 +152,7 @@ export function SolutionHubSvg({
   const nodes = [
     { idx: 0, x: 18, y: 26, ax: 214, ay: 69, title: "Event Marketplace", sub: "City & GPS filter", dot: "#6d28d9" },
     { idx: 2, x: 18, y: 172, ax: 214, ay: 215, title: "Atomic QR Gate", sub: "Single-scan lock", dot: "#16a34a" },
-    { idx: 4, x: 18, y: 318, ax: 214, ay: 361, title: "Venue RFQs", sub: "Bids & sponsors", dot: "#2563eb" },
+    { idx: 4, x: 18, y: 318, ax: 214, ay: 361, title: "Venue RFQs", sub: "Itemized vendor bids", dot: "#2563eb" },
     { idx: 1, x: 426, y: 26, ax: 426, ay: 69, title: "Local Checkout", sub: "Automated BDT", dot: "#ec4899" },
     { idx: 3, x: 426, y: 172, ax: 426, ay: 215, title: "Auto-CNAME", sub: "Organizer studio", dot: "#ff8c1a" },
     { idx: 5, x: 426, y: 318, ax: 426, ay: 361, title: "Live-DB AI Chat", sub: "Budget + 1-click RFQ", dot: "#8b46e8" },
@@ -331,7 +331,7 @@ export function PortalsArchitectureSvg({
     { idx: 0, x: 20, y: 20, w: 164, title: "Participant", sub: "/wallet", color: "#6d28d9" },
     { idx: 1, x: 198, y: 20, w: 164, title: "Org Owner", sub: "/organizer", color: "#ec4899" },
     { idx: 2, x: 376, y: 20, w: 164, title: "Gate Staff", sub: "/scanner", color: "#16a34a" },
-    { idx: 3, x: 86, y: 122, w: 184, title: "Venue & Sponsor", sub: "/provider · /sponsor", color: "#ff8c1a" },
+    { idx: 3, x: 86, y: 122, w: 184, title: "Venue & Vendor", sub: "/provider", color: "#ff8c1a" },
     { idx: 4, x: 290, y: 122, w: 184, title: "Platform Admin", sub: "/admin", color: "#5b21b6" },
   ];
 
@@ -609,7 +609,7 @@ export function ProposalFlowGraphic({ className }: { className?: string }) {
           • Unverified MFS Screenshots
         </text>
         <text x="30" y="94" fontSize="12.5" fontWeight="600" fill="#554b66">
-          • Opaque Venue &amp; Sponsor Bids
+          • Opaque Venue &amp; Vendor Bids
         </text>
       </g>
 

@@ -44,7 +44,7 @@ const PROBLEM_POINTS: Array<{
   { pairId: "fraud", icon: Ticket, text: "Counterfeit screenshots & oversold event capacity" },
   { pairId: "mfs", icon: CreditCard, text: "Manual bKash / Nagad transaction checks in sheets" },
   { pairId: "gate", icon: QrCode, text: "Slow paper gate entry allowing duplicate reuse" },
-  { pairId: "rfq", icon: Building2, text: "Scattered phone/chat quotes for venues & sponsors" },
+  { pairId: "rfq", icon: Building2, text: "Scattered phone/chat quotes for venues & vendors" },
 ];
 
 const SOLUTION_PILLARS: Array<{ pairId: PairId; label: string }> = [
@@ -62,6 +62,8 @@ interface TaskModule {
   detail: string;
   deliverable: string;
   deckSlide: number;
+  diagramSrc: string;
+  diagramCaption: string;
 }
 
 const TASKS: TaskModule[] = [
@@ -71,9 +73,11 @@ const TASKS: TaskModule[] = [
     title: "Auth & 5 Role Portals",
     sub: "Secure RBAC across all user roles",
     detail:
-      "Multi-role cloud authentication paired with declarative security rules and cross-subdomain SSO separating Participant, Organization Owner, Check-In Staff, Venue/Sponsor, and Admin workspaces.",
+      "Multi-role cloud authentication paired with declarative security rules and cross-subdomain SSO separating Participant, Organization Owner, Check-In Staff, Venue & Vendor, and Admin workspaces.",
     deliverable: "9 roles · 35 guarded permissions",
     deckSlide: 4,
+    diagramSrc: "/present/diagrams/07a-seq-user-registration-login.svg",
+    diagramCaption: "Fig. 9.7.1: Auth & Cross-Domain SSO Sequence Diagram",
   },
   {
     num: "02",
@@ -83,7 +87,9 @@ const TASKS: TaskModule[] = [
     detail:
       "Unified public marketplace with division/city filtering, category chips, GPS proximity sorting, and curated branded event microsites.",
     deliverable: "Live event catalog & Near-You sort",
-    deckSlide: 5,
+    deckSlide: 6,
+    diagramSrc: "/present/diagrams/03-use-case-diagram.svg",
+    diagramCaption: "Fig. 9.3: UML 2.5 Use Case Diagram",
   },
   {
     num: "03",
@@ -93,7 +99,9 @@ const TASKS: TaskModule[] = [
     detail:
       "Multi-tier ticket checkout supporting promo codes, TrxID proof submission, dynamic admin receiving numbers, and capacity lock validation.",
     deliverable: "Automated MFS & SSLCommerz flow",
-    deckSlide: 6,
+    deckSlide: 9,
+    diagramSrc: "/present/diagrams/07c-seq-event-browsing-selection.svg",
+    diagramCaption: "Fig. 9.7.3: Ticket Booking & TrxID Payment Verification",
   },
   {
     num: "04",
@@ -103,7 +111,9 @@ const TASKS: TaskModule[] = [
     detail:
       "Dedicated staff scanner that atomically marks digital wallet QR passes as USED on the first scan and immediately flags duplicates or wrong-event tickets.",
     deliverable: "0% duplicate gate entry guarantee",
-    deckSlide: 6,
+    deckSlide: 7,
+    diagramSrc: "/present/diagrams/05c-state-machine-lifecycle.svg",
+    diagramCaption: "Fig. 9.5.4: One-Way Atomic QR Ticket State Machine",
   },
   {
     num: "05",
@@ -111,9 +121,11 @@ const TASKS: TaskModule[] = [
     title: "Organizer Studio & RFQs",
     sub: "Event builder, CNAME & vendor quotes",
     detail:
-      "Full event lifecycle studio with wildcard subdomains, Google DoH CNAME verification, UTM analytics, itemized venue/vendor RFQs, and sponsor deal workflows.",
+      "Full event lifecycle studio with wildcard subdomains, Google DoH CNAME verification, UTM analytics, and itemized venue/vendor RFQ quotation workflows.",
     deliverable: "Auto subdomain + custom CNAME + RFQ chat",
-    deckSlide: 7,
+    deckSlide: 9,
+    diagramSrc: "/present/diagrams/06c-activity-onboarding-governance.svg",
+    diagramCaption: "Fig. 9.6.3: Role KYC & Google DoH CNAME Activity Flow",
   },
   {
     num: "06",
@@ -122,8 +134,10 @@ const TASKS: TaskModule[] = [
     sub: "Smart budget planner, KYC & E2E tests",
     detail:
       "Catalog-grounded AI planner locked to live venues/budgets with 1-click RFQ prefill, backed by admin KYC verification, payout logs, and automated E2E QA suites.",
-    deliverable: "Live-DB RAG + 4-tier E2E test matrix",
+    deliverable: "Live-DB RAG + 87 automated Pytest checks",
     deckSlide: 8,
+    diagramSrc: "/present/diagrams/05b-ai-pipeline.svg",
+    diagramCaption: "Fig. 9.5.3: Live-DB AI & Guarded RAG Pipeline",
   },
 ];
 
@@ -156,10 +170,10 @@ Capstone Team (Section B1): Sameul Hasan (232-35-334) & Jannatul Ferdous Achol (
 - Counterfeit screenshots & oversold event capacity
 - Manual bKash / Nagad transaction checks in sheets
 - Slow paper gate entry allowing duplicate reuse
-- Scattered phone/chat quotes for venues & sponsors
+- Scattered phone/chat quotes for venues & vendors
 
 2. Proposed Solution:
-Unified 5-portal platform (Participant, Org Owner, Check-In Staff, Venue & Sponsor, Admin) powered by Firebase Auth RBAC, Atomic QR Gate Check-In, Auto-CNAME & BDT Rails, and Gemini / Groq Live RAG.
+Unified 5-portal platform (Participant, Org Owner, Check-In Staff, Venue & Vendor, Admin) powered by Firebase Auth RBAC, Atomic QR Gate Check-In, Auto-CNAME & BDT Rails, and Gemini / Groq Live RAG.
 
 3. Core Tasks / Work:
 - 01 Auth & 5 Role Portals
@@ -398,7 +412,7 @@ export function PresentStartPage() {
                 Unified Event Discovery, Ticketing, Vendor RFQ &amp; AI Planning
               </h1>
               <p className="mt-0.5 text-xs leading-snug text-[#4B5563] sm:text-sm">
-                Multi-tenant event platform for Bangladesh uniting Participants, Organization Owners, Gate Staff, Venues &amp; Sponsors, and Admins.
+                Multi-tenant event platform for Bangladesh uniting Participants, Organization Owners, Gate Staff, Venues &amp; Vendors, and Admins.
               </p>
             </div>
             <p className="shrink-0 rounded-xl border border-[#EFEAF7] bg-[#FBF8FF] px-3 py-1.5 font-mono text-[11px] font-bold text-brand-700">
@@ -480,7 +494,7 @@ export function PresentStartPage() {
                     </button>
                   </div>
                   <p className="mt-1 text-xs leading-relaxed text-[#554b66]">
-                    One unified platform connecting <strong>Participant</strong>, <strong>Org Owner</strong>, <strong>Check-In Staff</strong>, <strong>Venue &amp; Sponsor</strong>, and <strong>Admin</strong> portals.
+                    One unified platform connecting <strong>Participant</strong>, <strong>Org Owner</strong>, <strong>Check-In Staff</strong>, <strong>Venue &amp; Vendor</strong>, and <strong>Admin</strong> portals.
                   </p>
                   <ul className="mt-3 grid grid-cols-2 gap-2">
                     {SOLUTION_PILLARS.map((item) => {
@@ -584,7 +598,7 @@ export function PresentStartPage() {
                     </button>
                   </div>
                   <p className="mt-1.5 text-[13px] leading-relaxed text-[#554b66] sm:text-sm">
-                    A fraud-proof event ecosystem that prevents duplicate gate entry, automates BDT payouts, and streamlines vendor quotes &amp; sponsorships.
+                    A fraud-proof event ecosystem that prevents duplicate gate entry, automates BDT payouts, and streamlines itemized venue &amp; vendor quotes.
                   </p>
                 </div>
 
@@ -711,7 +725,7 @@ export function PresentStartPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl border border-line bg-white p-5 shadow-pop"
+            className="w-full max-w-2xl rounded-2xl border border-line bg-white p-5 shadow-pop"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
@@ -737,9 +751,20 @@ export function PresentStartPage() {
               </button>
             </div>
 
-            <p className="mt-3 text-sm leading-relaxed text-ink-muted">
+            <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">
               {selectedTask.detail}
             </p>
+
+            <div className="mt-3 overflow-hidden rounded-xl border border-[#EFEAF7] bg-[#FBF8FF] p-2.5">
+              <img
+                src={selectedTask.diagramSrc}
+                alt={selectedTask.diagramCaption}
+                className="max-h-[260px] w-full rounded-lg bg-white object-contain"
+              />
+              <p className="mt-1.5 text-center font-mono text-[11px] font-bold text-brand-700">
+                {selectedTask.diagramCaption}
+              </p>
+            </div>
 
             <div className="mt-3 rounded-xl border border-brand-200/80 bg-brand-50/70 px-3.5 py-2 text-xs font-semibold text-brand-700">
               Deliverable: {selectedTask.deliverable}
