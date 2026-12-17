@@ -142,25 +142,25 @@ function Hero({
             </div>
           </div>
 
-          {/* Spotlight Event Preview Card (Posh/Eventbrite editorial pattern) */}
+          {/* Spotlight Event Preview Card (Tickify Deep Pine + Volt-Lime stage) */}
           {spotlight ? (
-            <article className="group relative overflow-hidden rounded-3xl border border-line bg-surface shadow-pop transition-all duration-200 hover:border-brand-200">
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-canvas-alt">
+            <article className="group relative overflow-hidden rounded-3xl border border-pine-800 bg-pine-900 text-white shadow-pop transition-all duration-200 hover:border-volt-400/50">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-pine-950">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={spotlight.coverImageUrl || demoEventImage(spotlight.categoryId)}
                   alt={spotlight.title}
                   className="block h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-pine-950/90 via-black/35 to-transparent" />
                 <div className="absolute left-4 top-4 flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-festive-promo px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-coral px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm">
                     <Sparkles className="size-3" aria-hidden />
                     Spotlight in {spotlight.isOnline ? "Online" : spotlight.city}
                   </span>
                 </div>
                 <div className="absolute inset-x-4 bottom-4 text-white">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-white/80">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-volt-400">
                     {spotlight.categoryName}
                   </p>
                   <h2 className="mt-0.5 line-clamp-2 font-display text-xl font-extrabold leading-snug">
@@ -169,9 +169,9 @@ function Hero({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-pine-900 p-5">
                 <div className="min-w-0 space-y-1">
-                  <p className="text-xs font-semibold text-ink tabular-nums">
+                  <p className="text-xs font-semibold text-white tabular-nums">
                     {new Date(spotlight.startsAt).toLocaleString("en-GB", {
                       weekday: "short",
                       day: "numeric",
@@ -181,7 +181,7 @@ function Hero({
                       timeZone: "Asia/Dhaka",
                     })}
                   </p>
-                  <p className="truncate text-xs text-ink-muted">
+                  <p className="truncate text-xs text-white/75">
                     {spotlight.isOnline
                       ? "Live Virtual Stream"
                       : [spotlight.venueName, spotlight.city].filter(Boolean).join(", ")}
@@ -190,9 +190,9 @@ function Hero({
 
                 <Link
                   to={eventHref(spotlight)}
-                  className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-btn bg-festive-cta px-4 py-2 text-xs font-bold text-white shadow-sm hover:brightness-[1.06] transition"
+                  className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-btn bg-volt-cta px-4 py-2 text-xs font-extrabold shadow-sm transition"
                 >
-                  <span>{spotlightPrice} · Get Pass</span>
+                  <span>{spotlightPrice} · Book Pass</span>
                   <ArrowRight className="size-3.5" aria-hidden />
                 </Link>
               </div>

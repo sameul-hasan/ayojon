@@ -45,35 +45,65 @@
   }
 
   ::selection {
-    background: rgb(15 118 110 / 0.18);
+    background: rgb(180 240 60 / 0.45);
     color: var(--color-ink);
   }
 }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: var(--color-canvas-alt); }
-::-webkit-scrollbar-thumb { background: #d4d4ce; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #a8a89f; }
+::-webkit-scrollbar-thumb { background: #cbd2c9; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #9aa69d; }
 
 @layer components {
   .bg-festive-wash {
     background-color: var(--color-canvas);
     background-image:
-      radial-gradient(52rem 26rem at 85% -8%, rgb(15 118 110 / 0.06), transparent 64%),
-      radial-gradient(42rem 24rem at 12% 0%, rgb(225 29 72 / 0.03), transparent 68%);
+      radial-gradient(50rem 28rem at 92% -10%, rgb(180 240 60 / 0.18), transparent 62%),
+      radial-gradient(40rem 24rem at 6% 4%, rgb(15 68 67 / 0.06), transparent 66%);
   }
 
   .bg-festive-cta {
-    background-color: var(--color-brand-600);
+    background-color: var(--color-pine-900);
   }
 
   .bg-festive-promo {
-    background-color: #e11d48;
+    background-color: var(--color-coral);
   }
 
   .bg-festive-ribbon {
-    background-color: var(--color-brand-600);
+    background-color: var(--color-volt-500);
   }
+
+  .bg-volt-cta {
+    background-color: var(--color-volt-400);
+    color: var(--color-pine-950);
+  }
+
+  .bg-volt-cta:hover {
+    background-color: var(--color-volt-500);
+  }
+
+  /* Tickify-inspired perforated ticket-stub notch divider */
+  .ticket-perforation {
+    position: relative;
+    border-top: 1.5px dashed rgb(12 31 32 / 0.14);
+  }
+
+  .ticket-perforation::before,
+  .ticket-perforation::after {
+    content: "";
+    position: absolute;
+    top: -7px;
+    width: 12px;
+    height: 12px;
+    border-radius: 9999px;
+    background-color: var(--color-canvas);
+    border: 1px solid var(--color-line);
+  }
+
+  .ticket-perforation::before { left: -7px; }
+  .ticket-perforation::after { right: -7px; }
 
   .bg-slide-dotgrid {
     background-image: radial-gradient(rgb(109 40 217 / 0.08) 1px, transparent 1px);
@@ -159,6 +189,11 @@
 
   .text-festive-gradient {
     color: var(--color-brand-600);
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-volt-400);
+    text-decoration-thickness: 5px;
+    text-underline-offset: 6px;
+    text-decoration-skip-ink: none;
   }
 
   .about-faq summary {

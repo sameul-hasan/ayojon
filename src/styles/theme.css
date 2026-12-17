@@ -1,40 +1,48 @@
-/* Aayojon design tokens. Read by scripts/build-css.cjs and compiled into globals.css. */
+/* Aayojon design tokens — Tickify (Pine + Volt-Lime) + Meetup (Daylight Crisp + Coral) */
 @theme static {
-  /* Deep Emerald-Teal primary brand (trustworthy, calm, Bangladeshi editorial) */
-  --color-brand-50: #f0fdfa;
-  --color-brand-100: #ccfbf1;
-  --color-brand-200: #99f6e4;
-  --color-brand-500: #0d9488;
-  --color-brand-600: #0f766e;
-  --color-brand-700: #115e59;
+  /* Deep Pine-Teal primary brand for high contrast on light surfaces */
+  --color-brand-50: #eef7f5;
+  --color-brand-100: #d5ece8;
+  --color-brand-200: #add9d2;
+  --color-brand-500: #155e5c;
+  --color-brand-600: #0f4443;
+  --color-brand-700: #092e2e;
 
-  /* Restrained secondary accents (no rainbow gradients) */
-  --color-violet: #0d9488;
-  --color-pink: #e11d48;
-  --color-coral: #e11d48;
-  --color-orange: #d97706;
+  /* Tickify-inspired Deep Pine & Electric Volt-Lime tokens */
+  --color-pine-950: #07191a;
+  --color-pine-900: #0c2627;
+  --color-pine-800: #13393b;
+  --color-volt-400: #b4f03c;
+  --color-volt-500: #9ee02a;
+  --color-volt-100: #eef9d6;
 
-  /* Warm alabaster canvas + crisp white cards + charcoal ink (Luma-inspired) */
-  --color-canvas: #f8f8f6;
-  --color-canvas-alt: #f0f0ec;
+  /* Meetup-inspired Coral accent */
+  --color-violet: #0f4443;
+  --color-pink: #f43f5e;
+  --color-coral: #f43f5e;
+  --color-orange: #f59e0b;
+
+  /* Daylight-first crisp canvas + white cards + deep pine-charcoal ink */
+  --color-canvas: #f6f7f4;
+  --color-canvas-alt: #eceee8;
   --color-surface: #ffffff;
-  --color-ink: #111827;
-  --color-ink-muted: #525866;
-  --color-line: #e5e5e0;
+  --color-ink: #0c1f20;
+  --color-ink-muted: #4f5e5f;
+  --color-line: #dfe3dc;
 
   --color-success: #15803d;
   --color-warning: #d97706;
   --color-danger: #dc2626;
-  --color-info: #2563eb;
+  --color-info: #0284c7;
 
   --font-sans: "Plus Jakarta Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Manrope", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --radius-btn: 0.75rem;
-  --radius-card: 1rem;
-  --radius-modal: 1.25rem;
+  --radius-card: 1.25rem;
+  --radius-modal: 1.35rem;
 
-  --shadow-card: 0 1px 2px rgb(17 24 39 / 0.04), 0 2px 8px rgb(17 24 39 / 0.04);
-  --shadow-pop: 0 12px 32px rgb(17 24 39 / 0.1);
+  --shadow-card: 0 1px 2px rgb(12 31 32 / 0.05), 0 4px 14px rgb(12 31 32 / 0.04);
+  --shadow-pop: 0 14px 34px rgb(12 31 32 / 0.12);
 }

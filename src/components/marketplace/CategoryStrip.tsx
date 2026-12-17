@@ -10,6 +10,7 @@ import {
   Briefcase,
   HeartPulse,
   Compass,
+  ArrowUpRight,
 } from "lucide-react";
 import type { PublicCategory } from "@/lib/public-events-shared";
 import { cn } from "@/lib/ui/cn";
@@ -37,63 +38,60 @@ export function CategoryStrip({
 }) {
   const hrefFor = buildHref || ((slug?: string) => (slug ? `/events?category=${encodeURIComponent(slug)}` : "/events"));
 
+  const items: Array<{ id: string; slug?: string; name: string; Icon: React.ComponentType<{ className?: string }> }> = [
+    { id: "all", slug: undefined, name: "All Events", Icon: Sparkles },
+    ...categories.map((cat) => ({
+      id: cat.id,
+      slug: cat.slug,
+      name: cat.name,
+      Icon: pickCategoryIcon(cat.slug),
+    })),
+  ];
+
   return (
     <nav
       aria-label="Browse event categories"
-      className="relative border-b border-line bg-surface/80 backdrop-blur-xs"
+      className="relative border-b border-line bg-canvas/85 py-3"
     >
-      <div className="mx-auto flex max-w-7xl items-center lg:justify-between gap-1 overflow-x-auto px-4 py-1 sm:px-6 lg:px-8 overscroll-x-contain no-scrollbar">
-        <Link
-          to={hrefFor(undefined)}
-          className={cn(
-            "group relative flex shrink-0 flex-col items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap",
-            !activeSlug
-              ? "text-brand-700"
-              : "text-ink-muted hover:text-ink"
-          )}
-        >
-          <span
-            className={cn(
-              "flex size-9 items-center justify-center rounded-xl transition-colors",
-              !activeSlug
-                ? "bg-brand-50 text-brand-700 ring-1 ring-brand-200"
-                : "bg-canvas-alt text-ink-muted group-hover:bg-brand-50/60 group-hover:text-brand-600"
-            )}
-          >
-            <Sparkles className="size-4" aria-hidden />
-          </span>
-          <span>All Events</span>
-          {!activeSlug && (
-            <span aria-hidden className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-brand-600" />
-          )}
-        </Link>
-
-        {categories.map((cat) => {
-          const Icon = pickCategoryIcon(cat.slug);
-          const isActive = activeSlug === cat.slug;
+      <div className="mx-auto flex max-w-7xl items-stretch lg:justify-between gap-2.5 overflow-x-auto px-4 sm:px-6 lg:px-8 overscroll-x-contain no-scrollbar">
+        {items.map(({ id, slug, name, Icon }) => {
+          const isActive = slug ? activeSlug === slug : !activeSlug;
           return (
             <Link
-              key={cat.id}
-              to={hrefFor(cat.slug)}
+              key={id}
+              to={hrefFor(slug)}
               className={cn(
-                "group relative flex shrink-0 flex-col items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap",
-                isActive ? "text-brand-700" : "text-ink-muted hover:text-ink"
+                "group relative flex min-w-[138px] flex-1 shrink-0 flex-col overflow-hidden rounded-2xl border transition-all duration-150",
+                isActive
+                  ? "bg-pine-900 border-pine-900 text-white shadow-card"
+                  : "bg-surface border-line text-ink hover:border-pine-900/40 hover:-translate-y-0.5"
               )}
             >
-              <span
-                className={cn(
-                  "flex size-9 items-center justify-center rounded-xl transition-colors",
-                  isActive
-                    ? "bg-brand-50 text-brand-700 ring-1 ring-brand-200"
-                    : "bg-canvas-alt text-ink-muted group-hover:bg-brand-50/60 group-hover:text-brand-600"
-                )}
-              >
-                <Icon className="size-4" aria-hidden />
-              </span>
-              <span>{cat.name}</span>
-              {isActive && (
-                <span aria-hidden className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-brand-600" />
-              )}
+              <div className="flex items-center justify-between px-3.5 pt-3 pb-2.5">
+                <span
+                  className={cn(
+                    "flex size-8 items-center justify-center rounded-xl transition-colors",
+                    isActive
+                      ? "bg-volt-400 text-pine-950"
+                      : "bg-volt-100 text-pine-900 group-hover:bg-volt-400 group-hover:text-pine-950"
+                  )}
+                >
+                  <Icon className="size-4" aria-hidden />
+                </span>
+                <ArrowUpRight
+                  className={cn(
+                    "size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5",
+                    isActive ? "text-volt-400" : "text-ink-muted"
+                  )}
+                  aria-hidden
+                />
+              </div>
+
+              <div aria-hidden className="ticket-perforation" />
+
+              <div className="px-3.5 pt-2 pb-2.5">
+                <span className="block text-xs font-bold leading-snug line-clamp-2">{name}</span>
+              </div>
             </Link>
           );
         })}

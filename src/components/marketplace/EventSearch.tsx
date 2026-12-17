@@ -1,5 +1,5 @@
 import React from "react";
-import { CalendarDays, MapPin, Search } from "lucide-react";
+import { CalendarDays, ChevronDown, MapPin, Search } from "lucide-react";
 
 /** Plain GET form to /events: works without JavaScript. */
 export function EventSearch({
@@ -27,14 +27,14 @@ export function EventSearch({
           Search events
         </label>
         <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden />
-        <input id="es-q" name="q" type="search" defaultValue={defaults?.q} placeholder="Search events, topics..." className={field} />
+        <input id="es-q" name="q" type="search" defaultValue={defaults?.q} placeholder="Search events..." className={field} />
       </div>
       <div className="relative">
         <label htmlFor="es-city" className="sr-only">
           Location
         </label>
         <MapPin className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden />
-        <select id="es-city" name="city" defaultValue={defaults?.city ?? ""} className={`${field} cursor-pointer truncate`}>
+        <select id="es-city" name="city" defaultValue={defaults?.city ?? ""} className={`${field} appearance-none pr-8 cursor-pointer truncate`}>
           <option value="">All locations</option>
           {cities.map((c) => (
             <option key={c} value={c}>
@@ -42,6 +42,7 @@ export function EventSearch({
             </option>
           ))}
         </select>
+        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden />
       </div>
       <div className="relative">
         <label htmlFor="es-from" className="sr-only">
