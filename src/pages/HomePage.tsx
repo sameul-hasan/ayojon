@@ -92,13 +92,6 @@ function Hero({
       <div className="mx-auto max-w-7xl px-4 pt-10 pb-12 sm:px-6 lg:px-8 lg:pt-14 lg:pb-16">
         <div className="grid items-center gap-10 lg:grid-cols-[1.25fr_0.95fr]">
           <div className="space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-surface/90 px-3 py-1 text-xs font-semibold text-brand-700 shadow-xs">
-              <span className="size-2 rounded-full bg-emerald-500" aria-hidden />
-              <span>ঢাকা · চট্টগ্রাম · সিলেট · ক্যাম্পাস</span>
-              <span className="text-ink-muted" aria-hidden>·</span>
-              <span lang="bn" className="font-bold">আয়োজন</span>
-            </div>
-
             <div className="space-y-3">
               <h1 className="text-[clamp(2.1rem,1.35rem+2.7vw,3.45rem)] font-black leading-[1.06] tracking-tight text-ink text-balance">
                 Every Gathering in Bangladesh,{" "}
