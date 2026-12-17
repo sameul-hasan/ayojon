@@ -161,6 +161,8 @@ export function EventDetailPage({
   })} – ${fmt(event.endsAt, { hour: "numeric", minute: "2-digit" })}`;
 
   const startingPrice = event.minPriceMinor;
+  const startMonth = fmt(event.startsAt, { month: "short" }).toUpperCase();
+  const startDay = fmt(event.startsAt, { day: "2-digit" });
   const eventCname = event.customCname || defaultEventCname(event.slug);
   const publicSubdomainUrl = buildEventSubdomainUrl({
     slug: event.slug,
@@ -212,108 +214,200 @@ export function EventDetailPage({
         </div>
       </div>
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* MAIN CONTENT (LEFT) */}
-          <div className="space-y-8 lg:col-span-8">
-            {/* HERO BANNER */}
-            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-canvas-alt shadow-card border border-line">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+          {/* LEFT RAIL (4 cols, Luma-inspired clean poster + host card) */}
+          <aside className="space-y-5 lg:col-span-4 lg:sticky lg:top-20">
+            <div className="overflow-hidden rounded-2xl border border-line bg-canvas-alt shadow-card">
               <img
                 src={event.coverImageUrl || demoEventImage(event.categoryId || "")}
                 alt={event.title}
-                className="size-full object-cover"
+                className="aspect-square w-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-              <div className="absolute bottom-6 left-6 right-6 text-white">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-md px-3 py-1 text-xs font-semibold text-white mb-2">
-                  <CategoryIcon className="size-3.5" />
-                  <span>{event.categoryName}</span>
-                </span>
-                <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-white">{event.title}</h1>
-                <p className="mt-2 text-sm sm:text-base text-white/90 line-clamp-2">{event.tagline}</p>
-              </div>
             </div>
 
-            {/* KEY METRICS */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="flex items-start gap-3 rounded-xl border border-line bg-surface p-4 shadow-xs">
-                <div className="flex size-10 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
-                  <CalendarDays className="size-5" />
+            <div className="rounded-2xl border border-line bg-surface p-5 shadow-xs space-y-4">
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                  Hosted By
+                </span>
+                <div className="flex items-center gap-2">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-50 border border-brand-200 text-xs font-bold text-brand-700">
+                    {event.organizerName.charAt(0).toUpperCase()}
+                  </div>
+                  <div className="min-w-0 flex items-center gap-1.5">
+                    <h3 className="truncate text-sm font-bold text-ink">{event.organizerName}</h3>
+                    {event.organizerVerified && (
+                      <BadgeCheck className="size-4 shrink-0 text-brand-600" aria-label="Verified organizer" />
+                    )}
+                  </div>
                 </div>
-                <div>
-                  <div className="text-xs font-semibold text-ink-muted">Date & Time</div>
-                  <div className="text-sm font-bold text-ink mt-0.5">{fullDate}</div>
-                  <div className="text-xs text-ink-muted mt-0.5">{timeRange} (BST)</div>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        downloadEventIcs(
-                          {
-                            uid: event.id,
-                            title: event.title,
-                            description: event.tagline,
-                            startsAt: event.startsAt,
-                            endsAt: event.endsAt,
-                            location: `${event.venueName}, ${event.address}`,
-                          },
-                          `${event.slug}.ics`
-                        )
-                      }
-                      className="inline-flex items-center gap-1 text-brand-600 hover:underline cursor-pointer"
+                {event.organizerDescription && (
+                  <p className="text-xs text-ink-muted leading-relaxed">{event.organizerDescription}</p>
+                )}
+              </div>
+
+              <div className="space-y-2.5 border-t border-line pt-3.5 text-xs">
+                <div className="flex items-start gap-2">
+                  <Mail className="size-3.5 text-ink-muted shrink-0 mt-0.5" aria-hidden />
+                  <a href={`mailto:${event.contactEmail}`} className="font-medium text-brand-600 hover:underline break-all">
+                    {event.contactEmail}
+                  </a>
+                </div>
+                <div className="flex items-start gap-2">
+                  <RotateCcw className="size-3.5 text-ink-muted shrink-0 mt-0.5" aria-hidden />
+                  <p className="text-ink-muted">{event.refundPolicy}</p>
+                </div>
+              </div>
+
+              {event.tags && event.tags.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 border-t border-line pt-3.5">
+                  <Tag className="size-3 text-ink-muted mr-0.5" aria-hidden />
+                  {event.tags.map((tag) => (
+                    <Link
+                      key={tag}
+                      href={`/events?q=${encodeURIComponent(tag)}`}
+                      className="rounded-full border border-line bg-canvas-alt px-2.5 py-0.5 text-[11px] font-medium text-ink-muted hover:border-brand-500 hover:text-brand-700"
                     >
-                      <CalendarPlus className="size-3" />
-                      <span>Download .ics</span>
-                    </button>
-                    <span className="text-ink-muted">·</span>
-                    <a
-                      href={buildGoogleCalendarUrl({
-                        uid: event.id,
-                        title: event.title,
-                        description: event.tagline,
-                        startsAt: event.startsAt,
-                        endsAt: event.endsAt,
-                        location: `${event.venueName}, ${event.address}`,
-                      })}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-brand-600 hover:underline"
-                    >
-                      Google Calendar
-                    </a>
+                      #{tag}
+                    </Link>
+                  ))}
+                </div>
+              )}
+
+              <div className="border-t border-line pt-3">
+                <button
+                  type="button"
+                  onClick={() => setReportOpen(true)}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-danger transition cursor-pointer"
+                >
+                  <Flag className="size-3.5" aria-hidden />
+                  <span>Report Event</span>
+                </button>
+              </div>
+            </div>
+          </aside>
+
+          {/* RIGHT MAIN COLUMN (8 cols, Luma-inspired header + inline booking + details) */}
+          <div className="space-y-6 lg:col-span-8">
+            <header className="space-y-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-ink">
+                  <CategoryIcon className="size-3.5 text-brand-600" aria-hidden />
+                  <span>{event.categoryName}</span>
+                </span>
+                {event.isFeatured && (
+                  <span className="inline-flex items-center rounded-full bg-brand-50 border border-brand-200 px-2.5 py-1 text-xs font-semibold text-brand-700">
+                    Featured in {event.isOnline ? "Online" : event.city}
+                  </span>
+                )}
+              </div>
+
+              <div>
+                <h1 className="text-[clamp(1.75rem,1.25rem+1.8vw,2.65rem)] font-extrabold leading-[1.12] tracking-tight text-ink text-balance">
+                  {event.title}
+                </h1>
+                {event.tagline && (
+                  <p className="mt-2 text-base text-ink-muted leading-relaxed text-pretty">{event.tagline}</p>
+                )}
+              </div>
+
+              {/* Luma-style Date & Venue Rows */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+                <div className="flex items-start gap-3.5 rounded-xl border border-line bg-surface p-4">
+                  <div className="flex w-11 shrink-0 flex-col items-center justify-center overflow-hidden rounded-lg border border-line bg-canvas-alt text-center">
+                    <span className="w-full bg-brand-600 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                      {startMonth}
+                    </span>
+                    <span className="py-1 font-display text-base font-extrabold text-ink tabular-nums leading-none">
+                      {startDay}
+                    </span>
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-ink">{fullDate}</div>
+                    <div className="text-xs text-ink-muted mt-0.5 tabular-nums">{timeRange} (BST)</div>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          downloadEventIcs(
+                            {
+                              uid: event.id,
+                              title: event.title,
+                              description: event.tagline,
+                              startsAt: event.startsAt,
+                              endsAt: event.endsAt,
+                              location: `${event.venueName}, ${event.address}`,
+                            },
+                            `${event.slug}.ics`
+                          )
+                        }
+                        className="inline-flex items-center gap-1 text-brand-600 hover:underline cursor-pointer"
+                      >
+                        <CalendarPlus className="size-3" />
+                        <span>Download .ics</span>
+                      </button>
+                      <span className="text-ink-muted">·</span>
+                      <a
+                        href={buildGoogleCalendarUrl({
+                          uid: event.id,
+                          title: event.title,
+                          description: event.tagline,
+                          startsAt: event.startsAt,
+                          endsAt: event.endsAt,
+                          location: `${event.venueName}, ${event.address}`,
+                        })}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-brand-600 hover:underline"
+                      >
+                        Google Calendar
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5 rounded-xl border border-line bg-surface p-4">
+                  <div className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-line bg-canvas-alt text-brand-600">
+                    <MapPin className="size-5" aria-hidden />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-ink">{event.venueName}</div>
+                    {event.address && event.address.trim() !== event.venueName?.trim() && (
+                      <div className="text-xs text-ink-muted mt-0.5">{event.address}</div>
+                    )}
+                    {!event.isOnline && (event.venueName || event.address) && (
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                          [event.venueName, event.address, event.city, "Bangladesh"].filter(Boolean).join(", ")
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-brand-600 hover:underline"
+                      >
+                        <span>Open in Google Maps</span>
+                        <ExternalLink className="size-3" aria-hidden />
+                      </a>
+                    )}
                   </div>
                 </div>
               </div>
+            </header>
 
-              <div className="flex items-start gap-3 rounded-xl border border-line bg-surface p-4 shadow-xs">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
-                  <MapPin className="size-5" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-semibold text-ink-muted">Location</div>
-                  <div className="text-sm font-bold text-ink mt-0.5">{event.venueName}</div>
-                  <div className="text-xs text-ink-muted mt-0.5">{event.address}</div>
-                  {!event.isOnline && (event.venueName || event.address) && (
-                    <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                        [event.venueName, event.address, event.city, "Bangladesh"].filter(Boolean).join(", ")
-                      )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-brand-600 hover:underline"
-                    >
-                      <span>Open in Google Maps</span>
-                      <ExternalLink className="size-3" aria-hidden />
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
+            {/* INLINE TICKET & BOOKING PANEL (Luma Registration card pattern) */}
+            <BookingPanel
+              eventId={event.id}
+              tickets={event.tickets}
+              checkoutHref={
+                isSubdomainMicrosite ? "/checkout" : `/events/${event.slug}/checkout`
+              }
+              ended={event.hasEnded}
+            />
 
             {/* DESCRIPTION */}
-            <div className="rounded-2xl border border-line bg-surface p-6 shadow-xs space-y-4">
-              <h2 className="text-lg font-bold text-ink">About This Event</h2>
-              <div className="prose prose-sm max-w-none text-ink-muted leading-relaxed whitespace-pre-line">
+            <div className="rounded-2xl border border-line bg-surface p-6 space-y-3">
+              <h2 className="text-base font-bold uppercase tracking-wider text-ink-muted">About Event</h2>
+              <div className="prose prose-sm max-w-none text-ink leading-relaxed whitespace-pre-line">
                 {event.description}
               </div>
             </div>
@@ -380,92 +474,17 @@ export function EventDetailPage({
               </div>
             )}
 
-            {/* ORGANIZER, TAGS & POLICIES */}
-            <div className="rounded-2xl border border-line bg-surface p-6 shadow-xs space-y-4">
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-4">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <Building2 className="size-4 text-brand-600" />
-                    <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Hosted By</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <h3 className="text-base font-bold text-ink">{event.organizerName}</h3>
-                    {event.organizerVerified && (
-                      <BadgeCheck className="size-4 text-brand-600" aria-label="Verified organizer" />
-                    )}
-                  </div>
-                  <p className="text-xs text-ink-muted max-w-xl">{event.organizerDescription}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setReportOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-btn border border-line bg-canvas-alt px-3 py-1.5 text-xs font-semibold text-ink-muted hover:text-danger hover:border-rose-300 transition cursor-pointer"
-                >
-                  <Flag className="size-3.5" />
-                  <span>Report Event</span>
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                <div className="flex items-start gap-2.5">
-                  <RotateCcw className="size-4 text-brand-600 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-bold text-ink">Refund & Cancellation Policy</p>
-                    <p className="text-ink-muted mt-0.5">{event.refundPolicy}</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-2.5">
-                  <Mail className="size-4 text-brand-600 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-bold text-ink">Organizer Contact</p>
-                    <a href={`mailto:${event.contactEmail}`} className="text-brand-600 hover:underline mt-0.5 block">
-                      {event.contactEmail}
-                    </a>
-                  </div>
-                </div>
-              </div>
-
-              {event.tags && event.tags.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5 pt-2">
-                  <Tag className="size-3.5 text-ink-muted mr-1" />
-                  {event.tags.map((tag) => (
-                    <Link
-                      key={tag}
-                      href={`/events?q=${encodeURIComponent(tag)}`}
-                      className="rounded-full border border-line bg-canvas-alt px-2.5 py-0.5 text-[11px] font-medium text-ink-muted hover:border-brand-300 hover:text-brand-700"
-                    >
-                      #{tag}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-
             {/* RELATED EVENTS */}
             {event.related && event.related.length > 0 && (
-              <div className="space-y-4">
+              <div className="space-y-4 pt-2">
                 <h2 className="text-lg font-bold text-ink">More Events You Might Like</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {event.related.map((rel) => (
                     <EventCard key={rel.id} event={rel} />
                   ))}
                 </div>
               </div>
             )}
-          </div>
-
-          {/* SIDEBAR BOOKING PANEL (RIGHT) */}
-          <div className="lg:col-span-4">
-            <div className="sticky top-20 space-y-6">
-              <BookingPanel
-                eventId={event.id}
-                tickets={event.tickets}
-                checkoutHref={
-                  isSubdomainMicrosite ? "/checkout" : `/events/${event.slug}/checkout`
-                }
-                ended={event.hasEnded}
-              />
-            </div>
           </div>
         </div>
       </main>

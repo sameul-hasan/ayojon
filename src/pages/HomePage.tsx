@@ -152,7 +152,7 @@ function Hero({
                   alt={spotlight.title}
                   className="block h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent" />
                 <div className="absolute left-4 top-4 flex items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-festive-promo px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm">
                     <Sparkles className="size-3" aria-hidden />
@@ -310,6 +310,64 @@ export function HomePage() {
         {/* NEAR YOU */}
         {events.length > 0 && <NearYou events={events} categories={categories} />}
 
+        {/* EXPLORE LOCAL HUBS IN BANGLADESH (Luma-inspired local discovery grid) */}
+        <section className="space-y-4 border-t border-line pt-10">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
+                Explore Local Hubs
+              </h2>
+              <p className="mt-0.5 text-xs sm:text-sm text-ink-muted">
+                Browse gatherings by city across Bangladesh
+              </p>
+            </div>
+            <Link
+              to="/events"
+              className="inline-flex shrink-0 items-center gap-1 text-xs sm:text-sm font-semibold text-brand-600 hover:text-brand-700"
+            >
+              <span>All cities</span>
+              <ArrowRight className="size-3.5" aria-hidden />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            {[
+              { name: "Dhaka", bn: "ঢাকা", tone: "bg-teal-50 text-teal-700 border-teal-200" },
+              { name: "Chattogram", bn: "চট্টগ্রাম", tone: "bg-sky-50 text-sky-700 border-sky-200" },
+              { name: "Sylhet", bn: "সিলেট", tone: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+              { name: "Rajshahi", bn: "রাজশাহী", tone: "bg-amber-50 text-amber-700 border-amber-200" },
+              { name: "Khulna", bn: "খুলনা", tone: "bg-rose-50 text-rose-700 border-rose-200" },
+              { name: "Online", bn: "অনলাইন", tone: "bg-slate-100 text-slate-700 border-slate-200" },
+            ].map((hub) => {
+              const count =
+                hub.name === "Online"
+                  ? events.filter((e) => e.isOnline).length
+                  : events.filter((e) => !e.isOnline && e.city.toLowerCase() === hub.name.toLowerCase()).length;
+              return (
+                <Link
+                  key={hub.name}
+                  to={hub.name === "Online" ? "/events?q=online" : `/events?city=${encodeURIComponent(hub.name)}`}
+                  className="group flex items-center gap-3 rounded-2xl border border-line bg-surface p-3.5 shadow-xs transition hover:border-brand-500 hover:shadow-card"
+                >
+                  <span
+                    className={`flex size-10 shrink-0 items-center justify-center rounded-full border text-sm font-bold ${hub.tone}`}
+                  >
+                    {hub.name.charAt(0)}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-ink group-hover:text-brand-700">
+                      {hub.name}
+                    </p>
+                    <p className="text-[11px] font-medium text-ink-muted tabular-nums">
+                      <span lang="bn">{hub.bn}</span> · {count} {count === 1 ? "event" : "events"}
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+
         {/* HIGHLIGHTED DUAL CTA: EVENT CREATOR & VENUE MARKETPLACE */}
         <section className="space-y-8 pt-6 border-t border-line">
           <div className="max-w-2xl space-y-2">
@@ -376,7 +434,7 @@ export function HomePage() {
 
             {/* CTA 2: VENUE & PRODUCTION MARKETPLACE */}
             <div className="group relative overflow-hidden rounded-3xl border border-line bg-surface shadow-card hover:border-brand-200 hover:shadow-pop transition-all duration-200 flex flex-col">
-              <div aria-hidden className="h-[3px] w-full bg-gradient-to-r from-brand-600 via-violet to-pink shrink-0" />
+              <div aria-hidden className="h-[3px] w-full bg-brand-600 shrink-0" />
               <div className="flex flex-1 flex-col justify-between p-7 sm:p-9 space-y-6">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-3">

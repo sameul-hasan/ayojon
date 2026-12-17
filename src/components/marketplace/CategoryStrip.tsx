@@ -42,7 +42,7 @@ export function CategoryStrip({
       aria-label="Browse event categories"
       className="relative border-b border-line bg-surface/80 backdrop-blur-xs"
     >
-      <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 py-1 sm:px-6 lg:px-8 overscroll-x-contain no-scrollbar">
+      <div className="mx-auto flex max-w-7xl items-center lg:justify-between gap-1 overflow-x-auto px-4 py-1 sm:px-6 lg:px-8 overscroll-x-contain no-scrollbar">
         <Link
           to={hrefFor(undefined)}
           className={cn(

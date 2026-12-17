@@ -12,7 +12,7 @@ export function EventSearch({
   compact?: boolean;
 }) {
   const field =
-    "h-12 w-full rounded-btn border border-line bg-surface pl-10 pr-3 text-sm leading-none text-ink placeholder:text-ink-muted focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20";
+    "h-12 w-full rounded-btn border border-line bg-surface pl-10 pr-3 text-sm leading-normal text-ink placeholder:text-ink-muted focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20";
   return (
     <form
       action="/events"
@@ -27,7 +27,7 @@ export function EventSearch({
           Search events
         </label>
         <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden />
-        <input id="es-q" name="q" type="search" defaultValue={defaults?.q} placeholder="Search events, topics, organizers" className={field} />
+        <input id="es-q" name="q" type="search" defaultValue={defaults?.q} placeholder="Search events, topics..." className={field} />
       </div>
       <div className="relative">
         <label htmlFor="es-city" className="sr-only">
