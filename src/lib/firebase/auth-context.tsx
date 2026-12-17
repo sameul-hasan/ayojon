@@ -30,6 +30,7 @@ import {
   restoreSessionFromSsoCookie,
   clearSsoCookie,
 } from "./sso-client";
+import { isLocalDevHost } from "@/lib/domain-routing";
 
 export type UserRole = "attendee" | "organizer" | "staff" | "sponsor" | "admin" | "venue_owner" | "vendor" | "super_admin";
 
@@ -77,6 +78,12 @@ export interface AuthContextValue {
   ) => Promise<void>;
   signOutUser: () => Promise<void>;
   switchPersona: (personaUserId: string) => Promise<void>;
+  signInLocalDev: (params: {
+    uid: string;
+    email: string;
+    displayName: string;
+    role: UserRole;
+  }) => Promise<void>;
   updateUserProfile: (updates: Partial<Profile>) => Promise<void>;
 }
 
@@ -243,6 +250,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Storage access errors in private browsing are non-fatal
     }
   }, []);
+
+  // Localhost-only quick sign-in for local dev / preview testing
+  const signInLocalDev = useCallback(
+    async (params: {
+      uid: string;
+      email: string;
+      displayName: string;
+      role: UserRole;
+    }): Promise<void> => {
+      if (typeof window === "undefined" || !isLocalDevHost(window.location.hostname)) {
+        throw new Error("Local dev login is only available on localhost.");
+      }
+      const user = createDefaultAuthUser(params);
+      setCurrentUser(user);
+      setActiveRole(user.role);
+      setFirebaseUser(createMockFirebaseUser(user));
+      persistUserState(user);
+    },
+    [persistUserState]
+  );
 
   // Switch persona handler (retained for backward compatibility and test runner)
   const switchPersona = useCallback(
@@ -620,6 +647,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signUpWithEmail,
       signOutUser,
       switchPersona,
+      signInLocalDev,
       updateUserProfile,
     }),
     [
@@ -632,6 +660,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signUpWithEmail,
       signOutUser,
       switchPersona,
+      signInLocalDev,
       updateUserProfile,
     ]
   );

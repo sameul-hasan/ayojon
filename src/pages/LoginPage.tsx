@@ -64,10 +64,72 @@ export function LoginPage() {
     signInWithEmail,
     signInWithGoogle,
     signUpWithEmail,
+    signInLocalDev,
     currentUser,
     firebaseUser,
     loading: authLoading,
   } = useAuth();
+
+  const isLocalHost = typeof window !== "undefined" && isLocalDevHost(window.location.hostname);
+
+  const LOCAL_DEV_ACCOUNTS: Array<{
+    label: string;
+    hint: string;
+    uid: string;
+    email: string;
+    displayName: string;
+    role: "attendee" | "organizer" | "venue_owner" | "super_admin";
+  }> = [
+    {
+      label: "Attendee",
+      hint: "Wallet & QR Passes",
+      uid: "usr-attendee-rafiq",
+      email: "rafiq@aayojon.local",
+      displayName: "Rafiqul Islam",
+      role: "attendee",
+    },
+    {
+      label: "Organizer",
+      hint: "Event Studio",
+      uid: "usr-org-dhaka",
+      email: "organizer@aayojon.local",
+      displayName: "Dhaka Tech Collective",
+      role: "organizer",
+    },
+    {
+      label: "Venue Partner",
+      hint: "Provider Portal",
+      uid: "usr-venue-kib",
+      email: "venue@aayojon.local",
+      displayName: "KIB Auditorium Dhaka",
+      role: "venue_owner",
+    },
+    {
+      label: "Admin",
+      hint: "Super Console",
+      uid: "usr-admin-super",
+      email: "admin@aayojon.local",
+      displayName: "Aayojon Admin",
+      role: "super_admin",
+    },
+  ];
+
+  const handleLocalDevLogin = async (account: (typeof LOCAL_DEV_ACCOUNTS)[number]) => {
+    setErrorMsg(null);
+    setLoading(true);
+    try {
+      await signInLocalDev({
+        uid: account.uid,
+        email: account.email,
+        displayName: account.displayName,
+        role: account.role,
+      });
+    } catch (err: any) {
+      setErrorMsg(err?.message || "Local dev sign-in failed.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
@@ -387,6 +449,33 @@ export function LoginPage() {
               <ArrowRight className="size-4" />
             </button>
           </form>
+
+          {isLocalHost && (
+            <div className="mt-5 border-t border-line pt-5">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-ink">
+                  Local Dev Quick Sign-In
+                </span>
+                <span className="rounded-full bg-volt-100 px-2 py-0.5 text-[10px] font-bold text-pine-900">
+                  Localhost only
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {LOCAL_DEV_ACCOUNTS.map((acc) => (
+                  <button
+                    key={acc.uid}
+                    type="button"
+                    disabled={loading}
+                    onClick={() => handleLocalDevLogin(acc)}
+                    className="flex flex-col items-start rounded-xl border border-line bg-canvas-alt px-3 py-2 text-left transition hover:border-pine-900/40 hover:bg-brand-50 disabled:opacity-50 cursor-pointer"
+                  >
+                    <span className="text-xs font-bold text-ink">{acc.label}</span>
+                    <span className="text-[11px] text-ink-muted">{acc.hint}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           </div>
         </div>
       </main>
