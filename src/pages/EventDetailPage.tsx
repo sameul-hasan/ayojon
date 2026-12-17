@@ -65,6 +65,30 @@ export function EventDetailPage({
   const { eventDetail: event, loading, error } = useEventDetail(effectiveSlug, preloadedEvent);
 
   const [copiedCname, setCopiedCname] = useState(false);
+  const [countdownLabel, setCountdownLabel] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!event?.startsAt || event.hasEnded) {
+      setCountdownLabel(null);
+      return;
+    }
+    const targetMs = new Date(event.startsAt).getTime();
+    const tick = () => {
+      const diff = targetMs - Date.now();
+      if (!Number.isFinite(diff) || diff <= 0) {
+        setCountdownLabel(null);
+        return;
+      }
+      const d = Math.floor(diff / 86_400_000);
+      const h = Math.floor((diff % 86_400_000) / 3_600_000);
+      const m = Math.floor((diff % 3_600_000) / 60_000);
+      const s = Math.floor((diff % 60_000) / 1000);
+      setCountdownLabel(`${d}d ${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`);
+    };
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [event?.startsAt, event?.hasEnded]);
 
   const [reportOpen, setReportOpen] = useState(false);
   const [reportReason, setReportReason] = useState("Misleading or inaccurate details");
@@ -394,7 +418,14 @@ export function EventDetailPage({
               </div>
             </header>
 
-            {/* INLINE TICKET & BOOKING PANEL (Luma Registration card pattern) */}
+            {/* LIVE COUNTDOWN + INLINE TICKET & BOOKING PANEL */}
+            {countdownLabel && (
+              <div className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3.5 py-1.5 text-xs font-bold text-brand-700 tabular-nums">
+                <Clock className="size-3.5 text-brand-600" aria-hidden />
+                <span>Starts in {countdownLabel}</span>
+              </div>
+            )}
+
             <BookingPanel
               eventId={event.id}
               tickets={event.tickets}

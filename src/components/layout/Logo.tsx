@@ -33,7 +33,7 @@ export function Logo({
   const sizeCls = sizeClasses[size][variant];
 
   const content = (
-    <span className={cn("inline-flex items-center gap-3 transition-transform duration-200 group-hover:scale-[1.02] select-none", className)}>
+    <span className={cn("inline-flex items-center gap-3 transition-transform duration-200 group-hover:scale-[1.02] select-none", variant === "full" && "logo-dark-pill", className)}>
       <img
         src={imageSrc}
         alt="Aayojon"

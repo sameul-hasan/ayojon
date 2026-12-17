@@ -34,7 +34,13 @@ export function EventSearch({
           Location
         </label>
         <MapPin className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden />
-        <select id="es-city" name="city" defaultValue={defaults?.city ?? ""} className={`${field} appearance-none pr-8 cursor-pointer truncate`}>
+        <select
+          id="es-city"
+          name="city"
+          defaultValue={defaults?.city ?? ""}
+          style={{ WebkitAppearance: "none", appearance: "none" }}
+          className={`${field} appearance-none pr-8 py-0 leading-[46px] cursor-pointer truncate`}
+        >
           <option value="">All locations</option>
           {cities.map((c) => (
             <option key={c} value={c}>

@@ -29,9 +29,12 @@ import {
   Wrench,
   Bell,
   Check,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { Logo } from "./Logo";
 import { cn } from "@/lib/ui/cn";
+import { useTheme } from "@/lib/theme";
 import { useAuth, type UserRole } from "@/lib/firebase/auth-context";
 import { usePermissions } from "@/hooks/usePermissions";
 import { isSuperAdmin as checkIsSuperAdmin, normalizeUserRole } from "@/lib/permissions/rbac";
@@ -79,6 +82,7 @@ export function Navbar({
 
   const { currentUser, activeRole, signOutUser } = useAuth();
   const { role, isSuperAdmin, dbRoles } = usePermissions();
+  const { theme, toggleTheme } = useTheme();
 
   const isUserSuperAdmin = useMemo(() => {
     return isSuperAdmin || role === "super_admin" || checkIsSuperAdmin(currentUser);
@@ -433,6 +437,17 @@ export function Navbar({
             >
               <Search className="size-4" />
             </Link>
+
+            {/* Light / Dark Theme Toggle */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+              title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+              className="flex size-9 items-center justify-center rounded-btn border border-line bg-surface text-ink-muted hover:bg-canvas-alt hover:text-ink transition shadow-xs cursor-pointer"
+            >
+              {theme === "dark" ? <Sun className="size-4 text-volt-400" /> : <Moon className="size-4" />}
+            </button>
 
             {/* IN-APP NOTIFICATION BELL */}
             {currentUser && role !== "guest" && (

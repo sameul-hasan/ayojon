@@ -10,6 +10,7 @@ import {
   Briefcase,
   HeartPulse,
   Compass,
+  Palette,
   ArrowUpRight,
 } from "lucide-react";
 import type { PublicCategory } from "@/lib/public-events-shared";
@@ -21,7 +22,8 @@ function pickCategoryIcon(slug: string) {
   if (s.includes("university") || s.includes("campus") || s.includes("club")) return GraduationCap;
   if (s.includes("music") || s.includes("concert")) return Music;
   if (s.includes("conference") || s.includes("summit") || s.includes("talk")) return Mic2;
-  if (s.includes("cultural") || s.includes("fest") || s.includes("arts")) return PartyPopper;
+  if (s.includes("design") || s.includes("creative") || s.includes("art")) return Palette;
+  if (s.includes("cultural") || s.includes("fest")) return PartyPopper;
   if (s.includes("business") || s.includes("startup") || s.includes("career")) return Briefcase;
   if (s.includes("sport") || s.includes("wellness") || s.includes("run")) return HeartPulse;
   return Compass;
@@ -73,7 +75,7 @@ export function CategoryStrip({
                     "flex size-8 items-center justify-center rounded-xl transition-colors",
                     isActive
                       ? "bg-volt-400 text-pine-950"
-                      : "bg-volt-100 text-pine-900 group-hover:bg-volt-400 group-hover:text-pine-950"
+                      : "bg-volt-100 text-ink group-hover:bg-volt-400 group-hover:text-pine-950"
                   )}
                 >
                   <Icon className="size-4" aria-hidden />
