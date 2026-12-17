@@ -12,14 +12,14 @@ export function EventSearch({
   compact?: boolean;
 }) {
   const field =
-    "h-12 w-full rounded-btn border border-line bg-surface pl-10 pr-3 text-sm text-ink placeholder:text-ink-muted focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20";
+    "h-12 w-full rounded-btn border border-line bg-surface pl-10 pr-3 text-sm leading-none text-ink placeholder:text-ink-muted focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20";
   return (
     <form
       action="/events"
       method="get"
       role="search"
       aria-label="Search events"
-      className={`grid gap-2 rounded-2xl border border-line bg-surface p-2 shadow-pop ${compact ? "lg:grid-cols-[1.6fr_1fr_1fr_auto]" : "md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_auto]"}`}
+      className={`grid gap-2 rounded-2xl border border-line bg-surface p-2 shadow-pop ${compact ? "lg:grid-cols-[1.45fr_1.05fr_1fr_auto]" : "md:grid-cols-2 lg:grid-cols-[1.45fr_1.05fr_1fr_auto]"}`}
     >
       {defaults?.category && <input type="hidden" name="category" value={defaults.category} />}
       <div className="relative">
@@ -34,7 +34,7 @@ export function EventSearch({
           Location
         </label>
         <MapPin className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden />
-        <select id="es-city" name="city" defaultValue={defaults?.city ?? ""} className={`${field} cursor-pointer`}>
+        <select id="es-city" name="city" defaultValue={defaults?.city ?? ""} className={`${field} cursor-pointer truncate`}>
           <option value="">All locations</option>
           {cities.map((c) => (
             <option key={c} value={c}>

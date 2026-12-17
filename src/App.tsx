@@ -106,6 +106,13 @@ function PortalRedirect() {
 
 export function App() {
   const location = useLocation();
+
+  React.useEffect(() => {
+    if (!location.hash) {
+      window.scrollTo(0, 0);
+    }
+  }, [location.pathname, location.hash]);
+
   const tenantHost =
     typeof window !== "undefined"
       ? extractTenantHostname(window.location.hostname, location.search)
