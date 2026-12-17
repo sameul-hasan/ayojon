@@ -136,7 +136,7 @@ export function BookingPanel({
                   <span className="min-w-0 flex-1">
                     <span className="flex items-start justify-between gap-2">
                       <span className="text-sm font-semibold text-ink">{t.name}</span>
-                      <span className="shrink-0 text-sm font-bold text-brand-700">
+                      <span className="shrink-0 text-sm font-bold text-brand-700 tabular-nums">
                         {t.priceMinor === 0 ? "Free" : formatBDT(t.priceMinor)}
                       </span>
                     </span>
@@ -192,7 +192,7 @@ export function BookingPanel({
                     >
                       <Minus className="size-4" />
                     </button>
-                    <output aria-live="polite" className="w-9 text-center text-sm font-bold text-ink">
+                    <output aria-live="polite" className="w-9 text-center text-sm font-bold text-ink tabular-nums">
                       {safeQty}
                     </output>
                     <button
@@ -226,7 +226,7 @@ export function BookingPanel({
                   )}
                   <div className="flex justify-between border-t border-line pt-2 text-base font-bold text-ink">
                     <dt>Total Amount</dt>
-                    <dd className="text-brand-700">{totals.totalMinor === 0 ? "Free" : formatBDT(totals.totalMinor)}</dd>
+                    <dd className="text-brand-700 tabular-nums">{totals.totalMinor === 0 ? "Free" : formatBDT(totals.totalMinor)}</dd>
                   </div>
                 </dl>
               </div>
@@ -305,15 +305,26 @@ export function BookingPanel({
             </div>
           )}
 
-          {/* Reassurance & Guarantee */}
-          <div className="mt-4 space-y-2 border-t border-line/80 pt-4 text-xs text-ink-muted">
+          {/* Reassurance & Bangladeshi MFS Trust */}
+          <div className="mt-4 space-y-2.5 border-t border-line/80 pt-4 text-xs text-ink-muted">
             <div className="flex items-start gap-2">
               <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
-              <span>Verified ticket pass with tamper-proof QR code issued instantly upon payment.</span>
+              <span>Instant tamper-proof QR pass issued to your wallet (works offline at the gate).</span>
             </div>
-            <div className="flex items-center gap-2">
-              <CreditCard className="size-3.5 shrink-0 text-ink-muted" aria-hidden />
-              <span>Supports bKash, Nagad, Rocket & credit/debit cards.</span>
+            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <CreditCard className="size-3.5 shrink-0 text-ink-muted mr-0.5" aria-hidden />
+              <span className="rounded-md border border-pink-200 bg-pink-50 px-2 py-0.5 text-[10px] font-bold text-pink-700">
+                bKash
+              </span>
+              <span className="rounded-md border border-orange-200 bg-orange-50 px-2 py-0.5 text-[10px] font-bold text-orange-700">
+                Nagad
+              </span>
+              <span className="rounded-md border border-purple-200 bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-700">
+                Rocket
+              </span>
+              <span className="rounded-md border border-line bg-canvas-alt px-2 py-0.5 text-[10px] font-semibold text-ink-muted">
+                Cards
+              </span>
             </div>
           </div>
         </>

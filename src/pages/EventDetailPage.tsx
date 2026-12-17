@@ -286,13 +286,26 @@ export function EventDetailPage({
               </div>
 
               <div className="flex items-start gap-3 rounded-xl border border-line bg-surface p-4 shadow-xs">
-                <div className="flex size-10 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
                   <MapPin className="size-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div className="text-xs font-semibold text-ink-muted">Location</div>
                   <div className="text-sm font-bold text-ink mt-0.5">{event.venueName}</div>
                   <div className="text-xs text-ink-muted mt-0.5">{event.address}</div>
+                  {!event.isOnline && (event.venueName || event.address) && (
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                        [event.venueName, event.address, event.city, "Bangladesh"].filter(Boolean).join(", ")
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-brand-600 hover:underline"
+                    >
+                      <span>Open in Google Maps</span>
+                      <ExternalLink className="size-3" aria-hidden />
+                    </a>
+                  )}
                 </div>
               </div>
             </div>
@@ -529,7 +542,34 @@ export function EventDetailPage({
         </div>
       )}
 
-      <PublicFooter />
+      {/* MOBILE STICKY BOOKING BAR (Eventbrite/Posh mobile UX) */}
+      {!event.hasEnded && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur-md shadow-pop lg:hidden">
+          <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-ink-muted truncate">{event.title}</p>
+              <p className="text-sm font-extrabold text-brand-700 tabular-nums">
+                {startingPrice === 0
+                  ? "Free Entry"
+                  : startingPrice !== null
+                    ? `From ${formatBDT(startingPrice)}`
+                    : "Tickets open"}
+              </p>
+            </div>
+            <a
+              href="#booking"
+              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-btn bg-festive-cta px-4 py-2 text-xs font-bold text-white shadow-sm hover:brightness-[1.06]"
+            >
+              <Ticket className="size-3.5" aria-hidden />
+              <span>Select Tickets</span>
+            </a>
+          </div>
+        </div>
+      )}
+
+      <div className="pb-16 lg:pb-0">
+        <PublicFooter />
+      </div>
     </div>
   );
 }
