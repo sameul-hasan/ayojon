@@ -45,87 +45,64 @@ export function EventCard({
         : `From ${formatBDT(event.minPriceMinor)}`;
 
   const imageUrl = event.coverImageUrl || demoEventImage(event.categoryId);
-  const { month, day } = getDateParts(event.startsAt);
   const orgInitial = (event.organizerName || "A").charAt(0).toUpperCase();
 
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card transition-all duration-200 hover:-translate-y-1 hover:border-brand-200 hover:shadow-pop motion-reduce:transform-none">
-      <div className="relative h-48 w-full overflow-hidden bg-canvas-alt">
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-canvas-alt">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={imageUrl}
           alt={event.title}
           loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          className="block h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-black/25 pointer-events-none" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/15" />
 
-        <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5 z-10">
-          <Badge tone="neutral" className="border-transparent bg-white/95 text-ink shadow-sm backdrop-blur-xs">
-            {event.categoryName}
-          </Badge>
-          {event.isFeatured && (
-            <span className="inline-flex items-center rounded-full bg-festive-promo px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white shadow-md ring-1 ring-white/40">
+        {/* Single high-signal top-left pill (no stacked overlay clutter) */}
+        <div className="absolute left-3 top-3 z-10">
+          {event.isFeatured ? (
+            <span className="inline-flex items-center rounded-full bg-festive-promo px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm ring-1 ring-white/30">
               Featured
             </span>
-          )}
+          ) : event.isOnline ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs">
+              <Globe className="size-3 text-emerald-300" aria-hidden />
+              <span>Online</span>
+            </span>
+          ) : isFree ? (
+            <span className="inline-flex items-center rounded-full bg-emerald-600/95 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm">
+              Free Entry
+            </span>
+          ) : null}
         </div>
 
         <div className="absolute right-3 top-3 z-10">
           <FavoriteButton eventId={event.id} title={event.title} />
         </div>
-
-        {/* Floating Calendar Date Pill */}
-        <div className="absolute bottom-3 right-3 rounded-xl bg-white/95 px-2.5 py-1.5 text-center shadow-sm backdrop-blur-xs">
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-brand-700 leading-none">
-            {month}
-          </span>
-          <span className="block font-display text-base font-semibold text-ink tabular-nums leading-tight mt-0.5">
-            {day}
-          </span>
-        </div>
-
-        {/* Online / City pill bottom-left */}
-        <div className="absolute bottom-3 left-3 flex items-center gap-1.5">
-          <span className="inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
-            {event.isOnline ? (
-              <>
-                <Globe className="size-3 text-emerald-300" />
-                <span>Online</span>
-              </>
-            ) : (
-              <>
-                <MapPin className="size-3 text-brand-300" />
-                <span>{event.city}</span>
-              </>
-            )}
-          </span>
-        </div>
       </div>
 
       <div className="flex flex-1 flex-col justify-between space-y-3 p-4">
-        <div className="space-y-2">
+        <div className="space-y-1.5">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-brand-700">
+            {event.categoryName}
+          </p>
+
           <h3 className="line-clamp-2 text-base font-bold leading-snug text-ink transition-colors group-hover:text-brand-700">
             <Link href={eventHref(event)} className="after:absolute after:inset-0 focus-visible:outline-offset-[-2px]">
               {event.title}
             </Link>
           </h3>
 
-          {event.tagline && (
-            <p className="line-clamp-1 text-xs text-ink-muted">
-              {event.tagline}
-            </p>
-          )}
-
-          <div className="space-y-1.5 pt-1">
-            <p className="flex items-center gap-2 text-xs text-ink-muted">
+          <div className="space-y-1 pt-1">
+            <p className="flex items-center gap-1.5 text-xs font-medium text-ink-muted tabular-nums">
               <CalendarDays className="size-3.5 shrink-0 text-brand-600" aria-hidden />
               <span className="truncate">{formatEventDate(event.startsAt)}</span>
             </p>
-            <p className="flex items-center gap-2 text-xs text-ink-muted">
+            <p className="flex items-center gap-1.5 text-xs text-ink-muted">
               <MapPin className="size-3.5 shrink-0 text-brand-600" aria-hidden />
               <span className="truncate">
-                {event.isOnline ? "Live Virtual Event" : [event.venueName, event.city].filter(Boolean).join(", ")}
+                {event.isOnline ? "Live Virtual Stream" : [event.venueName, event.city].filter(Boolean).join(", ")}
                 {distanceKm !== undefined && ` · ${distanceKm.toFixed(1)} km`}
               </span>
             </p>
@@ -150,7 +127,7 @@ export function EventCard({
               className={
                 isFree
                   ? "rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-bold text-emerald-700"
-                  : "text-sm font-extrabold text-brand-700"
+                  : "text-sm font-extrabold text-brand-700 tabular-nums"
               }
             >
               {price}
