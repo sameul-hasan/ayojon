@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Navbar } from "@/components/layout/Navbar";
-import { PublicFooter } from "@/components/layout/PublicFooter";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+import { DashboardShell } from "@/components/layout/DashboardShell";
 import { SponsorMarketplaceView } from "@/components/SponsorMarketplaceView";
 import { useAuth } from "@/lib/firebase/auth-context";
 import { fetchDatabaseState, dispatchStateAction, subscribeToDbChanges } from "@/lib/client-api";
@@ -59,43 +58,34 @@ export function SponsorMarketplacePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-canvas-alt text-ink">
-      <Navbar activeHref="/sponsor" />
-
-      <ProtectedRoute allowedRoles={["sponsor", "admin", "super_admin"]}>
-        <div className="border-b border-line bg-surface py-5 px-4 sm:px-6 lg:px-8 shadow-xs">
-          <div className="mx-auto max-w-7xl flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-xl bg-violet-50 text-violet-700 border border-violet-200 shadow-xs">
-                <Briefcase className="size-5" />
-              </div>
-              <div>
-                <h1 className="text-xl font-bold tracking-tight text-ink">Sponsor Marketplace</h1>
-                <p className="text-xs text-ink-muted">Discover event sponsorship tiers, submit corporate bids, and track approvals</p>
-              </div>
-            </div>
+    <ProtectedRoute allowedRoles={["sponsor", "admin", "super_admin"]}>
+      <DashboardShell
+        title="Sponsor Marketplace"
+        subtitle="Discover event sponsorship tiers, submit bids, and track approvals"
+        workspaceBadge="Sponsor Portal"
+        navItems={[{ id: "marketplace", label: "Opportunities", icon: Briefcase }]}
+        activeNavId="marketplace"
+        onNavSelect={() => {}}
+        user={{
+          name: currentUser.display_name || "Sponsor",
+          email: currentUser.email,
+          roleLabel: currentUser.platform_role || "SPONSOR",
+        }}
+      >
+        {loading ? (
+          <div className="flex min-h-[300px] items-center justify-center">
+            <div className="size-8 rounded-full border-3 border-brand-600 border-t-transparent animate-spin" />
           </div>
-        </div>
-
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 lg:px-8 py-6">
-          {loading ? (
-            <div className="flex min-h-[300px] items-center justify-center">
-              <div className="size-8 rounded-full border-3 border-brand-600 border-t-transparent animate-spin" />
-            </div>
-          ) : (
-            <SponsorMarketplaceView
-              db={db}
-              currentUser={currentUser}
-              onAction={handleAction}
-            />
-          )}
-        </main>
-      </ProtectedRoute>
-
-      <PublicFooter />
-    </div>
+        ) : (
+          <SponsorMarketplaceView
+            db={db}
+            currentUser={currentUser}
+            onAction={handleAction}
+          />
+        )}
+      </DashboardShell>
+    </ProtectedRoute>
   );
 }
 
 export default SponsorMarketplacePage;
-

@@ -146,16 +146,16 @@ function Hero({
 
             {/* Top bar inside stage: Featured badge + Slide counter & arrows */}
             <div className="relative z-10 flex items-center justify-between gap-3 p-5 sm:p-7">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/50 px-3.5 py-1.5 text-xs font-bold text-white backdrop-blur-md">
-                <span className="size-2 rounded-full bg-volt-400" aria-hidden />
-                <span>
+              <span className="inline-flex min-w-0 items-center gap-2 rounded-full border border-white/20 bg-black/50 px-3.5 py-1.5 text-xs font-bold text-white backdrop-blur-md">
+                <span className="size-2 shrink-0 rounded-full bg-volt-400" aria-hidden />
+                <span className="truncate">
                   Featured · {active.isOnline ? "Online" : active.city} · {active.categoryName}
                 </span>
               </span>
 
               {totalSlides > 1 && (
-                <div className="flex items-center gap-2">
-                  <span className="rounded-full border border-white/20 bg-black/50 px-3 py-1 text-xs font-bold text-white tabular-nums backdrop-blur-md">
+                <div className="flex shrink-0 items-center gap-2">
+                  <span className="shrink-0 whitespace-nowrap rounded-full border border-white/20 bg-black/50 px-3 py-1 text-xs font-bold text-white tabular-nums backdrop-blur-md">
                     {safeIdx + 1} / {totalSlides}
                   </span>
                   <button
