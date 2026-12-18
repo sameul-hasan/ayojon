@@ -1,7 +1,6 @@
-/* Aayojon design tokens — Carbon Black (Dark) & Crisp Alabaster (Light)
-   with Electric Royal Blue & Acidic Lime */
+/* Aayojon design tokens — Pure Monochrome Light/Dark + Electric Royal Blue Gradient */
 @theme static {
-  /* Electric Royal Blue primary brand */
+  /* Electric Royal Blue -> Cyan primary gradient family */
   --color-brand-50: #eff6ff;
   --color-brand-100: #dbeafe;
   --color-brand-200: #bfdbfe;
@@ -9,32 +8,32 @@
   --color-brand-600: #2563eb;
   --color-brand-700: #1d4ed8;
 
-  /* True Carbon Black & Acidic Lime tokens */
-  --color-pine-950: #090a0c;
-  --color-pine-900: #11141b;
-  --color-pine-800: #1f2430;
-  --color-volt-400: #c4ff0e;
-  --color-volt-500: #b2eb00;
-  --color-volt-100: #f2ffcc;
+  /* Monochrome dark surface tokens + luminous sky-cyan accent */
+  --color-pine-950: #080808;
+  --color-pine-900: #121212;
+  --color-pine-800: #27272a;
+  --color-volt-400: #38bdf8;
+  --color-volt-500: #06b6d4;
+  --color-volt-100: #eff6ff;
 
   /* Restrained secondary accents */
   --color-violet: #2563eb;
-  --color-pink: #f43f5e;
-  --color-coral: #f43f5e;
-  --color-orange: #f59e0b;
+  --color-pink: #06b6d4;
+  --color-coral: #2563eb;
+  --color-orange: #3b82f6;
 
-  /* Crisp Cool Alabaster light surfaces + Carbon Ink */
-  --color-canvas: #f8fafc;
-  --color-canvas-alt: #eef2f7;
-  --color-surface: #ffffff;
-  --color-ink: #0a0d14;
-  --color-ink-muted: #4e5b70;
-  --color-line: #d8e0ec;
+  /* Pure Monochrome Light surfaces */
+  --color-canvas: #ffffff;
+  --color-canvas-alt: #eef0f4;
+  --color-surface: #f7f8fa;
+  --color-ink: #0a0a0c;
+  --color-ink-muted: #52525b;
+  --color-line: #e2e5ec;
 
   --color-success: #16a34a;
   --color-warning: #d97706;
   --color-danger: #dc2626;
-  --color-info: #0284c7;
+  --color-info: #2563eb;
 
   --font-sans: "Plus Jakarta Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Space Grotesk", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
@@ -44,6 +43,6 @@
   --radius-card: 1.25rem;
   --radius-modal: 1.35rem;
 
-  --shadow-card: 0 1px 2px rgb(10 13 20 / 0.05), 0 4px 14px rgb(10 13 20 / 0.04);
-  --shadow-pop: 0 14px 34px rgb(10 13 20 / 0.14);
+  --shadow-card: 0 1px 2px rgb(10 10 12 / 0.04), 0 4px 14px rgb(10 10 12 / 0.04);
+  --shadow-pop: 0 14px 34px rgb(10 10 12 / 0.14);
 }

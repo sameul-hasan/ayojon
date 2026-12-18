@@ -5,16 +5,16 @@
   "start_url": "/wallet",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#faf8fc",
-  "theme_color": "#6d28d9",
+  "background_color": "#080808",
+  "theme_color": "#2563eb",
   "icons": [
     {
-      "src": "/logo-icon.png",
+      "src": "/logo-icon-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/logo.png",
+      "src": "/logo-icon.png",
       "sizes": "512x512",
       "type": "image/png"
     }

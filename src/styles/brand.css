@@ -13,30 +13,30 @@ html[data-theme="light"] {
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --color-canvas: #090a0c;
-  --color-canvas-alt: #181b22;
-  --color-surface: #111318;
-  --color-ink: #f5f7fa;
-  --color-ink-muted: #98a2b3;
-  --color-line: #232732;
+  --color-canvas: #080808;
+  --color-canvas-alt: #1b1b1b;
+  --color-surface: #121212;
+  --color-ink: #ffffff;
+  --color-ink-muted: #a1a1aa;
+  --color-line: #27272a;
 
-  --color-brand-50: #101d3b;
+  --color-brand-50: #0f1c38;
   --color-brand-100: #162952;
-  --color-brand-200: #223e7a;
+  --color-brand-200: #1e3a8a;
   --color-brand-500: #3b82f6;
   --color-brand-600: #2563eb;
   --color-brand-700: #60a5fa;
 
-  --color-pine-950: #060708;
-  --color-pine-900: #151820;
-  --color-pine-800: #242936;
-  --color-volt-400: #c4ff0e;
-  --color-volt-500: #b2eb00;
-  --color-volt-100: #1b2407;
-  --color-coral: #fb7185;
+  --color-pine-950: #050505;
+  --color-pine-900: #141416;
+  --color-pine-800: #27272a;
+  --color-volt-400: #38bdf8;
+  --color-volt-500: #06b6d4;
+  --color-volt-100: #0f1c38;
+  --color-coral: #38bdf8;
 
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.32);
-  --shadow-pop: 0 16px 40px rgb(0 0 0 / 0.6);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.45), 0 4px 16px rgb(0 0 0 / 0.35);
+  --shadow-pop: 0 16px 40px rgb(0 0 0 / 0.65);
 }
 
 @supports (background: linear-gradient(in oklab, white, black)) {
@@ -83,7 +83,7 @@ html[data-theme="dark"] {
   }
 
   ::selection {
-    background: rgb(196 255 14 / 0.35);
+    background: rgb(37 99 235 / 0.25);
     color: var(--color-ink);
   }
 }
@@ -95,46 +95,52 @@ html[data-theme="dark"] {
 
 @layer components {
   .bg-dot-matrix {
-    background-image: radial-gradient(rgb(10 13 20 / 0.06) 1px, transparent 1px);
+    background-image: radial-gradient(rgb(10 10 12 / 0.06) 1px, transparent 1px);
     background-size: 20px 20px;
   }
 
   html[data-theme="dark"] .bg-dot-matrix {
-    background-image: radial-gradient(rgb(245 247 250 / 0.06) 1px, transparent 1px);
+    background-image: radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px);
   }
 
   .bg-festive-wash {
     background-color: var(--color-canvas);
     background-image:
-      radial-gradient(50rem 28rem at 90% -8%, rgb(196 255 14 / 0.14), transparent 62%),
-      radial-gradient(42rem 24rem at 8% 4%, rgb(37 99 235 / 0.06), transparent 66%);
+      radial-gradient(50rem 28rem at 88% -8%, rgb(6 182 212 / 0.09), transparent 62%),
+      radial-gradient(42rem 24rem at 10% 4%, rgb(37 99 235 / 0.07), transparent 66%);
   }
 
   html[data-theme="dark"] .bg-festive-wash {
     background-image:
-      radial-gradient(50rem 28rem at 90% -8%, rgb(196 255 14 / 0.05), transparent 62%),
-      radial-gradient(42rem 24rem at 8% 4%, rgb(37 99 235 / 0.12), transparent 66%);
+      radial-gradient(50rem 28rem at 88% -8%, rgb(6 182 212 / 0.11), transparent 62%),
+      radial-gradient(42rem 24rem at 10% 4%, rgb(37 99 235 / 0.14), transparent 66%);
   }
 
   .bg-festive-cta {
     background-color: var(--color-brand-600);
+    background-image: linear-gradient(135deg, #2563eb 0%, #3b82f6 55%, #06b6d4 100%);
+    color: #ffffff;
   }
 
   .bg-festive-promo {
-    background-color: var(--color-coral);
+    background-color: var(--color-brand-600);
+    background-image: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 60%, #06b6d4 100%);
+    color: #ffffff;
   }
 
   .bg-festive-ribbon {
-    background-color: var(--color-volt-400);
+    background-color: var(--color-brand-600);
+    background-image: linear-gradient(90deg, #1d4ed8 0%, #3b82f6 55%, #06b6d4 100%);
   }
 
   .bg-volt-cta {
-    background-color: var(--color-volt-400);
-    color: var(--color-pine-950);
+    background-color: var(--color-brand-600);
+    background-image: linear-gradient(135deg, #2563eb 0%, #3b82f6 55%, #06b6d4 100%);
+    color: #ffffff;
   }
 
   .bg-volt-cta:hover {
-    background-color: var(--color-volt-500);
+    filter: brightness(1.08);
   }
 
   /* Perforated ticket-stub notch divider (light + dark aware) */
