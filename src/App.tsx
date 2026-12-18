@@ -19,6 +19,7 @@ const SponsorMarketplacePage = lazy(() => import("@/pages/SponsorMarketplacePage
 const SuperAdminConsolePage = lazy(() => import("@/pages/SuperAdminConsolePage").then((m) => ({ default: m.SuperAdminConsolePage })));
 const ProfilePage = lazy(() => import("@/pages/ProfilePage").then((m) => ({ default: m.ProfilePage })));
 const AboutPage = lazy(() => import("@/pages/AboutPage").then((m) => ({ default: m.AboutPage })));
+const HostVendorsLandingPage = lazy(() => import("@/pages/HostVendorsLandingPage").then((m) => ({ default: m.HostVendorsLandingPage })));
 const AiAssistantPage = lazy(() => import("@/pages/AiAssistantPage").then((m) => ({ default: m.AiAssistantPage })));
 const LoginPage = lazy(() => import("@/pages/LoginPage").then((m) => ({ default: m.LoginPage })));
 const PresentStartPage = lazy(() => import("@/pages/PresentStartPage").then((m) => ({ default: m.PresentStartPage })));
@@ -153,6 +154,8 @@ export function App() {
           <Route path="/portal/:tab" element={<PortalRedirect />} />
 
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/partners" element={<HostVendorsLandingPage />} />
+          <Route path="/host" element={<Navigate to="/partners" replace />} />
           <Route path="/present/start" element={<PresentStartPage />} />
           <Route path="/present/final" element={<PresentFinalPage />} />
           <Route path="/present/srs" element={<PresentSrsPage />} />

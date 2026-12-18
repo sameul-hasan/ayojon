@@ -212,6 +212,7 @@ export function Navbar({
     if (!currentUser || role === "guest") {
       return [
         ...baseItems,
+        { label: "Hosts & Vendors", href: "/partners", icon: Briefcase },
         { label: "AI Event Planner", href: "/ai-event-assistant", icon: Sparkles, badge: "AI" },
         { label: "About", href: "/about" },
       ];
@@ -293,6 +294,7 @@ export function Navbar({
         badge: "Tickets",
       },
       ...baseItems,
+      { label: "Hosts & Vendors", href: "/partners", icon: Briefcase },
       { label: "AI Assistant", href: "/ai-event-assistant", icon: Sparkles },
     ];
   }, [role, currentUser, isUserSuperAdmin]);

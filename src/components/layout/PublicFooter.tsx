@@ -26,6 +26,7 @@ const FOOTER_SECTIONS = [
   {
     title: "Platform",
     links: [
+      { label: "For Hosts & Vendors", href: "/partners" },
       { label: "Host an Event", href: "/organizer" },
       { label: "Find Venues", href: "/venues" },
       { label: "Find Event Services", href: "/venues?tab=services" },
