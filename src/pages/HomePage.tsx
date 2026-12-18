@@ -196,7 +196,7 @@ function Hero({
                     ? "Live Virtual Stream"
                     : [active.venueName, active.city].filter(Boolean).join(", ")}
                 </p>
-                <h1 className="font-display text-[clamp(1.85rem,1.25rem+2.5vw,3.4rem)] font-normal leading-[1.04] tracking-[-0.03em] text-white text-balance">
+                <h1 className="font-display text-[clamp(1.85rem,1.25rem+2.5vw,3.4rem)] font-bold leading-[1.04] tracking-[-0.03em] text-white text-balance">
                   {active.title}
                 </h1>
               </div>

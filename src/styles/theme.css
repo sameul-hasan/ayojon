@@ -1,49 +1,49 @@
-/* Aayojon design tokens — Warm Ivory Paper (Light) & Obsidian Charcoal (Dark)
-   with Burnished Marigold-Terracotta & Luminous Saffron Gold */
+/* Aayojon design tokens — Carbon Black (Dark) & Crisp Alabaster (Light)
+   with Electric Royal Blue & Acidic Lime */
 @theme static {
-  /* Burnished Marigold-Terracotta primary brand */
-  --color-brand-50: #fdf3ee;
-  --color-brand-100: #fbe2d5;
-  --color-brand-200: #f6c2a8;
-  --color-brand-500: #e05324;
-  --color-brand-600: #c94617;
-  --color-brand-700: #9f340e;
+  /* Electric Royal Blue primary brand */
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
 
-  /* Deep Obsidian Charcoal & Luminous Saffron Gold tokens */
-  --color-pine-950: #110f0d;
-  --color-pine-900: #1a1714;
-  --color-pine-800: #2b2621;
-  --color-volt-400: #ffb830;
-  --color-volt-500: #f59e0b;
-  --color-volt-100: #fef3d6;
+  /* True Carbon Black & Acidic Lime tokens */
+  --color-pine-950: #090a0c;
+  --color-pine-900: #11141b;
+  --color-pine-800: #1f2430;
+  --color-volt-400: #c4ff0e;
+  --color-volt-500: #b2eb00;
+  --color-volt-100: #f2ffcc;
 
   /* Restrained secondary accents */
-  --color-violet: #c94617;
-  --color-pink: #e11d48;
-  --color-coral: #e11d48;
+  --color-violet: #2563eb;
+  --color-pink: #f43f5e;
+  --color-coral: #f43f5e;
   --color-orange: #f59e0b;
 
-  /* Warm Ivory Paper light surfaces + Obsidian ink */
-  --color-canvas: #f4f2ea;
-  --color-canvas-alt: #e8e4d8;
+  /* Crisp Cool Alabaster light surfaces + Carbon Ink */
+  --color-canvas: #f8fafc;
+  --color-canvas-alt: #eef2f7;
   --color-surface: #ffffff;
-  --color-ink: #17170f;
-  --color-ink-muted: #5d594f;
-  --color-line: #d9d5c8;
+  --color-ink: #0a0d14;
+  --color-ink-muted: #4e5b70;
+  --color-line: #d8e0ec;
 
-  --color-success: #15803d;
+  --color-success: #16a34a;
   --color-warning: #d97706;
   --color-danger: #dc2626;
   --color-info: #0284c7;
 
-  --font-sans: "Manrope", "Plus Jakarta Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Righteous", "Manrope", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --radius-btn: 0.75rem;
   --radius-card: 1.25rem;
   --radius-modal: 1.35rem;
 
-  --shadow-card: 0 1px 2px rgb(22 20 17 / 0.05), 0 4px 14px rgb(22 20 17 / 0.04);
-  --shadow-pop: 0 14px 34px rgb(22 20 17 / 0.14);
+  --shadow-card: 0 1px 2px rgb(10 13 20 / 0.05), 0 4px 14px rgb(10 13 20 / 0.04);
+  --shadow-pop: 0 14px 34px rgb(10 13 20 / 0.14);
 }
