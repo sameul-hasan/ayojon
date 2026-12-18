@@ -1,5 +1,5 @@
 import React from "react";
-import { CalendarDays, ChevronDown, MapPin, Search } from "lucide-react";
+import { CalendarDays, MapPin, Search } from "lucide-react";
 
 /** Plain GET form to /events: works without JavaScript. */
 export function EventSearch({
@@ -38,8 +38,7 @@ export function EventSearch({
           id="es-city"
           name="city"
           defaultValue={defaults?.city ?? ""}
-          style={{ WebkitAppearance: "none", appearance: "none" }}
-          className={`${field} appearance-none pr-8 py-0 leading-[46px] cursor-pointer truncate`}
+          className={`${field} pr-3 cursor-pointer truncate`}
         >
           <option value="">All locations</option>
           {cities.map((c) => (
@@ -48,7 +47,6 @@ export function EventSearch({
             </option>
           ))}
         </select>
-        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden />
       </div>
       <div className="relative">
         <label htmlFor="es-from" className="sr-only">

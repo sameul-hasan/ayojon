@@ -1468,9 +1468,6 @@
   .list-disc {
     list-style-type: disc;
   }
-  .appearance-none {
-    appearance: none;
-  }
   .grid-cols-1 {
     grid-template-columns: repeat(1, minmax(0, 1fr));
   }
@@ -3402,9 +3399,6 @@
   .pr-7 {
     padding-right: calc(var(--spacing) * 7);
   }
-  .pr-8 {
-    padding-right: calc(var(--spacing) * 8);
-  }
   .pr-10 {
     padding-right: calc(var(--spacing) * 10);
   }
@@ -3607,10 +3601,6 @@
   .leading-\[1\.56\] {
     --tw-leading: 1.56;
     line-height: 1.56;
-  }
-  .leading-\[46px\] {
-    --tw-leading: 46px;
-    line-height: 46px;
   }
   .leading-none {
     --tw-leading: 1;
