@@ -81,6 +81,8 @@ import { BookingConfirmationModal } from "@/components/venue/BookingConfirmation
 import { AIAssistantWidget } from "@/components/ai/AIAssistantWidget";
 import { RfqMessageThread } from "@/components/venue/RfqMessageThread";
 import { ReceivingAccountCard } from "@/components/payments/ReceivingAccountCard";
+import { DashboardShell } from "@/components/layout/DashboardShell";
+import { SapphireTrendChart } from "@/components/ui/SapphireTrendChart";
 
 interface OrganizerWorkspaceViewProps {
   db: DatabaseState;
@@ -589,99 +591,102 @@ export function OrganizerWorkspaceView({
     }
   };
 
+  const organizerNavItems = [
+    { id: "OVERVIEW", label: "Overview", icon: LayoutDashboard },
+    { id: "EVENTS", label: "My Events", icon: CalendarDays, badge: orgEvents.length },
+    { id: "WIZARD", label: "Create Event", icon: PlusCircle },
+    { id: "ATTENDEES", label: "Attendees", icon: Users, badge: orgRegistrations.length },
+    { id: "ORDERS", label: "Orders", icon: Receipt, badge: orgOrders.length },
+    { id: "ANALYTICS", label: "Analytics & UTM", icon: BarChart3 },
+    { id: "SPONSORS", label: "Sponsors", icon: Award, badge: orgSponsors.length },
+    { id: "VENUES_RFQS", label: "Venues & RFQs", icon: Building2, badge: rfqList.length },
+    { id: "SETTINGS", label: "Domain & Team", icon: Globe },
+  ];
+
+  const trendPoints = orgEvents.slice(0, 6).map((evt) => ({
+    label: evt.title.split(" ").slice(0, 2).join(" "),
+    value: evt.views_count || 0,
+  }));
+
   return (
-    <div className="space-y-6">
-      {/* Top Organization Bar & Switcher */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 rounded-3xl border border-line bg-surface p-6 shadow-sm">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs font-semibold text-brand-700">
-            <LayoutDashboard className="h-4 w-4 text-brand-600" />
-            <span>ORGANIZER WORKSPACE &amp; MONETIZATION ENGINE</span>
-          </div>
-          <h1 className="text-2xl font-extrabold text-ink">
-            {activeOrg.name}
-          </h1>
-          <p className="text-xs text-ink-muted">
-            Slug: <span className="font-mono font-medium text-ink">/{activeOrg.slug}</span> • Custom Domain:{" "}
-            <span className="font-mono font-medium text-brand-700">
-              {activeOrg.custom_domain
-                ? `${activeOrg.custom_domain} · ${formatDomainStatusLabel(activeOrg.custom_domain_status)}`
-                : "Not configured"}
-            </span>
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          {isPlatformAdmin && db.organizations.length > 1 ? (
-            <div>
-              <label className="block text-[10px] uppercase tracking-wider font-semibold text-ink-muted mb-1">
-                Admin Org Inspector
-              </label>
-              <select
-                value={selectedOrgId}
-                onChange={(e) => {
-                  setSelectedOrgId(e.target.value);
-                  setStatusBanner(null);
-                }}
-                className="rounded-btn border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-ink shadow-sm focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600"
-              >
-                {db.organizations.map((o) => (
-                  <option key={o.id} value={o.id} className="bg-surface text-ink">
-                    {o.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setSubTab("SETTINGS")}
-              className="inline-flex items-center gap-2 rounded-btn border border-line bg-canvas-alt px-3.5 py-2 text-xs font-semibold text-ink hover:bg-surface transition cursor-pointer"
+    <DashboardShell
+      title={activeOrg.name}
+      subtitle={`/${activeOrg.slug} · ${activeOrg.custom_domain ? `${activeOrg.custom_domain} · ${formatDomainStatusLabel(activeOrg.custom_domain_status)}` : "Organizer Studio"}`}
+      workspaceBadge="Organizer Studio"
+      navItems={organizerNavItems}
+      activeNavId={subTab}
+      onNavSelect={(id) => setSubTab(id as typeof subTab)}
+      user={{
+        name: currentUser.display_name || "Organizer",
+        email: currentUser.email,
+        roleLabel: formatOrgRoleLabel(currentUser.platform_role),
+      }}
+      sidebarExtra={
+        isPlatformAdmin && db.organizations.length > 1 ? (
+          <div className="pt-1">
+            <label className="block text-[10px] uppercase tracking-wider font-semibold text-[#A1A1AA] mb-1">
+              Org Inspector
+            </label>
+            <select
+              value={selectedOrgId}
+              onChange={(e) => {
+                setSelectedOrgId(e.target.value);
+                setStatusBanner(null);
+              }}
+              className="w-full rounded-[10px] border border-[#27272A] bg-[#18181B] px-2.5 py-1.5 text-xs font-medium text-white focus:border-[#3B82F6] focus:outline-none"
             >
-              <Users className="h-3.5 w-3.5 text-brand-600" />
-              <span>Team ({orgMembers.length} member{orgMembers.length === 1 ? "" : "s"})</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => {
-              setSubTab("WIZARD");
-              setWizardStep(1);
-            }}
-            className="inline-flex items-center gap-2 rounded-btn bg-brand-600 hover:bg-brand-700 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition cursor-pointer mt-4 lg:mt-0"
-          >
-            <PlusCircle className="h-4 w-4" />
-            <span>Create Event (Free Draft)</span>
-          </button>
-        </div>
-      </div>
-
+              {db.organizations.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : undefined
+      }
+      headerActions={
+        <button
+          type="button"
+          onClick={() => {
+            setSubTab("WIZARD");
+            setWizardStep(1);
+          }}
+          className="inline-flex items-center gap-2 rounded-btn bg-festive-cta px-4 py-2 text-xs font-semibold text-white shadow-[0_8px_24px_rgba(59,130,246,0.18)] hover:brightness-105 transition cursor-pointer"
+        >
+          <PlusCircle className="size-4" />
+          <span>Create Event</span>
+        </button>
+      }
+    >
       {/* KPI Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-card border border-line bg-surface p-4 shadow-sm">
+        <div className="rounded-card border border-line bg-surface p-5 shadow-card">
           <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
-            <span>Event Page Views</span>
-            <Eye className="h-4 w-4 text-brand-600" />
+            <span>Total Events</span>
+            <span className="flex size-8 items-center justify-center rounded-[10px] bg-brand-50 text-brand-600">
+              <CalendarDays className="size-4" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-ink">
-            {totalViews.toLocaleString()}
+          <p className="mt-2 text-2xl font-extrabold text-ink tabular-nums">
+            {orgEvents.length}
           </p>
-          <p className="text-[11px] font-medium text-brand-700 mt-1">
-            Across {orgEvents.length} organization events
+          <p className="text-[11px] font-medium text-brand-600 mt-1 tabular-nums">
+            {totalViews.toLocaleString()} total views
           </p>
         </div>
 
-        <div className="rounded-card border border-line bg-surface p-4 shadow-sm">
+        <div className="rounded-card border border-line bg-surface p-5 shadow-card">
           <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
-            <span>Confirmed Registrations</span>
-            <Users className="h-4 w-4 text-teal-600" />
+            <span>Total Attendees</span>
+            <span className="flex size-8 items-center justify-center rounded-[10px] bg-brand-50 text-brand-600">
+              <Users className="size-4" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-ink">
-            {orgRegistrations.length}
+          <p className="mt-2 text-2xl font-extrabold text-ink tabular-nums">
+            {orgRegistrations.length.toLocaleString()}
           </p>
-          <p className="text-[11px] text-ink-muted mt-1">
-            Conversion rate:{" "}
+          <p className="text-[11px] text-ink-muted mt-1 tabular-nums">
+            Conv:{" "}
             {totalViews > 0
               ? ((orgTicketsSold / totalViews) * 100).toFixed(1)
               : "0.0"}
@@ -689,30 +694,34 @@ export function OrganizerWorkspaceView({
           </p>
         </div>
 
-        <div className="rounded-card border border-line bg-surface p-4 shadow-sm">
+        <div className="rounded-card border border-line bg-surface p-5 shadow-card">
           <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
-            <span>Total Tickets Issued</span>
-            <Ticket className="h-4 w-4 text-amber-600" />
+            <span>Tickets Sold</span>
+            <span className="flex size-8 items-center justify-center rounded-[10px] bg-brand-50 text-brand-600">
+              <Ticket className="size-4" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-ink">
-            {orgTicketsSold}
+          <p className="mt-2 text-2xl font-extrabold text-ink tabular-nums">
+            {orgTicketsSold.toLocaleString()}
           </p>
           <p className="text-[11px] text-ink-muted mt-1">
             Verified single-use QR tickets
           </p>
         </div>
 
-        <div className="rounded-card border border-line bg-surface p-4 shadow-sm">
+        <div className="rounded-card border border-line bg-surface p-5 shadow-card">
           <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
-            <span>Gross Ticket Sales</span>
-            <Banknote className="h-4 w-4 text-brand-600" />
+            <span>Revenue</span>
+            <span className="flex size-8 items-center justify-center rounded-[10px] bg-brand-50 text-brand-600">
+              <Banknote className="size-4" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-brand-600">
+          <p className="mt-2 text-2xl font-extrabold text-brand-600 tabular-nums">
             {formatBDT(orgTicketRevenueMinor)}
           </p>
-          <p className="text-[11px] text-ink-muted mt-1">
-            Cut: <span className="font-semibold text-ink">-{formatBDT(orgCommissionCutMinor)}</span> · Net:{" "}
-            <strong className="text-emerald-700">{formatBDT(orgNetPayoutMinor)}</strong>
+          <p className="text-[11px] text-ink-muted mt-1 tabular-nums">
+            Net payout:{" "}
+            <strong className="text-emerald-600">{formatBDT(orgNetPayoutMinor)}</strong>
           </p>
         </div>
       </div>
@@ -766,52 +775,17 @@ export function OrganizerWorkspaceView({
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2 border-b border-line pb-3 overflow-x-auto">
-        {(
-          [
-            { id: "OVERVIEW", label: "Overview", icon: LayoutDashboard },
-            { id: "EVENTS", label: "My Events", icon: CalendarDays, count: orgEvents.length },
-            { id: "WIZARD", label: "Create Event", icon: PlusCircle },
-            { id: "ATTENDEES", label: "Attendees", icon: Users, count: orgRegistrations.length },
-            { id: "ORDERS", label: "Orders", icon: Receipt, count: orgOrders.length },
-            { id: "ANALYTICS", label: "Analytics & UTM", icon: BarChart3 },
-            { id: "SPONSORS", label: "Sponsors", icon: Award, count: orgSponsors.length },
-            { id: "VENUES_RFQS", label: "Venues & RFQs", icon: Building2, count: rfqList.length },
-            { id: "SETTINGS", label: "Custom Domain & Team", icon: Globe },
-          ] as const
-        ).map((tab) => {
-          const Icon = tab.icon;
-          const active = subTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setSubTab(tab.id as any)}
-              className={`inline-flex items-center gap-1.5 rounded-btn px-4 py-2 text-xs font-bold transition cursor-pointer ${
-                active
-                  ? "bg-brand-600 text-white font-semibold shadow-sm"
-                  : "bg-surface border border-line text-ink hover:bg-canvas-alt shadow-xs"
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              <span>{tab.label}</span>
-              {"count" in tab && typeof tab.count === "number" && (
-                <span
-                  className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
-                    active ? "bg-white/20 text-white" : "bg-canvas-alt text-ink"
-                  }`}
-                >
-                  {tab.count}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-
       {/* TAB 0: OVERVIEW (METRICS, CHARTS, PERFORMANCE, RECENT ORDERS) */}
       {subTab === "OVERVIEW" && (
         <div className="space-y-6">
+          <SapphireTrendChart
+            title="Registration &amp; Discovery Trends"
+            subtitle="Event traffic momentum across active organization listings"
+            badgeLabel={`${totalViews.toLocaleString()} views`}
+            points={trendPoints}
+            valueFormatter={(v) => `${v.toLocaleString()} views`}
+          />
+
           {/* Revenue Chart & Sales Capacity Progress */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Visual Revenue Comparison Bar Chart */}
@@ -3532,7 +3506,7 @@ export function OrganizerWorkspaceView({
           </div>
         </div>
       )}
-    </div>
+    </DashboardShell>
   );
 }
 

@@ -17,8 +17,8 @@ import {
   ClipboardCheck,
   CheckCircle2,
 } from "lucide-react";
-import { PublicNavbar } from "@/components/layout/PublicNavbar";
-import { PublicFooter } from "@/components/layout/PublicFooter";
+import { DashboardShell } from "@/components/layout/DashboardShell";
+import { SapphireTrendChart } from "@/components/ui/SapphireTrendChart";
 import { AdminConsole } from "@/components/admin/AdminConsole";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useAuth } from "@/lib/firebase/auth-context";
@@ -333,129 +333,113 @@ export function SuperAdminConsolePage() {
       p.category.toLowerCase().includes(searchFilter.toLowerCase())
   );
 
+  const adminNavItems = [
+    { id: "applications", label: "Role Applications", icon: UserCheck, badge: pendingRoleApplications.length },
+    { id: "users", label: "Database Users", icon: Users, badge: dbState?.profiles.length || 0 },
+    { id: "operations", label: "Moderation & Payments", icon: ClipboardCheck, badge: pendingVerificationOrders.length },
+    { id: "roles", label: "Permissions Matrix", icon: Key },
+    { id: "audit", label: "Audit Logs", icon: Shield, badge: dbState?.audit_logs.length || 0 },
+    { id: "overview", label: "System Health", icon: Activity },
+  ];
+
+  const adminTrendPoints = [
+    { label: "Users", value: dbState?.profiles.length || 0 },
+    { label: "Events", value: dbState?.events.length || 0 },
+    { label: "Orders", value: dbState?.orders.length || 0 },
+    { label: "Tickets", value: dbState?.tickets.length || 0 },
+    { label: "Audit", value: dbState?.audit_logs.length || 0 },
+  ];
+
   return (
-    <div className="flex min-h-screen flex-col bg-canvas text-ink">
-      <PublicNavbar activeHref="/admin" />
-
-      <ProtectedRoute allowedRoles={["admin", "super_admin"]}>
-        <main className="flex-1 py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full space-y-6">
-          {/* HEADER BANNER */}
-          <div className="rounded-2xl border border-purple-200 bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 p-6 sm:p-8 text-white shadow-lg">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-              <div className="flex items-start gap-4">
-                <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-purple-500/20 border border-purple-400/40 text-purple-300 shadow-inner">
-                  <ShieldAlert className="size-8" />
-                </div>
-                <div>
-                  <div className="inline-flex items-center gap-2 rounded-full bg-purple-400/20 px-3 py-0.5 text-xs font-semibold text-purple-200 border border-purple-400/30 mb-2">
-                    <Sparkles className="size-3" />
-                    <span>Live Cloud Firestore Governance &amp; Approvals</span>
-                  </div>
-                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                    {isSuperAdmin ? "Super Admin Console" : "Platform Admin Console"}
-                  </h1>
-                  <p className="mt-1 text-sm text-purple-200 max-w-2xl">
-                    Review role upgrade applications, manage live user roles, verify payments, moderate events, and audit security logs in real time.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => loadConsoleState(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/20 transition cursor-pointer"
-                >
-                  <RefreshCw className="size-3.5" />
-                  <span>Sync DB</span>
-                </button>
-                <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-right">
-                  <div className="text-xs text-purple-300 font-medium">Signed in as</div>
-                  <div className="text-sm font-bold text-white flex items-center gap-1.5 justify-end">
-                    <ShieldAlert className="size-4 text-purple-300" />
-                    <span>{currentUser?.platform_role || "ADMIN"}</span>
-                  </div>
-                  <div className="text-[11px] text-purple-300/80">{currentUser?.email}</div>
-                </div>
-              </div>
-            </div>
-
-            {/* TAB NAVIGATION */}
-            <div className="flex items-center gap-2 border-t border-purple-800/60 pt-4 mt-6 overflow-x-auto">
-              <button
-                type="button"
-                onClick={() => setActiveTab("applications")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer shrink-0 ${
-                  activeTab === "applications"
-                    ? "bg-purple-600 text-white shadow-sm"
-                    : "text-purple-200 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                <UserCheck className="size-4" />
-                <span>Role Applications ({pendingRoleApplications.length})</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("users")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer shrink-0 ${
-                  activeTab === "users"
-                    ? "bg-purple-600 text-white shadow-sm"
-                    : "text-purple-200 hover:bg-white/10 hover:text-white"
-                }`}
-              >
+    <ProtectedRoute allowedRoles={["admin", "super_admin"]}>
+      <DashboardShell
+        title={isSuperAdmin ? "Super Admin Console" : "Platform Admin Console"}
+        subtitle="Live Cloud Firestore governance, role approvals, payment verification, and audit trail"
+        workspaceBadge={isSuperAdmin ? "Super Admin" : "Platform Admin"}
+        navItems={adminNavItems}
+        activeNavId={activeTab}
+        onNavSelect={(id) => setActiveTab(id as ConsoleTab)}
+        user={{
+          name: currentUser?.displayName || currentUser?.display_name || "Admin",
+          email: currentUser?.email || "",
+          roleLabel: currentUser?.platform_role || "ADMIN",
+        }}
+        headerActions={
+          <button
+            type="button"
+            onClick={() => loadConsoleState(true)}
+            className="inline-flex items-center gap-1.5 rounded-[10px] border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink hover:bg-canvas-alt transition cursor-pointer"
+          >
+            <RefreshCw className="size-3.5 text-brand-600" />
+            <span>Sync DB</span>
+          </button>
+        }
+      >
+        {/* 4-KPI GOVERNANCE OVERVIEW */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="rounded-card border border-line bg-surface p-5 shadow-card">
+            <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
+              <span>Registered Users</span>
+              <span className="flex size-8 items-center justify-center rounded-[10px] bg-brand-50 text-brand-600">
                 <Users className="size-4" />
-                <span>Database Users ({dbState?.profiles.length || 0})</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("operations")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer shrink-0 ${
-                  activeTab === "operations"
-                    ? "bg-purple-600 text-white shadow-sm"
-                    : "text-purple-200 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                <ClipboardCheck className="size-4" />
-                <span>Moderation &amp; Payments ({pendingVerificationOrders.length})</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("roles")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer shrink-0 ${
-                  activeTab === "roles"
-                    ? "bg-purple-600 text-white shadow-sm"
-                    : "text-purple-200 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                <Key className="size-4" />
-                <span>Permissions Matrix</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("audit")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer shrink-0 ${
-                  activeTab === "audit"
-                    ? "bg-purple-600 text-white shadow-sm"
-                    : "text-purple-200 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                <Shield className="size-4" />
-                <span>Audit Logs ({dbState?.audit_logs.length || 0})</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("overview")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer shrink-0 ${
-                  activeTab === "overview"
-                    ? "bg-purple-600 text-white shadow-sm"
-                    : "text-purple-200 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                <Activity className="size-4" />
-                <span>System Health</span>
-              </button>
+              </span>
             </div>
+            <p className="mt-2 text-2xl font-extrabold text-ink tabular-nums">
+              {dbState?.profiles.length || 0}
+            </p>
+            <p className="mt-1 text-[11px] text-ink-muted">Active platform profiles</p>
           </div>
+
+          <div className="rounded-card border border-line bg-surface p-5 shadow-card">
+            <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
+              <span>Pending Role Apps</span>
+              <span className="flex size-8 items-center justify-center rounded-[10px] bg-brand-50 text-brand-600">
+                <UserCheck className="size-4" />
+              </span>
+            </div>
+            <p className="mt-2 text-2xl font-extrabold text-ink tabular-nums">
+              {pendingRoleApplications.length}
+            </p>
+            <p className="mt-1 text-[11px] text-brand-600 font-medium">Awaiting review</p>
+          </div>
+
+          <div className="rounded-card border border-line bg-surface p-5 shadow-card">
+            <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
+              <span>Pending Payments</span>
+              <span className="flex size-8 items-center justify-center rounded-[10px] bg-brand-50 text-brand-600">
+                <ClipboardCheck className="size-4" />
+              </span>
+            </div>
+            <p className="mt-2 text-2xl font-extrabold text-ink tabular-nums">
+              {pendingVerificationOrders.length}
+            </p>
+            <p className="mt-1 text-[11px] text-ink-muted">Manual MFS proofs</p>
+          </div>
+
+          <div className="rounded-card border border-line bg-surface p-5 shadow-card">
+            <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
+              <span>Platform Commission</span>
+              <span className="flex size-8 items-center justify-center rounded-[10px] bg-brand-50 text-brand-600">
+                <Database className="size-4" />
+              </span>
+            </div>
+            <p className="mt-2 text-2xl font-extrabold text-brand-600 tabular-nums">
+              {formatBDT(superLedger.platformCommissionMinor)}
+            </p>
+            <p className="mt-1 text-[11px] text-ink-muted tabular-nums">
+              Gross: {formatBDT(superLedger.grossTicketSalesMinor)}
+            </p>
+          </div>
+        </div>
+
+        {activeTab === "overview" && (
+          <SapphireTrendChart
+            title="Platform Activity Snapshot"
+            subtitle="Live entity distribution across Cloud Firestore collections"
+            badgeLabel={`${dbState?.audit_logs.length || 0} audit events`}
+            points={adminTrendPoints}
+          />
+        )}
 
           {/* PENDING WORKFLOW ALERTS */}
           {pendingRoleApplications.length > 0 && activeTab !== "applications" && (
@@ -1100,10 +1084,7 @@ export function SuperAdminConsolePage() {
               </div>
             </div>
           )}
-        </main>
-      </ProtectedRoute>
-
-      <PublicFooter />
-    </div>
+      </DashboardShell>
+    </ProtectedRoute>
   );
 }

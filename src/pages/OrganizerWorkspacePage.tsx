@@ -1,13 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { Navbar } from "@/components/layout/Navbar";
-import { PublicFooter } from "@/components/layout/PublicFooter";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { OrganizerWorkspaceView } from "@/components/OrganizerWorkspaceView";
 import { useAuth } from "@/lib/firebase/auth-context";
 import { fetchDatabaseState, dispatchStateAction, subscribeToDbChanges } from "@/lib/client-api";
 import type { DatabaseState, Profile } from "@/lib/types";
 import { createInitialSeed } from "@/lib/seed";
-import { Calendar } from "lucide-react";
 
 export function OrganizerWorkspacePage() {
   const { currentUser: authUser } = useAuth();
@@ -15,7 +12,7 @@ export function OrganizerWorkspacePage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    document.title = "Organizer Studio | Aayojon";
+    document.title = "Organizer Studio | Ayojon";
     const refresh = () => {
       fetchDatabaseState()
         .then((data) => {
@@ -59,43 +56,19 @@ export function OrganizerWorkspacePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-canvas-alt text-ink">
-      <Navbar activeHref="/organizer" />
-
-      <ProtectedRoute allowedRoles={["organizer", "admin", "super_admin"]}>
-        <div className="border-b border-line bg-surface py-5 px-4 sm:px-6 lg:px-8 shadow-xs">
-          <div className="mx-auto max-w-7xl flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700 border border-blue-200 shadow-xs">
-                <Calendar className="size-5" />
-              </div>
-              <div>
-                <h1 className="text-xl font-bold tracking-tight text-ink">Organizer Studio</h1>
-                <p className="text-xs text-ink-muted">Create events, manage ticket inventory, review sales, and export attendee data</p>
-              </div>
-            </div>
-          </div>
+    <ProtectedRoute allowedRoles={["organizer", "admin", "super_admin"]}>
+      {loading ? (
+        <div className="flex min-h-screen items-center justify-center bg-canvas">
+          <div className="size-8 rounded-full border-3 border-brand-600 border-t-transparent animate-spin" />
         </div>
-
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 lg:px-8 py-6">
-          {loading ? (
-            <div className="flex min-h-[300px] items-center justify-center">
-              <div className="size-8 rounded-full border-3 border-brand-600 border-t-transparent animate-spin" />
-            </div>
-          ) : (
-            <OrganizerWorkspaceView
-              db={db}
-              currentUser={currentUser}
-              onAction={handleAction}
-            />
-          )}
-        </main>
-      </ProtectedRoute>
-
-      <PublicFooter />
-    </div>
+      ) : (
+        <OrganizerWorkspaceView
+          db={db}
+          currentUser={currentUser}
+          onAction={handleAction}
+        />
+      )}
+    </ProtectedRoute>
   );
 }
-
 export default OrganizerWorkspacePage;
-
