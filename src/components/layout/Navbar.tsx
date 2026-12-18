@@ -72,11 +72,8 @@ export function Navbar({
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationJob[]>([]);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
   const [isScrolled, setIsScrolled] = useState(false);
 
-  const searchInputRef = useRef<HTMLInputElement>(null);
   const accountMenuRef = useRef<HTMLDivElement>(null);
   const notifMenuRef = useRef<HTMLDivElement>(null);
 
@@ -185,15 +182,10 @@ export function Navbar({
     }
   };
 
-  // Keyboard shortcut '/' to trigger search
+  // Keyboard shortcut 'Escape' to close open menus
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "/" && !["INPUT", "TEXTAREA"].includes((e.target as HTMLElement).tagName)) {
-        e.preventDefault();
-        setSearchOpen(true);
-        setTimeout(() => searchInputRef.current?.focus(), 50);
-      } else if (e.key === "Escape") {
-        setSearchOpen(false);
+      if (e.key === "Escape") {
         setAccountMenuOpen(false);
         setNotifOpen(false);
       }
@@ -212,7 +204,6 @@ export function Navbar({
     if (!currentUser || role === "guest") {
       return [
         ...baseItems,
-        { label: "Hosts & Vendors", href: "/partners", icon: Briefcase },
         { label: "AI Event Planner", href: "/ai-event-assistant", icon: Sparkles, badge: "AI" },
         { label: "About", href: "/about" },
       ];
@@ -294,19 +285,9 @@ export function Navbar({
         badge: "Tickets",
       },
       ...baseItems,
-      { label: "Hosts & Vendors", href: "/partners", icon: Briefcase },
       { label: "AI Assistant", href: "/ai-event-assistant", icon: Sparkles },
     ];
   }, [role, currentUser, isUserSuperAdmin]);
-
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/events?q=${encodeURIComponent(searchQuery.trim())}`);
-      setSearchOpen(false);
-      setMobileMenuOpen(false);
-    }
-  };
 
   const roleBadgeConfig = useMemo(() => {
     if (isUserSuperAdmin) {
@@ -393,53 +374,6 @@ export function Navbar({
 
           {/* 3. RIGHT SECTION: QUICK SEARCH, PERSONA SWITCHER & USER MENU */}
           <div className="flex items-center gap-2">
-            {/* Quick Search Bar (Desktop) */}
-            <div className="relative hidden md:block">
-              {searchOpen ? (
-                <form onSubmit={handleSearchSubmit} className="relative flex items-center">
-                  <Search className="pointer-events-none absolute left-3 size-3.5 text-ink-muted" />
-                  <input
-                    ref={searchInputRef}
-                    type="search"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search events, topics..."
-                    onBlur={() => setTimeout(() => setSearchOpen(false), 200)}
-                    className="h-9 w-60 rounded-btn border border-brand-300 bg-surface pl-8 pr-7 text-xs text-ink placeholder:text-ink-muted focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 shadow-xs"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setSearchOpen(false)}
-                    className="absolute right-2 text-ink-muted hover:text-ink"
-                  >
-                    <X className="size-3.5" />
-                  </button>
-                </form>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setSearchOpen(true)}
-                  className="flex h-9 items-center gap-2 rounded-btn border border-line bg-surface/80 px-3 text-xs text-ink-muted hover:bg-canvas-alt hover:text-ink transition shadow-xs"
-                  title="Search events (Press /)"
-                >
-                  <Search className="size-3.5 text-ink-muted" />
-                  <span>Search events...</span>
-                  <kbd className="hidden lg:inline-block rounded border border-line bg-canvas-alt px-1.5 py-0.5 text-[10px] font-mono text-ink-muted">
-                    /
-                  </kbd>
-                </button>
-              )}
-            </div>
-
-            {/* Quick Search Trigger (Mobile/Tablet) */}
-            <Link
-              to="/events"
-              className="flex size-9 items-center justify-center rounded-btn text-ink-muted hover:bg-canvas-alt hover:text-ink md:hidden"
-              aria-label="Search events"
-            >
-              <Search className="size-4" />
-            </Link>
-
             {/* Light / Dark Theme Toggle */}
             <button
               type="button"
@@ -781,18 +715,6 @@ export function Navbar({
 
           {/* Mobile Drawer Body */}
           <div className="flex-1 overflow-y-auto px-4 py-6 space-y-6 sm:px-6">
-            {/* Mobile Search */}
-            <form onSubmit={handleSearchSubmit} className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-ink-muted" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search events, venues..."
-                className="h-11 w-full rounded-btn border border-line bg-surface pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted focus:border-brand-600 focus:outline-none"
-              />
-            </form>
-
             {/* User Profile Card (if signed in) */}
             {currentUser && role !== "guest" && (
               <div className="rounded-2xl border border-line bg-surface p-4 space-y-3">

@@ -187,7 +187,7 @@ export function VenuesPage() {
           {filteredVenues.map((v) => (
             <article
               key={v.id}
-              className="group flex flex-col justify-between rounded-card border border-line bg-surface overflow-hidden shadow-card transition-all duration-150 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-pop motion-reduce:transform-none"
+              className="group flex flex-col justify-between rounded-card border border-line bg-surface overflow-hidden shadow-card transition-all duration-150 hover:-translate-y-0.5 hover:border-brand-500/40 hover:shadow-[0_14px_34px_rgba(15,23,42,0.12)] dark:hover:shadow-[0_14px_34px_rgba(0,0,0,0.55)] motion-reduce:transform-none"
             >
               <div>
                 <div className="relative aspect-video overflow-hidden bg-canvas-alt">
@@ -224,7 +224,7 @@ export function VenuesPage() {
                 </div>
               </div>
 
-              <div className="px-5 pb-5 pt-3 flex items-center justify-between gap-3 border-t border-line/70">
+              <div className="px-5 py-3.5 flex items-center justify-between gap-3 border-t border-line/70 bg-canvas-alt/60">
                 <div className="flex flex-wrap items-center gap-2 min-w-0">
                   <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 tabular-nums dark:text-brand-500">
                     <Users className="size-3" aria-hidden />
@@ -248,7 +248,7 @@ export function VenuesPage() {
                   <Link
                     to={`/venues/${v.slug}`}
                     aria-label={`View ${v.name}`}
-                    className="flex size-9 shrink-0 items-center justify-center rounded-full bg-festive-cta text-white shadow-[0_6px_16px_rgba(59,130,246,0.22)] transition-transform duration-150 group-hover:translate-x-0.5"
+                    className="flex size-9 shrink-0 items-center justify-center rounded-full bg-festive-cta text-white shadow-[0_6px_16px_rgba(59,130,246,0.22)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:scale-105"
                   >
                     <ArrowRight className="size-4" />
                   </Link>

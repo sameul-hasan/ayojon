@@ -11,7 +11,6 @@ import {
   HeartPulse,
   Compass,
   Palette,
-  ArrowUpRight,
 } from "lucide-react";
 import type { PublicCategory } from "@/lib/public-events-shared";
 import { cn } from "@/lib/ui/cn";
@@ -53,9 +52,9 @@ export function CategoryStrip({
   return (
     <nav
       aria-label="Browse event categories"
-      className="relative border-b border-line bg-canvas/85 py-3"
+      className="relative border-b border-line bg-canvas/90 py-3.5"
     >
-      <div className="mx-auto flex max-w-7xl items-stretch lg:justify-between gap-2.5 overflow-x-auto px-4 sm:px-6 lg:px-8 overscroll-x-contain no-scrollbar">
+      <div className="mx-auto flex max-w-7xl items-center gap-2.5 overflow-x-auto px-4 sm:px-6 lg:px-8 overscroll-x-contain no-scrollbar">
         {items.map(({ id, slug, name, Icon }) => {
           const isActive = slug ? activeSlug === slug : !activeSlug;
           return (
@@ -63,37 +62,23 @@ export function CategoryStrip({
               key={id}
               to={hrefFor(slug)}
               className={cn(
-                "group relative flex min-w-[138px] flex-1 shrink-0 flex-col overflow-hidden rounded-2xl border transition-all duration-150",
+                "group inline-flex shrink-0 items-center gap-2.5 rounded-card border px-4 py-2.5 text-xs font-semibold transition-all duration-150",
                 isActive
-                  ? "bg-pine-900 border-pine-900 text-white shadow-card"
-                  : "bg-surface border-line text-ink hover:border-pine-900/40 hover:-translate-y-0.5"
+                  ? "bg-festive-cta border-transparent text-white shadow-[0_8px_20px_rgba(59,130,246,0.24)]"
+                  : "bg-surface border-line text-ink hover:border-brand-300/70 hover:bg-canvas-alt hover:-translate-y-0.5"
               )}
             >
-              <div className="flex items-center justify-between px-3.5 pt-3 pb-2.5">
-                <span
-                  className={cn(
-                    "flex size-8 items-center justify-center rounded-xl transition-colors",
-                    isActive
-                      ? "bg-volt-400 text-pine-950"
-                      : "bg-volt-100 text-ink group-hover:bg-volt-400 group-hover:text-pine-950"
-                  )}
-                >
-                  <Icon className="size-4" aria-hidden />
-                </span>
-                <ArrowUpRight
-                  className={cn(
-                    "size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5",
-                    isActive ? "text-volt-400" : "text-ink-muted"
-                  )}
-                  aria-hidden
-                />
-              </div>
-
-              <div aria-hidden className="ticket-perforation" />
-
-              <div className="px-3.5 pt-2 pb-2.5">
-                <span className="block text-xs font-bold leading-snug line-clamp-2">{name}</span>
-              </div>
+              <span
+                className={cn(
+                  "flex size-7 shrink-0 items-center justify-center rounded-[10px] transition-colors",
+                  isActive
+                    ? "bg-white/20 text-white"
+                    : "bg-brand-50 text-brand-600 group-hover:bg-brand-100"
+                )}
+              >
+                <Icon className="size-3.5" aria-hidden />
+              </span>
+              <span className="whitespace-nowrap">{name}</span>
             </Link>
           );
         })}
