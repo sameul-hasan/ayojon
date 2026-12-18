@@ -223,7 +223,7 @@ export function LoginPage() {
             <div className="relative flex flex-1 flex-col justify-between p-10 space-y-6">
               <div className="space-y-3">
                 <p className="text-xs font-semibold tracking-wide text-[#60A5FA]">
-                  Ayojon by PipraLab · <span lang="bn">আয়োজন</span>
+                  Ayojon · <span lang="bn">আয়োজন</span>
                 </p>
                 <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight text-white text-balance">
                   {mode === "signin"

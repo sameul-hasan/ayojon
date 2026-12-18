@@ -56,11 +56,6 @@ export function AboutHero() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Narrative Column */}
           <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-brand-200/80 bg-surface/90 px-3.5 py-1 text-xs font-semibold text-brand-700 shadow-2xs mb-5">
-              <span>About Ayojon by PipraLab ·</span>
-              <span lang="bn">আয়োজন</span>
-            </div>
-
             <h1 className="text-[clamp(2rem,1.25rem+2.6vw,3.35rem)] font-bold tracking-tight leading-[1.1] text-ink text-balance">
               The modern platform for{" "}
               <span className="text-festive-gradient">events, tickets, and venues</span>{" "}
