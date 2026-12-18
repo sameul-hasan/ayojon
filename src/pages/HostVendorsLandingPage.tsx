@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import Link from "@/components/ui/Link";
 import {
   ArrowRight,
@@ -134,7 +135,17 @@ const PRICING_TIERS = [
 ];
 
 export function HostVendorsLandingPage() {
-  const [persona, setPersona] = useState<PersonaMode>("hosts");
+  const [searchParams] = useSearchParams();
+  const [persona, setPersona] = useState<PersonaMode>(() =>
+    searchParams.get("role") === "vendors" ? "vendors" : "hosts"
+  );
+
+  useEffect(() => {
+    const roleParam = searchParams.get("role");
+    if (roleParam === "vendors" || roleParam === "hosts") {
+      setPersona(roleParam);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     document.title = "For Hosts & Vendors | Ayojon";

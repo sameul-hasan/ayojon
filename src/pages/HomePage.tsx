@@ -397,120 +397,141 @@ export function HomePage() {
         </section>
 
         {/* HIGHLIGHTED DUAL CTA: EVENT CREATOR & VENUE MARKETPLACE */}
-        <section className="space-y-8 pt-6 border-t border-line">
-          <div className="max-w-2xl space-y-2">
-            <p className="text-xs font-medium tracking-wide text-ink-muted">
-              Organizer &amp; Venue Solutions
-            </p>
-            <h2 className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl text-balance">
-              Power Your Next Gathering with Ayojon
-            </h2>
-            <p className="max-w-[60ch] text-base text-ink-muted leading-relaxed text-pretty">
-              Whether you are organizing a university festival or booking a premier auditorium in Dhaka, we streamline ticketing, venues, and gate verification.
-            </p>
+        <section className="space-y-8 pt-8 border-t border-line">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="max-w-2xl space-y-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
+                For Hosts, Venues &amp; Vendors
+              </p>
+              <h2 className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl text-balance">
+                Power Your Next Gathering with Ayojon
+              </h2>
+              <p className="max-w-[60ch] text-base text-ink-muted leading-relaxed text-pretty">
+                Whether you are organizing a university festival or booking a premier auditorium in Dhaka, we streamline ticketing, venues, and gate verification.
+              </p>
+            </div>
+            <Link
+              to="/partners"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-btn border border-line bg-surface px-4 py-2.5 text-xs sm:text-sm font-semibold text-ink hover:border-brand-300 hover:text-brand-600 transition group"
+            >
+              <span>Explore Hosts &amp; Vendors Hub</span>
+              <ArrowRight className="size-4 group-hover:translate-x-0.5 transition-transform" />
+            </Link>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            {/* CTA 1: EVENT ORGANIZER STUDIO */}
-            <div className="group relative overflow-hidden rounded-3xl border border-line bg-surface shadow-card hover:border-brand-200 hover:shadow-pop transition-all duration-200 flex flex-col">
+            {/* CTA 1: EVENT HOSTS & ORGANIZERS (Dark Sapphire Showcase) */}
+            <div className="group relative overflow-hidden rounded-[20px] border border-[#27272A] bg-sapphire-dark text-white shadow-pop transition-all duration-200 flex flex-col">
               <div aria-hidden className="h-[3px] w-full bg-festive-ribbon shrink-0" />
               <div className="flex flex-1 flex-col justify-between p-7 sm:p-9 space-y-6">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-3">
-                    <div className="flex size-12 items-center justify-center rounded-2xl border border-brand-200 bg-brand-50 text-brand-700">
+                    <div className="flex size-12 items-center justify-center rounded-[14px] border border-brand-500/30 bg-brand-600/20 text-[#60A5FA]">
                       <Calendar className="size-6" />
                     </div>
-                    <span className="rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
+                    <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-[#60A5FA]">
                       ৳0 Initial Setup Fee
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="font-display text-2xl font-extrabold text-ink">Host &amp; Publish Your Event</h3>
-                    <p className="mt-2 max-w-[56ch] text-sm text-ink-muted leading-relaxed text-pretty">
+                    <h3 className="text-2xl font-extrabold text-white">Host &amp; Publish Your Event</h3>
+                    <p className="mt-2 max-w-[56ch] text-sm text-[#A1A1AA] leading-relaxed text-pretty">
                       Publish single or multi-track events, configure tier pricing in BDT, and reach enthusiastic attendees across Bangladesh.
                     </p>
                   </div>
 
-                  <ul className="space-y-2.5 pt-1 text-xs font-medium text-ink">
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
+                  <ul className="space-y-2.5 pt-1 text-xs font-medium text-white/90">
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle2 className="size-4 text-[#60A5FA] shrink-0" />
                       <span>Instant checkout via bKash, Nagad &amp; Cards with webhook verification</span>
                     </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle2 className="size-4 text-[#60A5FA] shrink-0" />
                       <span>Encrypted offline QR passes sent straight to attendee digital wallets</span>
                     </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle2 className="size-4 text-[#60A5FA] shrink-0" />
                       <span>Real-time attendee rosters, CSV export, and high-speed gate check-in scanner</span>
                     </li>
                   </ul>
                 </div>
 
-                <div className="pt-4 border-t border-line">
+                <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row gap-3">
+                  <Link
+                    to="/partners?role=hosts"
+                    className="inline-flex flex-1 min-h-12 items-center justify-center gap-2 rounded-btn bg-festive-cta px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(59,130,246,0.28)] hover:brightness-[1.06] transition-all group"
+                  >
+                    <span>Explore Host Solutions</span>
+                    <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform" />
+                  </Link>
                   <Link
                     to="/organizer"
-                    className="inline-flex w-full min-h-12 items-center justify-center gap-2.5 rounded-xl bg-festive-cta py-3 text-sm font-semibold text-white shadow-sm hover:brightness-[1.06] hover:shadow-md transition-all group"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white hover:bg-white/15 transition"
                   >
-                    <span>Launch Organizer Studio</span>
-                    <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform" />
+                    <span>Organizer Studio</span>
                   </Link>
                 </div>
               </div>
             </div>
 
-            {/* CTA 2: VENUE & PRODUCTION MARKETPLACE */}
-            <div className="group relative overflow-hidden rounded-3xl border border-line bg-surface shadow-card hover:border-brand-200 hover:shadow-pop transition-all duration-200 flex flex-col">
-              <div aria-hidden className="h-[3px] w-full bg-brand-600 shrink-0" />
+            {/* CTA 2: VENUES & PRODUCTION PARTNERS */}
+            <div className="group relative overflow-hidden rounded-[20px] border border-line bg-surface shadow-card hover:border-brand-500/40 hover:shadow-pop transition-all duration-200 flex flex-col">
+              <div aria-hidden className="h-[3px] w-full bg-festive-ribbon shrink-0" />
               <div className="flex flex-1 flex-col justify-between p-7 sm:p-9 space-y-6">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-3">
-                    <div className="flex size-12 items-center justify-center rounded-2xl border border-pink-200 bg-pink-50 text-pink-700">
+                    <div className="flex size-12 items-center justify-center rounded-[14px] border border-brand-200 bg-brand-50 text-brand-600">
                       <Building2 className="size-6" />
                     </div>
-                    <span className="rounded-full border border-pink-200 bg-pink-50 px-3 py-1 text-xs font-semibold text-pink-700">
+                    <span className="rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 dark:text-brand-500">
                       Direct Venue RFQs
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="font-display text-2xl font-extrabold text-ink">Discover Premier Event Venues</h3>
+                    <h3 className="text-2xl font-extrabold text-ink">Discover Premier Event Venues</h3>
                     <p className="mt-2 max-w-[56ch] text-sm text-ink-muted leading-relaxed text-pretty">
                       Find auditoriums, convention centers, and university halls. Or submit an RFQ to receive competitive itemized quotes from certified production crews.
                     </p>
                   </div>
 
                   <ul className="space-y-2.5 pt-1 text-xs font-medium text-ink">
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle2 className="size-4 text-brand-600 shrink-0" />
                       <span>Certified acoustical isolation, central AC, and 200kVA generator backup</span>
                     </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle2 className="size-4 text-brand-600 shrink-0" />
                       <span>Direct quotation bidding with stage lighting, sound, and catering vendors</span>
                     </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle2 className="size-4 text-brand-600 shrink-0" />
                       <span>Secure escrow date lock with guaranteed venue availability</span>
                     </li>
                   </ul>
                 </div>
 
-                <div className="pt-4 border-t border-line flex flex-col sm:flex-row gap-3">
+                <div className="pt-4 border-t border-line flex flex-wrap gap-2.5">
                   <Link
-                    to="/venues"
-                    className="inline-flex flex-1 min-h-12 items-center justify-center gap-2 rounded-xl bg-brand-700 py-3 text-sm font-semibold text-white shadow-sm hover:bg-brand-600 transition-all group"
+                    to="/partners?role=vendors"
+                    className="inline-flex flex-1 min-h-12 items-center justify-center gap-2 rounded-btn bg-festive-cta px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(59,130,246,0.18)] hover:brightness-[1.06] transition-all group"
                   >
-                    <span>Browse Venues</span>
+                    <span>Partner with Ayojon</span>
                     <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform" />
                   </Link>
                   <Link
+                    to="/venues"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink hover:bg-canvas-alt transition"
+                  >
+                    <span>Browse Venues</span>
+                  </Link>
+                  <Link
                     to="/ai-event-assistant"
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-5 py-3 text-sm font-semibold text-ink hover:bg-canvas-alt transition"
+                    className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-btn border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink hover:bg-canvas-alt transition"
                   >
                     <Sparkles className="size-4 text-brand-600" />
-                    <span>AI Assistant</span>
+                    <span>AI Planner</span>
                   </Link>
                 </div>
               </div>
