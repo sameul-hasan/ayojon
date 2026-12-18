@@ -22,10 +22,6 @@ const AboutPage = lazy(() => import("@/pages/AboutPage").then((m) => ({ default:
 const HostVendorsLandingPage = lazy(() => import("@/pages/HostVendorsLandingPage").then((m) => ({ default: m.HostVendorsLandingPage })));
 const AiAssistantPage = lazy(() => import("@/pages/AiAssistantPage").then((m) => ({ default: m.AiAssistantPage })));
 const LoginPage = lazy(() => import("@/pages/LoginPage").then((m) => ({ default: m.LoginPage })));
-const PresentStartPage = lazy(() => import("@/pages/PresentStartPage").then((m) => ({ default: m.PresentStartPage })));
-const PresentFinalPage = lazy(() => import("@/pages/PresentFinalPage").then((m) => ({ default: m.PresentFinalPage })));
-const PresentSrsPage = lazy(() => import("@/pages/PresentSrsPage").then((m) => ({ default: m.PresentSrsPage })));
-const PresentQaPage = lazy(() => import("@/pages/PresentQaPage").then((m) => ({ default: m.PresentQaPage })));
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })));
 
 class RouteErrorBoundary extends React.Component<
@@ -156,11 +152,6 @@ export function App() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/partners" element={<HostVendorsLandingPage />} />
           <Route path="/host" element={<Navigate to="/partners" replace />} />
-          <Route path="/present/start" element={<PresentStartPage />} />
-          <Route path="/present/final" element={<PresentFinalPage />} />
-          <Route path="/present/srs" element={<PresentSrsPage />} />
-          <Route path="/present/qa" element={<PresentQaPage />} />
-          <Route path="/present" element={<Navigate to="/present/start" replace />} />
           <Route path="/ai-event-assistant" element={<AiAssistantPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="*" element={<NotFoundPage />} />

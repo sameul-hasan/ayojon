@@ -1,189 +1,58 @@
-<div align="center">
-  <img src="public/logo.png" alt="Aayojon Logo" width="160" />
+# Ayojon (আয়োজন)
 
-  <h1>Aayojon (আয়োজন)</h1>
-  <p><strong>Unified Event Discovery, Ticketing, Vendor RFQ &amp; Live-DB AI Planning Platform for Bangladesh</strong></p>
-
-  <p>
-    <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19" /></a>
-    <a href="https://vitejs.dev/"><img src="https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white" alt="Vite 6" /></a>
-    <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" /></a>
-    <a href="https://firebase.google.com/"><img src="https://img.shields.io/badge/Firebase-11-FFCA28?logo=firebase&logoColor=black" alt="Firebase 11" /></a>
-    <a href="ayojon_tests/"><img src="https://img.shields.io/badge/QA_Suite-87%2F87_Passed-22C55E?logo=checkmarx&logoColor=white" alt="87/87 QA Suite Passed" /></a>
-    <a href="https://app.notion.com/p/Aayojon-Project-Journal-42dbd55cfa0180629babc31fd4dd1991?source=copy_link"><img src="https://img.shields.io/badge/Project_Journal-Notion-24143B?logo=notion&logoColor=white" alt="Notion Project Journal" /></a>
-  </p>
-</div>
+**All-in-One Event Discovery, Venue Marketplace & Ticketing Platform**  
+Solely developed by **Sameul Hasan** · Parent Company: **[PipraLab](https://pipralab.com)** (`pipralab.com`)
 
 ---
 
-**Aayojon (আয়োজন)** is a full-stack event discovery, ticketing, promotion, and partner venue/services platform built for Bangladesh. It unifies **5 role-isolated portals**, Firebase Authentication, cross-subdomain SSO, BDT payment verification (`bKash`, `Nagad`, `SSLCommerz`), atomic single-scan QR gate check-in, itemized vendor RFQs, and a catalog-grounded Live-DB AI Event Assistant.
+## Overview
+
+**Ayojon** (`ayojon.select`) connects event attendees, organizers, auditoriums, production vendors, and sponsors across Bangladesh in a unified web platform built with **React, TypeScript, Tailwind CSS v4, and Firebase**.
+
+### Core Modules
+- **Event Discovery (`/`, `/events`, `/events/:slug`):** Featured carousel, location/date/category search, local city hubs (Dhaka, Chattogram, Sylhet, Campus Fest), and detailed event schedules.
+- **MFS & Card Ticketing (`/events/:slug/checkout`, `/wallet`, `/tickets/:id`):** Support for bKash, Nagad, Rocket, and Cards in BDT, paired with single-use cryptographic QR passes and offline-ready gate verification (`/scanner`).
+- **Partner Venue & Vendor Marketplace (`/venues`, `/venues/:slug`, `/partners`):** Curated auditoriums, convention halls, and production services with direct organizer-to-partner RFQs, itemized quotations, and date locking.
+- **Role-Based Studios (`DashboardShell`):**
+  - **Organizer Studio (`/organizer`):** 6-step event builder, ticket tier management, custom CNAME subdomains, UTM campaign tracking, and registration analytics.
+  - **Provider Studio (`/provider`):** Incoming RFQ pipeline, itemized BDT quotation builder, confirmed bookings, and listing management.
+  - **Sponsor Marketplace (`/sponsor`):** Browse event sponsorship opportunities and manage brand proposals.
+  - **Super Admin Console (`/admin`):** Role upgrade approvals, user management, payment verification, moderation, and audit logs.
+- **AI Event Planner (`/ai-event-assistant`):** Conversational event budgeting, timeline planning, and venue brief assistant.
 
 ---
 
-## 🎯 Lab Final Project Show & Presentation Suite
+## Design System — MagicPath Sapphire Edition v1.0
 
-All presentation views share a unified **pure light theme** (`#FFFFFF` & `#f4f0fa` surfaces, Aayojon royal-purple/magenta/saffron palette) and are accessible directly inside the running app:
-
-| View | Route | Purpose |
-| :--- | :--- | :--- |
-| **1-Page Proposal Poster** | [`/present/start`](http://localhost:5173/present/start) | Minimal Lab Final overview with interactive problem/solution walkthrough & 6 module modals |
-| **10-Slide Keynote Deck** | [`/present/final`](http://localhost:5173/present/final) | Animated 16:9 presentation with interactive SVG diagrams, DFD/Sequence/UML zoom, speaker notes (`N`), laser pointer (`L`), & PDF export |
-| **3D SRS Book** | [`/present/srs`](http://localhost:5173/present/srs) | Page-turning Software Requirements Specification (`AYOJON_SRS.md` & PDF) with full-text search, bookmarks, & 26 embedded diagrams (Color + B&W) |
-| **6-Sheet QA & Excel Viewer** | [`/present/qa`](http://localhost:5173/present/qa) | Live interactive viewer for the 6-sheet Excel report (`About_Document`, `Test_Case`, `Test case Execution`, `Issue_Report`, `SIT`, `Retest_report`) |
-
-### QA Deliverables, Submissions & Project Journal
-- **Master Test Cases Workbook**: [`ayojon_tests/Ayojon_Test_Cases.xlsx`](ayojon_tests/Ayojon_Test_Cases.xlsx) (also served at `/present/testing/Ayojon_Test_Cases.xlsx`)
-- **6-Sheet Automated Excel Report**: [`public/present/testing/Ayojon_Test_Report.xlsx`](public/present/testing/Ayojon_Test_Report.xlsx) (generated by `pytest --excel-report`)
-- **Lab Final Presentation (`.pptx`)**: [`docs/submissions/06_Presentation/AYOJON_Lab_Final_Presentation.pptx`](docs/submissions/06_Presentation/AYOJON_Lab_Final_Presentation.pptx) (also served at `/present/AYOJON_Lab_Final_Presentation.pptx`)
-- **Project Journal (Notion)**: [**View Aayojon Project Journal**](https://app.notion.com/p/Aayojon-Project-Journal-42dbd55cfa0180629babc31fd4dd1991?source=copy_link)
-
-#### Course Submissions (`docs/submissions/`)
-
-| Milestone | Package Folder | Formats |
-| :--- | :--- | :--- |
-| **1. Project Proposal (CA 1)** | [`docs/submissions/01_Project_Proposal_CA1/`](docs/submissions/01_Project_Proposal_CA1/) | `.md`, `.pdf`, `.docx`, `.pptx` |
-| **2. Progress 1 (CA 2 — SRS & Use Cases)** | [`docs/submissions/02_Progress_1_CA2/`](docs/submissions/02_Progress_1_CA2/) | `.md`, `.pdf`, `.docx` |
-| **3. Progress 2 (CA 3 — Activity, Sequence, Class, ERD)** | [`docs/submissions/03_Progress_2_CA3/`](docs/submissions/03_Progress_2_CA3/) | `.md`, `.pdf`, `.docx` |
-| **4. Lab Report (DFD 0/1, AI Pipeline, Testing)** | [`docs/submissions/04_Lab_Report/`](docs/submissions/04_Lab_Report/) | `.md`, `.pdf`, `.docx` |
-| **5. Lab Final (Complete Sections 1–9.11)** | [`docs/submissions/05_Lab_Final/`](docs/submissions/05_Lab_Final/) | `.md`, `.pdf`, `.docx` |
-| **6. Presentation (10-Slide Widescreen Deck)** | [`docs/submissions/06_Presentation/`](docs/submissions/06_Presentation/) | `.pptx` |
+- **Brand Palette:** Sapphire Soft Gradient (`#60A5FA → #3B82F6 → #1E40AF`) + Pure Monochrome Light (`#FFFFFF`) & Dark (`#09090B`) surfaces.
+- **Typography:** `Plus Jakarta Sans` (UI & headings), `Hind Siliguri` (Bangla), `JetBrains Mono` (tabular metrics & code).
+- **Tokens & Guidelines:** [`src/design-system/`](src/design-system/index.ts), [`src/styles/theme.css`](src/styles/theme.css), [`src/styles/brand.css`](src/styles/brand.css), and [`documentation/BRAND_GUIDELINES.md`](documentation/BRAND_GUIDELINES.md).
 
 ---
 
-## 🌟 Core Platform Capabilities
-
-- **Unified Event Discovery**: Fast search, category filtering (Tech, Conferences, Workshops, Cultural Festivals, Competitions), GPS/hub proximity sorting, and live ticket inventory tracking.
-- **Role-Isolated Workspaces & Admin-Verified Onboarding**:
-  - Every new account (Google Sign-In or Email/Password) starts strictly as **Attendee**.
-  - Elevated roles (**Organizer**, **Venue Partner**, **Service Vendor**, **Gate Staff**) are requested via `/profile` and require **Platform Admin** approval.
-- **Authenticated Checkout & BDT Payment Verification**:
-  - Protected checkout validates Bangladeshi mobile numbers, promo tiers, and unique `TrxID` references.
-  - Payments enter `AWAITING_VERIFICATION` until approved by the Organizer, Staff, or Admin, then mint cryptographic QR tickets.
-- **Atomic Single-Scan QR Gate Check-In**: High-speed QR validation with camera scanning, offline support, and immediate replay rejection (`ALREADY_USED`).
-- **Partner Venue & Services RFQ Marketplace**: Interactive venue directory, itemized Request For Quotation (RFQ) builder, bidding comparison, and date locks.
-- **Live-DB AI Event Assistant**: Grounded `/api/rag-chat` planner for BDT budget estimation, venue matching, and 1-click RFQ prefill.
-
----
-
-## 🏗️ Tech Stack
-
-| Layer | Technology |
-| :--- | :--- |
-| **Frontend** | [React 19](https://react.dev/) + TypeScript + [Motion](https://motion.dev/) |
-| **Build & Dev Server** | [Vite 6](https://vitejs.dev/) with custom dev API middleware (`src/server/`) |
-| **Routing & RBAC** | [React Router v7](https://reactrouter.com/) + `ProtectedRoute` (9 roles · 35 permissions) |
-| **Styling** | [Tailwind CSS 4](https://tailwindcss.com/) + Lucide Icons |
-| **Auth & Database** | [Firebase Auth v11](https://firebase.google.com/docs/auth) + [Cloud Firestore](https://firebase.google.com/docs/firestore) (with local JSON/API fallback) |
-| **QA Automation** | Python `pytest` + `pytest-playwright` + `requests` + `openpyxl` (**87 tests · 55 TCs · 7 SITs**) |
-
----
-
-## 🧭 Application Routes & Access Control
-
-| Route | Access Control | Description |
-| :--- | :--- | :--- |
-| `/` | **Public** | Marketplace hero, featured events, categories, and discovery |
-| `/events`, `/events/:slug` | **Public** | Searchable catalog, filters, proximity sorting, and ticket tiers |
-| `/venues`, `/venues/:slug` | **Public** | Partner venue directory with capacity and AV specs |
-| `/ai-event-assistant` | **Public** | Live-DB AI event planner for budgets and vendor matching |
-| `/login` | **Public** | Sign In & Create Attendee Account (Google + Email/Password) |
-| `/events/:slug/checkout` | **Authenticated** | Protected ticket checkout and `TrxID` payment proof submission |
-| `/wallet` | **Attendee+** | Digital QR ticket wallet, booking history, and pass downloads |
-| `/profile` | **Authenticated** | Personal profile management & elevated role application form |
-| `/organizer` | **Organizer+** | Event studio, auto-subdomains/CNAME, payment verification, & attendee CSV export |
-| `/scanner` | **Staff+** | Single-scan QR gate check-in scanner & staff verification queue |
-| `/provider` | **Venue / Vendor** | Space/service inventory and itemized RFQ quotation management |
-| `/admin` | **Admin / Super Admin** | Event moderation, payment verifications, role approvals, & audit logs |
-| `/present/{start,final,srs,qa}` | **Public** | Lab Final proposal poster, 10-slide deck, 3D SRS book, & 6-sheet QA viewer |
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js >= 18.0.0 & npm >= 9.0.0
-- Python >= 3.11 (for running `ayojon_tests/`)
-
-### Installation & Local Development
+## Local Development
 
 ```bash
-git clone https://github.com/sameul-hasan/ayojon.git
-cd ayojon
+# 1. Install dependencies
 npm install
-npm run dev
-```
 
-### Environment Setup (Firebase)
-Copy `.env.example` to `.env` and fill in your Firebase Web App config (`VITE_FIREBASE_*`). If omitted, Aayojon automatically runs with its local sandbox store for offline development and testing.
-
-```bash
+# 2. Configure environment
 cp .env.example .env
-```
 
-### Typecheck, Build & Preview
+# 3. Start development server
+npm run dev
 
-```bash
-npx tsc --noEmit
-npm run build
-npm run preview
-```
+# 4. Typecheck & build production bundle
+npm run typecheck && npm run build
 
----
-
-## 🧪 Automated Testing (`ayojon_tests/`)
-
-The repository uses a single consolidated **Pytest + Playwright** suite in `ayojon_tests/` (**87 UI & API tests** across **55 Test Cases** and **7 SIT flows**), automatically generating `reports/report.html`, `reports/Ayojon_Test_Report_<timestamp>.xlsx`, and syncing `/present/qa`:
-
-```bash
-# Terminal 1: Start local dev server on port 5173
-VITE_FIREBASE_API_KEY=mock-sandbox VITE_FIREBASE_PROJECT_ID=aayojon-demo npm run dev -- --port 5173
-
-# Terminal 2: Run full suite (generates 6-sheet Excel + HTML + /present/qa bundle)
-npm test
-
-# Smoke suite only:
-cd ayojon_tests && .venv/bin/pytest -m smoke
+# 5. Preview production build locally
+npm run preview -- --port 4173 --host 127.0.0.1
 ```
 
 ---
 
-## 📁 Repository Structure
+## Author & Parent Company
 
-```text
-ayojon/
-├── .env.example                # Sample environment template (no secrets)
-├── firestore.rules             # Cloud Firestore security rules
-├── package.json                # Scripts (dev, build, typecheck, test)
-├── vite.config.ts              # Vite configuration & dev API middleware
-├── docs/
-│   ├── diagrams/               # 26 architecture, DFD, State, Activity, Sequence, Class, ERD & Deployment diagrams (Color + B&W)
-│   ├── srs/                    # AYOJON_SRS.{md,pdf,docx} & AYOJON_ONE_PAGE_PROPOSAL.*
-│   └── testing/                # Manual UI test cases, execution & SIT CSVs
-├── public/
-│   └── present/                # Static /present assets (diagrams, SRS PDF/MD, Excel/CSV/JSON QA bundle)
-├── data/                       # Seed/local application database
-├── src/
-│   ├── App.tsx                 # Central router & RBAC route guards
-│   ├── components/             # Modular UI components (present/, organizer/, attendee/, layout/, ui/)
-│   ├── hooks/                  # Permission & UI hooks
-│   ├── lib/                    # Firebase client, RBAC, client-api & domain logic
-│   ├── pages/                  # Route pages (including PresentStart, PresentFinal, PresentSrs, PresentQa)
-│   ├── server/                 # Vite dev API middleware
-│   └── styles/                 # Tailwind CSS & light-theme presentation styles
-└── ayojon_tests/               # Pytest + Playwright UI/API suite + 6-sheet Excel report generator
-```
-
----
-
-## 👥 Team (Section B1)
-
-| Name | Student ID |
-| :--- | :--- |
-| **Sameul Hasan** | `232-35-334` |
-| **Jannatul Ferdous Achol** | `232-35-587` |
-
----
-
-## 📜 License
-
-Copyright © 2026 Aayojon Platform. All rights reserved.
+- **Author:** Sameul Hasan
+- **Parent Company:** [PipraLab](https://pipralab.com) (`https://pipralab.com`)
+- **Repository:** [`sameul-hasan/ayojon-re`](https://github.com/sameul-hasan/ayojon-re)

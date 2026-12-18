@@ -29,7 +29,6 @@ import { PublicFooter } from "@/components/layout/PublicFooter";
 import { EventSearch } from "@/components/marketplace/EventSearch";
 import { CategoryCard } from "@/components/marketplace/CategoryCard";
 import { EventGrid } from "@/components/marketplace/EventCard";
-import { CategoryStrip } from "@/components/marketplace/CategoryStrip";
 import { NearYou } from "@/components/marketplace/NearYou";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import { usePublicCatalog } from "@/lib/client-api";
@@ -250,75 +249,6 @@ function Hero({
   );
 }
 
-function MoodPlannerBar() {
-  const [vibe, setVibe] = React.useState("");
-  const [city, setCity] = React.useState("");
-
-  const buildPlanHref = () => {
-    const qs = new URLSearchParams();
-    if (vibe === "free") {
-      qs.set("price", "free");
-    } else if (vibe) {
-      qs.set("category", vibe);
-    }
-    if (city === "online") {
-      qs.set("q", "online");
-    } else if (city) {
-      qs.set("city", city);
-    }
-    const str = qs.toString();
-    return str ? `/events?${str}` : "/events";
-  };
-
-  return (
-    <section
-      aria-label="Event mood planner"
-      className="rounded-2xl border border-line bg-surface p-4 sm:p-5 shadow-card"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-2 text-sm sm:text-base font-semibold text-ink">
-          <span className="text-ink-muted">Not sure where to go? I&apos;m looking for</span>
-          <select
-            aria-label="Select event vibe"
-            value={vibe}
-            onChange={(e) => setVibe(e.target.value)}
-            className="rounded-lg border border-line bg-canvas-alt px-3 py-1.5 text-sm font-bold text-brand-600 focus:border-brand-600 focus:outline-none cursor-pointer"
-          >
-            <option value="">any vibe</option>
-            <option value="tech-workshops">tech &amp; AI</option>
-            <option value="university-clubs">campus fest</option>
-            <option value="conferences">conferences</option>
-            <option value="cultural-festivals">cultural &amp; music</option>
-            <option value="free">free entry</option>
-          </select>
-          <span className="text-ink-muted">in</span>
-          <select
-            aria-label="Select city"
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
-            className="rounded-lg border border-line bg-canvas-alt px-3 py-1.5 text-sm font-bold text-brand-600 focus:border-brand-600 focus:outline-none cursor-pointer"
-          >
-            <option value="">anywhere in BD</option>
-            <option value="Dhaka">Dhaka</option>
-            <option value="Chattogram">Chattogram</option>
-            <option value="Sylhet">Sylhet</option>
-            <option value="Rajshahi">Rajshahi</option>
-            <option value="online">online</option>
-          </select>
-        </div>
-
-        <Link
-          to={buildPlanHref()}
-          className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-btn bg-volt-cta px-4 py-2 text-xs font-extrabold shadow-xs transition"
-        >
-          <span>Find my plan</span>
-          <ArrowRight className="size-3.5" aria-hidden />
-        </Link>
-      </div>
-    </section>
-  );
-}
-
 export function HomePage() {
   const { catalog, loading, error } = usePublicCatalog();
 
@@ -367,12 +297,7 @@ export function HomePage() {
 
       <Hero cities={cities} slides={featured.length > 0 ? featured.slice(0, 5) : popular.slice(0, 5)} />
 
-      {categories.length > 0 && <CategoryStrip categories={categories} />}
-
       <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12 py-10">
-        {/* MOOD PLANNER (Bick Foundation / Tickify conversational discovery) */}
-        <MoodPlannerBar />
-
         {/* CATEGORIES SECTION */}
         <section id="categories" className="scroll-mt-20">
           <div className="mb-4 flex items-end justify-between">

@@ -62,10 +62,18 @@ export function PublicFooter() {
           <div className="lg:col-span-2 space-y-4">
             <Logo size="xl" variant="full" showText={false} href="/" />
             <p className="text-sm text-ink-muted max-w-sm leading-relaxed text-pretty">
-              Ayojon is a modern event technology platform by PipraLab that makes discovering, planning, organizing, promoting, and attending events effortless.
+              Ayojon is a modern event discovery, ticketing, and venue management platform solely developed by Sameul Hasan.
             </p>
-            <p className="text-xs text-ink-muted/80">
-              © 2026 Ayojon by PipraLab · <span className="font-mono">ayojon.select</span>
+            <p className="text-xs text-ink-muted/85">
+              © 2026 Ayojon · Developed by <span className="font-semibold text-ink">Sameul Hasan</span> · Parent company:{" "}
+              <a
+                href="https://pipralab.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-brand-600 hover:underline"
+              >
+                pipralab.com
+              </a>
             </p>
           </div>
 

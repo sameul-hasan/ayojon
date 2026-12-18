@@ -1,7 +1,7 @@
 # Ayojon — Brand Identity & UI Design Kit
 
 **MagicPath Sapphire Edition · Version 1.0**  
-**Branch:** `redesign/mobbin-bd-ui` · **Website:** `ayojon.select` · **Parent Company:** Ayojon by PipraLab
+**Website:** `ayojon.select` · **Sole Developer:** Sameul Hasan · **Parent Company:** [PipraLab](https://pipralab.com) (`pipralab.com`)
 
 ---
 
