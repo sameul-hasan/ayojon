@@ -54,7 +54,7 @@ export function AboutMissionSection() {
             <div aria-hidden className="h-[3px] w-full bg-gradient-to-r from-brand-600 via-violet to-pink shrink-0" />
             <div className="p-7 sm:p-8 flex-1 flex flex-col justify-between gap-6">
               <div>
-                <div className="inline-flex size-10 items-center justify-center rounded-xl border border-pink-200 bg-pink-50 text-pink-700 mb-5">
+                <div className="inline-flex size-10 items-center justify-center rounded-xl border border-brand-200 bg-brand-50 text-brand-600 mb-5">
                   <Sparkles className="size-5" aria-hidden />
                 </div>
                 <h3 className="text-xl font-bold text-ink">Our Vision</h3>

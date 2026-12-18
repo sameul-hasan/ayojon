@@ -46,6 +46,7 @@ import type {
 import { PARTNER_VENUES } from "@/lib/venues-catalog";
 import { RfqMessageThread } from "@/components/venue/RfqMessageThread";
 import { ReceivingAccountCard } from "@/components/payments/ReceivingAccountCard";
+import { DashboardShell } from "@/components/layout/DashboardShell";
 
 type ProviderSubTab =
   | "OVERVIEW"
@@ -262,23 +263,30 @@ export function ProviderWorkspaceView() {
     setActiveTab("MY_QUOTATIONS");
   };
 
-  return (
-    <div className="space-y-6">
-      {/* HEADER BANNER */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
-        <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 mb-1.5">
-            <Building2 className="size-3.5" />
-            <span>Venue Host & Vendor Commercial Studio</span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-            Provider Workbench
-          </h1>
-          <p className="mt-1 text-xs sm:text-sm text-ink-muted">
-            Manage your venue profile, respond to RFQs, build itemized quotations, negotiate terms, and lock booking dates.
-          </p>
-        </div>
+  const providerNavItems = [
+    { id: "OVERVIEW", label: "Overview", icon: TrendingUp },
+    { id: "INCOMING_RFQS", label: "Incoming RFQs", icon: FileText, badge: rfqs.length },
+    { id: "QUOTATION_BUILDER", label: "Quotation Builder", icon: Layers },
+    { id: "MY_QUOTATIONS", label: "Sent Quotes", icon: DollarSign, badge: quotations.length },
+    { id: "BOOKINGS", label: "Bookings", icon: Calendar, badge: bookings.length },
+    { id: "LISTINGS", label: "Space & Services", icon: Building2, badge: myVenues.length + myServices.length },
+    { id: "MESSAGES", label: "Inquiries & Chat", icon: MessageSquare },
+  ];
 
+  return (
+    <DashboardShell
+      title="Provider Studio"
+      subtitle="Manage venue spaces, service listings, quotation requests, and client bookings"
+      workspaceBadge="Provider Portal"
+      navItems={providerNavItems}
+      activeNavId={activeTab}
+      onNavSelect={(id) => setActiveTab(id as ProviderSubTab)}
+      user={{
+        name: currentUser?.organization_label || currentUser?.displayName || "Partner",
+        email: currentUser?.email || "",
+        roleLabel: currentUser?.platform_role || "VENUE_OWNER",
+      }}
+      headerActions={
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
@@ -289,42 +297,13 @@ export function ProviderWorkspaceView() {
             <Plus className="size-3.5" /> Prepare Quotation
           </Button>
           <Link href="/venues">
-            <Button variant="primary" size="sm" className="gap-1.5 text-xs">
+            <Button variant="primary" size="sm" className="gap-1.5 text-xs hidden sm:inline-flex">
               <Store className="size-3.5" /> Public Directory
             </Button>
           </Link>
         </div>
-      </div>
-
-      {/* SUBTABS BAR */}
-      <div className="flex border-b border-line overflow-x-auto no-scrollbar gap-1 text-xs font-semibold">
-        {[
-          { id: "OVERVIEW", label: "Overview", icon: TrendingUp },
-          { id: "INCOMING_RFQS", label: `Incoming RFQs (${rfqs.length})`, icon: FileText },
-          { id: "QUOTATION_BUILDER", label: "Quotation Builder", icon: Layers },
-          { id: "MY_QUOTATIONS", label: `Sent Quotes (${quotations.length})`, icon: DollarSign },
-          { id: "BOOKINGS", label: `Bookings (${bookings.length})`, icon: Calendar },
-          { id: "LISTINGS", label: "Space & Services Catalog", icon: Building2 },
-          { id: "MESSAGES", label: "Inquiries & Chat", icon: MessageSquare },
-        ].map((t) => {
-          const Icon = t.icon;
-          const isActive = activeTab === t.id;
-          return (
-            <button
-              key={t.id}
-              onClick={() => setActiveTab(t.id as ProviderSubTab)}
-              className={`flex items-center gap-2 border-b-2 px-4 py-3 transition whitespace-nowrap ${
-                isActive
-                  ? "border-brand-600 text-brand-700 bg-brand-50/50"
-                  : "border-transparent text-ink-muted hover:text-ink hover:bg-canvas-alt"
-              }`}
-            >
-              <Icon className="size-4" />
-              <span>{t.label}</span>
-            </button>
-          );
-        })}
-      </div>
+      }
+    >
 
       {/* 1. OVERVIEW */}
       {activeTab === "OVERVIEW" && (
@@ -866,7 +845,7 @@ export function ProviderWorkspaceView() {
                     </div>
                     <div>
                       <span className="block text-[10px] text-ink-muted">Status</span>
-                      <span className="font-bold text-emerald-600">{vp.verification_status === "VERIFIED" ? "Aayojon Verified" : vp.verification_status || "Active"}</span>
+                      <span className="font-bold text-emerald-600">{vp.verification_status === "VERIFIED" ? "Ayojon Verified" : vp.verification_status || "Active"}</span>
                     </div>
                   </div>
                 </Card>
@@ -911,7 +890,7 @@ export function ProviderWorkspaceView() {
           )}
         </div>
       )}
-    </div>
+    </DashboardShell>
   );
 }
 

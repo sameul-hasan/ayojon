@@ -75,7 +75,7 @@ const ROLE_CONTENT: Record<
       {
         num: "03",
         title: "Book Venues & Crews",
-        desc: "Send itemized RFQs to partner auditoriums and vendors, or draft budgets with Aayojon AI.",
+        desc: "Send itemized RFQs to partner auditoriums and vendors, or draft budgets with Ayojon AI.",
       },
       {
         num: "04",

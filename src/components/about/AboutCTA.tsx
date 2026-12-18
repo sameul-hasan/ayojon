@@ -5,19 +5,19 @@ import { useAuth } from "@/lib/firebase/auth-context";
 
 const FAQ_ITEMS = [
   {
-    q: "Is creating an event draft on Aayojon really free?",
-    a: "Yes. Creating your organization profile, setting up ticket tiers, drafting event schedules, and planning budgets with Aayojon AI cost ৳0. You only select a hosting package when you are ready to publish publicly.",
+    q: "Is creating an event draft on Ayojon really free?",
+    a: "Yes. Creating your organization profile, setting up ticket tiers, drafting event schedules, and planning budgets with Ayojon AI cost ৳0. You only select a hosting package when you are ready to publish publicly.",
   },
   {
     q: "Which local payment methods are supported for ticket buyers?",
     a: "Attendees pay in Bangladeshi Taka (BDT) through bKash, Nagad, Rocket, and local or international debit/credit cards powered by verified payment webhooks.",
   },
   {
-    q: "How does Aayojon stop duplicate tickets or screenshot fraud at the gate?",
+    q: "How does Ayojon stop duplicate tickets or screenshot fraud at the gate?",
     a: "Every issued ticket contains a unique high-entropy QR credential. Once scanned by your gate staff terminal, that pass locks immediately as USED—and passes stay cached offline in the attendee wallet.",
   },
   {
-    q: "How can our auditorium, catering team, or brand join Aayojon?",
+    q: "How can our auditorium, catering team, or brand join Ayojon?",
     a: "Sign in with a free account and submit a role application from your Profile page for Venue Partner, Vendor, Organizer, or Sponsor access. Reviewed applications unlock dedicated Studio tools.",
   },
 ];

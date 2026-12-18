@@ -602,7 +602,7 @@ export function CheckoutFlow({
         <div className="flex items-center gap-1.5 font-medium text-ink">
           <ShieldCheck className="size-3.5 text-success" /> Verified Ticket Guarantee
         </div>
-        <p>Issued directly with official Aayojon digital QR verification token.</p>
+        <p>Issued directly with official Ayojon digital QR verification token.</p>
       </div>
     </Card>
   );

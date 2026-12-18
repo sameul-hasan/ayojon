@@ -192,7 +192,7 @@ export function ProfilePage() {
   };
 
   const roleLabelMap: Record<string, { label: string; badge: string; color: string }> = {
-    super_admin: { label: "Super Administrator", badge: "Platform SuperAdmin", color: "bg-purple-50 text-purple-700 border-purple-200" },
+    super_admin: { label: "Super Administrator", badge: "Platform SuperAdmin", color: "bg-brand-50 text-brand-700 border-brand-200" },
     admin: { label: "Administrator", badge: "Administrator", color: "bg-blue-50 text-blue-700 border-blue-200" },
     organizer: { label: "Event Organizer", badge: "Organizer", color: "bg-indigo-50 text-indigo-700 border-indigo-200" },
     staff: { label: "Check-in Staff", badge: "Gate Staff", color: "bg-emerald-50 text-emerald-700 border-emerald-200" },
@@ -310,9 +310,9 @@ export function ProfilePage() {
                   {isSuperAdmin && (
                     <Link
                       to="/admin"
-                      className="inline-flex items-center gap-1.5 rounded-btn border border-purple-200 bg-purple-50 px-3.5 py-1.5 text-xs font-bold text-purple-700 hover:bg-purple-100 transition shadow-2xs"
+                      className="inline-flex items-center gap-1.5 rounded-btn border border-brand-200 bg-brand-50 px-3.5 py-1.5 text-xs font-bold text-brand-700 hover:bg-brand-100 transition shadow-2xs"
                     >
-                      <ShieldAlert className="size-3.5 text-purple-600" />
+                      <ShieldAlert className="size-3.5 text-brand-600" />
                       <span>Admin Console</span>
                     </Link>
                   )}

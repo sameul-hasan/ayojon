@@ -57,7 +57,7 @@ export function AboutHero() {
           {/* Left Narrative Column */}
           <div className="lg:col-span-7">
             <div className="inline-flex items-center gap-2 rounded-full border border-brand-200/80 bg-surface/90 px-3.5 py-1 text-xs font-semibold text-brand-700 shadow-2xs mb-5">
-              <span>About Aayojon ·</span>
+              <span>About Ayojon by PipraLab ·</span>
               <span lang="bn">আয়োজন</span>
             </div>
 
@@ -68,7 +68,7 @@ export function AboutHero() {
             </h1>
 
             <p className="mt-5 max-w-[58ch] text-base sm:text-lg leading-relaxed text-ink-muted text-pretty">
-              Aayojon connects attendees, university clubs, independent organizers, and venue partners on one transparent platform. Discover live experiences in BDT and run every check-in and RFQ from one studio.
+              Ayojon connects attendees, university clubs, independent organizers, and venue partners on one transparent platform. Discover live experiences in BDT and run every check-in and RFQ from one studio.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -146,7 +146,7 @@ export function AboutHero() {
                 >
                   <span className="inline-flex items-center gap-2">
                     <Sparkles className="size-4 shrink-0" aria-hidden />
-                    <span>Plan budgets &amp; RFQs with Aayojon AI</span>
+                    <span>Plan budgets &amp; RFQs with Ayojon AI</span>
                   </span>
                   <ArrowRight className="size-3.5 shrink-0 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
