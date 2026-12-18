@@ -109,7 +109,7 @@ export function LoginPage() {
       hint: "Super Console",
       uid: "usr-admin-super",
       email: "admin@aayojon.local",
-      displayName: "Aayojon Admin",
+      displayName: "Ayojon Admin",
       role: "super_admin",
     },
   ];
@@ -216,21 +216,21 @@ export function LoginPage() {
 
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-10">
         <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* LEFT ENGAGING BRAND SHOWCASE (Desktop only, festive minimal theme) */}
-          <div className="hidden lg:flex lg:col-span-6 rounded-3xl border border-line bg-festive-wash text-ink flex-col justify-between shadow-card relative overflow-hidden">
+          {/* LEFT ENGAGING BRAND SHOWCASE (Desktop only, Dark Sapphire Gradient) */}
+          <div className="hidden lg:flex lg:col-span-6 rounded-[20px] border border-[#27272A] bg-sapphire-dark text-white flex-col justify-between shadow-card relative overflow-hidden">
             <div aria-hidden className="h-[3px] w-full bg-festive-ribbon shrink-0" />
 
             <div className="relative flex flex-1 flex-col justify-between p-10 space-y-6">
               <div className="space-y-3">
-                <p className="text-xs font-medium tracking-wide text-ink-muted">
-                  Aayojon · <span lang="bn">আয়োজন</span>
+                <p className="text-xs font-semibold tracking-wide text-[#60A5FA]">
+                  Ayojon by PipraLab · <span lang="bn">আয়োজন</span>
                 </p>
-                <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight leading-tight text-ink text-balance">
+                <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight text-white text-balance">
                   {mode === "signin"
                     ? "Your next unforgettable event starts here."
                     : "One account for every live experience in Bangladesh."}
                 </h1>
-                <p className="max-w-[54ch] text-sm text-ink-muted leading-relaxed text-pretty">
+                <p className="max-w-[54ch] text-sm text-[#A1A1AA] leading-relaxed text-pretty">
                   Discover concerts, tech summits, and workshops across Bangladesh. Manage instant QR passes, or apply from your Profile to host events, list venues, and partner with brands.
                 </p>
               </div>
@@ -257,14 +257,14 @@ export function LoginPage() {
                   return (
                     <div
                       key={item.title}
-                      className="flex items-start gap-3 rounded-2xl border border-line bg-surface/95 p-3.5"
+                      className="flex items-start gap-3 rounded-card border border-white/10 bg-white/6 p-3.5 backdrop-blur-xs"
                     >
-                      <div className="size-9 rounded-xl bg-brand-50 border border-brand-200 flex items-center justify-center shrink-0">
-                        <Icon className="size-4 text-brand-700" />
+                      <div className="size-9 rounded-[10px] bg-brand-600/20 border border-brand-500/30 flex items-center justify-center shrink-0">
+                        <Icon className="size-4 text-[#60A5FA]" />
                       </div>
                       <div>
-                        <p className="text-xs font-bold text-ink">{item.title}</p>
-                        <p className="text-[11px] text-ink-muted leading-relaxed mt-0.5 text-pretty">
+                        <p className="text-xs font-bold text-white">{item.title}</p>
+                        <p className="text-[11px] text-[#A1A1AA] leading-relaxed mt-0.5 text-pretty">
                           {item.desc}
                         </p>
                       </div>
@@ -276,13 +276,13 @@ export function LoginPage() {
           </div>
 
           {/* RIGHT AUTHENTICATION CARD */}
-          <div className="lg:col-span-6 w-full max-w-md mx-auto lg:max-w-none bg-surface border border-line rounded-3xl p-6 sm:p-8 shadow-card flex flex-col justify-center space-y-6">
+          <div className="lg:col-span-6 w-full max-w-md mx-auto lg:max-w-none bg-surface border border-line rounded-[20px] p-6 sm:p-8 shadow-card flex flex-col justify-center space-y-6">
             <div className="text-center space-y-2">
               <div className="flex justify-center mb-1">
-                <Logo size="md" showText={false} />
+                <Logo size="md" variant="full" showText={false} />
               </div>
               <h1 className="text-2xl font-bold tracking-tight text-ink">
-                {mode === "signin" ? "Welcome back to Aayojon" : "Join Aayojon Bangladesh"}
+                {mode === "signin" ? "Welcome back to Ayojon" : "Join Ayojon Bangladesh"}
               </h1>
               <p className="text-xs text-ink-muted">
                 {mode === "signin"
@@ -359,7 +359,7 @@ export function LoginPage() {
 
           <div className="relative flex items-center justify-center -my-2">
             <div className="border-t border-line w-full" />
-            <span className="bg-surface px-2 text-[10px] uppercase font-bold text-ink-muted">
+            <span className="bg-surface px-3 text-[10px] uppercase font-bold text-ink-muted whitespace-nowrap">
               or continue with email
             </span>
             <div className="border-t border-line w-full" />
@@ -456,7 +456,7 @@ export function LoginPage() {
                 <span className="text-xs font-bold uppercase tracking-wider text-ink">
                   Local Dev Quick Sign-In
                 </span>
-                <span className="rounded-full bg-volt-100 px-2 py-0.5 text-[10px] font-bold text-pine-900">
+                <span className="rounded-full bg-brand-50 border border-brand-200 px-2.5 py-0.5 text-[10px] font-bold text-brand-700">
                   Localhost only
                 </span>
               </div>

@@ -138,8 +138,8 @@ export function SuperAdminConsolePage() {
 
   useEffect(() => {
     document.title = isSuperAdmin
-      ? "Super Admin Console | Aayojon"
-      : "Admin Governance Console | Aayojon";
+      ? "Super Admin Console | Ayojon"
+      : "Admin Governance Console | Ayojon";
     loadConsoleState(false);
     return subscribeToDbChanges(() => {
       loadConsoleState(false);

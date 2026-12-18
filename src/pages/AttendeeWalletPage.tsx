@@ -16,7 +16,7 @@ export function AttendeeWalletPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    document.title = "My Ticket Wallet | Aayojon";
+    document.title = "My Ticket Wallet | Ayojon";
     const refresh = () => {
       fetchDatabaseState()
         .then((data) => {
@@ -61,7 +61,7 @@ export function AttendeeWalletPage() {
         <div className="border-b border-line bg-surface py-5 px-4 sm:px-6 lg:px-8 shadow-xs">
           <div className="mx-auto max-w-7xl flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-xl bg-teal-50 text-teal-700 border border-teal-200 shadow-xs">
+              <div className="flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 border border-brand-200 shadow-xs">
                 <Ticket className="size-5" />
               </div>
               <div>

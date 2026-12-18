@@ -21,6 +21,7 @@ import {
   Search,
 } from "lucide-react";
 import { cn } from "@/lib/ui/cn";
+import { Logo } from "./Logo";
 import type { NormalizedRole } from "@/lib/permissions/rbac";
 
 export interface MobileNavigationProps {
@@ -74,9 +75,9 @@ export function MobileNavigation({
     >
       {/* Top Header */}
       <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-4 sm:px-6">
-        <Link href="/" onClick={onClose} className="inline-flex items-center gap-2">
-          <img src="/logo.png" alt="Aayojon" className="h-8 w-auto object-contain" />
-        </Link>
+        <div onClick={onClose}>
+          <Logo size="sm" variant="full" showText={false} href="/" />
+        </div>
         <button
           type="button"
           onClick={onClose}
@@ -242,7 +243,7 @@ export function MobileNavigation({
             <div className="border-t border-line bg-canvas-alt/30 p-2 space-y-1">
               <Link href="/about" onClick={onClose} className={navCls("/about")}>
                 <Info className="size-4 text-brand-600" />
-                About Aayojon
+                About Ayojon
               </Link>
               <Link href="/about#mission" onClick={onClose} className={navCls("/about#mission")}>
                 <Heart className="size-4 text-pink" />

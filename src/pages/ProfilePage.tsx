@@ -763,7 +763,7 @@ export function ProfilePage() {
                   className="w-full flex items-center justify-center gap-2 rounded-btn border border-rose-200 bg-rose-50/70 hover:bg-rose-100 py-2.5 text-xs font-bold text-rose-700 transition active:scale-95"
                 >
                   <LogOut className="size-4" />
-                  <span>Sign Out of Aayojon</span>
+                  <span>Sign Out of Ayojon</span>
                 </button>
               </div>
             </div>

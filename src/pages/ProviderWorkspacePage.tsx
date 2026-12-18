@@ -7,7 +7,7 @@ import { Building2 } from "lucide-react";
 
 export function ProviderWorkspacePage() {
   useEffect(() => {
-    document.title = "Provider Studio | Aayojon";
+    document.title = "Provider Studio | Ayojon";
   }, []);
 
   return (

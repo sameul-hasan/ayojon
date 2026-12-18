@@ -15,7 +15,7 @@ export function SponsorMarketplacePage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    document.title = "Sponsor Marketplace | Aayojon";
+    document.title = "Sponsor Marketplace | Ayojon";
     const refresh = () => {
       fetchDatabaseState()
         .then((data) => {

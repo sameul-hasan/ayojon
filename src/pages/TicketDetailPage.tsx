@@ -40,7 +40,7 @@ export function TicketDetailPage() {
   const [transferring, setTransferring] = useState(false);
 
   useEffect(() => {
-    document.title = "Admission Pass | Aayojon";
+    document.title = "Admission Pass | Ayojon";
     const loadPass = () => {
       fetchDatabaseState()
         .then((db) => {
@@ -61,7 +61,7 @@ export function TicketDetailPage() {
           const orderRef = order?.id ? `#${order.id}` : `#${ticket.registration_id}`;
 
           if (event?.title) {
-            document.title = `${event.title} — Admission Pass | Aayojon`;
+            document.title = `${event.title} — Admission Pass | Ayojon`;
           }
 
           setTicketData({
@@ -177,7 +177,7 @@ export function TicketDetailPage() {
             )}
             <TicketPrintActions
               ticketId={ticket.id}
-              eventTitle={event?.title || "Aayojon Event"}
+              eventTitle={event?.title || "Ayojon Event"}
               startsAt={event?.starts_at || ""}
               endsAt={event?.ends_at || ""}
               location={venue?.name || "Dhaka, Bangladesh"}
@@ -192,7 +192,7 @@ export function TicketDetailPage() {
               <div>
                 <span className="inline-flex items-center gap-1 rounded-full bg-white/20 backdrop-blur-md px-3 py-0.5 text-xs font-semibold text-white mb-2">
                   <Ticket className="size-3.5" />
-                  <span>Aayojon Official Admission Pass</span>
+                  <span>Ayojon Official Admission Pass</span>
                 </span>
                 <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">{event?.title}</h1>
                 <p className="mt-1 text-xs text-purple-200">{org?.name}</p>

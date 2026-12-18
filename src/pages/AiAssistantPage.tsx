@@ -5,7 +5,7 @@ import { AIAssistantWidget } from "@/components/ai/AIAssistantWidget";
 
 export function AiAssistantPage() {
   useEffect(() => {
-    document.title = "Aayojon AI Assistant | Smart Event & Venue Architect";
+    document.title = "Ayojon AI Assistant | Smart Event & Venue Architect";
   }, []);
 
   return (

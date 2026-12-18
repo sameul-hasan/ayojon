@@ -36,7 +36,7 @@ const FOOTER_SECTIONS = [
   {
     title: "Company",
     links: [
-      { label: "About Aayojon", href: "/about" },
+      { label: "About Ayojon", href: "/about" },
       { label: "Our Mission", href: "/about#mission" },
       { label: "Our Vision", href: "/about#vision" },
       { label: "How It Works", href: "/about#how-it-works" },
