@@ -36,22 +36,22 @@ export function Logo({
   const isFull = variant === "full";
   const src = isFull
     ? theme === "dark"
-      ? "/logo-dark.svg"
-      : "/logo.svg"
+      ? "/logo-dark.png"
+      : "/logo.png"
     : theme === "dark"
-      ? "/logo-icon.svg"
-      : "/logo-icon-light.svg";
+      ? "/logo-icon.png"
+      : "/logo-icon-light.png";
 
   const content = (
     <span
       className={cn(
-        "inline-flex items-center gap-2.5 transition-transform duration-200 group-hover:scale-[1.02] select-none",
+        "inline-flex items-center gap-2.5 transition-transform duration-150 group-hover:scale-[1.02] select-none",
         className
       )}
     >
       <img
         src={src}
-        alt="Aayojon"
+        alt="Ayojon"
         draggable={false}
         className={cn(
           isFull ? s.full : s.icon,
@@ -60,19 +60,19 @@ export function Logo({
         )}
       />
 
-      {/* Never render separate text name alongside the full letterized logo */}
+      {/* Never render separate text name or tagline alongside the full logo */}
       {!isFull && showText && (
         <span
           className={cn(
-            "font-display font-bold tracking-[-0.03em] text-ink leading-none",
+            "font-sans font-bold tracking-[-0.03em] text-ink leading-none",
             s.wordmark
           )}
         >
-          ayojon
+          Ayojon
         </span>
       )}
 
-      {subtitle && (
+      {!isFull && subtitle && (
         <span className="mt-0.5 text-[10px] font-bold tracking-wider text-brand-600 uppercase">
           {subtitle}
         </span>

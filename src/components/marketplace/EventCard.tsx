@@ -48,8 +48,8 @@ export function EventCard({
   const { monthDayLabel, dayNum } = getDateOverlay(event.startsAt);
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card transition-all duration-200 hover:-translate-y-1 hover:border-pine-900/30 hover:shadow-pop motion-reduce:transform-none">
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-canvas-alt">
+    <article className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card transition-all duration-150 hover:-translate-y-1 hover:border-brand-200 hover:shadow-pop motion-reduce:transform-none">
+      <div className="relative aspect-video w-full overflow-hidden bg-canvas-alt">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={imageUrl}

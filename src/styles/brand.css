@@ -1,10 +1,25 @@
-@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 /* Hand-written global styles. Not generated; safe to edit. */
 :root {
   --in-oklab: ;
   --in-oklch: ;
   color-scheme: light dark;
+
+  /* Core Brand & Gradient Tokens (MagicPath Sapphire Edition v1.0) */
+  --brand-300: #60a5fa;
+  --brand-500: #3b82f6;
+  --brand-800: #1e40af;
+  --brand-gradient: linear-gradient(135deg, #60a5fa 0%, #3b82f6 50%, #1e40af 100%);
+  --soft-sapphire-gradient: linear-gradient(135deg, #eff6ff 0%, #dbeafe 50%, #bfdbfe 100%);
+  --dark-sapphire-gradient: linear-gradient(135deg, #09090b 0%, #0f172a 55%, #1e3a8a 100%);
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.12);
+  --shadow-brand: 0 8px 24px rgba(59, 130, 246, 0.18);
 }
 
 html[data-theme="light"] {
@@ -14,11 +29,11 @@ html[data-theme="light"] {
 html[data-theme="dark"] {
   color-scheme: dark;
   --color-canvas: #09090b;
-  --color-canvas-alt: #1b1b20;
-  --color-surface: #121215;
-  --color-ink: #fafafa;
+  --color-canvas-alt: #27272a;
+  --color-surface: #18181b;
+  --color-ink: #ffffff;
   --color-ink-muted: #a1a1aa;
-  --color-line: #27272d;
+  --color-line: #27272a;
 
   --color-brand-50: #0f172a;
   --color-brand-100: #172554;
@@ -28,15 +43,15 @@ html[data-theme="dark"] {
   --color-brand-700: #93c5fd;
 
   --color-pine-950: #060608;
-  --color-pine-900: #121215;
-  --color-pine-800: #27272d;
+  --color-pine-900: #18181b;
+  --color-pine-800: #27272a;
   --color-volt-400: #60a5fa;
   --color-volt-500: #3b82f6;
   --color-volt-100: #131c31;
   --color-coral: #60a5fa;
 
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.45), 0 4px 16px rgb(0 0 0 / 0.35);
-  --shadow-pop: 0 16px 40px rgb(0 0 0 / 0.65);
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.65);
 }
 
 @supports (background: linear-gradient(in oklab, white, black)) {
@@ -139,6 +154,14 @@ html[data-theme="dark"] {
 
   .bg-volt-cta:hover {
     filter: brightness(1.08);
+  }
+
+  .bg-sapphire-soft {
+    background-image: linear-gradient(135deg, #eff6ff 0%, #dbeafe 50%, #bfdbfe 100%);
+  }
+
+  .bg-sapphire-dark {
+    background-image: linear-gradient(135deg, #09090b 0%, #0f172a 55%, #1e3a8a 100%);
   }
 
   /* Perforated ticket-stub notch divider (light + dark aware) */

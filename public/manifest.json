@@ -1,12 +1,12 @@
 {
-  "name": "Aayojon (আয়োজন) — Event & Ticket Platform",
-  "short_name": "Aayojon",
-  "description": "Discover events, book verified venues, and access offline QR ticket passes across Bangladesh.",
+  "name": "Ayojon (আয়োজন) — Event Discovery & Management Platform",
+  "short_name": "Ayojon",
+  "description": "Ayojon by PipraLab — Discover events, book verified venues, and access digital QR ticket passes.",
   "start_url": "/wallet",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#080808",
-  "theme_color": "#2563eb",
+  "background_color": "#09090B",
+  "theme_color": "#3B82F6",
   "icons": [
     {
       "src": "/logo-icon-192.png",

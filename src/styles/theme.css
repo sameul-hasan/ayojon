@@ -1,6 +1,6 @@
-/* Aayojon design tokens — Pure Monochrome Light/Dark + MagicPath Sapphire Soft Gradient */
+/* Aayojon Design Tokens — MagicPath Sapphire Edition v1.0 (Pure Monochrome + Sapphire Soft Gradient) */
 @theme static {
-  /* MagicPath Sapphire Soft Gradient family (#60A5FA -> #3B82F6 -> #1E40AF) */
+  /* MagicPath Sapphire Palette (#60A5FA -> #3B82F6 -> #1E40AF) */
   --color-brand-50: #eff6ff;
   --color-brand-100: #dbeafe;
   --color-brand-200: #bfdbfe;
@@ -10,8 +10,8 @@
 
   /* Monochrome dark surface tokens + soft sapphire accent */
   --color-pine-950: #09090b;
-  --color-pine-900: #121215;
-  --color-pine-800: #27272d;
+  --color-pine-900: #18181b;
+  --color-pine-800: #27272a;
   --color-volt-400: #60a5fa;
   --color-volt-500: #3b82f6;
   --color-volt-100: #eff6ff;
@@ -22,27 +22,31 @@
   --color-coral: #3b82f6;
   --color-orange: #60a5fa;
 
-  /* Pure Monochrome Light surfaces */
+  /* Pure Monochrome Light Surfaces (Kit Section 03 & 17) */
   --color-canvas: #ffffff;
-  --color-canvas-alt: #f0f0f4;
-  --color-surface: #f8f8fa;
+  --color-canvas-alt: #fafafa;
+  --color-surface: #ffffff;
   --color-ink: #09090b;
-  --color-ink-muted: #52525b;
-  --color-line: #e4e4ea;
+  --color-ink-muted: #71717a;
+  --color-line: #e4e4e7;
 
+  /* Semantic Colors (Kit Section 03) */
   --color-success: #16a34a;
-  --color-warning: #d97706;
+  --color-warning: #f59e0b;
   --color-danger: #dc2626;
   --color-info: #3b82f6;
 
+  /* Typography — Plus Jakarta Sans throughout (Kit Section 04) */
   --font-sans: "Plus Jakarta Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
+  /* Border Radius (Kit Section 06) */
   --radius-btn: 0.75rem;
-  --radius-card: 1.25rem;
-  --radius-modal: 1.35rem;
+  --radius-card: 1rem;
+  --radius-modal: 1.5rem;
 
-  --shadow-card: 0 1px 2px rgb(9 9 11 / 0.04), 0 4px 14px rgb(9 9 11 / 0.04);
-  --shadow-pop: 0 14px 34px rgb(9 9 11 / 0.14);
+  /* Shadows (Kit Section 06 & 17) */
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.04);
+  --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.12);
 }

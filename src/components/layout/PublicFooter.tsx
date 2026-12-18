@@ -61,7 +61,10 @@ export function PublicFooter() {
           <div className="lg:col-span-2 space-y-4">
             <Logo size="xl" variant="full" showText={false} href="/" />
             <p className="text-sm text-ink-muted max-w-sm leading-relaxed text-pretty">
-              Aayojon is a modern Bangladesh-focused event discovery, ticketing, and event management platform. Discover experiences, book tickets, and organize events seamlessly.
+              Ayojon is a modern event technology platform by PipraLab that makes discovering, planning, organizing, promoting, and attending events effortless.
+            </p>
+            <p className="text-xs text-ink-muted/80">
+              © 2026 Ayojon by PipraLab · <span className="font-mono">ayojon.select</span>
             </p>
           </div>
 

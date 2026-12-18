@@ -2,8 +2,8 @@ import React, { useId } from "react";
 import { cn } from "@/lib/ui/cn";
 
 const fieldBase =
-  "w-full h-12 rounded-btn border bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted " +
-  "transition-colors focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 " +
+  "w-full h-11 rounded-[10px] border bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted " +
+  "transition-colors focus:outline-none focus:border-brand-600 focus:ring-[3px] focus:ring-brand-600/20 " +
   "disabled:bg-canvas-alt disabled:cursor-not-allowed";
 
 interface FieldShellProps {

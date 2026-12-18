@@ -217,8 +217,8 @@
     --color-brand-600: #3b82f6;
     --color-brand-700: #1e40af;
     --color-pine-950: #09090b;
-    --color-pine-900: #121215;
-    --color-pine-800: #27272d;
+    --color-pine-900: #18181b;
+    --color-pine-800: #27272a;
     --color-volt-400: #60a5fa;
     --color-volt-500: #3b82f6;
     --color-volt-100: #eff6ff;
@@ -227,21 +227,21 @@
     --color-coral: #3b82f6;
     --color-orange: #60a5fa;
     --color-canvas: #ffffff;
-    --color-canvas-alt: #f0f0f4;
-    --color-surface: #f8f8fa;
+    --color-canvas-alt: #fafafa;
+    --color-surface: #ffffff;
     --color-ink: #09090b;
-    --color-ink-muted: #52525b;
-    --color-line: #e4e4ea;
+    --color-ink-muted: #71717a;
+    --color-line: #e4e4e7;
     --color-success: #16a34a;
-    --color-warning: #d97706;
+    --color-warning: #f59e0b;
     --color-danger: #dc2626;
     --color-info: #3b82f6;
-    --font-display: "Space Grotesk", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Plus Jakarta Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
     --radius-btn: 0.75rem;
-    --radius-card: 1.25rem;
-    --radius-modal: 1.35rem;
-    --shadow-card: 0 1px 2px rgb(9 9 11 / 0.04), 0 4px 14px rgb(9 9 11 / 0.04);
-    --shadow-pop: 0 14px 34px rgb(9 9 11 / 0.14);
+    --radius-card: 1rem;
+    --radius-modal: 1.5rem;
+    --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.04);
+    --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.12);
   }
 }
 @layer base {
@@ -1102,6 +1102,9 @@
   .min-h-28 {
     min-height: calc(var(--spacing) * 28);
   }
+  .min-h-\[52px\] {
+    min-height: 52px;
+  }
   .min-h-\[60vh\] {
     min-height: 60vh;
   }
@@ -1678,7 +1681,7 @@
   }
   .divide-line\/60 {
     :where(& > :not(:last-child)) {
-      border-color: color-mix(in srgb, #e4e4ea 60%, transparent);
+      border-color: color-mix(in srgb, #e4e4e7 60%, transparent);
       @supports (color: color-mix(in lab, red, red)) {
         border-color: color-mix(in oklab, var(--color-line) 60%, transparent);
       }
@@ -1725,6 +1728,12 @@
   }
   .rounded-3xl {
     border-radius: var(--radius-3xl);
+  }
+  .rounded-\[8px\] {
+    border-radius: 8px;
+  }
+  .rounded-\[10px\] {
+    border-radius: 10px;
   }
   .rounded-btn {
     border-radius: var(--radius-btn);
@@ -1841,6 +1850,9 @@
   .border-none {
     --tw-border-style: none;
     border-style: none;
+  }
+  .border-\[\#27272A\] {
+    border-color: #27272A;
   }
   .border-\[\#E5E7EB\] {
     border-color: #E5E7EB;
@@ -1981,25 +1993,25 @@
     border-color: var(--color-line);
   }
   .border-line\/40 {
-    border-color: color-mix(in srgb, #e4e4ea 40%, transparent);
+    border-color: color-mix(in srgb, #e4e4e7 40%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       border-color: color-mix(in oklab, var(--color-line) 40%, transparent);
     }
   }
   .border-line\/60 {
-    border-color: color-mix(in srgb, #e4e4ea 60%, transparent);
+    border-color: color-mix(in srgb, #e4e4e7 60%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       border-color: color-mix(in oklab, var(--color-line) 60%, transparent);
     }
   }
   .border-line\/70 {
-    border-color: color-mix(in srgb, #e4e4ea 70%, transparent);
+    border-color: color-mix(in srgb, #e4e4e7 70%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       border-color: color-mix(in oklab, var(--color-line) 70%, transparent);
     }
   }
   .border-line\/80 {
-    border-color: color-mix(in srgb, #e4e4ea 80%, transparent);
+    border-color: color-mix(in srgb, #e4e4e7 80%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       border-color: color-mix(in oklab, var(--color-line) 80%, transparent);
     }
@@ -2105,6 +2117,9 @@
   }
   .bg-\[\#16a34a\] {
     background-color: #16a34a;
+  }
+  .bg-\[\#09090B\] {
+    background-color: #09090B;
   }
   .bg-\[\#24143b\] {
     background-color: #24143b;
@@ -2329,43 +2344,43 @@
     background-color: var(--color-canvas-alt);
   }
   .bg-canvas-alt\/30 {
-    background-color: color-mix(in srgb, #f0f0f4 30%, transparent);
+    background-color: color-mix(in srgb, #fafafa 30%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-canvas-alt) 30%, transparent);
     }
   }
   .bg-canvas-alt\/40 {
-    background-color: color-mix(in srgb, #f0f0f4 40%, transparent);
+    background-color: color-mix(in srgb, #fafafa 40%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-canvas-alt) 40%, transparent);
     }
   }
   .bg-canvas-alt\/45 {
-    background-color: color-mix(in srgb, #f0f0f4 45%, transparent);
+    background-color: color-mix(in srgb, #fafafa 45%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-canvas-alt) 45%, transparent);
     }
   }
   .bg-canvas-alt\/50 {
-    background-color: color-mix(in srgb, #f0f0f4 50%, transparent);
+    background-color: color-mix(in srgb, #fafafa 50%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-canvas-alt) 50%, transparent);
     }
   }
   .bg-canvas-alt\/60 {
-    background-color: color-mix(in srgb, #f0f0f4 60%, transparent);
+    background-color: color-mix(in srgb, #fafafa 60%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-canvas-alt) 60%, transparent);
     }
   }
   .bg-canvas-alt\/70 {
-    background-color: color-mix(in srgb, #f0f0f4 70%, transparent);
+    background-color: color-mix(in srgb, #fafafa 70%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-canvas-alt) 70%, transparent);
     }
   }
   .bg-canvas-alt\/80 {
-    background-color: color-mix(in srgb, #f0f0f4 80%, transparent);
+    background-color: color-mix(in srgb, #fafafa 80%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-canvas-alt) 80%, transparent);
     }
@@ -2656,25 +2671,25 @@
     background-color: var(--color-surface);
   }
   .bg-surface\/50 {
-    background-color: color-mix(in srgb, #f8f8fa 50%, transparent);
+    background-color: color-mix(in srgb, #ffffff 50%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-surface) 50%, transparent);
     }
   }
   .bg-surface\/80 {
-    background-color: color-mix(in srgb, #f8f8fa 80%, transparent);
+    background-color: color-mix(in srgb, #ffffff 80%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-surface) 80%, transparent);
     }
   }
   .bg-surface\/90 {
-    background-color: color-mix(in srgb, #f8f8fa 90%, transparent);
+    background-color: color-mix(in srgb, #ffffff 90%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-surface) 90%, transparent);
     }
   }
   .bg-surface\/95 {
-    background-color: color-mix(in srgb, #f8f8fa 95%, transparent);
+    background-color: color-mix(in srgb, #ffffff 95%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-surface) 95%, transparent);
     }
@@ -3274,6 +3289,9 @@
   .px-4 {
     padding-inline: calc(var(--spacing) * 4);
   }
+  .px-4\.5 {
+    padding-inline: calc(var(--spacing) * 4.5);
+  }
   .px-5 {
     padding-inline: calc(var(--spacing) * 5);
   }
@@ -3856,27 +3874,33 @@
     color: var(--color-ink-muted);
   }
   .text-ink-muted\/40 {
-    color: color-mix(in srgb, #52525b 40%, transparent);
+    color: color-mix(in srgb, #71717a 40%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       color: color-mix(in oklab, var(--color-ink-muted) 40%, transparent);
     }
   }
   .text-ink-muted\/50 {
-    color: color-mix(in srgb, #52525b 50%, transparent);
+    color: color-mix(in srgb, #71717a 50%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       color: color-mix(in oklab, var(--color-ink-muted) 50%, transparent);
     }
   }
   .text-ink-muted\/60 {
-    color: color-mix(in srgb, #52525b 60%, transparent);
+    color: color-mix(in srgb, #71717a 60%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       color: color-mix(in oklab, var(--color-ink-muted) 60%, transparent);
     }
   }
   .text-ink-muted\/65 {
-    color: color-mix(in srgb, #52525b 65%, transparent);
+    color: color-mix(in srgb, #71717a 65%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       color: color-mix(in oklab, var(--color-ink-muted) 65%, transparent);
+    }
+  }
+  .text-ink-muted\/80 {
+    color: color-mix(in srgb, #71717a 80%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, var(--color-ink-muted) 80%, transparent);
     }
   }
   .text-ink\/80 {
@@ -4086,6 +4110,10 @@
     --tw-shadow: 0 0 12px 4px var(--tw-shadow-color, rgba(239,68,68,0.65));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
+  .shadow-\[0_8px_24px_rgba\(59\,130\,246\,0\.18\)\] {
+    --tw-shadow: 0 8px 24px var(--tw-shadow-color, rgba(59,130,246,0.18));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
   .shadow-\[0_14px_40px_-18px_rgba\(36\,20\,59\,0\.12\)\] {
     --tw-shadow: 0 14px 40px -18px var(--tw-shadow-color, rgba(36,20,59,0.12));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
@@ -4107,7 +4135,7 @@
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .shadow-card {
-    --tw-shadow: 0 1px 2px var(--tw-shadow-color, rgb(9 9 11 / 0.04)), 0 4px 14px var(--tw-shadow-color, rgb(9 9 11 / 0.04));
+    --tw-shadow: 0 4px 16px var(--tw-shadow-color, rgba(0, 0, 0, 0.04));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .shadow-inner {
@@ -4127,7 +4155,7 @@
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .shadow-pop {
-    --tw-shadow: 0 14px 34px var(--tw-shadow-color, rgb(9 9 11 / 0.14));
+    --tw-shadow: 0 16px 40px var(--tw-shadow-color, rgba(0, 0, 0, 0.12));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .shadow-sm {
@@ -4566,20 +4594,10 @@
       }
     }
   }
-  .hover\:border-pine-900\/30 {
-    &:hover {
-      @media (hover: hover) {
-        border-color: color-mix(in srgb, #121215 30%, transparent);
-        @supports (color: color-mix(in lab, red, red)) {
-          border-color: color-mix(in oklab, var(--color-pine-900) 30%, transparent);
-        }
-      }
-    }
-  }
   .hover\:border-pine-900\/40 {
     &:hover {
       @media (hover: hover) {
-        border-color: color-mix(in srgb, #121215 40%, transparent);
+        border-color: color-mix(in srgb, #18181b 40%, transparent);
         @supports (color: color-mix(in lab, red, red)) {
           border-color: color-mix(in oklab, var(--color-pine-900) 40%, transparent);
         }
@@ -4590,6 +4608,13 @@
     &:hover {
       @media (hover: hover) {
         border-color: var(--color-pink-300);
+      }
+    }
+  }
+  .hover\:bg-\[\#18181B\] {
+    &:hover {
+      @media (hover: hover) {
+        background-color: #18181B;
       }
     }
   }
@@ -4716,7 +4741,7 @@
   .hover\:bg-canvas-alt\/50 {
     &:hover {
       @media (hover: hover) {
-        background-color: color-mix(in srgb, #f0f0f4 50%, transparent);
+        background-color: color-mix(in srgb, #fafafa 50%, transparent);
         @supports (color: color-mix(in lab, red, red)) {
           background-color: color-mix(in oklab, var(--color-canvas-alt) 50%, transparent);
         }
@@ -4726,7 +4751,7 @@
   .hover\:bg-canvas-alt\/60 {
     &:hover {
       @media (hover: hover) {
-        background-color: color-mix(in srgb, #f0f0f4 60%, transparent);
+        background-color: color-mix(in srgb, #fafafa 60%, transparent);
         @supports (color: color-mix(in lab, red, red)) {
           background-color: color-mix(in oklab, var(--color-canvas-alt) 60%, transparent);
         }
@@ -4736,7 +4761,7 @@
   .hover\:bg-canvas-alt\/75 {
     &:hover {
       @media (hover: hover) {
-        background-color: color-mix(in srgb, #f0f0f4 75%, transparent);
+        background-color: color-mix(in srgb, #fafafa 75%, transparent);
         @supports (color: color-mix(in lab, red, red)) {
           background-color: color-mix(in oklab, var(--color-canvas-alt) 75%, transparent);
         }
@@ -4746,7 +4771,7 @@
   .hover\:bg-canvas-alt\/80 {
     &:hover {
       @media (hover: hover) {
-        background-color: color-mix(in srgb, #f0f0f4 80%, transparent);
+        background-color: color-mix(in srgb, #fafafa 80%, transparent);
         @supports (color: color-mix(in lab, red, red)) {
           background-color: color-mix(in oklab, var(--color-canvas-alt) 80%, transparent);
         }
@@ -4866,7 +4891,7 @@
   .hover\:bg-surface\/70 {
     &:hover {
       @media (hover: hover) {
-        background-color: color-mix(in srgb, #f8f8fa 70%, transparent);
+        background-color: color-mix(in srgb, #ffffff 70%, transparent);
         @supports (color: color-mix(in lab, red, red)) {
           background-color: color-mix(in oklab, var(--color-surface) 70%, transparent);
         }
@@ -4980,7 +5005,7 @@
   .hover\:shadow-card {
     &:hover {
       @media (hover: hover) {
-        --tw-shadow: 0 1px 2px var(--tw-shadow-color, rgb(9 9 11 / 0.04)), 0 4px 14px var(--tw-shadow-color, rgb(9 9 11 / 0.04));
+        --tw-shadow: 0 4px 16px var(--tw-shadow-color, rgba(0, 0, 0, 0.04));
         box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
       }
     }
@@ -4996,7 +5021,7 @@
   .hover\:shadow-pop {
     &:hover {
       @media (hover: hover) {
-        --tw-shadow: 0 14px 34px var(--tw-shadow-color, rgb(9 9 11 / 0.14));
+        --tw-shadow: 0 16px 40px var(--tw-shadow-color, rgba(0, 0, 0, 0.12));
         box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
       }
     }
@@ -5051,6 +5076,12 @@
   .focus\:ring-2 {
     &:focus {
       --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+      box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    }
+  }
+  .focus\:ring-\[3px\] {
+    &:focus {
+      --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
       box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
     }
   }
@@ -5159,7 +5190,7 @@
   }
   .disabled\:text-ink-muted\/50 {
     &:disabled {
-      color: color-mix(in srgb, #52525b 50%, transparent);
+      color: color-mix(in srgb, #71717a 50%, transparent);
       @supports (color: color-mix(in lab, red, red)) {
         color: color-mix(in oklab, var(--color-ink-muted) 50%, transparent);
       }
