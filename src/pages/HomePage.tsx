@@ -349,7 +349,7 @@ export function HomePage() {
         <div className="flex min-h-[500px] items-center justify-center">
           <div className="flex flex-col items-center gap-3">
             <div className="size-8 rounded-full border-3 border-brand-600 border-t-transparent animate-spin" />
-            <p className="text-sm font-medium text-ink-muted">Loading Aayojon experiences...</p>
+            <p className="text-sm font-medium text-ink-muted">Loading Ayojon experiences...</p>
           </div>
         </div>
         <PublicFooter />
@@ -478,7 +478,7 @@ export function HomePage() {
               Organizer &amp; Venue Solutions
             </p>
             <h2 className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl text-balance">
-              Power Your Next Gathering with Aayojon
+              Power Your Next Gathering with Ayojon
             </h2>
             <p className="max-w-[60ch] text-base text-ink-muted leading-relaxed text-pretty">
               Whether you are organizing a university festival or booking a premier auditorium in Dhaka, we streamline ticketing, venues, and gate verification.

@@ -89,7 +89,7 @@ export function VenueDetailPage() {
   }, [slug, dbVenue]);
 
   useEffect(() => {
-    document.title = venue ? `${venue.name} | Aayojon Venues` : "Venue Details | Aayojon";
+    document.title = venue ? `${venue.name} | Ayojon Venues` : "Venue Details | Ayojon";
   }, [venue?.name]);
 
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
@@ -172,7 +172,7 @@ export function VenueDetailPage() {
               <Badge tone="brand">{venue.type}</Badge>
               {venue.verified && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200">
-                  <ShieldCheck className="size-3" /> Aayojon Verified
+                  <ShieldCheck className="size-3" /> Ayojon Verified
                 </span>
               )}
             </div>

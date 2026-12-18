@@ -98,9 +98,9 @@ export function EventDetailPage({
 
   useEffect(() => {
     if (event?.title) {
-      document.title = `${event.title} | Aayojon`;
+      document.title = `${event.title} | Ayojon`;
     } else {
-      document.title = "Event Details | Aayojon";
+      document.title = "Event Details | Ayojon";
     }
   }, [event?.title]);
 
@@ -215,7 +215,7 @@ export function EventDetailPage({
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted hover:text-ink transition"
           >
             <ArrowLeft className="size-3.5" />{" "}
-            {isSubdomainMicrosite ? "All Events on Aayojon" : "Back to explore"}
+            {isSubdomainMicrosite ? "All Events on Ayojon" : "Back to explore"}
           </Link>
           <div className="flex items-center gap-2">
             <button
@@ -538,7 +538,7 @@ export function EventDetailPage({
             <div>
               <h3 className="text-lg font-bold text-ink">Report This Event</h3>
               <p className="text-xs text-ink-muted mt-0.5">
-                Flag suspicious ticketing, misleading venue info, or policy violations to Aayojon Trust &amp; Safety.
+                Flag suspicious ticketing, misleading venue info, or policy violations to Ayojon Trust &amp; Safety.
               </p>
             </div>
             <form onSubmit={handleReportSubmit} className="space-y-3 text-xs">

@@ -21,7 +21,7 @@ export function EventsPage() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
   useEffect(() => {
-    document.title = "Explore Events | Aayojon";
+    document.title = "Explore Events | Ayojon";
   }, []);
 
   const q = searchParams.get("q") || undefined;

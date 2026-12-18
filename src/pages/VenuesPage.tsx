@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { Link } from "@/components/ui/Link";
 import {
+  ArrowRight,
   Building2,
   Calendar,
   CheckCircle2,
@@ -33,7 +34,7 @@ export function VenuesPage() {
   const [allVenues, setAllVenues] = useState<PartnerVenue[]>(PARTNER_VENUES);
 
   useEffect(() => {
-    document.title = "Partner Venues | Aayojon";
+    document.title = "Partner Venues | Ayojon";
     let active = true;
     fetchDatabaseState().then((db) => {
       if (!active) return;
@@ -141,13 +142,13 @@ export function VenuesPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-6">
           {/* SEARCH BAR */}
           <div className="relative flex-1 max-w-md">
-            <Search className="pointer-events-none absolute left-3 top-3 size-4 text-ink-muted" />
+            <Search className="pointer-events-none absolute left-3.5 top-3.5 size-4 text-ink-muted" />
             <input
               type="text"
               placeholder="Search by venue name, location, or area..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-10 w-full rounded-btn border border-line bg-surface pl-9 pr-4 text-xs text-ink placeholder:text-ink-muted focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600 shadow-xs"
+              className="h-11 w-full rounded-[10px] border border-line bg-surface pl-10 pr-4 text-sm text-ink placeholder:text-ink-muted focus:border-brand-600 focus:outline-none focus:ring-[3px] focus:ring-brand-600/20"
             />
           </div>
 
@@ -157,7 +158,7 @@ export function VenuesPage() {
               aria-label="Filter by City"
               value={cityFilter}
               onChange={(e) => setCityFilter(e.target.value)}
-              className="h-10 rounded-btn border border-line bg-surface px-3 text-xs font-semibold text-ink focus:border-brand-600 focus:outline-none"
+              className="h-11 rounded-[10px] border border-line bg-surface px-3.5 text-xs font-semibold text-ink focus:border-brand-600 focus:outline-none focus:ring-[3px] focus:ring-brand-600/20"
             >
               <option value="All">All Cities</option>
               <option value="Dhaka">Dhaka</option>
@@ -169,7 +170,7 @@ export function VenuesPage() {
               aria-label="Filter by Venue Type"
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="h-10 rounded-btn border border-line bg-surface px-3 text-xs font-semibold text-ink focus:border-brand-600 focus:outline-none"
+              className="h-11 rounded-[10px] border border-line bg-surface px-3.5 text-xs font-semibold text-ink focus:border-brand-600 focus:outline-none focus:ring-[3px] focus:ring-brand-600/20"
             >
               <option value="All">All Types</option>
               <option value="Auditorium">Auditoriums</option>
@@ -184,74 +185,76 @@ export function VenuesPage() {
         {/* VENUES GRID */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredVenues.map((v) => (
-            <div
+            <article
               key={v.id}
-              className="group flex flex-col justify-between rounded-2xl border border-line bg-surface overflow-hidden shadow-xs hover:shadow-card transition duration-200"
+              className="group flex flex-col justify-between rounded-card border border-line bg-surface overflow-hidden shadow-card transition-all duration-150 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-pop motion-reduce:transform-none"
             >
               <div>
-                <div className="relative aspect-[16/10] overflow-hidden bg-canvas-alt">
+                <div className="relative aspect-video overflow-hidden bg-canvas-alt">
                   <img
                     src={v.imageUrl || "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800"}
                     alt={v.name}
                     className="size-full object-cover transition duration-300 group-hover:scale-105"
                   />
-                  <div className="absolute top-3 right-3 rounded-full bg-surface/90 backdrop-blur-md px-2.5 py-1 text-[11px] font-bold text-ink shadow-xs">
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/15" />
+                  <div className="absolute top-3 right-3 rounded-full bg-surface/95 backdrop-blur-xs px-3 py-1 text-[11px] font-semibold text-ink shadow-xs">
                     {v.type}
                   </div>
                   {v.verified && (
-                    <div className="absolute top-3 left-3 flex items-center gap-1 rounded-full bg-emerald-600/90 backdrop-blur-md px-2.5 py-1 text-[11px] font-bold text-white shadow-xs">
+                    <div className="absolute top-3 left-3 flex items-center gap-1 rounded-full bg-emerald-600/95 backdrop-blur-xs px-3 py-1 text-[11px] font-semibold text-white shadow-xs">
                       <ShieldCheck className="size-3" />
-                      <span>Verified Partner</span>
+                      <span>Verified</span>
                     </div>
                   )}
                 </div>
 
-                <div className="p-5 space-y-3">
-                  <div className="flex items-center gap-1.5 text-xs text-ink-muted">
+                <div className="p-5 space-y-2.5">
+                  <h3 className="text-lg font-bold leading-snug text-ink group-hover:text-brand-600 transition-colors">
+                    <Link to={`/venues/${v.slug}`}>{v.name}</Link>
+                  </h3>
+
+                  <div className="flex items-center gap-2 text-xs text-ink-muted">
                     <MapPin className="size-3.5 text-brand-600 shrink-0" />
                     <span className="truncate">{v.address}, {v.city}</span>
                   </div>
 
-                  <h3 className="text-lg font-bold text-ink group-hover:text-brand-600 transition">
-                    <Link to={`/venues/${v.slug}`}>{v.name}</Link>
-                  </h3>
-
-                  <div className="flex items-center gap-4 text-xs text-ink-muted pt-1">
-                    <div className="flex items-center gap-1">
-                      <Users className="size-3.5 text-ink-muted" />
-                      <span>Cap: {v.capacity}</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Zap className="size-3.5 text-amber-500" />
-                      <span>{v.amenities?.[0] || "Generator Backup"}</span>
-                    </div>
-                  </div>
+                  <p className="text-xs text-ink-muted truncate">
+                    {(v.amenities && v.amenities.length > 0 ? v.amenities.slice(0, 2) : ["Generator Backup", "AC Hall"]).join(" · ")}
+                  </p>
                 </div>
               </div>
 
-              <div className="p-5 pt-0 flex items-center justify-between border-t border-line/60 mt-4">
-                <div>
-                  <div className="text-[10px] uppercase font-bold text-ink-muted">Daily Rate Starting</div>
-                  <div className="text-base font-bold text-ink">{formatBDT(v.dailyRateBDT)}</div>
+              <div className="px-5 pb-5 pt-3 flex items-center justify-between gap-3 border-t border-line/70">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 tabular-nums dark:text-brand-500">
+                    <Users className="size-3" aria-hidden />
+                    <span>Capacity: {v.capacity.toLocaleString()}</span>
+                  </span>
+                  {v.dailyRateBDT > 0 && (
+                    <span className="text-xs font-semibold text-ink-muted tabular-nums">
+                      From {formatBDT(v.dailyRateBDT)}/day
+                    </span>
+                  )}
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Link
-                    to={`/venues/${v.slug}`}
-                    className="rounded-btn border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:bg-canvas-alt transition"
-                  >
-                    View Specs
-                  </Link>
+                <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={() => handleOpenBooking(v)}
-                    className="rounded-btn bg-brand-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 shadow-xs transition"
+                    className="rounded-btn border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:bg-canvas-alt hover:border-brand-200 transition-colors cursor-pointer"
                   >
                     Book / RFQ
                   </button>
+                  <Link
+                    to={`/venues/${v.slug}`}
+                    aria-label={`View ${v.name}`}
+                    className="flex size-9 shrink-0 items-center justify-center rounded-full bg-festive-cta text-white shadow-[0_6px_16px_rgba(59,130,246,0.22)] transition-transform duration-150 group-hover:translate-x-0.5"
+                  >
+                    <ArrowRight className="size-4" />
+                  </Link>
                 </div>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </main>
