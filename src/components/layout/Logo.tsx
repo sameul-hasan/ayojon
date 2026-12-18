@@ -50,13 +50,13 @@ export function Logo({
       >
         <defs>
           <linearGradient id={gradPrimary} x1="6" y1="8" x2="38" y2="40" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#38BDF8" />
-            <stop offset="50%" stopColor="#3B82F6" />
-            <stop offset="100%" stopColor="#1D4ED8" />
+            <stop offset="0%" stopColor="#60A5FA" />
+            <stop offset="52%" stopColor="#3B82F6" />
+            <stop offset="100%" stopColor="#1E40AF" />
           </linearGradient>
           <linearGradient id={gradAccent} x1="4" y1="36" x2="42" y2="6" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#38BDF8" />
-            <stop offset="100%" stopColor="#67E8F9" />
+            <stop offset="0%" stopColor="#60A5FA" />
+            <stop offset="100%" stopColor="#3B82F6" />
           </linearGradient>
         </defs>
 
@@ -67,13 +67,13 @@ export function Logo({
         />
 
         {/* High-Visibility Calendar Glyph inside the "A" arch */}
-        <rect x="17.5" y="23" width="9" height="8.5" rx="1.8" fill="var(--color-surface)" stroke="#2563EB" strokeWidth="1.2" />
+        <rect x="17.5" y="23" width="9" height="8.5" rx="1.8" fill="var(--color-surface)" stroke="#3B82F6" strokeWidth="1.2" />
         <path d="M19.8 21.8v2M24.2 21.8v2" stroke="var(--color-ink)" strokeWidth="1.4" strokeLinecap="round" />
-        <circle cx="20.2" cy="26.5" r="0.85" fill="#2563EB" />
-        <circle cx="22.1" cy="26.5" r="0.85" fill="#2563EB" />
-        <circle cx="23.9" cy="26.5" r="0.85" fill="#2563EB" />
-        <circle cx="20.2" cy="28.8" r="0.85" fill="#06B6D4" />
-        <circle cx="22.1" cy="28.8" r="0.85" fill="#2563EB" />
+        <circle cx="20.2" cy="26.5" r="0.85" fill="#3B82F6" />
+        <circle cx="22.1" cy="26.5" r="0.85" fill="#3B82F6" />
+        <circle cx="23.9" cy="26.5" r="0.85" fill="#3B82F6" />
+        <circle cx="20.2" cy="28.8" r="0.85" fill="#60A5FA" />
+        <circle cx="22.1" cy="28.8" r="0.85" fill="#3B82F6" />
 
         {/* Sweeping Orbital Swoosh */}
         <path
@@ -105,9 +105,9 @@ export function Logo({
                 aria-hidden="true"
                 className={cn("pointer-events-none absolute", s.burst)}
               >
-                <path d="M9.5 15.5 3.5 8.5c-1-1.2.4-3 1.9-2.2l5.6 6.8c.5.7.1 1.7-.7 2-.3.2-.6.1-.8-.1Z" fill="#3B82F6" />
-                <path d="M14.2 14.2V4.5c0-1.4 2-1.8 2.6-.5l1.2 9.8c.1.9-.6 1.7-1.5 1.7-1.1 0-2.3-.4-2.3-1.3Z" fill="#38BDF8" />
-                <path d="M18.8 15.5 24.5 8c1-1.3-.5-3-1.9-2.1l-5.3 7.2c-.5.7-.1 1.7.7 2 .3.2.6.1.8-.1Z" fill="#2563EB" />
+                <path d="M9.5 15.5 3.5 8.5c-1-1.2.4-3 1.9-2.2l5.6 6.8c.5.7.1 1.7-.7 2-.3.2-.6.1-.8-.1Z" fill="#60A5FA" />
+                <path d="M14.2 14.2V4.5c0-1.4 2-1.8 2.6-.5l1.2 9.8c.1.9-.6 1.7-1.5 1.7-1.1 0-2.3-.4-2.3-1.3Z" fill="#3B82F6" />
+                <path d="M18.8 15.5 24.5 8c1-1.3-.5-3-1.9-2.1l-5.3 7.2c-.5.7-.1 1.7.7 2 .3.2.6.1.8-.1Z" fill="#1E40AF" />
               </svg>
             </span>
           )}

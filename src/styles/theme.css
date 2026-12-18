@@ -1,39 +1,39 @@
-/* Aayojon design tokens — Pure Monochrome Light/Dark + Electric Royal Blue Gradient */
+/* Aayojon design tokens — Pure Monochrome Light/Dark + MagicPath Sapphire Soft Gradient */
 @theme static {
-  /* Electric Royal Blue -> Cyan primary gradient family */
+  /* MagicPath Sapphire Soft Gradient family (#60A5FA -> #3B82F6 -> #1E40AF) */
   --color-brand-50: #eff6ff;
   --color-brand-100: #dbeafe;
   --color-brand-200: #bfdbfe;
-  --color-brand-500: #3b82f6;
-  --color-brand-600: #2563eb;
-  --color-brand-700: #1d4ed8;
+  --color-brand-500: #60a5fa;
+  --color-brand-600: #3b82f6;
+  --color-brand-700: #1e40af;
 
-  /* Monochrome dark surface tokens + luminous sky-cyan accent */
-  --color-pine-950: #080808;
-  --color-pine-900: #121212;
-  --color-pine-800: #27272a;
-  --color-volt-400: #38bdf8;
-  --color-volt-500: #06b6d4;
+  /* Monochrome dark surface tokens + soft sapphire accent */
+  --color-pine-950: #09090b;
+  --color-pine-900: #121215;
+  --color-pine-800: #27272d;
+  --color-volt-400: #60a5fa;
+  --color-volt-500: #3b82f6;
   --color-volt-100: #eff6ff;
 
   /* Restrained secondary accents */
-  --color-violet: #2563eb;
-  --color-pink: #06b6d4;
-  --color-coral: #2563eb;
-  --color-orange: #3b82f6;
+  --color-violet: #3b82f6;
+  --color-pink: #60a5fa;
+  --color-coral: #3b82f6;
+  --color-orange: #60a5fa;
 
   /* Pure Monochrome Light surfaces */
   --color-canvas: #ffffff;
-  --color-canvas-alt: #eef0f4;
-  --color-surface: #f7f8fa;
-  --color-ink: #0a0a0c;
+  --color-canvas-alt: #f0f0f4;
+  --color-surface: #f8f8fa;
+  --color-ink: #09090b;
   --color-ink-muted: #52525b;
-  --color-line: #e2e5ec;
+  --color-line: #e4e4ea;
 
   --color-success: #16a34a;
   --color-warning: #d97706;
   --color-danger: #dc2626;
-  --color-info: #2563eb;
+  --color-info: #3b82f6;
 
   --font-sans: "Plus Jakarta Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Space Grotesk", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
@@ -43,6 +43,6 @@
   --radius-card: 1.25rem;
   --radius-modal: 1.35rem;
 
-  --shadow-card: 0 1px 2px rgb(10 10 12 / 0.04), 0 4px 14px rgb(10 10 12 / 0.04);
-  --shadow-pop: 0 14px 34px rgb(10 10 12 / 0.14);
+  --shadow-card: 0 1px 2px rgb(9 9 11 / 0.04), 0 4px 14px rgb(9 9 11 / 0.04);
+  --shadow-pop: 0 14px 34px rgb(9 9 11 / 0.14);
 }
