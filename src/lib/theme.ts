@@ -13,12 +13,11 @@ function readInitialTheme(): ThemeMode {
     try {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
       if (saved === "light" || saved === "dark") return saved;
-      if (window.matchMedia?.("(prefers-color-scheme: dark)").matches) return "dark";
     } catch {
       // ignore storage errors
     }
   }
-  return "light";
+  return "dark";
 }
 
 export function useTheme() {

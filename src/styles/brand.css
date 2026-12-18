@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Righteous&display=swap');
 
 /* Hand-written global styles. Not generated; safe to edit. */
 :root {
@@ -13,12 +13,12 @@ html[data-theme="light"] {
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --color-canvas: #0c0b0a;
-  --color-canvas-alt: #1a1815;
-  --color-surface: #141311;
-  --color-ink: #f4efe6;
-  --color-ink-muted: #a69f93;
-  --color-line: #292622;
+  --color-canvas: #0c0c0b;
+  --color-canvas-alt: #1f1e1b;
+  --color-surface: #171715;
+  --color-ink: #efede6;
+  --color-ink-muted: #a39e93;
+  --color-line: #262521;
 
   --color-brand-50: #2a1710;
   --color-brand-100: #3d1f14;
@@ -27,9 +27,9 @@ html[data-theme="dark"] {
   --color-brand-600: #f26430;
   --color-brand-700: #ff8b5e;
 
-  --color-pine-950: #090807;
-  --color-pine-900: #201c18;
-  --color-pine-800: #332d27;
+  --color-pine-950: #090908;
+  --color-pine-900: #1e1d1a;
+  --color-pine-800: #2e2c27;
   --color-volt-400: #ffb830;
   --color-volt-500: #f59e0b;
   --color-volt-100: #2b2212;
@@ -60,9 +60,14 @@ html[data-theme="dark"] {
   }
 
   h1,
-  h2,
-  h3 {
+  h2 {
     font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+  }
+
+  h3 {
+    font-family: var(--font-sans);
     letter-spacing: -0.02em;
   }
 
@@ -96,12 +101,6 @@ html[data-theme="dark"] {
 
   html[data-theme="dark"] .bg-dot-matrix {
     background-image: radial-gradient(rgb(244 239 230 / 0.08) 1px, transparent 1px);
-  }
-
-  html[data-theme="dark"] .logo-dark-pill {
-    background-color: rgb(255 255 255 / 0.94);
-    padding: 4px 10px;
-    border-radius: 10px;
   }
 
   .bg-festive-wash {

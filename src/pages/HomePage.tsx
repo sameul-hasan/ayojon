@@ -20,6 +20,9 @@ import {
   MapPin,
   Activity,
   Layers,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
 } from "lucide-react";
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
 import { PublicFooter } from "@/components/layout/PublicFooter";
@@ -75,137 +78,172 @@ const BD_QUICK_HUBS = [
 
 function Hero({
   cities,
-  spotlight,
+  slides,
 }: {
   cities: string[];
-  spotlight?: PublicEvent;
+  slides: PublicEvent[];
 }) {
-  const spotlightPrice =
-    spotlight?.minPriceMinor === 0
+  const [slideIdx, setSlideIdx] = React.useState(0);
+  const [dhakaTime, setDhakaTime] = React.useState(() =>
+    new Date().toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true,
+      timeZone: "Asia/Dhaka",
+    })
+  );
+
+  React.useEffect(() => {
+    const timer = window.setInterval(() => {
+      setDhakaTime(
+        new Date().toLocaleTimeString("en-US", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true,
+          timeZone: "Asia/Dhaka",
+        })
+      );
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const totalSlides = slides.length;
+  const safeIdx = totalSlides > 0 ? slideIdx % totalSlides : 0;
+  const active = slides[safeIdx];
+
+  const activePrice =
+    active?.minPriceMinor === 0
       ? "Free Entry"
-      : spotlight?.minPriceMinor
-        ? `From ${formatBDT(spotlight.minPriceMinor)}`
+      : active?.minPriceMinor
+        ? `From ${formatBDT(active.minPriceMinor)}`
         : "Tickets open";
+
+  const prevSlide = () => {
+    if (totalSlides <= 1) return;
+    setSlideIdx((prev) => (prev - 1 + totalSlides) % totalSlides);
+  };
+
+  const nextSlide = () => {
+    if (totalSlides <= 1) return;
+    setSlideIdx((prev) => (prev + 1) % totalSlides);
+  };
 
   return (
     <section className="border-b border-line bg-festive-wash bg-dot-matrix">
-      <div className="mx-auto max-w-7xl px-4 pt-10 pb-12 sm:px-6 lg:px-8 lg:pt-14 lg:pb-16">
-        <div className="grid items-center gap-10 lg:grid-cols-[1.25fr_0.95fr]">
-          <div className="space-y-6">
-            <div className="space-y-3">
-              <h1 className="text-[clamp(2.1rem,1.35rem+2.7vw,3.45rem)] font-black leading-[1.06] tracking-tight text-ink text-balance">
-                Every Gathering in Bangladesh,{" "}
-                <span className="text-festive-gradient font-black">One Pass Away.</span>
-              </h1>
-              <p className="max-w-[54ch] text-base sm:text-lg text-ink-muted leading-relaxed text-pretty">
-                Discover concerts, campus fests, tech summits, and verified venues across Bangladesh—with instant bKash, Nagad &amp; offline QR passes.
-              </p>
+      <div className="mx-auto max-w-7xl px-4 pt-6 pb-8 sm:px-6 lg:px-8 space-y-5">
+        {/* Cinematic 21:9 Featured Event Carousel Stage (nextui.bickfoundation.org style) */}
+        {active ? (
+          <div className="relative min-h-[380px] sm:aspect-[21/9] w-full overflow-hidden rounded-3xl border border-line bg-pine-950 shadow-pop">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={active.coverImageUrl || demoEventImage(active.categoryId)}
+              alt={active.title}
+              className="absolute inset-0 h-full w-full object-cover transition-all duration-500"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/20" />
+
+            {/* Top bar inside stage: Featured badge + Slide counter & arrows */}
+            <div className="relative z-10 flex items-center justify-between gap-3 p-5 sm:p-7">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/50 px-3.5 py-1.5 text-xs font-bold text-white backdrop-blur-md">
+                <span className="size-2 rounded-full bg-volt-400" aria-hidden />
+                <span>
+                  Featured · {active.isOnline ? "Online" : active.city} · {active.categoryName}
+                </span>
+              </span>
+
+              {totalSlides > 1 && (
+                <div className="flex items-center gap-2">
+                  <span className="rounded-full border border-white/20 bg-black/50 px-3 py-1 text-xs font-bold text-white tabular-nums backdrop-blur-md">
+                    {safeIdx + 1} / {totalSlides}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={prevSlide}
+                    aria-label="Previous featured event"
+                    className="flex size-9 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white backdrop-blur-md transition hover:bg-black/75 cursor-pointer"
+                  >
+                    <ChevronLeft className="size-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={nextSlide}
+                    aria-label="Next featured event"
+                    className="flex size-9 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white backdrop-blur-md transition hover:bg-black/75 cursor-pointer"
+                  >
+                    <ChevronRight className="size-4" />
+                  </button>
+                </div>
+              )}
             </div>
 
-            <div className="max-w-2xl">
-              <EventSearch cities={cities} compact />
-            </div>
+            {/* Bottom stage content: Righteous H1 + Metadata + Saffron CTA */}
+            <div className="relative z-10 mt-16 sm:mt-0 sm:absolute sm:inset-x-0 sm:bottom-0 flex flex-col sm:flex-row sm:items-end justify-between gap-5 p-5 sm:p-8">
+              <div className="max-w-3xl space-y-2 text-white">
+                <p className="text-xs font-semibold uppercase tracking-wider text-volt-400 tabular-nums">
+                  {new Date(active.startsAt).toLocaleString("en-GB", {
+                    weekday: "short",
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                    hour: "numeric",
+                    minute: "2-digit",
+                    timeZone: "Asia/Dhaka",
+                  })}{" "}
+                  BST ·{" "}
+                  {active.isOnline
+                    ? "Live Virtual Stream"
+                    : [active.venueName, active.city].filter(Boolean).join(", ")}
+                </p>
+                <h1 className="font-display text-[clamp(1.85rem,1.25rem+2.5vw,3.4rem)] font-normal leading-[1.04] tracking-[-0.03em] text-white text-balance">
+                  {active.title}
+                </h1>
+              </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-ink-muted mr-1">Popular hubs:</span>
-              {BD_QUICK_HUBS.map((hub) => (
-                <Link
-                  key={hub.label}
-                  to={hub.href}
-                  className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-ink hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 transition-colors"
-                >
-                  {hub.label}
-                </Link>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 text-xs text-ink-muted">
-              <span className="inline-flex items-center gap-1.5">
-                <Ticket className="size-3.5 text-brand-600" aria-hidden />
-                <span>bKash, Nagad &amp; Cards</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="size-3.5 text-brand-600" aria-hidden />
-                <span>Offline QR gate passes</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Building2 className="size-3.5 text-brand-600" aria-hidden />
-                <span>Verified partner venues</span>
-              </span>
+              <Link
+                to={eventHref(active)}
+                className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-volt-cta px-6 py-3 text-sm font-extrabold shadow-pop transition"
+              >
+                <span>Get tickets · {activePrice}</span>
+                <ArrowRight className="size-4" aria-hidden />
+              </Link>
             </div>
           </div>
+        ) : (
+          <div className="rounded-3xl border border-line bg-surface p-8 sm:p-12 text-center space-y-3">
+            <h1 className="font-display text-3xl sm:text-5xl font-normal tracking-[-0.03em] text-ink">
+              Every Gathering in Bangladesh, One Pass Away.
+            </h1>
+            <p className="mx-auto max-w-2xl text-sm sm:text-base text-ink-muted">
+              Concerts, campus fests, tech summits, and verified venues across Bangladesh with instant bKash &amp; Nagad ticketing.
+            </p>
+          </div>
+        )}
 
-          {/* Spotlight Event Preview Card (Tickify Deep Pine + Volt-Lime stage) */}
-          {spotlight ? (
-            <article className="group relative overflow-hidden rounded-3xl border border-pine-800 bg-pine-900 text-white shadow-pop transition-all duration-200 hover:border-volt-400/50">
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-pine-950">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={spotlight.coverImageUrl || demoEventImage(spotlight.categoryId)}
-                  alt={spotlight.title}
-                  className="block h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-pine-950/90 via-black/35 to-transparent" />
-                <div className="absolute left-4 top-4 flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-coral px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm">
-                    <Sparkles className="size-3" aria-hidden />
-                    Spotlight in {spotlight.isOnline ? "Online" : spotlight.city}
-                  </span>
-                </div>
-                <div className="absolute inset-x-4 bottom-4 text-white">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-volt-400">
-                    {spotlight.categoryName}
-                  </p>
-                  <h2 className="mt-0.5 line-clamp-2 font-display text-xl font-extrabold leading-snug">
-                    {spotlight.title}
-                  </h2>
-                </div>
-              </div>
+        {/* Search Bar */}
+        <EventSearch cities={cities} />
 
-              <div className="flex flex-wrap items-center justify-between gap-3 bg-pine-900 p-5">
-                <div className="min-w-0 space-y-1">
-                  <p className="text-xs font-semibold text-white tabular-nums">
-                    {new Date(spotlight.startsAt).toLocaleString("en-GB", {
-                      weekday: "short",
-                      day: "numeric",
-                      month: "short",
-                      hour: "numeric",
-                      minute: "2-digit",
-                      timeZone: "Asia/Dhaka",
-                    })}
-                  </p>
-                  <p className="truncate text-xs text-white/75">
-                    {spotlight.isOnline
-                      ? "Live Virtual Stream"
-                      : [spotlight.venueName, spotlight.city].filter(Boolean).join(", ")}
-                  </p>
-                </div>
+        {/* Live Dhaka BST Clock & Quick Hub Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-ink-muted mr-1">Popular hubs:</span>
+            {BD_QUICK_HUBS.map((hub) => (
+              <Link
+                key={hub.label}
+                to={hub.href}
+                className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-ink hover:border-brand-600 hover:text-brand-600 transition-colors"
+              >
+                {hub.label}
+              </Link>
+            ))}
+          </div>
 
-                <Link
-                  to={eventHref(spotlight)}
-                  className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-btn bg-volt-cta px-4 py-2 text-xs font-extrabold shadow-sm transition"
-                >
-                  <span>{spotlightPrice} · Book Pass</span>
-                  <ArrowRight className="size-3.5" aria-hidden />
-                </Link>
-              </div>
-            </article>
-          ) : (
-            <div className="rounded-3xl border border-line bg-surface/80 p-8 shadow-card">
-              <div className="space-y-3">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700">
-                  <QrCode className="size-3.5" aria-hidden />
-                  Instant Digital Pass
-                </span>
-                <h2 className="font-display text-xl font-bold text-ink">
-                  Built for Dhaka &amp; Campus Gatherings
-                </h2>
-                <p className="text-sm text-ink-muted leading-relaxed">
-                  Skip paper rosters and slow cash queues. Book in BDT with bKash or Nagad and scan offline QR passes at the gate.
-                </p>
-              </div>
-            </div>
-          )}
+          <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1 text-xs font-semibold text-ink tabular-nums">
+            <Clock className="size-3.5 text-brand-600" aria-hidden />
+            <span className="text-ink-muted">Dhaka (BST)</span>
+            <span className="font-mono font-bold text-ink">{dhakaTime}</span>
+          </div>
         </div>
       </div>
     </section>
@@ -327,7 +365,7 @@ export function HomePage() {
     <div className="min-h-screen bg-canvas text-ink">
       <PublicNavbar activeHref="/" />
 
-      <Hero cities={cities} spotlight={featured[0] || popular[0] || events[0]} />
+      <Hero cities={cities} slides={featured.length > 0 ? featured.slice(0, 5) : popular.slice(0, 5)} />
 
       {categories.length > 0 && <CategoryStrip categories={categories} />}
 

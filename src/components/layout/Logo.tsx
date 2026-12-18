@@ -12,45 +12,68 @@ export interface LogoProps {
   href?: string;
 }
 
+const SIZE_MAP = {
+  xs: { box: "size-6", wordmark: "text-base" },
+  sm: { box: "size-7", wordmark: "text-xl" },
+  md: { box: "size-8", wordmark: "text-2xl" },
+  lg: { box: "size-10", wordmark: "text-3xl" },
+  xl: { box: "size-12", wordmark: "text-4xl" },
+};
+
 export function Logo({
   className,
   imageClassName,
   size = "md",
   variant = "full",
-  showText = false,
+  showText = true,
   subtitle,
   href = "/",
 }: LogoProps) {
-  const sizeClasses = {
-    xs: { full: "h-6", icon: "size-6" },
-    sm: { full: "h-8", icon: "size-8" },
-    md: { full: "h-10", icon: "size-10" },
-    lg: { full: "h-12 sm:h-14", icon: "size-11 sm:size-12" },
-    xl: { full: "h-14 sm:h-16 md:h-18", icon: "size-12 sm:size-14 md:size-16" },
-  };
-
-  const imageSrc = variant === "icon" ? "/logo-icon.png" : "/logo.png";
-  const sizeCls = sizeClasses[size][variant];
+  const s = SIZE_MAP[size];
 
   const content = (
-    <span className={cn("inline-flex items-center gap-3 transition-transform duration-200 group-hover:scale-[1.02] select-none", variant === "full" && "logo-dark-pill", className)}>
-      <img
-        src={imageSrc}
-        alt="Aayojon"
-        className={cn(sizeCls, "w-auto object-contain shrink-0 drop-shadow-xs", imageClassName)}
-      />
-      {(showText || subtitle) && (
-        <span className="flex flex-col text-left">
-          {showText && (
-            <span className={cn(
-              "tracking-tight text-ink leading-tight font-black",
-              size === "xl" ? "text-2xl sm:text-3xl" : size === "lg" ? "text-xl sm:text-2xl" : "text-base font-bold"
-            )}>
-              Aayojon
+    <span
+      className={cn(
+        "inline-flex items-center gap-2.5 transition-transform duration-200 group-hover:scale-[1.02] select-none",
+        className
+      )}
+    >
+      {/* Bespoke Notched Ticket-Arch "A" Emblem (Light + Dark theme native SVG) */}
+      <svg
+        viewBox="0 0 36 36"
+        fill="none"
+        aria-hidden="true"
+        className={cn(s.box, "shrink-0", imageClassName)}
+      >
+        <path
+          d="M7 4h22a3 3 0 0 1 3 3v7.2a3.8 3.8 0 0 0 0 7.6V29a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-7.2a3.8 3.8 0 0 0 0-7.6V7a3 3 0 0 1 3-3Z"
+          fill="var(--color-brand-600)"
+        />
+        <path
+          d="M18 8.5 11.4 26.5h3.7l1.3-3.9h3.2l1.3 3.9h3.7L18 8.5Zm0 7.2 1.15 3.6h-2.3L18 15.7Z"
+          fill="#ffffff"
+        />
+        <circle cx="26.5" cy="9.5" r="2.6" fill="var(--color-volt-400)" />
+      </svg>
+
+      {(variant === "full" || showText || subtitle) && (
+        <span className="flex flex-col text-left leading-none">
+          {(variant === "full" || showText) && (
+            <span
+              className={cn(
+                "inline-flex items-baseline gap-0.5 font-display font-normal tracking-[-0.03em] text-ink",
+                s.wordmark
+              )}
+            >
+              <span>aayojon</span>
+              <span
+                aria-hidden="true"
+                className="inline-block size-1.5 rounded-full bg-volt-400 mb-0.5"
+              />
             </span>
           )}
           {subtitle && (
-            <span className="text-[10px] font-bold tracking-wider text-brand-700 uppercase">
+            <span className="mt-0.5 text-[10px] font-bold tracking-wider text-brand-600 uppercase">
               {subtitle}
             </span>
           )}
@@ -59,13 +82,13 @@ export function Logo({
     </span>
   );
 
-  if (!href) {
-    return content;
-  }
+  if (!href) return content;
 
   return (
-    <Link href={href} aria-label="Aayojon home" className="inline-flex items-center focus-visible:outline-2 focus-visible:outline-brand-600 rounded-btn">
+    <Link href={href} className="group inline-flex items-center focus:outline-none">
       {content}
     </Link>
   );
 }
+
+export default Logo;
