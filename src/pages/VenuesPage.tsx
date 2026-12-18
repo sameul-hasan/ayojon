@@ -102,18 +102,36 @@ export function VenuesPage() {
       <PublicNavbar activeHref="/venues" />
 
       {/* HERO SECTION */}
-      <section className="border-b border-line bg-festive-wash py-12 sm:py-16">
+      <section className="border-b border-line bg-festive-wash bg-dot-matrix py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl space-y-3">
-            <p className="text-xs font-medium tracking-wide text-ink-muted">
-              Verified Partner Venues · <span lang="bn">আয়োজন</span>
-            </p>
+          <div className="max-w-3xl space-y-4">
             <h1 className="text-[clamp(1.85rem,1.25rem+2vw,2.85rem)] font-semibold tracking-tight text-ink text-balance">
               Discover Auditoriums &amp; Event Spaces in Bangladesh
             </h1>
             <p className="max-w-[60ch] text-base text-ink-muted leading-relaxed text-pretty">
               Browse certified convention halls, university auditoriums, open-air amphitheatres, and tech hubs. Request itemized quotations directly with generator backup, AV specs, and verified acoustical ratings.
             </p>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <span className="text-xs font-semibold text-ink-muted mr-1">Quick briefs:</span>
+              {[
+                { label: "Dhaka Auditoriums", city: "Dhaka", type: "Auditorium" },
+                { label: "Convention Halls", city: "All", type: "Convention Hall" },
+                { label: "University Halls", city: "All", type: "University Hall" },
+                { label: "Innovation Hubs", city: "All", type: "Innovation Hub" },
+              ].map((brief) => (
+                <button
+                  key={brief.label}
+                  type="button"
+                  onClick={() => {
+                    setCityFilter(brief.city);
+                    setTypeFilter(brief.type);
+                  }}
+                  className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-ink hover:border-brand-500 hover:text-brand-600 transition cursor-pointer"
+                >
+                  {brief.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </section>

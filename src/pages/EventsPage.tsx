@@ -1,21 +1,24 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Link } from "@/components/ui/Link";
+import { LayoutGrid, List as ListIcon, CalendarDays, MapPin, ArrowRight } from "lucide-react";
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
 import { PublicFooter } from "@/components/layout/PublicFooter";
 import { EventSearch } from "@/components/marketplace/EventSearch";
-import { EventGrid } from "@/components/marketplace/EventCard";
+import { EventGrid, formatEventDate } from "@/components/marketplace/EventCard";
 import { CategoryStrip } from "@/components/marketplace/CategoryStrip";
 import { CategoryCard } from "@/components/marketplace/CategoryCard";
 import { EmptyState } from "@/components/ui/States";
-import { filterEvents, type EventFilters } from "@/lib/public-events-shared";
+import { filterEvents, eventHref, type EventFilters } from "@/lib/public-events-shared";
 import { usePublicCatalog } from "@/lib/client-api";
-import { cn } from "@/lib/ui/cn";
+import { cn, formatBDT } from "@/lib/ui/cn";
+import { demoEventImage } from "@/components/marketplace/categoryStyle";
 
 export function EventsPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { catalog, loading } = usePublicCatalog();
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
   useEffect(() => {
     document.title = "Explore Events | Aayojon";
@@ -168,7 +171,34 @@ export function EventsPage() {
             </Link>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="inline-flex rounded-btn border border-line bg-surface p-0.5" role="group" aria-label="View layout">
+              <button
+                type="button"
+                onClick={() => setViewMode("grid")}
+                aria-pressed={viewMode === "grid"}
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition cursor-pointer",
+                  viewMode === "grid" ? "bg-pine-900 text-white" : "text-ink-muted hover:text-ink"
+                )}
+              >
+                <LayoutGrid className="size-3.5" aria-hidden />
+                <span>Cards</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("list")}
+                aria-pressed={viewMode === "list"}
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition cursor-pointer",
+                  viewMode === "list" ? "bg-pine-900 text-white" : "text-ink-muted hover:text-ink"
+                )}
+              >
+                <ListIcon className="size-3.5" aria-hidden />
+                <span>List</span>
+              </button>
+            </div>
+
             <span className="text-xs font-semibold text-ink-muted">Sort:</span>
             <select
               aria-label="Sort events"
@@ -196,7 +226,64 @@ export function EventsPage() {
             <div className="mb-4 text-xs font-medium text-ink-muted">
               Showing {results.length} {results.length === 1 ? "event" : "events"}
             </div>
-            <EventGrid events={results} categories={catalog?.categories || []} />
+            {viewMode === "grid" ? (
+              <EventGrid events={results} categories={catalog?.categories || []} />
+            ) : (
+              <div className="space-y-3">
+                {results.map((ev) => {
+                  const isFree = ev.minPriceMinor === 0;
+                  const priceLabel =
+                    ev.minPriceMinor === null
+                      ? "Tickets soon"
+                      : isFree
+                        ? "Free Entry"
+                        : `From ${formatBDT(ev.minPriceMinor)}`;
+                  return (
+                    <Link
+                      key={ev.id}
+                      to={eventHref(ev)}
+                      className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-3.5 shadow-xs transition hover:border-brand-500 hover:shadow-card"
+                    >
+                      <div className="flex items-center gap-4 min-w-0">
+                        <img
+                          src={ev.coverImageUrl || demoEventImage(ev.categoryId)}
+                          alt={ev.title}
+                          loading="lazy"
+                          className="size-16 sm:size-20 shrink-0 rounded-xl object-cover bg-canvas-alt"
+                        />
+                        <div className="min-w-0 space-y-1">
+                          <span className="block text-[10px] font-bold uppercase tracking-wider text-brand-600">
+                            {ev.categoryName}
+                          </span>
+                          <h3 className="truncate text-sm sm:text-base font-bold text-ink group-hover:text-brand-600">
+                            {ev.title}
+                          </h3>
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
+                            <span className="inline-flex items-center gap-1 tabular-nums">
+                              <CalendarDays className="size-3.5 text-brand-600" aria-hidden />
+                              {formatEventDate(ev.startsAt)}
+                            </span>
+                            <span className="inline-flex items-center gap-1 truncate">
+                              <MapPin className="size-3.5 text-brand-600" aria-hidden />
+                              {ev.isOnline ? "Online" : [ev.venueName, ev.city].filter(Boolean).join(", ")}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 border-t border-line pt-2.5 sm:border-t-0 sm:pt-0">
+                        <span className={isFree ? "text-xs font-extrabold text-emerald-700" : "text-sm font-extrabold text-ink tabular-nums"}>
+                          {priceLabel}
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-pine-900 px-3 py-1.5 text-xs font-bold text-volt-400 group-hover:bg-volt-400 group-hover:text-pine-950 transition-colors">
+                          <span>{isFree ? "Register" : "Book now"}</span>
+                          <ArrowRight className="size-3.5" aria-hidden />
+                        </span>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
           </div>
         ) : (
           <EmptyState
