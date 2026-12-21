@@ -4,6 +4,7 @@ import { HomePage } from "@/pages/HomePage";
 import { useAuth } from "@/lib/firebase/auth-context";
 import { extractTenantHostname } from "@/lib/domain-routing";
 import { TenantSubdomainShell } from "@/components/routing/TenantSubdomainShell";
+import { AuroraBackdrop } from "@/components/layout/AuroraBackdrop";
 
 const EventsPage = lazy(() => import("@/pages/EventsPage").then((m) => ({ default: m.EventsPage })));
 const EventDetailPage = lazy(() => import("@/pages/EventDetailPage").then((m) => ({ default: m.EventDetailPage })));
@@ -118,45 +119,55 @@ export function App() {
   if (tenantHost) {
     return (
       <RouteErrorBoundary>
-        <TenantSubdomainShell tenantHost={tenantHost} />
+        <div className="ayojon-app-shell relative min-h-screen">
+          <AuroraBackdrop />
+          <div className="relative z-[1] min-h-screen">
+            <TenantSubdomainShell tenantHost={tenantHost} />
+          </div>
+        </div>
       </RouteErrorBoundary>
     );
   }
 
   return (
     <RouteErrorBoundary>
-      <Suspense fallback={<PageLoader />}>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/events" element={<EventsPage />} />
-          <Route path="/events/:slug" element={<EventDetailPage />} />
-          <Route path="/events/:slug/checkout" element={<CheckoutPage />} />
-          <Route path="/checkout/:slug" element={<CheckoutPage />} />
-          <Route path="/venues" element={<VenuesPage />} />
-          <Route path="/venues/:slug" element={<VenueDetailPage />} />
-          <Route path="/tickets/:id" element={<TicketDetailPage />} />
+      <div className="ayojon-app-shell relative min-h-screen">
+        <AuroraBackdrop />
+        <div className="relative z-[1] min-h-screen">
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/events" element={<EventsPage />} />
+              <Route path="/events/:slug" element={<EventDetailPage />} />
+              <Route path="/events/:slug/checkout" element={<CheckoutPage />} />
+              <Route path="/checkout/:slug" element={<CheckoutPage />} />
+              <Route path="/venues" element={<VenuesPage />} />
+              <Route path="/venues/:slug" element={<VenueDetailPage />} />
+              <Route path="/tickets/:id" element={<TicketDetailPage />} />
 
-          {/* DEDICATED ROLE-BASED ACCESS PAGES */}
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/wallet" element={<AttendeeWalletPage />} />
-          <Route path="/organizer" element={<OrganizerWorkspacePage />} />
-          <Route path="/scanner" element={<CheckInScannerPage />} />
-          <Route path="/provider" element={<ProviderWorkspacePage />} />
-          <Route path="/sponsor" element={<SponsorMarketplacePage />} />
-          <Route path="/admin" element={<SuperAdminConsolePage />} />
+              {/* DEDICATED ROLE-BASED ACCESS PAGES */}
+              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/wallet" element={<AttendeeWalletPage />} />
+              <Route path="/organizer" element={<OrganizerWorkspacePage />} />
+              <Route path="/scanner" element={<CheckInScannerPage />} />
+              <Route path="/provider" element={<ProviderWorkspacePage />} />
+              <Route path="/sponsor" element={<SponsorMarketplacePage />} />
+              <Route path="/admin" element={<SuperAdminConsolePage />} />
 
-          {/* LEGACY PORTAL REDIRECT */}
-          <Route path="/portal" element={<PortalRedirect />} />
-          <Route path="/portal/:tab" element={<PortalRedirect />} />
+              {/* LEGACY PORTAL REDIRECT */}
+              <Route path="/portal" element={<PortalRedirect />} />
+              <Route path="/portal/:tab" element={<PortalRedirect />} />
 
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/partners" element={<HostVendorsLandingPage />} />
-          <Route path="/host" element={<Navigate to="/partners" replace />} />
-          <Route path="/ai-event-assistant" element={<AiAssistantPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </Suspense>
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/partners" element={<HostVendorsLandingPage />} />
+              <Route path="/host" element={<Navigate to="/partners" replace />} />
+              <Route path="/ai-event-assistant" element={<AiAssistantPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </Suspense>
+        </div>
+      </div>
     </RouteErrorBoundary>
   );
 }

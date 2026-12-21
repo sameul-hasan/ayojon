@@ -31,6 +31,8 @@ import {
   Check,
   Sun,
   Moon,
+  Home,
+  Info,
 } from "lucide-react";
 import { Logo } from "./Logo";
 import { cn } from "@/lib/ui/cn";
@@ -197,6 +199,7 @@ export function Navbar({
   // Generate dynamic navigation items based on active role
   const navItems = useMemo<NavItem[]>(() => {
     const baseItems: NavItem[] = [
+      { label: "Home", href: "/", icon: Home },
       { label: "Explore Events", href: "/events", icon: Compass },
       { label: "Venues", href: "/venues", icon: Building2 },
     ];
@@ -205,7 +208,7 @@ export function Navbar({
       return [
         ...baseItems,
         { label: "AI Event Planner", href: "/ai-event-assistant", icon: Sparkles, badge: "AI" },
-        { label: "About", href: "/about" },
+        { label: "About", href: "/about", icon: Info },
       ];
     }
 
@@ -323,8 +326,8 @@ export function Navbar({
         className={cn(
           "sticky top-0 z-40 w-full transition-all duration-200",
           isScrolled
-            ? "border-b border-line bg-canvas/90 backdrop-blur-md shadow-xs"
-            : "border-b border-line/70 bg-canvas/95 backdrop-blur-xs"
+            ? "border-b border-line/80 bg-canvas/85 backdrop-blur-xl shadow-xs"
+            : "border-b border-line/50 bg-canvas/75 backdrop-blur-xl"
         )}
       >
         <div aria-hidden className="h-[2px] w-full bg-festive-ribbon" />
@@ -341,70 +344,107 @@ export function Navbar({
             </div>
           </div>
 
-          {/* 2. DYNAMIC RBAC DESKTOP NAVIGATION */}
-          <nav aria-label="Main dynamic navigation" className="hidden lg:flex items-center gap-1">
+          {/* 2. DYNAMIC RBAC DESKTOP NAVIGATION DOCK (Ticket-Stub Active + Minimal Icon Buttons) */}
+          <nav aria-label="Main dynamic navigation" className="hidden lg:flex items-center gap-1.5">
             {navItems.map((item) => {
-              const isActive = currentPath === item.href || (item.href !== "/" && currentPath.startsWith(item.href));
-              const Icon = item.icon;
+              const isActive =
+                item.href === "/"
+                  ? currentPath === "/"
+                  : currentPath === item.href || currentPath.startsWith(item.href);
+              const Icon = item.icon || Compass;
+
+              if (item.highlight) {
+                return (
+                  <Link
+                    key={item.href}
+                    to={item.href}
+                    className="relative inline-flex h-10 items-center gap-1.5 rounded-xl bg-festive-cta px-3.5 text-xs font-semibold text-white shadow-xs transition-all hover:brightness-[1.06]"
+                  >
+                    <Icon className="size-4 shrink-0" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              }
+
+              if (isActive) {
+                return (
+                  <Link
+                    key={item.href}
+                    to={item.href}
+                    aria-current="page"
+                    className="relative inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-[#09090B] via-[#0F172A] to-[#1E3A8A] px-4 text-xs font-semibold text-white shadow-[0_6px_18px_rgba(30,64,175,0.28)] transition-all dark:from-[#60A5FA] dark:via-[#3B82F6] dark:to-[#1E40AF]"
+                  >
+                    <span aria-hidden="true" className="pointer-events-none absolute -left-1.5 top-1/2 size-3 -translate-y-1/2 rounded-full bg-canvas" />
+                    <span aria-hidden="true" className="pointer-events-none absolute -right-1.5 top-1/2 size-3 -translate-y-1/2 rounded-full bg-canvas" />
+                    <Icon className="size-4 shrink-0" aria-hidden />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              }
 
               return (
                 <Link
                   key={item.href}
                   to={item.href}
-                  className={cn(
-                    "relative flex items-center gap-1.5 rounded-btn px-3 py-2 text-xs font-semibold transition-all",
-                    item.highlight
-                      ? "bg-festive-cta text-white shadow-xs hover:brightness-[1.06]"
-                      : isActive
-                      ? "bg-brand-50/90 text-brand-700 font-semibold border border-brand-200/70"
-                      : "text-ink hover:bg-canvas-alt hover:text-brand-700"
-                  )}
+                  aria-label={item.label}
+                  title={item.label}
+                  className="group relative flex size-10 items-center justify-center rounded-xl text-ink-muted transition-all hover:bg-surface/80 hover:text-brand-600 hover:shadow-xs"
                 >
-                  {Icon && <Icon className="size-3.5 shrink-0 opacity-80" />}
-                  <span>{item.label}</span>
-                  {item.badge && !item.highlight && (
-                    <span className="rounded-full bg-brand-100 px-1.5 py-0.2 text-[10px] font-bold text-brand-800">
-                      {item.badge}
-                    </span>
-                  )}
+                  <Icon className="size-[18px] shrink-0" aria-hidden />
+                  <span
+                    role="tooltip"
+                    className="pointer-events-none absolute top-full mt-2 whitespace-nowrap rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-ink opacity-0 shadow-pop transition-opacity group-hover:opacity-100"
+                  >
+                    {item.label}
+                  </span>
                 </Link>
               );
             })}
           </nav>
 
-          {/* 3. RIGHT SECTION: QUICK SEARCH, PERSONA SWITCHER & USER MENU */}
-          <div className="flex items-center gap-2">
-            {/* Light / Dark Theme Toggle */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-              title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-              className="flex size-9 items-center justify-center rounded-btn border border-line bg-surface text-ink-muted hover:bg-canvas-alt hover:text-ink transition shadow-xs cursor-pointer"
-            >
-              {theme === "dark" ? <Sun className="size-4 text-volt-400" /> : <Moon className="size-4" />}
-            </button>
+          {/* 3. RIGHT SECTION: FROSTED UTILITY PILL & AURORA CTA */}
+          <div className="flex items-center gap-2.5">
+            {/* Frosted Utility Pill: Theme Toggle + My Tickets + Notifications */}
+            <div className="flex items-center gap-0.5 rounded-full border border-line/80 bg-surface/80 p-1 shadow-xs backdrop-blur-md">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+                title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+                className="flex size-8 items-center justify-center rounded-full text-ink-muted transition hover:bg-canvas-alt hover:text-ink cursor-pointer"
+              >
+                {theme === "dark" ? <Sun className="size-4 text-volt-400" /> : <Moon className="size-4" />}
+              </button>
 
-            {/* IN-APP NOTIFICATION BELL */}
-            {currentUser && role !== "guest" && (
-              <div className="relative" ref={notifMenuRef}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setNotifOpen((prev) => !prev);
-                    setAccountMenuOpen(false);
-                  }}
-                  aria-label="Notifications"
-                  aria-expanded={notifOpen}
-                  className="relative flex size-9 items-center justify-center rounded-btn border border-line bg-surface text-ink hover:bg-canvas-alt transition shadow-xs cursor-pointer"
-                >
-                  <Bell className="size-4 text-ink-muted" />
-                  {unreadCount > 0 && (
-                    <span className="absolute -right-1 -top-1 flex min-w-4 h-4 items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] font-extrabold text-white shadow-xs">
-                      {unreadCount > 9 ? "9+" : unreadCount}
-                    </span>
-                  )}
-                </button>
+              <Link
+                to="/wallet"
+                aria-label="My Tickets"
+                title="My Tickets"
+                className="flex size-8 items-center justify-center rounded-full text-ink-muted transition hover:bg-canvas-alt hover:text-brand-600"
+              >
+                <Ticket className="size-4" aria-hidden />
+              </Link>
+
+              {/* IN-APP NOTIFICATION BELL */}
+              {currentUser && role !== "guest" && (
+                <div className="relative" ref={notifMenuRef}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNotifOpen((prev) => !prev);
+                      setAccountMenuOpen(false);
+                    }}
+                    aria-label="Notifications"
+                    aria-expanded={notifOpen}
+                    className="relative flex size-8 items-center justify-center rounded-full text-ink-muted transition hover:bg-canvas-alt hover:text-ink cursor-pointer"
+                  >
+                    <Bell className="size-4" />
+                    {unreadCount > 0 && (
+                      <span className="absolute right-0.5 top-0.5 flex min-w-3.5 h-3.5 items-center justify-center rounded-full bg-brand-600 px-1 text-[9px] font-extrabold text-white shadow-xs">
+                        {unreadCount > 9 ? "9+" : unreadCount}
+                      </span>
+                    )}
+                  </button>
 
                 {notifOpen && (
                   <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 rounded-2xl border border-line bg-surface shadow-pop z-50 overflow-hidden animate-in fade-in-50 zoom-in-95">
@@ -490,8 +530,9 @@ export function Navbar({
                     </div>
                   </div>
                 )}
-              </div>
-            )}
+                </div>
+              )}
+            </div>
 
             {/* AUTH & RBAC USER ACCOUNT MENU */}
             {currentUser && role !== "guest" ? (
@@ -671,16 +712,19 @@ export function Navbar({
               <div className="hidden sm:flex items-center gap-2">
                 <Link
                   to={signInHref}
-                  className="rounded-btn px-3.5 py-2 text-xs font-semibold text-ink hover:bg-canvas-alt transition"
+                  className="rounded-full px-3 py-2 text-xs font-semibold text-ink-muted transition hover:text-ink"
                 >
-                  Sign In
+                  Sign in
                 </Link>
                 <Link
-                  to={hostHref}
-                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-btn bg-brand-600 px-3.5 text-xs font-semibold text-white hover:bg-brand-700 shadow-sm transition"
+                  to="/events"
+                  className="relative inline-flex h-9 items-center justify-center overflow-hidden rounded-full bg-[#09090B] px-4 text-xs font-semibold text-white shadow-[0_6px_18px_rgba(30,64,175,0.28)] transition hover:brightness-110 dark:bg-festive-cta"
                 >
-                  <Sparkles className="size-3.5" />
-                  <span>Get Started</span>
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgba(96,165,250,0.7)_0%,rgba(59,130,246,0.25)_50%,transparent_75%)]"
+                  />
+                  <span className="relative z-10">Get tickets</span>
                 </Link>
               </div>
             )}
