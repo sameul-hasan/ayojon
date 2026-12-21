@@ -22,7 +22,11 @@ This journal tracks every visual, architectural, and business-model update on `r
 
 ## Chronological Update Log
 
-### 2026-12-22 — Page 5 Finalized (`AboutPage` `/about`) & Focused `Host` Hub (`latest`)
+### 2026-12-22 — Page 6 Finalized (`AiAssistantPage` `/ai-event-assistant`) (`latest`)
+- **Transparent Aurora Workspace (`AiAssistantPage.tsx`, `AIAssistantWidget.tsx`):** Switched to `bg-transparent` over `AuroraBackdrop`, added `CornerQuarterMandalas` (**A1**) to the centered welcome card and `DiagonalCornerBlooms` (**A3**) to the guest sign-in card, and upgraded the Send button to `.btn-aurora`.
+- **Updated BD Starters & RFQ Handoff:** Replaced legacy venue-booking prompts with 4 Bangladesh Campus/Managed Firm starter cards and added a 1-click `Send Plan to Live RFQ →` action pill below AI responses.
+
+### 2026-12-22 — Page 5 Finalized (`AboutPage` `/about`) & Focused `Host` Hub (`d214c2c`)
 - **Upgraded `/about` (`AboutHero`, `AboutHowItWorksSection`, `AboutPackagesSection`):** Added `CornerQuarterMandalas` (**A1**) + `JamdaniBorderStrip` to `AboutHero`, replaced orange RFQ badges with Monochrome/Sapphire `Managed Event Firm RFQs`, upgraded `AboutHowItWorksSection` to an animated `.flow-dash` 3-tab `AlponaRosette` timeline (`Attendees` | `Self-Serve Hosts` | `Managed Firm`), and combined the 4 Hosting Plans with the Unified Self-Serve vs. Managed Pricing Matrix on `/about#pricing`.
 - **Streamlined `/services` (`Host`):** Removed the duplicate `#pricing-matrix` table from `EventManagementPage.tsx` and linked straight to `/about#pricing`, keeping `/services` focused on the Parallel Host Gateway, Dual Workflows, Live RFQ System, and Supply Partner modal.
 

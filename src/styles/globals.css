@@ -4432,6 +4432,16 @@
       }
     }
   }
+  .hover\:bg-brand-100\/80 {
+    &:hover {
+      @media (hover: hover) {
+        background-color: color-mix(in srgb, #dbeafe 80%, transparent);
+        @supports (color: color-mix(in lab, red, red)) {
+          background-color: color-mix(in oklab, var(--color-brand-100) 80%, transparent);
+        }
+      }
+    }
+  }
   .hover\:bg-brand-700 {
     &:hover {
       @media (hover: hover) {
@@ -4904,14 +4914,6 @@
       background-color: var(--color-canvas-alt);
     }
   }
-  .disabled\:text-ink-muted\/50 {
-    &:disabled {
-      color: color-mix(in srgb, #71717a 50%, transparent);
-      @supports (color: color-mix(in lab, red, red)) {
-        color: color-mix(in oklab, var(--color-ink-muted) 50%, transparent);
-      }
-    }
-  }
   .disabled\:opacity-40 {
     &:disabled {
       opacity: 40%;
@@ -5260,9 +5262,9 @@
       padding-block: calc(var(--spacing) * 8);
     }
   }
-  .sm\:py-12 {
+  .sm\:py-10 {
     @media (width >= 40rem) {
-      padding-block: calc(var(--spacing) * 12);
+      padding-block: calc(var(--spacing) * 10);
     }
   }
   .sm\:py-16 {

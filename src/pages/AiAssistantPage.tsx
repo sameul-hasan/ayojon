@@ -10,7 +10,7 @@ export function AiAssistantPage() {
 
   return (
     <ProtectedRoute>
-      <div className="h-[100dvh] flex flex-col overflow-hidden bg-surface text-ink">
+      <div className="h-[100dvh] flex flex-col overflow-hidden bg-transparent text-ink">
         <PublicNavbar activeHref="/ai-event-assistant" />
         <main className="flex-1 min-h-0 flex flex-col overflow-hidden">
           <AIAssistantWidget standalone fullPage />

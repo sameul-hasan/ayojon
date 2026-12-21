@@ -35,6 +35,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
+import { CornerQuarterMandalas, DiagonalCornerBlooms } from "@/components/ui/AlponaPattern";
 import { formatBDT } from "@/lib/public-events-shared";
 import { useAuth } from "@/lib/firebase/auth-context";
 import { getFirebaseConfig } from "@/lib/firebase/config";
@@ -91,29 +92,29 @@ const MODE_OPTIONS: Array<{
   {
     id: "auto",
     label: "Auto · Smart Chat & RAG",
-    shortLabel: "Aayojon AI",
-    desc: "Natural conversation + automatic venue, event & RFQ lookup",
+    shortLabel: "Ayojon AI",
+    desc: "Natural conversation + automatic event, pricing & RFQ lookup",
     icon: Sparkles,
   },
   {
     id: "planner",
     label: "Event & Budget Architect",
     shortLabel: "Budget Architect",
-    desc: "Detailed BDT splits, technical checklists & editable RFQs",
+    desc: "Detailed BDT splits, production pillars & Managed Firm RFQs",
     icon: Calculator,
   },
   {
     id: "explorer",
     label: "Live Catalog Explorer",
     shortLabel: "Catalog Explorer",
-    desc: "Search published Aayojon events, venues & vendors only",
+    desc: "Search published Ayojon events & campus gatherings",
     icon: Compass,
   },
   {
     id: "coach",
-    label: "Negotiation & Ops Coach",
-    shortLabel: "Ops & Scripts",
-    desc: "Discount scripts, generator fuel audits & curfew checklists",
+    label: "Pricing & Ops Coach",
+    shortLabel: "Pricing & Ops",
+    desc: "5% Self-Serve vs 12%/8% Managed Firm quotes & logistics",
     icon: Wrench,
   },
 ];
@@ -125,31 +126,31 @@ const STARTER_CARDS: Array<{
   query: string;
 }> = [
   {
-    title: "Plan a 400-person Dhaka hackathon",
-    subtitle: "Full venue shortlist, AV/catering split & editable RFQ",
+    title: "Plan a 500-student DIU/BUET Campus Tech Fest",
+    subtitle: "BDT budget split, 8% campus fee & QR gate checklist",
     mode: "planner",
     query:
-      "Plan a 400-person tech hackathon in Dhaka for 36 hours with high-speed Wi-Fi, standby generator, and catering.",
+      "Plan a 500-student university tech fest in Dhaka with BDT budget split, 8% campus management fee estimate, and offline QR gate check-in.",
   },
   {
-    title: "Startup demo day in Gulshan",
-    subtitle: "150 guests · Innovation hub rates & high-tea budget",
+    title: "Estimate a Managed Event Firm quote",
+    subtitle: "Decor, lighting/AV, security, seating & printings breakdown",
     mode: "planner",
     query:
-      "I need a venue in Gulshan or Banani for a 150-guest startup demo day with projector, sound system, and evening refreshments.",
+      "Estimate an itemized Managed Event Firm quotation for 450 guests in Dhaka including venue decoration, lighting, security, tables & chairs, printings, and gate maintenance.",
   },
   {
-    title: "Explore live events & venues",
-    subtitle: "Grounded search across Dhaka, Chattogram & Sylhet",
+    title: "Recommend events happening in Dhaka",
+    subtitle: "Free & paid concerts, workshops, and campus fests on Ayojon",
     mode: "explorer",
-    query: "What upcoming events and verified partner venues are currently listed on Aayojon?",
+    query: "What upcoming free and paid events are currently listed on Ayojon in Dhaka?",
   },
   {
-    title: "Audit sound & generator quotes",
-    subtitle: "Spot hidden diesel surcharges & curfew fees in quotes",
+    title: "Compare Self-Serve 5% vs. Managed Firm pricing",
+    subtitle: "Hosting plans, 12%/8% fee & 30%/50%/20% milestones",
     mode: "coach",
     query:
-      "Explain typical generator fuel exclusions, sound system charges, and draft a 10% student discount negotiation script.",
+      "Compare Ayojon's 5% Self-Serve Organizer ticketing against the Managed Event Firm (10% ticketing + 12% or 8% campus management fee and 30/50/20 milestones).",
   },
 ];
 
@@ -786,19 +787,20 @@ export function AIAssistantWidget({
 
   if (!currentUser) {
     return (
-      <div className="mx-auto max-w-xl my-10 rounded-card border border-line bg-surface p-8 text-center shadow-card space-y-4">
-        <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-brand-50 border border-brand-200 text-brand-600">
+      <div className="relative mx-auto max-w-xl my-10 overflow-hidden rounded-card border border-line bg-surface/95 p-8 text-center shadow-card backdrop-blur-md space-y-4 dark:border-[#60A5FA]/30 dark:bg-[#18181B]/95">
+        <DiagonalCornerBlooms className="text-[#1E40AF]/20 dark:text-[#93C5FD]/34" />
+        <div className="relative z-10 mx-auto flex size-12 items-center justify-center rounded-2xl bg-brand-50 border border-brand-200 text-brand-600 dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/45 dark:text-[#60A5FA]">
           <Sparkles className="size-6" />
         </div>
-        <div className="space-y-1.5">
-          <h3 className="text-lg font-bold text-ink">Sign In Required for Aayojon AI</h3>
+        <div className="relative z-10 space-y-1.5">
+          <h3 className="text-lg font-bold text-ink">Sign In Required for Ayojon AI</h3>
           <p className="text-xs text-ink-muted leading-relaxed">
-            Sign in to chat with our live-DB RAG planner, keep multi-thread planning history, and broadcast RFQs to verified venues &amp; vendors.
+            Sign in to chat with our live-DB RAG planner, keep multi-thread planning history, and send plans straight to a Live RFQ.
           </p>
         </div>
         <Link
           href="/login?returnUrl=/ai-event-assistant"
-          className="inline-flex items-center gap-2 rounded-btn bg-brand-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-brand-700 transition"
+          className="btn-aurora relative z-10 inline-flex items-center gap-2 rounded-btn px-5 py-2.5 text-xs font-semibold transition"
         >
           <span>Sign In to Continue</span>
           <ArrowRight className="size-3.5" />
@@ -821,7 +823,7 @@ export function AIAssistantWidget({
 
   return (
     <div
-      className={`relative flex w-full overflow-hidden bg-surface ${
+      className={`relative flex w-full overflow-hidden bg-transparent ${
         fullPage
           ? "flex-1 min-h-0"
           : standalone
@@ -983,11 +985,11 @@ export function AIAssistantWidget({
             </div>
             <div className="grid grid-cols-2 gap-1.5">
               <Link
-                href="/venues"
+                href="/services#quote-builder"
                 className="flex items-center justify-center gap-1 rounded-lg border border-line bg-surface py-1.5 font-semibold text-ink-muted hover:text-brand-700 hover:border-brand-300 transition"
               >
                 <Building2 className="size-3" />
-                <span>Venues</span>
+                <span>Live RFQ</span>
               </Link>
               <Link
                 href="/organizer"
@@ -1002,9 +1004,9 @@ export function AIAssistantWidget({
       )}
 
       {/* MAIN CHAT WORKSPACE */}
-      <div className="relative flex flex-1 min-w-0 flex-col bg-surface">
+      <div className="relative flex flex-1 min-w-0 flex-col bg-transparent">
         {/* TOP MINIMAL HEADER */}
-        <header className="flex items-center justify-between gap-2 px-3 sm:px-5 py-2.5 border-b border-line/60 bg-surface/95 backdrop-blur-xs z-20">
+        <header className="flex items-center justify-between gap-2 px-3 sm:px-5 py-2.5 border-b border-line/60 bg-surface/80 backdrop-blur-md z-20">
           <div className="flex items-center gap-2 min-w-0">
             {!sidebarOpen && (
               <button
@@ -1112,34 +1114,39 @@ export function AIAssistantWidget({
           className="flex-1 overflow-y-auto px-3 sm:px-6"
         >
           {!hasMessages ? (
-            <div className="mx-auto flex min-h-full max-w-3xl flex-col items-center justify-center py-8 sm:py-12">
-              <div className="flex size-12 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-sm mb-4">
-                <Sparkles className="size-6" />
-              </div>
-              <h2 className="text-center text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">
-                What event are we planning, {firstName}?
-              </h2>
-              <p className="mt-2 max-w-lg text-center text-xs sm:text-sm text-ink-muted">
-                Ask naturally in English or mention your city, guest count, and event style — backed by live Aayojon events, verified venues, and Bangladesh AV/catering benchmarks.
-              </p>
+            <div className="mx-auto flex min-h-full max-w-3xl flex-col items-center justify-center py-6 sm:py-10">
+              <div className="relative w-full overflow-hidden rounded-3xl border border-line bg-surface/90 p-6 sm:p-8 shadow-card backdrop-blur-md dark:border-[#60A5FA]/30 dark:bg-[#18181B]/90">
+                <CornerQuarterMandalas className="text-[#1E40AF]/20 dark:text-[#93C5FD]/34" />
+                <div className="relative z-10 flex flex-col items-center">
+                  <div className="btn-aurora flex size-12 items-center justify-center rounded-2xl mb-4">
+                    <Sparkles className="size-6" />
+                  </div>
+                  <h2 className="text-center text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">
+                    What event are we planning, {firstName}?
+                  </h2>
+                  <p className="mt-2 max-w-lg text-center text-xs sm:text-sm text-ink-muted">
+                    Ask naturally in English or mention your city, guest count, and event style — backed by live Ayojon events, Managed Firm packages, and Bangladesh BDT benchmarks.
+                  </p>
 
-              <div className="mt-8 grid w-full grid-cols-1 sm:grid-cols-2 gap-3">
-                {STARTER_CARDS.map((card) => (
-                  <button
-                    key={card.title}
-                    type="button"
-                    onClick={() => handleSend(card.query, card.mode)}
-                    className="group rounded-2xl border border-line bg-surface p-4 text-left shadow-2xs hover:border-brand-300 hover:bg-canvas-alt/50 transition cursor-pointer"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs sm:text-sm font-bold text-ink group-hover:text-brand-700">
-                        {card.title}
-                      </span>
-                      <ArrowRight className="size-3.5 shrink-0 text-ink-muted opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition" />
-                    </div>
-                    <p className="mt-1 text-xs text-ink-muted">{card.subtitle}</p>
-                  </button>
-                ))}
+                  <div className="mt-7 grid w-full grid-cols-1 sm:grid-cols-2 gap-3">
+                    {STARTER_CARDS.map((card) => (
+                      <button
+                        key={card.title}
+                        type="button"
+                        onClick={() => handleSend(card.query, card.mode)}
+                        className="group rounded-2xl border border-line bg-surface/95 p-4 text-left shadow-2xs hover:border-brand-400 hover:bg-canvas-alt/60 dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-[#60A5FA]/45 transition cursor-pointer"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs sm:text-sm font-bold text-ink group-hover:text-brand-700 dark:group-hover:text-[#93C5FD]">
+                            {card.title}
+                          </span>
+                          <ArrowRight className="size-3.5 shrink-0 text-ink-muted opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition" />
+                        </div>
+                        <p className="mt-1 text-xs text-ink-muted">{card.subtitle}</p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           ) : (
@@ -1522,7 +1529,15 @@ export function AIAssistantWidget({
                             <ThumbsDown className="size-3.5" />
                           </button>
 
-                          <span className="ml-auto text-[10px] text-ink-muted">
+                          <Link
+                            href="/services#quote-builder"
+                            className="ml-auto inline-flex items-center gap-1 rounded-full border border-brand-200 bg-brand-50/80 px-2.5 py-1 text-[11px] font-semibold text-brand-700 hover:bg-brand-100/80 dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/40 dark:text-[#93C5FD]"
+                          >
+                            <span>Send Plan to Live RFQ</span>
+                            <ArrowRight className="size-3" aria-hidden />
+                          </Link>
+
+                          <span className="text-[10px] text-ink-muted">
                             {msg.timestamp}
                           </span>
                         </div>
@@ -1636,7 +1651,7 @@ export function AIAssistantWidget({
                     if (!isGenerating) handleSend();
                   }
                 }}
-                placeholder="Ask Aayojon AI anything about events, venues, budgets, or RFQs..."
+                placeholder="Ask Ayojon AI anything about events, BDT budgets, or Managed Firm RFQs..."
                 className="w-full resize-none bg-transparent text-sm text-ink placeholder:text-ink-muted focus:outline-none max-h-40 leading-relaxed"
               />
 
@@ -1677,7 +1692,11 @@ export function AIAssistantWidget({
                   <button
                     type="submit"
                     disabled={!input.trim()}
-                    className="flex size-8 items-center justify-center rounded-full bg-brand-600 text-white hover:bg-brand-700 disabled:bg-canvas-alt disabled:text-ink-muted/50 disabled:cursor-not-allowed transition cursor-pointer"
+                    className={`flex size-8 items-center justify-center rounded-full transition ${
+                      input.trim()
+                        ? "btn-aurora cursor-pointer"
+                        : "bg-canvas-alt text-ink-muted/50 cursor-not-allowed"
+                    }`}
                     aria-label="Send message"
                     title="Send message"
                   >
