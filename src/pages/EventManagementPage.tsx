@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
 import { PublicFooter } from "@/components/layout/PublicFooter";
-import { FramingAlponaStage, JaliVerticalPanel } from "@/components/ui/AlponaPattern";
+import { CornerQuarterMandalas, JaliVerticalPanel } from "@/components/ui/AlponaPattern";
 import { cn } from "@/lib/ui/cn";
 
 function formatTaka(amount: number): string {
@@ -330,7 +330,7 @@ export function EventManagementPage() {
       <main className="flex-1">
         {/* 1. HERO ANNOUNCEMENT + MODE SWITCHER */}
         <section className="relative overflow-hidden border-b border-line bg-festive-wash py-12 sm:py-16">
-          <FramingAlponaStage className="absolute inset-0 h-full w-full opacity-75 dark:opacity-65" />
+          <CornerQuarterMandalas className="text-[#1E40AF]/24 dark:text-[#93C5FD]/38" />
           <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl space-y-5">
               {/* Interactive Mode Switcher */}

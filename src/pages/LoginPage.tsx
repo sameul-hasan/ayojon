@@ -24,6 +24,7 @@ import {
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
 import { PublicFooter } from "@/components/layout/PublicFooter";
 import { Logo } from "@/components/layout/Logo";
+import { DiagonalCornerBlooms } from "@/components/ui/AlponaPattern";
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -219,6 +220,7 @@ export function LoginPage() {
           {/* LEFT ENGAGING BRAND SHOWCASE (Desktop only, Light & Dark Adaptive Sapphire) */}
           <div className="hidden lg:flex lg:col-span-6 rounded-[20px] border border-line bg-gradient-to-br from-surface/95 via-surface/90 to-[#EFF6FF]/95 text-ink dark:border-[#27272A] dark:from-[#09090B]/95 dark:via-[#0F172A]/95 dark:to-[#1E3A8A]/90 dark:text-white flex-col justify-between shadow-card relative overflow-hidden">
             <div aria-hidden className="h-[3px] w-full bg-festive-ribbon shrink-0" />
+            <DiagonalCornerBlooms className="text-[#1E40AF]/24 dark:text-[#93C5FD]/36" />
 
             <div className="relative flex flex-1 flex-col justify-between p-10 space-y-6">
               <div className="space-y-3">

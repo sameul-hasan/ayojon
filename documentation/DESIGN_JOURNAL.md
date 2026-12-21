@@ -22,7 +22,11 @@ This journal tracks every visual, architectural, and business-model update on `r
 
 ## Chronological Update Log
 
-### 2026-12-22 — Dark Mode Luminous Sapphire `.btn-aurora` & Pattern Contrast Upgrade (`latest`)
+### 2026-12-22 — Approved A-Mix Side/Corner Motifs & Enhanced B2 Global Backdrop (`latest`)
+- **Global Backdrop (`AuroraBackdrop.tsx`):** Replaced `.bg-alpona-tile` with the approved **Enhanced B2** (`ayojon-jamdani-b2` 96×96 seamless SVG tile featuring interlocking octagonal *nakshi* bevels, 8-point Jamdani star-flowers with inner veins, and 4-petal *phul* corner rosettes at `8%` Light / `14%` Dark opacity).
+- **Side & Corner A-Mix (`AlponaPattern.tsx`):** Added `CornerQuarterMandalas` (**A1 Enhanced** — Hero & Managed Firm cards), `SideEdgeFloralRosette` (**A2 Enhanced** — Campus Fest Hub & wide banners), and `DiagonalCornerBlooms` (**A3 Enhanced** — Login showcase & About CTA panels), with zero centered patterns behind headings.
+
+### 2026-12-22 — Dark Mode Luminous Sapphire `.btn-aurora` & Pattern Contrast Upgrade (`72abed5`)
 - **Highlighted `.btn-aurora` in Dark Mode:** Upgraded dark-mode `.btn-aurora` (`brand.css`) from muted `#0f172a` to a luminous Sapphire gradient (`#60A5FA → #3B82F6 → #1D4ED8`) with crisp `#BFDBFE` rim highlight and Sapphire glow so `Get tickets`, `Book now →`, and primary CTAs pop vividly on dark surfaces.
 - **Boosted Dark Mode Patterns & Cards:** Brightened `.bg-alpona-tile` (`#93C5FD` at `0.14` backdrop opacity), `JamdaniBorderStrip`, `FolkCampusBlooms`, `RoyalSunburstMedallion`, `FramingAlponaStage`, `JaliVerticalPanel`, and Homepage card/pill borders in Dark Mode.
 

@@ -15,11 +15,10 @@ import { EventSearch } from "@/components/marketplace/EventSearch";
 import { EventGrid } from "@/components/marketplace/EventCard";
 import {
   AlponaRosette,
-  FolkCampusBlooms,
-  FramingAlponaStage,
+  CornerQuarterMandalas,
   JaliVerticalPanel,
   JamdaniBorderStrip,
-  RoyalSunburstMedallion,
+  SideEdgeFloralRosette,
 } from "@/components/ui/AlponaPattern";
 import { usePublicCatalog } from "@/lib/client-api";
 import { eventHref, type PublicEvent } from "@/lib/public-events-shared";
@@ -338,12 +337,9 @@ export function HomePage() {
           )}
         </section>
 
-        {/* BLOCK 3: UNIVERSITY & CAMPUS FEST HUB (Folk Blooms + Royal Sunburst Medallion) */}
+        {/* BLOCK 3: UNIVERSITY & CAMPUS FEST HUB (A2 Side-Edge Floral Rosette) */}
         <section className="relative overflow-hidden rounded-[28px] border border-brand-200/80 bg-gradient-to-br from-[#EFF6FF] via-surface to-[#DBEAFE]/80 p-6 shadow-card dark:border-[#60A5FA]/35 dark:from-[#0B1224] dark:via-[#111C36] dark:to-[#1E3A8A]/90 dark:shadow-[0_12px_40px_rgba(37,99,235,0.22)] sm:p-10">
-          <FolkCampusBlooms className="absolute inset-0 h-full w-full opacity-80 dark:opacity-100" />
-          <RoyalSunburstMedallion
-            className="absolute -bottom-8 -right-8 size-40 text-brand-500 opacity-[0.22] dark:text-[#93C5FD] dark:opacity-[0.4]"
-          />
+          <SideEdgeFloralRosette className="text-[#1E40AF]/28 dark:text-[#93C5FD]/42" />
 
           <div className="relative z-10 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl space-y-4">
@@ -426,7 +422,7 @@ export function HomePage() {
               />
               <circle cx="1060" cy="110" r="190" stroke="url(#gathering-arc-2)" strokeWidth="1.25" />
             </svg>
-            <FramingAlponaStage className="absolute inset-0 h-full w-full opacity-75 dark:opacity-95" />
+            <CornerQuarterMandalas className="text-[#1E40AF]/24 dark:text-[#93C5FD]/38" />
           </div>
 
           <div className="relative z-10 space-y-8">

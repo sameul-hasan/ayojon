@@ -2,6 +2,7 @@ import React from "react";
 import Link from "@/components/ui/Link";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { useAuth } from "@/lib/firebase/auth-context";
+import { DiagonalCornerBlooms } from "@/components/ui/AlponaPattern";
 
 const FAQ_ITEMS = [
   {
@@ -79,9 +80,10 @@ export function AboutCTA() {
 
       <section id="contact" className="scroll-mt-24 pb-16 sm:pb-24 bg-transparent">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl border border-line bg-festive-wash shadow-card overflow-hidden">
-            <div aria-hidden className="h-[3px] w-full bg-festive-ribbon" />
-            <div className="p-8 sm:p-12 grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
+          <div className="relative rounded-3xl border border-line bg-festive-wash shadow-card overflow-hidden">
+            <DiagonalCornerBlooms className="text-[#1E40AF]/24 dark:text-[#93C5FD]/36" />
+            <div aria-hidden className="relative z-10 h-[3px] w-full bg-festive-ribbon" />
+            <div className="relative z-10 p-8 sm:p-12 grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
               <div className="md:col-span-7">
                 <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink text-balance">
                   Ready for your next gathering?

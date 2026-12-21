@@ -366,3 +366,173 @@ export function CampusAlponaPattern({ className }: { className?: string }) {
     </svg>
   );
 }
+
+const QUARTER_ANGLES_A1 = [180, 202.5, 225, 247.5, 270];
+const QUARTER_BL_A1 = [0, 22.5, 45, 67.5, 90];
+const SIDE_EDGE_ANGLES_A2 = [180, 202.5, 225, 247.5, 270, 292.5, 315, 337.5];
+const DIAGONAL_TL_A3 = [0, 22.5, 45, 67.5, 90];
+const DIAGONAL_BR_A3 = [240, 260, 280, 300, 320, 340, 360];
+
+/**
+ * A1 Enhanced: Opposite Corner Quarter-Mandalas (Hero & Managed Event Firm Cards).
+ * Top-right 16-petal double-tier lotus + bottom-left complementary corner lace, leaving center 100% clear.
+ */
+export function CornerQuarterMandalas({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn("pointer-events-none absolute inset-0 overflow-hidden select-none", className)}
+    >
+      {/* Top-Right Quarter Mandala */}
+      <svg
+        viewBox="0 0 220 220"
+        className="absolute -top-3 -right-3 size-44 sm:size-56"
+        fill="none"
+      >
+        <g transform="translate(198,22)" stroke="currentColor" strokeLinecap="round">
+          <circle r="176" strokeWidth="0.8" strokeDasharray="1.5 4" />
+          <circle r="160" strokeWidth="1.1" />
+          <circle r="144" strokeWidth="0.65" strokeDasharray="3 3" />
+          <circle r="116" strokeWidth="1.05" />
+          <circle r="86" strokeWidth="0.8" />
+          <circle r="54" strokeWidth="1.05" />
+          <circle r="26" strokeWidth="1.1" />
+          {QUARTER_ANGLES_A1.map((deg) => (
+            <g key={deg} transform={`rotate(${deg})`}>
+              <path d="M0,-26 C5,-36 5,-44 0,-54 C-5,-44 -5,-36 0,-26 Z" strokeWidth="0.85" />
+              <path d="M0,-54 C10,-68 10,-78 0,-86 C-10,-78 -10,-68 0,-54 Z" strokeWidth="0.95" />
+              <path d="M0,-86 C11,-100 11,-108 0,-116 C-11,-108 -11,-100 0,-86 Z" strokeWidth="0.95" />
+              <path d="M0,-116 C8,-129 8,-136 0,-144 C-8,-136 -8,-129 0,-116 Z" strokeWidth="0.85" />
+              <line x1="0" y1="-58" x2="0" y2="-82" strokeWidth="0.5" />
+              <circle cx="0" cy="-152" r="2" fill="currentColor" stroke="none" />
+              <circle cx="0" cy="-168" r="1.5" fill="currentColor" stroke="none" />
+            </g>
+          ))}
+        </g>
+      </svg>
+
+      {/* Bottom-Left Complementary Corner Lace */}
+      <svg
+        viewBox="0 0 180 180"
+        className="absolute -bottom-3 -left-3 size-32 sm:size-40 opacity-80"
+        fill="none"
+      >
+        <g transform="translate(18,162)" stroke="currentColor" strokeLinecap="round">
+          <circle r="134" strokeWidth="0.8" strokeDasharray="1.5 3.5" />
+          <circle r="114" strokeWidth="1" />
+          <circle r="82" strokeWidth="0.8" />
+          <circle r="50" strokeWidth="1" />
+          {QUARTER_BL_A1.map((deg) => (
+            <g key={deg} transform={`rotate(${deg})`}>
+              <path d="M0,-50 C8,-64 8,-74 0,-82 C-8,-74 -8,-64 0,-50 Z" strokeWidth="0.9" />
+              <path d="M0,-82 C10,-96 10,-106 0,-114 C-10,-106 -10,-96 0,-82 Z" strokeWidth="0.9" />
+              <circle cx="0" cy="-124" r="1.8" fill="currentColor" stroke="none" />
+            </g>
+          ))}
+        </g>
+      </svg>
+    </div>
+  );
+}
+
+/**
+ * A2 Enhanced: Side-Edge Bleeding Floral Rosette (Campus Fest Hub & Wide Banners).
+ * Multi-layered shat-dol rosette bleeding halfway off the right edge with vertical vine flourishes.
+ */
+export function SideEdgeFloralRosette({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn("pointer-events-none absolute inset-0 overflow-hidden select-none", className)}
+    >
+      <svg
+        viewBox="0 0 220 300"
+        className="absolute inset-y-0 right-0 h-full w-40 sm:w-52"
+        fill="none"
+      >
+        <g transform="translate(206,150)" stroke="currentColor" strokeLinecap="round">
+          <circle r="144" strokeWidth="0.85" strokeDasharray="1.5 4" />
+          <circle r="128" strokeWidth="1.15" />
+          <circle r="110" strokeWidth="0.7" strokeDasharray="4 3" />
+          <circle r="88" strokeWidth="1.1" />
+          <circle r="60" strokeWidth="0.85" />
+          <circle r="34" strokeWidth="1.05" />
+          <circle r="14" strokeWidth="1.15" />
+          {SIDE_EDGE_ANGLES_A2.map((deg) => (
+            <g key={deg} transform={`rotate(${deg})`}>
+              <path d="M0,-14 C4,-22 4,-28 0,-34 C-4,-28 -4,-22 0,-14 Z" strokeWidth="0.85" />
+              <path d="M0,-34 C7,-44 7,-52 0,-60 C-7,-52 -7,-44 0,-34 Z" strokeWidth="0.9" />
+              <path d="M0,-60 C11,-72 11,-80 0,-88 C-11,-80 -11,-72 0,-60 Z" strokeWidth="1" />
+              <path d="M0,-88 C9,-104 9,-118 0,-128 C-9,-118 -9,-104 0,-88 Z" strokeWidth="0.95" />
+              <line x1="0" y1="-92" x2="0" y2="-122" strokeWidth="0.5" />
+              <circle cx="0" cy="-136" r="2" fill="currentColor" stroke="none" />
+            </g>
+          ))}
+        </g>
+        <path d="M190,14 Q172,42 190,70" stroke="currentColor" strokeWidth="0.9" strokeDasharray="2 3" />
+        <path d="M190,230 Q172,258 190,286" stroke="currentColor" strokeWidth="0.9" strokeDasharray="2 3" />
+        <circle cx="176" cy="42" r="2.2" fill="currentColor" />
+        <circle cx="176" cy="258" r="2.2" fill="currentColor" />
+      </svg>
+    </div>
+  );
+}
+
+/**
+ * A3 Enhanced: Asymmetric Diagonal Corner Blooms (Auth Showcase, CTA Panels & Compact Cards).
+ * Top-left filigree floral arc + bottom-right sunburst-petal corner medallion.
+ */
+export function DiagonalCornerBlooms({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn("pointer-events-none absolute inset-0 overflow-hidden select-none", className)}
+    >
+      {/* Top-Left Filigree Floral Arc */}
+      <svg
+        viewBox="0 0 180 180"
+        className="absolute -top-2 -left-2 size-32 sm:size-36 opacity-85"
+        fill="none"
+      >
+        <g transform="translate(12,12)" stroke="currentColor" strokeLinecap="round">
+          <circle r="130" strokeWidth="0.8" strokeDasharray="1.5 3.5" />
+          <circle r="108" strokeWidth="1.05" />
+          <circle r="76" strokeWidth="0.85" />
+          <circle r="44" strokeWidth="1" />
+          {DIAGONAL_TL_A3.map((deg) => (
+            <g key={deg} transform={`rotate(${deg})`}>
+              <path d="M44,0 C58,-7 68,-7 76,0 C68,7 58,7 44,0 Z" strokeWidth="0.9" />
+              <path d="M76,0 C90,-10 100,-10 108,0 C100,10 90,10 76,0 Z" strokeWidth="0.95" />
+              <circle cx="119" cy="0" r="2" fill="currentColor" stroke="none" />
+            </g>
+          ))}
+        </g>
+      </svg>
+
+      {/* Bottom-Right Sunburst-Petal Corner Medallion */}
+      <svg
+        viewBox="0 0 220 220"
+        className="absolute -bottom-4 -right-4 size-44 sm:size-52"
+        fill="none"
+      >
+        <g transform="translate(184,184)" stroke="currentColor" strokeLinecap="round">
+          <circle r="160" strokeWidth="0.85" strokeDasharray="1.5 3.5" />
+          <circle r="142" strokeWidth="1.15" />
+          <circle r="120" strokeWidth="0.7" />
+          <circle r="94" strokeWidth="1.05" />
+          <circle r="62" strokeWidth="0.85" />
+          <circle r="30" strokeWidth="1.1" />
+          {DIAGONAL_BR_A3.map((deg) => (
+            <g key={deg} transform={`rotate(${deg})`}>
+              <path d="M0,-30 C6,-42 6,-52 0,-62 C-6,-52 -6,-42 0,-30 Z" strokeWidth="0.9" />
+              <path d="M0,-62 C11,-76 11,-84 0,-94 C-11,-84 -11,-76 0,-62 Z" strokeWidth="0.95" />
+              <path d="M0,-94 C9,-114 9,-130 0,-142 C-9,-130 -9,-114 0,-94 Z" strokeWidth="1" />
+              <line x1="0" y1="-98" x2="0" y2="-134" strokeWidth="0.5" />
+              <circle cx="0" cy="-151" r="2.2" fill="currentColor" stroke="none" />
+            </g>
+          ))}
+        </g>
+      </svg>
+    </div>
+  );
+}

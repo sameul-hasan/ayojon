@@ -24,8 +24,8 @@
 
 | Component | Path | Key Features & Visual Behavior |
 | :--- | :--- | :--- |
-| **`AuroraBackdrop`** | `src/components/layout/AuroraBackdrop.tsx` | Root fixed `z-0` ambient backdrop combining 3 drifting Sapphire radial orbs and `.bg-alpona-tile` geometric *alpona* lattice (`prefers-reduced-motion` aware). |
-| **`AlponaPattern`** | `src/components/ui/AlponaPattern.tsx` | 6 shape-matched Bangla festival patterns: `JamdaniBorderStrip`, `JaliVerticalPanel`, `FramingAlponaStage`, `RoyalSunburstMedallion`, `FolkCampusBlooms`, and `AlponaRosette`. |
+| **`AuroraBackdrop`** | `src/components/layout/AuroraBackdrop.tsx` | Root fixed `z-0` ambient backdrop combining 3 drifting Sapphire radial orbs and the **Enhanced B2** (`ayojon-jamdani-b2`) Jamdani Star-Floral & *Nakshi* SVG lattice (`8%` Light / `14%` Dark opacity). |
+| **`AlponaPattern`** | `src/components/ui/AlponaPattern.tsx` | Shape-matched Bangla festival patterns including the approved **A-Mix** side/corner suite (`CornerQuarterMandalas` A1, `SideEdgeFloralRosette` A2, `DiagonalCornerBlooms` A3) alongside `JamdaniBorderStrip`, `JaliVerticalPanel`, `RoyalSunburstMedallion`, and `AlponaRosette`. |
 | **`Navbar`** | `src/components/layout/Navbar.tsx` | Translucent glass header (`bg-canvas/75 backdrop-blur-xl`), active **Bangla Alpona pill** (`rounded-full` + `AlponaMandala` + `✦`), minimal icon dock with hover tooltips, frosted utility pill (theme toggle + My Tickets + notifications), and Aurora Glow `Get tickets` CTA. |
 | **`EventSearch`** | `src/components/marketplace/EventSearch.tsx` | SPA client-side navigation (`useNavigate`), live autocomplete dropdown from `usePublicCatalog()` with keyboard `ArrowUp/Down/Enter/Escape`, inline `×` clear button, and mobile `grid-cols-2` Location + Date pairing (`0px` overflow at `390px`). |
 | **`EventCard`** | `src/components/marketplace/EventCard.tsx` | Poster-first `aspect-[4/4.1]` floating card with top-left Month/Day(Range) overlay in `Asia/Dhaka`, clean single-line meta row, and detached Sapphire gradient booking bar with `AlponaMandala` watermark. |
