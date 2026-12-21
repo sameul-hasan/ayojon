@@ -22,7 +22,12 @@ This journal tracks every visual, architectural, and business-model update on `r
 
 ## Chronological Update Log
 
-### 2026-12-22 — Approved A-Mix Side/Corner Motifs & Enhanced B2 Global Backdrop (`latest`)
+### 2026-12-22 — Page 2 Redesign: `EventsPage` (`/events`) (`latest`)
+- **Header:** Compact header with `CornerQuarterMandalas` (**A1**), `EventSearch`, and `JamdaniBorderStrip` over `AuroraBackdrop` (zero hero eyebrow).
+- **Single-Line Filter Rail:** Replaced multi-row `CategoryStrip` + City/Price rows with a single-line horizontally scrollable Alpona category rail matching `HomePage` + compact City select, Price segmented pill, Cards/List toggle, and Sort select.
+- **Poster-First List View:** Upgraded list rows to match `EventCard` with poster date overlays, detached Sapphire booking bars, `RoyalSunburstMedallion` corner watermarks, and `.btn-aurora` CTAs.
+
+### 2026-12-22 — Approved A-Mix Side/Corner Motifs & Enhanced B2 Global Backdrop (`5f8fdcb`)
 - **Global Backdrop (`AuroraBackdrop.tsx`):** Replaced `.bg-alpona-tile` with the approved **Enhanced B2** (`ayojon-jamdani-b2` 96×96 seamless SVG tile featuring interlocking octagonal *nakshi* bevels, 8-point Jamdani star-flowers with inner veins, and 4-petal *phul* corner rosettes at `8%` Light / `14%` Dark opacity).
 - **Side & Corner A-Mix (`AlponaPattern.tsx`):** Added `CornerQuarterMandalas` (**A1 Enhanced** — Hero & Managed Firm cards), `SideEdgeFloralRosette` (**A2 Enhanced** — Campus Fest Hub & wide banners), and `DiagonalCornerBlooms` (**A3 Enhanced** — Login showcase & About CTA panels), with zero centered patterns behind headings.
 
