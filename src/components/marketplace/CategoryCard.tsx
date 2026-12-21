@@ -4,6 +4,7 @@ import type { PublicCategory } from "@/lib/public-events-shared";
 import { categoryIcon } from "./categoryStyle";
 import { cn } from "@/lib/ui/cn";
 import { ArrowRight } from "lucide-react";
+import { AlponaMandala } from "@/components/ui/AlponaPattern";
 
 const CATEGORY_TAGLINES: Record<string, string> = {
   "tech-workshops": "Workshops & Labs",
@@ -31,11 +32,12 @@ export function CategoryCard({
       href={`/events?category=${encodeURIComponent(category.slug)}`}
       aria-current={active ? "true" : undefined}
       className={cn(
-        "group relative flex items-center justify-between gap-3 rounded-card border border-line bg-surface p-4 shadow-card hover:border-brand-500/40 hover:-translate-y-0.5 hover:shadow-pop transition-all duration-150 motion-reduce:transform-none",
+        "group relative flex items-center justify-between gap-3 overflow-hidden rounded-card border border-line bg-surface p-4 shadow-card hover:border-brand-500/40 hover:-translate-y-0.5 hover:shadow-pop transition-all duration-150 motion-reduce:transform-none",
         active && "border-brand-600 ring-2 ring-brand-500/20 bg-brand-50/30"
       )}
     >
-      <div className="flex min-w-0 items-center gap-3.5">
+      <AlponaMandala className="absolute -bottom-3 -right-3 size-16 text-brand-500 opacity-[0.08] transition-opacity duration-200 group-hover:opacity-20" />
+      <div className="relative z-10 flex min-w-0 items-center gap-3.5">
         <div className="flex size-10 shrink-0 items-center justify-center rounded-[12px] border border-brand-200 bg-brand-50 text-brand-600 transition-colors duration-150 group-hover:bg-festive-cta group-hover:text-white group-hover:border-transparent">
           <Icon className="size-5 shrink-0" aria-hidden />
         </div>
@@ -51,7 +53,7 @@ export function CategoryCard({
         </div>
       </div>
 
-      <ArrowRight className="size-4 text-ink-muted/60 group-hover:text-brand-600 group-hover:translate-x-0.5 transition-all shrink-0" />
+      <ArrowRight className="relative z-10 size-4 text-ink-muted/60 group-hover:text-brand-600 group-hover:translate-x-0.5 transition-all shrink-0" />
     </Link>
   );
 }

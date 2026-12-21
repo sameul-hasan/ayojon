@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
 import { PublicFooter } from "@/components/layout/PublicFooter";
+import { CampusAlponaPattern } from "@/components/ui/AlponaPattern";
 import { cn } from "@/lib/ui/cn";
 
 function formatTaka(amount: number): string {
@@ -273,8 +274,9 @@ export function EventManagementPage() {
 
       <main className="flex-1">
         {/* 1. HERO ANNOUNCEMENT */}
-        <section className="border-b border-line bg-festive-wash py-12 sm:py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <section className="relative overflow-hidden border-b border-line bg-festive-wash py-12 sm:py-16">
+          <CampusAlponaPattern className="absolute inset-0 h-full w-full opacity-55 dark:opacity-45" />
+          <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl space-y-4">
               <span className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-surface/90 px-3.5 py-1 text-xs font-semibold text-brand-700 shadow-xs dark:border-brand-500/30 dark:text-[#93C5FD]">
                 <Sparkles className="size-3.5 text-brand-600" aria-hidden />

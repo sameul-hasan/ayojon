@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "@/components/ui/Link";
 import { Logo } from "./Logo";
+import { AlponaDivider, AlponaMandala } from "@/components/ui/AlponaPattern";
 
 const FOOTER_SECTIONS = [
   {
@@ -44,8 +45,9 @@ const FOOTER_SECTIONS = [
 
 export function PublicFooter() {
   return (
-    <footer className="relative border-t border-line bg-surface/85 text-ink backdrop-blur-md">
+    <footer className="relative overflow-hidden border-t border-line bg-surface/85 text-ink backdrop-blur-md">
       <div aria-hidden="true" className="h-[2px] w-full bg-festive-ribbon opacity-80" />
+      <AlponaMandala className="absolute -right-8 top-6 size-36 text-brand-500 opacity-[0.06]" />
 
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-6">
@@ -83,7 +85,8 @@ export function PublicFooter() {
         </div>
 
         {/* SSLCommerz Verified Payment Gateway Banner */}
-        <div className="mt-10 border-t border-line/60 pt-6">
+        <AlponaDivider className="mt-10" />
+        <div className="pt-6">
           <div className="mb-3 flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
             <span className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
               100% Secure Payments Powered by SSLCommerz

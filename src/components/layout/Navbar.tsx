@@ -35,6 +35,7 @@ import {
   Info,
 } from "lucide-react";
 import { Logo } from "./Logo";
+import { AlponaMandala } from "@/components/ui/AlponaPattern";
 import { cn } from "@/lib/ui/cn";
 import { useTheme } from "@/lib/theme";
 import { useAuth, type UserRole } from "@/lib/firebase/auth-context";
@@ -375,25 +376,7 @@ export function Navbar({
                     className="relative inline-flex h-10 items-center gap-2 overflow-hidden rounded-full border border-[#60A5FA]/35 bg-gradient-to-r from-[#09090B] via-[#0F172A] to-[#1E3A8A] px-4 text-xs font-semibold text-white shadow-[0_6px_18px_rgba(30,64,175,0.28)] transition-all dark:border-white/25 dark:from-[#60A5FA] dark:via-[#3B82F6] dark:to-[#1E40AF]"
                   >
                     {/* Bangla Alpona Festive Lotus/Mandala Motif */}
-                    <svg
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -right-1 top-1/2 size-12 -translate-y-1/2 opacity-25"
-                      viewBox="0 0 48 48"
-                      fill="none"
-                    >
-                      <circle cx="24" cy="24" r="18" stroke="#93C5FD" strokeWidth="1" strokeDasharray="2.5 3" />
-                      <circle cx="24" cy="24" r="10" stroke="#FFFFFF" strokeWidth="1" />
-                      <path
-                        d="M24 6 C27 13, 27 17, 24 24 C21 17, 21 13, 24 6 Z M24 42 C27 35, 27 31, 24 24 C21 31, 21 35, 24 42 Z M6 24 C13 21, 17 21, 24 24 C17 27, 13 27, 6 24 Z M42 24 C35 21, 31 21, 24 24 C31 27, 35 27, 42 24 Z"
-                        stroke="#FFFFFF"
-                        strokeWidth="0.9"
-                      />
-                      <path
-                        d="M11.3 11.3 C17.5 14.5, 20.5 17.5, 24 24 C17.5 20.5, 14.5 17.5, 11.3 11.3 Z M36.7 36.7 C30.5 33.5, 27.5 30.5, 24 24 C30.5 27.5, 33.5 30.5, 36.7 36.7 Z M36.7 11.3 C33.5 17.5, 30.5 20.5, 24 24 C27.5 17.5, 30.5 14.5, 36.7 11.3 Z M11.3 36.7 C14.5 30.5, 17.5 27.5, 24 24 C20.5 30.5, 17.5 33.5, 11.3 36.7 Z"
-                        stroke="#93C5FD"
-                        strokeWidth="0.8"
-                      />
-                    </svg>
+                    <AlponaMandala className="absolute -right-1 top-1/2 size-12 -translate-y-1/2 text-[#93C5FD] opacity-30 dark:text-white" />
                     <Icon className="relative z-10 size-4 shrink-0" aria-hidden />
                     <span className="relative z-10">{item.label}</span>
                     <span aria-hidden="true" className="relative z-10 text-[10px] leading-none text-[#93C5FD] dark:text-white/90">

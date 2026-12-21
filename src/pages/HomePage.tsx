@@ -2,78 +2,24 @@ import React from "react";
 import { Link } from "@/components/ui/Link";
 import {
   ArrowRight,
-  Heart,
-  Megaphone,
-  Music,
-  PartyPopper,
-  QrCode,
-  Sparkles,
-  Ticket,
   Calendar,
-  Users,
   CheckCircle2,
-  Building2,
-  TrendingUp,
-  ShieldCheck,
-  CreditCard,
-  Smartphone,
-  MapPin,
-  Activity,
-  Layers,
   ChevronLeft,
   ChevronRight,
-  Clock,
+  GraduationCap,
+  Layers,
+  Sparkles,
 } from "lucide-react";
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
 import { PublicFooter } from "@/components/layout/PublicFooter";
 import { EventSearch } from "@/components/marketplace/EventSearch";
 import { CategoryCard } from "@/components/marketplace/CategoryCard";
 import { EventGrid } from "@/components/marketplace/EventCard";
-import { NearYou } from "@/components/marketplace/NearYou";
-import { EmptyState, ErrorState } from "@/components/ui/States";
+import { AlponaDivider, AlponaMandala, CampusAlponaPattern } from "@/components/ui/AlponaPattern";
 import { usePublicCatalog } from "@/lib/client-api";
 import { eventHref, type PublicEvent } from "@/lib/public-events-shared";
 import { formatBDT } from "@/lib/ui/cn";
 import { demoEventImage } from "@/components/marketplace/categoryStyle";
-
-function Section({
-  id,
-  title,
-  subtitle,
-  href,
-  children,
-}: {
-  id?: string;
-  title: string;
-  subtitle?: string;
-  href?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section id={id} className="scroll-mt-20 py-10">
-      <div className="mb-5 flex items-end justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-ink">{title}</h2>
-          {subtitle && <p className="mt-1 text-sm text-ink-muted">{subtitle}</p>}
-        </div>
-        {href && (
-          <Link to={href} className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand-600 hover:text-brand-700">
-            View all <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        )}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-const BD_QUICK_HUBS = [
-  { label: "Dhaka", href: "/events?city=Dhaka" },
-  { label: "Chattogram", href: "/events?city=Chattogram" },
-  { label: "Sylhet", href: "/events?city=Sylhet" },
-  { label: "Campus Fest", href: "/events?category=university-clubs" },
-  { label: "Free Entry", href: "/events?price=free" },
-];
 
 function Hero({
   cities,
@@ -83,30 +29,6 @@ function Hero({
   slides: PublicEvent[];
 }) {
   const [slideIdx, setSlideIdx] = React.useState(0);
-  const [dhakaTime, setDhakaTime] = React.useState(() =>
-    new Date().toLocaleTimeString("en-US", {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: true,
-      timeZone: "Asia/Dhaka",
-    })
-  );
-
-  React.useEffect(() => {
-    const timer = window.setInterval(() => {
-      setDhakaTime(
-        new Date().toLocaleTimeString("en-US", {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-          hour12: true,
-          timeZone: "Asia/Dhaka",
-        })
-      );
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, []);
 
   const totalSlides = slides.length;
   const safeIdx = totalSlides > 0 ? slideIdx % totalSlides : 0;
@@ -222,28 +144,6 @@ function Hero({
 
         {/* Search Bar */}
         <EventSearch cities={cities} />
-
-        {/* Live Dhaka BST Clock & Quick Hub Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold text-ink-muted mr-1">Popular hubs:</span>
-            {BD_QUICK_HUBS.map((hub) => (
-              <Link
-                key={hub.label}
-                to={hub.href}
-                className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-ink hover:border-brand-600 hover:text-brand-600 transition-colors"
-              >
-                {hub.label}
-              </Link>
-            ))}
-          </div>
-
-          <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1 text-xs font-semibold text-ink tabular-nums">
-            <Clock className="size-3.5 text-brand-600" aria-hidden />
-            <span className="text-ink-muted">Dhaka (BST)</span>
-            <span className="font-mono font-bold text-ink">{dhakaTime}</span>
-          </div>
-        </div>
       </div>
     </section>
   );
@@ -287,17 +187,36 @@ export function HomePage() {
     );
   }
 
-  const [quickFilter, setQuickFilter] = React.useState<"all" | "free" | "online" | "dhaka">("all");
+  const [quickFilter, setQuickFilter] = React.useState<
+    "all" | "campus" | "soonest" | "free" | "online" | "dhaka"
+  >("all");
 
   const featured = events.filter((e) => e.isFeatured);
   const popular = React.useMemo(() => {
+    if (quickFilter === "soonest") {
+      return [...events]
+        .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
+        .slice(0, 8);
+    }
     const sorted = [...events].sort((a, b) => b.popularity - a.popularity);
-    if (quickFilter === "free") return sorted.filter((e) => e.minPriceMinor === 0).slice(0, 6);
-    if (quickFilter === "online") return sorted.filter((e) => e.isOnline).slice(0, 6);
-    if (quickFilter === "dhaka") return sorted.filter((e) => !e.isOnline && e.city.toLowerCase() === "dhaka").slice(0, 6);
-    return sorted.slice(0, 6);
+    if (quickFilter === "campus") {
+      return sorted
+        .filter(
+          (e) =>
+            e.categoryId === "cat-university-clubs" ||
+            e.categoryName.toLowerCase().includes("university") ||
+            e.categoryName.toLowerCase().includes("campus") ||
+            /\b(buet|diu|nsu|du|brac|sust|cuet|campus|club|iupc)\b/i.test(
+              `${e.title} ${e.venueName} ${e.organizerName}`
+            )
+        )
+        .slice(0, 8);
+    }
+    if (quickFilter === "free") return sorted.filter((e) => e.minPriceMinor === 0).slice(0, 8);
+    if (quickFilter === "online") return sorted.filter((e) => e.isOnline).slice(0, 8);
+    if (quickFilter === "dhaka") return sorted.filter((e) => !e.isOnline && e.city.toLowerCase() === "dhaka").slice(0, 8);
+    return sorted.slice(0, 8);
   }, [events, quickFilter]);
-  const soonest = [...events].sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()).slice(0, 6);
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
@@ -306,23 +225,25 @@ export function HomePage() {
       <Hero cities={cities} slides={featured.length > 0 ? featured.slice(0, 5) : popular.slice(0, 5)} />
 
       <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10 py-8">
-        {/* POPULAR EXPERIENCES FIRST (Mobbin Direction A: Eventbrite / Meetup / Luma) */}
-        <section className="space-y-4">
+        {/* TRENDING & CAMPUS GATHERINGS (Unified 8-card grid with Bangla Alpona active pills) */}
+        <section className="space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
-                Popular Experiences
+                Trending &amp; Campus Gatherings
               </h2>
               <p className="mt-0.5 text-xs sm:text-sm text-ink-muted">
-                Most-viewed and highly anticipated events across Bangladesh
+                Curated fests, hackathons, summits, and cultural nights across Bangladesh
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div role="tablist" aria-label="Quick event filter" className="inline-flex items-center gap-1 rounded-btn border border-line bg-surface p-1">
+              <div role="tablist" aria-label="Quick event filter" className="inline-flex flex-wrap items-center gap-1 rounded-full border border-line bg-surface/90 p-1 shadow-xs">
                 {(
                   [
                     { id: "all", label: "All" },
+                    { id: "campus", label: "Campus & Uni" },
+                    { id: "soonest", label: "Happening Soon" },
                     { id: "free", label: "Free Entry" },
                     { id: "online", label: "Online" },
                     { id: "dhaka", label: "Dhaka" },
@@ -336,13 +257,21 @@ export function HomePage() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setQuickFilter(pill.id)}
-                      className={`rounded-[8px] px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                      className={`relative inline-flex items-center gap-1.5 overflow-hidden rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
                         active
-                          ? "bg-festive-cta text-white shadow-xs"
+                          ? "bg-gradient-to-r from-[#09090B] via-[#0F172A] to-[#1E3A8A] text-white shadow-xs dark:from-[#60A5FA] dark:via-[#3B82F6] dark:to-[#1E40AF]"
                           : "text-ink-muted hover:text-ink"
                       }`}
                     >
-                      {pill.label}
+                      {active && (
+                        <AlponaMandala className="absolute -right-1.5 top-1/2 size-8 -translate-y-1/2 text-[#93C5FD] opacity-30 dark:text-white" />
+                      )}
+                      <span className="relative z-10">{pill.label}</span>
+                      {active && (
+                        <span aria-hidden="true" className="relative z-10 text-[9px] text-[#93C5FD] dark:text-white/90">
+                          ✦
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -368,14 +297,16 @@ export function HomePage() {
                 onClick={() => setQuickFilter("all")}
                 className="font-semibold text-brand-600 hover:underline cursor-pointer"
               >
-                Show all popular events
+                Show all gatherings
               </button>
             </div>
           )}
         </section>
 
+        <AlponaDivider />
+
         {/* CATEGORIES SECTION */}
-        <section id="categories" className="scroll-mt-20 border-t border-line pt-8">
+        <section id="categories" className="scroll-mt-20">
           <div className="mb-4 flex items-end justify-between">
             <div>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
@@ -401,13 +332,59 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* HAPPENING SOON */}
-        <Section title="Happening Soon" subtitle="Gatherings taking place in the next few days" href="/events?sort=soonest">
-          <EventGrid events={soonest} categories={categories} />
-        </Section>
+        {/* UNIVERSITY & CAMPUS FEST HUB (Pattern-Driven Bangla Festival Showcase) */}
+        <section className="relative overflow-hidden rounded-[28px] border border-brand-200/80 bg-gradient-to-br from-[#EFF6FF] via-surface to-[#DBEAFE]/80 p-6 shadow-card dark:border-brand-500/25 dark:from-[#09090B] dark:via-[#0F172A] dark:to-[#172554]/85 sm:p-10">
+          <CampusAlponaPattern className="absolute inset-0 h-full w-full opacity-70 dark:opacity-55" />
+          <AlponaMandala className="absolute -bottom-10 -right-10 size-52 text-brand-500 opacity-[0.12] dark:text-[#60A5FA]" />
 
-        {/* NEAR YOU */}
-        {events.length > 0 && <NearYou events={events} categories={categories} />}
+          <div className="relative z-10 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-2xl space-y-4">
+              <span className="inline-flex items-center gap-2 rounded-full border border-brand-200/80 bg-surface/90 px-3.5 py-1 text-xs font-semibold text-brand-700 shadow-xs backdrop-blur-xs dark:border-brand-500/30 dark:bg-white/5 dark:text-[#93C5FD]">
+                <GraduationCap className="size-3.5 text-brand-600 dark:text-[#60A5FA]" aria-hidden />
+                <span>✦ Campus Utshob &amp; University Clubs</span>
+              </span>
+
+              <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl text-balance">
+                Built for Bangladesh&apos;s Campus Fests, Hackathons &amp; Cultural Nights
+              </h2>
+
+              <p className="text-sm leading-relaxed text-ink-muted sm:text-base text-pretty">
+                From IUPC contests and tech fests to Pohela Boishakh, Basanta Utshob, and rag days across DIU, BUET, DU, NSU, BRACU, SUST &amp; CUET — launch free or paid club events in minutes.
+              </p>
+
+              <div className="flex flex-wrap gap-2 pt-1 text-xs font-semibold">
+                <span className="rounded-full border border-brand-200/80 bg-surface/90 px-3 py-1 text-ink dark:border-white/15 dark:bg-white/5">
+                  8% Campus Management Fee
+                </span>
+                <span className="rounded-full border border-brand-200/80 bg-surface/90 px-3 py-1 text-ink dark:border-white/15 dark:bg-white/5">
+                  ৳0 Free Club Events
+                </span>
+                <span className="rounded-full border border-brand-200/80 bg-surface/90 px-3 py-1 text-ink dark:border-white/15 dark:bg-white/5">
+                  Instant bKash &amp; Nagad
+                </span>
+                <span className="rounded-full border border-brand-200/80 bg-surface/90 px-3 py-1 text-ink dark:border-white/15 dark:bg-white/5">
+                  Offline QR Gate Scanner
+                </span>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 flex-col gap-3 sm:flex-row lg:flex-col">
+              <Link
+                to="/events?category=university-clubs"
+                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-festive-cta px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(59,130,246,0.28)] transition hover:brightness-105"
+              >
+                <span>Explore Campus Events</span>
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+              </Link>
+              <Link
+                to="/services#quote-builder"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-surface/90 px-5 py-2.5 text-xs font-semibold text-ink backdrop-blur-xs transition hover:border-brand-400 hover:text-brand-600"
+              >
+                Request Campus Quote
+              </Link>
+            </div>
+          </div>
+        </section>
 
         {/* HIGHLIGHTED DUAL CTA: EVENT CREATOR & VENUE MARKETPLACE */}
         <section className="relative overflow-hidden rounded-[28px] border border-brand-200/70 bg-gradient-to-br from-[#EFF6FF] via-surface to-[#DBEAFE]/70 p-6 shadow-card dark:border-brand-500/20 dark:from-[#09090B] dark:via-[#0F172A] dark:to-[#172554]/85 sm:p-10 lg:p-12">
@@ -446,6 +423,7 @@ export function HomePage() {
               />
               <circle cx="1060" cy="110" r="190" stroke="url(#gathering-arc-2)" strokeWidth="1.25" />
             </svg>
+            <AlponaMandala className="absolute -left-10 -top-10 size-44 text-brand-500 opacity-[0.1] dark:text-[#60A5FA]" />
           </div>
 
           <div className="relative z-10 space-y-8">

@@ -6,6 +6,7 @@ import { eventHref } from "@/lib/public-events-shared";
 import { formatBDT } from "@/lib/ui/cn";
 import { demoEventImage } from "./categoryStyle";
 import { FavoriteButton } from "./FavoriteButton";
+import { AlponaMandala } from "@/components/ui/AlponaPattern";
 
 export function formatEventDate(iso: string): string {
   return new Date(iso).toLocaleString("en-GB", {
@@ -131,8 +132,9 @@ export function EventCard({
       </div>
 
       {/* 3. Detached Soft Sapphire Gradient Booking Bar */}
-      <div className="mt-3.5 flex items-center justify-between gap-3 rounded-2xl border border-[#BFDBFE]/70 bg-gradient-to-r from-[#EFF6FF] via-[#DBEAFE]/80 to-[#EFF6FF] px-4 py-3 transition-colors group-hover:border-brand-500/45 dark:border-[#3B82F6]/25 dark:from-[#0F172A] dark:via-[#172554]/85 dark:to-[#0F172A]">
-        <div className="min-w-0">
+      <div className="relative mt-3.5 flex items-center justify-between gap-3 overflow-hidden rounded-2xl border border-[#BFDBFE]/70 bg-gradient-to-r from-[#EFF6FF] via-[#DBEAFE]/80 to-[#EFF6FF] px-4 py-3 transition-colors group-hover:border-brand-500/45 dark:border-[#3B82F6]/25 dark:from-[#0F172A] dark:via-[#172554]/85 dark:to-[#0F172A]">
+        <AlponaMandala className="absolute -right-2 top-1/2 size-16 -translate-y-1/2 text-brand-500 opacity-[0.14] dark:text-[#60A5FA]" />
+        <div className="relative z-10 min-w-0">
           <p className="text-[11px] font-medium leading-tight text-ink-muted">{priceLabel}</p>
           <p className="mt-0.5 text-[15px] font-extrabold leading-tight text-ink tabular-nums">
             {priceValue}
@@ -141,7 +143,7 @@ export function EventCard({
 
         <span
           aria-hidden="true"
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-festive-cta px-4 py-2.5 text-xs font-bold text-white shadow-[0_6px_16px_rgba(59,130,246,0.28)] transition-all group-hover:brightness-[1.08] group-hover:shadow-[0_8px_20px_rgba(59,130,246,0.4)]"
+          className="relative z-10 inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-festive-cta px-4 py-2.5 text-xs font-bold text-white shadow-[0_6px_16px_rgba(59,130,246,0.28)] transition-all group-hover:brightness-[1.08] group-hover:shadow-[0_8px_20px_rgba(59,130,246,0.4)]"
         >
           <span>Book now</span>
           <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
