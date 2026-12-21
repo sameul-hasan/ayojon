@@ -409,62 +409,6 @@ export function HomePage() {
         {/* NEAR YOU */}
         {events.length > 0 && <NearYou events={events} categories={categories} />}
 
-        {/* EXPLORE LOCAL HUBS IN BANGLADESH (Luma-inspired local discovery grid) */}
-        <section className="space-y-4 border-t border-line pt-10">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
-                Explore Local Hubs
-              </h2>
-              <p className="mt-0.5 text-xs sm:text-sm text-ink-muted">
-                Browse gatherings by city across Bangladesh
-              </p>
-            </div>
-            <Link
-              to="/events"
-              className="inline-flex shrink-0 items-center gap-1 text-xs sm:text-sm font-semibold text-brand-600 hover:text-brand-700"
-            >
-              <span>All cities</span>
-              <ArrowRight className="size-3.5" aria-hidden />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            {[
-              { name: "Dhaka", bn: "ঢাকা" },
-              { name: "Chattogram", bn: "চট্টগ্রাম" },
-              { name: "Sylhet", bn: "সিলেট" },
-              { name: "Rajshahi", bn: "রাজশাহী" },
-              { name: "Khulna", bn: "খুলনা" },
-              { name: "Online", bn: "অনলাইন" },
-            ].map((hub) => {
-              const count =
-                hub.name === "Online"
-                  ? events.filter((e) => e.isOnline).length
-                  : events.filter((e) => !e.isOnline && e.city.toLowerCase() === hub.name.toLowerCase()).length;
-              return (
-                <Link
-                  key={hub.name}
-                  to={hub.name === "Online" ? "/events?q=online" : `/events?city=${encodeURIComponent(hub.name)}`}
-                  className="group flex items-center gap-3 rounded-card border border-line bg-surface p-3.5 shadow-card transition-all duration-150 hover:border-brand-500/40 hover:-translate-y-0.5 hover:shadow-pop"
-                >
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] border border-brand-200 bg-brand-50 text-sm font-bold text-brand-700 dark:text-brand-500 transition-colors group-hover:bg-festive-cta group-hover:text-white group-hover:border-transparent">
-                    {hub.name.charAt(0)}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-ink group-hover:text-brand-600 transition-colors">
-                      {hub.name}
-                    </p>
-                    <p className="text-[11px] font-medium text-ink-muted tabular-nums">
-                      <span lang="bn">{hub.bn}</span> · {count} {count === 1 ? "event" : "events"}
-                    </p>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-
         {/* HIGHLIGHTED DUAL CTA: EVENT CREATOR & VENUE MARKETPLACE */}
         <section className="space-y-8 pt-8 border-t border-line">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
