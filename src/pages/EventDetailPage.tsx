@@ -33,6 +33,7 @@ import { Card } from "@/components/ui/Card";
 import { BookingPanel } from "@/components/event/BookingPanel";
 import { ShareButton } from "@/components/event/ShareButton";
 import { FavoriteButton } from "@/components/marketplace/FavoriteButton";
+import { JamdaniBorderStrip } from "@/components/ui/AlponaPattern";
 import { EventCard } from "@/components/marketplace/EventCard";
 import { categoryIcon, demoEventImage } from "@/components/marketplace/categoryStyle";
 import { clientSubmitAbuseReport, useEventDetail } from "@/lib/client-api";
@@ -238,95 +239,49 @@ export function EventDetailPage({
         </div>
       </div>
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-          {/* LEFT RAIL (4 cols, Luma-inspired clean poster + host card) */}
-          <aside className="space-y-5 lg:col-span-4 lg:sticky lg:top-20">
-            <div className="overflow-hidden rounded-2xl border border-line bg-canvas-alt shadow-card">
-              <img
-                src={event.coverImageUrl || demoEventImage(event.categoryId || "")}
-                alt={event.title}
-                className="aspect-square w-full object-cover"
-              />
-            </div>
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-7">
+        {/* WIDE CINEMATIC 21:9 COVER POSTER HERO */}
+        <div className="overflow-hidden rounded-[20px] border border-line bg-pine-950 shadow-pop">
+          <div className="relative aspect-[16/9] sm:aspect-[21/9] max-h-[380px] w-full overflow-hidden">
+            <img
+              src={event.coverImageUrl || demoEventImage(event.categoryId || "")}
+              alt={event.title}
+              className="h-full w-full object-cover"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09090B]/90 via-[#09090B]/35 to-black/25" />
 
-            <div className="rounded-2xl border border-line bg-surface p-5 shadow-xs space-y-4">
-              <div className="space-y-1.5">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                  Hosted By
-                </span>
-                <div className="flex items-center gap-2">
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-50 border border-brand-200 text-xs font-bold text-brand-700">
-                    {event.organizerName.charAt(0).toUpperCase()}
-                  </div>
-                  <div className="min-w-0 flex items-center gap-1.5">
-                    <h3 className="truncate text-sm font-bold text-ink">{event.organizerName}</h3>
-                    {event.organizerVerified && (
-                      <BadgeCheck className="size-4 shrink-0 text-brand-600" aria-label="Verified organizer" />
-                    )}
-                  </div>
-                </div>
-                {event.organizerDescription && (
-                  <p className="text-xs text-ink-muted leading-relaxed">{event.organizerDescription}</p>
-                )}
+            <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4 sm:p-6">
+              <div className="text-white drop-shadow">
+                <p className="text-xs font-semibold opacity-90">{startMonth}</p>
+                <p className="text-2xl sm:text-3xl font-extrabold leading-none tabular-nums">{startDay}</p>
               </div>
-
-              <div className="space-y-2.5 border-t border-line pt-3.5 text-xs">
-                <div className="flex items-start gap-2">
-                  <Mail className="size-3.5 text-ink-muted shrink-0 mt-0.5" aria-hidden />
-                  <a href={`mailto:${event.contactEmail}`} className="font-medium text-brand-600 hover:underline break-all">
-                    {event.contactEmail}
-                  </a>
-                </div>
-                <div className="flex items-start gap-2">
-                  <RotateCcw className="size-3.5 text-ink-muted shrink-0 mt-0.5" aria-hidden />
-                  <p className="text-ink-muted">{event.refundPolicy}</p>
-                </div>
-              </div>
-
-              {event.tags && event.tags.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5 border-t border-line pt-3.5">
-                  <Tag className="size-3 text-ink-muted mr-0.5" aria-hidden />
-                  {event.tags.map((tag) => (
-                    <Link
-                      key={tag}
-                      href={`/events?q=${encodeURIComponent(tag)}`}
-                      className="rounded-full border border-line bg-canvas-alt px-2.5 py-0.5 text-[11px] font-medium text-ink-muted hover:border-brand-500 hover:text-brand-700"
-                    >
-                      #{tag}
-                    </Link>
-                  ))}
-                </div>
-              )}
-
-              <div className="border-t border-line pt-3">
-                <button
-                  type="button"
-                  onClick={() => setReportOpen(true)}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-danger transition cursor-pointer"
-                >
-                  <Flag className="size-3.5" aria-hidden />
-                  <span>Report Event</span>
-                </button>
-              </div>
-            </div>
-          </aside>
-
-          {/* RIGHT MAIN COLUMN (8 cols, Luma-inspired header + inline booking + details) */}
-          <div className="space-y-6 lg:col-span-8">
-            <header className="space-y-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-ink">
-                  <CategoryIcon className="size-3.5 text-brand-600" aria-hidden />
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/50 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md">
+                  <CategoryIcon className="size-3.5 text-[#93C5FD]" aria-hidden />
                   <span>{event.categoryName}</span>
                 </span>
                 {event.isFeatured && (
-                  <span className="inline-flex items-center rounded-full bg-brand-50 border border-brand-200 px-2.5 py-1 text-xs font-semibold text-brand-700">
+                  <span className="inline-flex items-center rounded-full border border-[#60A5FA]/40 bg-[#1E3A8A]/70 px-3 py-1 text-xs font-semibold text-[#DBEAFE] backdrop-blur-md">
                     Featured in {event.isOnline ? "Online" : event.city}
                   </span>
                 )}
               </div>
+            </div>
 
+            {countdownLabel && (
+              <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/55 px-3.5 py-1.5 text-xs font-bold text-white tabular-nums backdrop-blur-md">
+                <Clock className="size-3.5 text-[#93C5FD]" aria-hidden />
+                <span>Starts in {countdownLabel}</span>
+              </div>
+            )}
+          </div>
+          <JamdaniBorderStrip className="bg-surface/90 text-brand-600/60 dark:bg-[#18181B]/90 dark:text-[#93C5FD]/85" />
+        </div>
+
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+          {/* LEFT MAIN COLUMN (7 cols: Header, Date/Venue, About, Agenda) */}
+          <div className="space-y-6 lg:col-span-7">
+            <header className="space-y-4">
               <div>
                 <h1 className="text-[clamp(1.75rem,1.25rem+1.8vw,2.65rem)] font-extrabold leading-[1.12] tracking-tight text-ink text-balance">
                   {event.title}
@@ -336,9 +291,9 @@ export function EventDetailPage({
                 )}
               </div>
 
-              {/* Luma-style Date & Venue Rows */}
+              {/* Date & Venue Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-                <div className="flex items-start gap-3.5 rounded-xl border border-line bg-surface p-4">
+                <div className="flex items-start gap-3.5 rounded-xl border border-line bg-surface/95 p-4 dark:border-white/10 dark:bg-[#18181B]/90">
                   <div className="flex w-11 shrink-0 flex-col items-center justify-center overflow-hidden rounded-lg border border-line bg-canvas-alt text-center">
                     <span className="w-full bg-brand-600 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                       {startMonth}
@@ -418,23 +373,6 @@ export function EventDetailPage({
               </div>
             </header>
 
-            {/* LIVE COUNTDOWN + INLINE TICKET & BOOKING PANEL */}
-            {countdownLabel && (
-              <div className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3.5 py-1.5 text-xs font-bold text-brand-700 tabular-nums">
-                <Clock className="size-3.5 text-brand-600" aria-hidden />
-                <span>Starts in {countdownLabel}</span>
-              </div>
-            )}
-
-            <BookingPanel
-              eventId={event.id}
-              tickets={event.tickets}
-              checkoutHref={
-                isSubdomainMicrosite ? "/checkout" : `/events/${event.slug}/checkout`
-              }
-              ended={event.hasEnded}
-            />
-
             {/* DESCRIPTION */}
             <div className="rounded-2xl border border-line bg-surface p-6 space-y-3">
               <h2 className="text-base font-bold uppercase tracking-wider text-ink-muted">About Event</h2>
@@ -489,16 +427,21 @@ export function EventDetailPage({
 
             {/* OFFICIAL SPONSORS */}
             {event.sponsors && event.sponsors.length > 0 && (
-              <div className="rounded-2xl border border-line bg-surface p-6 shadow-xs space-y-4">
+              <div className="rounded-2xl border border-line bg-surface/95 p-6 shadow-xs space-y-4 dark:border-white/10 dark:bg-[#18181B]/90">
                 <h2 className="flex items-center gap-2 text-lg font-bold text-ink">
-                  <Award className="size-5 text-amber-600" />
-                  <span>Official Event Partners & Sponsors</span>
+                  <Award className="size-5 text-brand-600 dark:text-[#60A5FA]" />
+                  <span>Official Event Partners</span>
                 </h2>
                 <div className="flex flex-wrap gap-3">
                   {event.sponsors.map((sp) => (
-                    <div key={sp.id} className="rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-2.5">
+                    <div
+                      key={sp.id}
+                      className="rounded-xl border border-brand-200/80 bg-brand-50/70 px-4 py-2.5 dark:border-[#60A5FA]/30 dark:bg-[#1E3A8A]/30"
+                    >
                       <p className="text-sm font-bold text-ink">{sp.companyName}</p>
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-800">{sp.tier}</p>
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-700 dark:text-[#93C5FD]">
+                        {sp.tier}
+                      </p>
                     </div>
                   ))}
                 </div>
@@ -517,6 +460,79 @@ export function EventDetailPage({
               </div>
             )}
           </div>
+
+          {/* RIGHT STICKY BOOKING & HOST RAIL (5 cols) */}
+          <aside className="space-y-5 lg:col-span-5 lg:sticky lg:top-20">
+            <BookingPanel
+              eventId={event.id}
+              tickets={event.tickets}
+              checkoutHref={
+                isSubdomainMicrosite ? "/checkout" : `/events/${event.slug}/checkout`
+              }
+              ended={event.hasEnded}
+            />
+
+            <div className="rounded-2xl border border-line bg-surface/95 p-5 shadow-xs space-y-4 dark:border-white/10 dark:bg-[#18181B]/90">
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                  Hosted By
+                </span>
+                <div className="flex items-center gap-2">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-50 border border-brand-200 text-xs font-bold text-brand-700 dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/45 dark:text-[#93C5FD]">
+                    {event.organizerName.charAt(0).toUpperCase()}
+                  </div>
+                  <div className="min-w-0 flex items-center gap-1.5">
+                    <h3 className="truncate text-sm font-bold text-ink">{event.organizerName}</h3>
+                    {event.organizerVerified && (
+                      <BadgeCheck className="size-4 shrink-0 text-brand-600 dark:text-[#60A5FA]" aria-label="Verified organizer" />
+                    )}
+                  </div>
+                </div>
+                {event.organizerDescription && (
+                  <p className="text-xs text-ink-muted leading-relaxed">{event.organizerDescription}</p>
+                )}
+              </div>
+
+              <div className="space-y-2.5 border-t border-line pt-3.5 text-xs">
+                <div className="flex items-start gap-2">
+                  <Mail className="size-3.5 text-ink-muted shrink-0 mt-0.5" aria-hidden />
+                  <a href={`mailto:${event.contactEmail}`} className="font-medium text-brand-600 hover:underline break-all dark:text-[#93C5FD]">
+                    {event.contactEmail}
+                  </a>
+                </div>
+                <div className="flex items-start gap-2">
+                  <RotateCcw className="size-3.5 text-ink-muted shrink-0 mt-0.5" aria-hidden />
+                  <p className="text-ink-muted">{event.refundPolicy}</p>
+                </div>
+              </div>
+
+              {event.tags && event.tags.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 border-t border-line pt-3.5">
+                  <Tag className="size-3 text-ink-muted mr-0.5" aria-hidden />
+                  {event.tags.map((tag) => (
+                    <Link
+                      key={tag}
+                      href={`/events?q=${encodeURIComponent(tag)}`}
+                      className="rounded-full border border-line bg-canvas-alt px-2.5 py-0.5 text-[11px] font-medium text-ink-muted hover:border-brand-500 hover:text-brand-700"
+                    >
+                      #{tag}
+                    </Link>
+                  ))}
+                </div>
+              )}
+
+              <div className="border-t border-line pt-3">
+                <button
+                  type="button"
+                  onClick={() => setReportOpen(true)}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-danger transition cursor-pointer"
+                >
+                  <Flag className="size-3.5" aria-hidden />
+                  <span>Report Event</span>
+                </button>
+              </div>
+            </div>
+          </aside>
         </div>
       </main>
 

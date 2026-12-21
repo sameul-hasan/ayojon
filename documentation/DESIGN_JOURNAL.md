@@ -22,7 +22,12 @@ This journal tracks every visual, architectural, and business-model update on `r
 
 ## Chronological Update Log
 
-### 2026-12-22 — Page 2 Redesign: `EventsPage` (`/events`) (`latest`)
+### 2026-12-22 — Page 3 Redesign (`EventDetailPage`) & Clean Aurora Backdrop (`latest`)
+- **Removed Full-Page Background Pattern:** Removed the repeating `#ayojon-jamdani-b2` SVG tile from `AuroraBackdrop.tsx` and `.bg-alpona-tile` from `brand.css`, leaving only the clean Sapphire Aurora orbs over Pure Monochrome (`#FFFFFF` / `#09090B`) while keeping the side/corner **A-Mix** card motifs (`CornerQuarterMandalas`, `SideEdgeFloralRosette`, `DiagonalCornerBlooms`).
+- **Wide Cinematic `21:9` Hero:** Replaced the small left-rail square poster with a full-width `21:9` cover poster stage featuring top-left Month/Day overlay, category/featured pills, countdown badge, and `JamdaniBorderStrip` base.
+- **Sticky Right `BookingPanel` Rail:** Moved `BookingPanel` + `Hosted By` card into a sticky 5-col right rail with `DiagonalCornerBlooms` (**A3**), `.btn-aurora` primary CTA, and Dark/Light adaptive bKash/Nagad/Rocket/Cards trust strip; removed amber partner badges in favor of Monochrome + Sapphire.
+
+### 2026-12-22 — Page 2 Redesign: `EventsPage` (`/events`) (`d899d40`)
 - **Header:** Compact header with `CornerQuarterMandalas` (**A1**), `EventSearch`, and `JamdaniBorderStrip` over `AuroraBackdrop` (zero hero eyebrow).
 - **Single-Line Filter Rail:** Replaced multi-row `CategoryStrip` + City/Price rows with a single-line horizontally scrollable Alpona category rail matching `HomePage` + compact City select, Price segmented pill, Cards/List toggle, and Sort select.
 - **Poster-First List View:** Upgraded list rows to match `EventCard` with poster date overlays, detached Sapphire booking bars, `RoyalSunburstMedallion` corner watermarks, and `.btn-aurora` CTAs.

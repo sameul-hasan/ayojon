@@ -9,6 +9,7 @@ import { computeTotals, MAX_TICKETS_PER_ORDER, type PublicTicketType } from "@/l
 import { clientJoinEventWaitlist } from "@/lib/client-api";
 import { useAuth } from "@/lib/firebase/auth-context";
 import { cn, formatBDT } from "@/lib/ui/cn";
+import { DiagonalCornerBlooms } from "@/components/ui/AlponaPattern";
 
 /**
  * Ticket selection and price preview. Availability and prices come from the backend;
@@ -85,7 +86,12 @@ export function BookingPanel({
     : checkoutHref;
 
   return (
-    <Card id="booking" className="scroll-mt-24 rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6">
+    <Card
+      id="booking"
+      className="relative scroll-mt-24 overflow-hidden rounded-2xl border border-line bg-surface/95 p-5 shadow-card backdrop-blur-md dark:border-[#60A5FA]/30 dark:bg-[#18181B]/95 sm:p-6"
+    >
+      <DiagonalCornerBlooms className="text-[#1E40AF]/18 dark:text-[#93C5FD]/32" />
+      <div className="relative z-10">
       <div className="flex items-center justify-between border-b border-line pb-4">
         <h2 className="flex items-center gap-2 text-lg font-bold text-ink">
           <Ticket className="size-5 text-brand-600" aria-hidden /> Select Tickets
@@ -119,8 +125,8 @@ export function BookingPanel({
                   className={cn(
                     "relative flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-all duration-150",
                     active
-                      ? "border-brand-600 bg-brand-50/70 shadow-sm ring-1 ring-brand-500/20"
-                      : "border-line bg-surface hover:border-brand-300 hover:bg-canvas-alt",
+                      ? "border-brand-600 bg-brand-50/70 shadow-sm ring-1 ring-brand-500/20 dark:border-[#60A5FA] dark:bg-[#1E3A8A]/35"
+                      : "border-line bg-surface/90 hover:border-brand-300 hover:bg-canvas-alt dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-[#60A5FA]/45",
                     soldOut && "cursor-not-allowed opacity-55 hover:border-line hover:bg-surface"
                   )}
                 >
@@ -313,13 +319,13 @@ export function BookingPanel({
             </div>
             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
               <CreditCard className="size-3.5 shrink-0 text-ink-muted mr-0.5" aria-hidden />
-              <span className="rounded-md border border-pink-200 bg-pink-50 px-2 py-0.5 text-[10px] font-bold text-pink-700">
+              <span className="rounded-md border border-pink-200 bg-pink-50 px-2 py-0.5 text-[10px] font-bold text-pink-700 dark:border-pink-500/30 dark:bg-pink-950/40 dark:text-pink-300">
                 bKash
               </span>
-              <span className="rounded-md border border-orange-200 bg-orange-50 px-2 py-0.5 text-[10px] font-bold text-orange-700">
+              <span className="rounded-md border border-orange-200 bg-orange-50 px-2 py-0.5 text-[10px] font-bold text-orange-700 dark:border-orange-500/30 dark:bg-orange-950/40 dark:text-orange-300">
                 Nagad
               </span>
-              <span className="rounded-md border border-purple-200 bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-700">
+              <span className="rounded-md border border-purple-200 bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-700 dark:border-purple-500/30 dark:bg-purple-950/40 dark:text-purple-300">
                 Rocket
               </span>
               <span className="rounded-md border border-line bg-canvas-alt px-2 py-0.5 text-[10px] font-semibold text-ink-muted">
@@ -329,6 +335,7 @@ export function BookingPanel({
           </div>
         </>
       )}
+      </div>
     </Card>
   );
 }
