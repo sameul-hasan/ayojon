@@ -22,7 +22,10 @@ This journal tracks every visual, architectural, and business-model update on `r
 
 ## Chronological Update Log
 
-### 2026-12-22 — Page 3 Redesign (`EventDetailPage`) & Clean Aurora Backdrop (`latest`)
+### 2026-12-22 — Unified 3-Block Homepage Hub (`latest`)
+- **Combined Campus Hub + Gathering CTA (`HomePage.tsx`):** Merged the Campus Fest Hub and `Power Your Next Gathering with Ayojon` into one compact Block 3 with `CornerQuarterMandalas` (**A1**), an integrated Campus Utshob strip (`SideEdgeFloralRosette` **A2**), and tightened 2-column Host & Managed Event Firm cards (no `bg-dot-matrix`, no eyebrow subtitle).
+
+### 2026-12-22 — Page 3 Redesign (`EventDetailPage`) & Clean Aurora Backdrop (`6594877`)
 - **Removed Full-Page Background Pattern:** Removed the repeating `#ayojon-jamdani-b2` SVG tile from `AuroraBackdrop.tsx` and `.bg-alpona-tile` from `brand.css`, leaving only the clean Sapphire Aurora orbs over Pure Monochrome (`#FFFFFF` / `#09090B`) while keeping the side/corner **A-Mix** card motifs (`CornerQuarterMandalas`, `SideEdgeFloralRosette`, `DiagonalCornerBlooms`).
 - **Wide Cinematic `21:9` Hero:** Replaced the small left-rail square poster with a full-width `21:9` cover poster stage featuring top-left Month/Day overlay, category/featured pills, countdown badge, and `JamdaniBorderStrip` base.
 - **Sticky Right `BookingPanel` Rail:** Moved `BookingPanel` + `Hosted By` card into a sticky 5-col right rail with `DiagonalCornerBlooms` (**A3**), `.btn-aurora` primary CTA, and Dark/Light adaptive bKash/Nagad/Rocket/Cards trust strip; removed amber partner badges in favor of Monochrome + Sapphire.
