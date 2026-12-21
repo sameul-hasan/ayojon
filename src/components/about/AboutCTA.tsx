@@ -17,8 +17,8 @@ const FAQ_ITEMS = [
     a: "Every issued ticket contains a unique high-entropy QR credential. Once scanned by your gate staff terminal, that pass locks immediately as USED—and passes stay cached offline in the attendee wallet.",
   },
   {
-    q: "How can our auditorium, catering team, or brand join Ayojon?",
-    a: "Sign in with a free account and submit a role application from your Profile page for Venue Partner, Vendor, Organizer, or Sponsor access. Reviewed applications unlock dedicated Studio tools.",
+    q: "How can our team host an event or book Ayojon's managed event firm?",
+    a: "Sign in with a free account and apply for Organizer access from your Profile for self-serve ticketing, or submit an itemized production request on our Services hub for Ayojon Managed Event Firm support.",
   },
 ];
 
@@ -43,7 +43,7 @@ export function AboutCTA() {
     <>
       <section
         aria-labelledby="about-faq-heading"
-        className="about-faq border-t border-line py-16 sm:py-22 bg-canvas"
+        className="about-faq border-t border-line py-16 sm:py-22 bg-transparent"
       >
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-10">
@@ -77,7 +77,7 @@ export function AboutCTA() {
         </div>
       </section>
 
-      <section id="contact" className="scroll-mt-24 pb-16 sm:pb-24 bg-canvas">
+      <section id="contact" className="scroll-mt-24 pb-16 sm:pb-24 bg-transparent">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="rounded-3xl border border-line bg-festive-wash shadow-card overflow-hidden">
             <div aria-hidden className="h-[3px] w-full bg-festive-ribbon" />
@@ -93,7 +93,7 @@ export function AboutCTA() {
                 <div className="mt-7 flex flex-wrap items-center gap-3">
                   <Link
                     href="/events"
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-btn bg-festive-cta px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:brightness-[1.06] transition-all"
+                    className="btn-aurora inline-flex min-h-11 items-center justify-center gap-2 rounded-btn px-5 py-2.5 text-sm font-semibold transition-all"
                   >
                     <span>Explore Events</span>
                     <ArrowRight className="size-4" />

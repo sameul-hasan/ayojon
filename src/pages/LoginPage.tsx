@@ -211,27 +211,24 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-canvas text-ink">
+    <div className="min-h-screen flex flex-col bg-transparent text-ink">
       <PublicNavbar />
 
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-10">
         <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* LEFT ENGAGING BRAND SHOWCASE (Desktop only, Dark Sapphire Gradient) */}
-          <div className="hidden lg:flex lg:col-span-6 rounded-[20px] border border-[#27272A] bg-sapphire-dark text-white flex-col justify-between shadow-card relative overflow-hidden">
+          {/* LEFT ENGAGING BRAND SHOWCASE (Desktop only, Light & Dark Adaptive Sapphire) */}
+          <div className="hidden lg:flex lg:col-span-6 rounded-[20px] border border-line bg-gradient-to-br from-surface/95 via-surface/90 to-[#EFF6FF]/95 text-ink dark:border-[#27272A] dark:from-[#09090B]/95 dark:via-[#0F172A]/95 dark:to-[#1E3A8A]/90 dark:text-white flex-col justify-between shadow-card relative overflow-hidden">
             <div aria-hidden className="h-[3px] w-full bg-festive-ribbon shrink-0" />
 
             <div className="relative flex flex-1 flex-col justify-between p-10 space-y-6">
               <div className="space-y-3">
-                <p className="text-xs font-semibold tracking-wide text-[#60A5FA]">
-                  Ayojon · <span lang="bn">আয়োজন</span>
-                </p>
-                <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight text-white text-balance">
+                <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight text-ink dark:text-white text-balance">
                   {mode === "signin"
                     ? "Your next unforgettable event starts here."
                     : "One account for every live experience in Bangladesh."}
                 </h1>
-                <p className="max-w-[54ch] text-sm text-[#A1A1AA] leading-relaxed text-pretty">
-                  Discover concerts, tech summits, and workshops across Bangladesh. Manage instant QR passes, or apply from your Profile to host events, list venues, and partner with brands.
+                <p className="max-w-[54ch] text-sm text-ink-muted dark:text-[#A1A1AA] leading-relaxed text-pretty">
+                  Discover concerts, tech summits, and workshops across Bangladesh. Manage instant QR passes, or apply from your Profile to host events or partner with Ayojon&apos;s managed event firm.
                 </p>
               </div>
 
@@ -249,22 +246,22 @@ export function LoginPage() {
                   },
                   {
                     icon: ShieldCheck,
-                    title: "Admin-Verified Partner Roles",
-                    desc: "Start as an Attendee, then apply in Profile for Organizer, Venue, Vendor, or Sponsor access.",
+                    title: "Admin-Verified Organizer & Managed Access",
+                    desc: "Start as an Attendee, then apply in Profile to host events or request managed event production.",
                   },
                 ].map((item) => {
                   const Icon = item.icon;
                   return (
                     <div
                       key={item.title}
-                      className="flex items-start gap-3 rounded-card border border-white/10 bg-white/6 p-3.5 backdrop-blur-xs"
+                      className="flex items-start gap-3 rounded-card border border-line/80 bg-surface/80 dark:border-white/10 dark:bg-white/6 p-3.5 backdrop-blur-xs"
                     >
-                      <div className="size-9 rounded-[10px] bg-brand-600/20 border border-brand-500/30 flex items-center justify-center shrink-0">
-                        <Icon className="size-4 text-[#60A5FA]" />
+                      <div className="size-9 rounded-[10px] bg-brand-50 border border-brand-200/80 dark:bg-brand-600/20 dark:border-brand-500/30 flex items-center justify-center shrink-0">
+                        <Icon className="size-4 text-brand-600 dark:text-[#60A5FA]" />
                       </div>
                       <div>
-                        <p className="text-xs font-bold text-white">{item.title}</p>
-                        <p className="text-[11px] text-[#A1A1AA] leading-relaxed mt-0.5 text-pretty">
+                        <p className="text-xs font-bold text-ink dark:text-white">{item.title}</p>
+                        <p className="text-[11px] text-ink-muted dark:text-[#A1A1AA] leading-relaxed mt-0.5 text-pretty">
                           {item.desc}
                         </p>
                       </div>
@@ -443,7 +440,7 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 rounded-btn bg-brand-600 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 transition disabled:opacity-50 mt-2"
+              className="btn-aurora w-full flex items-center justify-center gap-2 rounded-btn py-2.5 text-sm font-semibold transition disabled:opacity-50 mt-2 cursor-pointer"
             >
               <span>{loading ? "Authenticating..." : mode === "signin" ? "Sign In" : "Create Account"}</span>
               <ArrowRight className="size-4" />

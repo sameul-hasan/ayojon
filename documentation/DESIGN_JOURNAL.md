@@ -22,7 +22,12 @@ This journal tracks every visual, architectural, and business-model update on `r
 
 ## Chronological Update Log
 
-### 2026-12-22 — Single-Line Filter Bar & Intricate Pure Monochrome Patterns (`latest`)
+### 2026-12-22 — Site-Wide `.btn-aurora`, Light-Adaptive Login & Transparent Backdrop Rollout (`latest`)
+- **Updated:** Propagated `.btn-aurora` to primary CTAs across `EventsPage`, `EventDetailPage`, `BookingPanel`, `EventManagementPage`, `AboutPackagesSection`, `AboutCTA`, and `LoginPage`.
+- **Fixed:** Replaced the hardcoded dark `bg-sapphire-dark` showcase card on `LoginPage` with a Light/Dark adaptive Sapphire gradient surface, removed its `"Ayojon · আয়োজন"` eyebrow, and updated copy to reflect the Managed Event Firm pivot.
+- **Backdrop Consistency:** Switched root wrappers on `EventsPage`, `EventDetailPage`, `AboutPage`, `LoginPage`, `CheckoutPage`, `AttendeeWalletPage`, and `ProfilePage` to `bg-transparent` so `AuroraBackdrop` shows cleanly site-wide.
+
+### 2026-12-22 — Single-Line Filter Bar & Intricate Pure Monochrome Patterns (`7643fbe`)
 - **Fixed Responsiveness:** Converted the `Trending & Campus Gatherings` filter pills to a single-line horizontally scrollable pill rail (`38px` height across `390px`, `796px`, and `1440px`) with `View all →` aligned cleanly on the heading row.
 - **Removed Gold & Upgraded Patterns:** Removed all `#F59E0B` gold accents in favor of Pure Monochrome + Sapphire, and upgraded `AlponaRosette`, `JaliVerticalPanel`, `FramingAlponaStage`, `RoyalSunburstMedallion`, `FolkCampusBlooms`, and `CampusAlponaPattern` to denser, finer, compact filigree geometry.
 

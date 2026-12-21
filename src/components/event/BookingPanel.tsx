@@ -240,7 +240,7 @@ export function BookingPanel({
           ) : selected ? (
             <Link
               href={href}
-              className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-btn bg-brand-600 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="btn-aurora mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-btn px-5 text-sm font-semibold transition active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-brand-500"
             >
               <span>{isFree ? "Register for Free" : "Continue to Checkout"}</span>
               <ArrowRight className="size-4" aria-hidden />
@@ -285,7 +285,7 @@ export function BookingPanel({
               <button
                 type="submit"
                 disabled={wlSubmitting}
-                className="w-full rounded-btn bg-brand-600 py-2 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50 cursor-pointer"
+                className="btn-aurora w-full rounded-btn py-2 text-xs font-semibold disabled:opacity-50 cursor-pointer"
               >
                 {wlSubmitting ? "Joining..." : "Confirm Priority Waitlist"}
               </button>

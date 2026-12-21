@@ -135,7 +135,7 @@ export function EventDetailPage({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-canvas">
+      <div className="min-h-screen bg-transparent">
         <PublicNavbar />
         <div className="flex min-h-[500px] items-center justify-center">
           <div className="flex flex-col items-center gap-3">
@@ -150,7 +150,7 @@ export function EventDetailPage({
 
   if (error || !event) {
     return (
-      <div className="min-h-screen bg-canvas">
+      <div className="min-h-screen bg-transparent">
         <PublicNavbar />
         <div className="mx-auto max-w-2xl px-4 py-20 text-center">
           <div className="size-16 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4">
@@ -161,7 +161,7 @@ export function EventDetailPage({
           <div className="mt-6">
             <Link
               to="/events"
-              className="rounded-btn bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
+              className="btn-aurora inline-flex items-center justify-center rounded-btn px-5 py-2.5 text-sm font-semibold"
             >
               Browse All Events
             </Link>
@@ -204,7 +204,7 @@ export function EventDetailPage({
   };
 
   return (
-    <div className="min-h-screen bg-canvas text-ink">
+    <div className="min-h-screen bg-transparent text-ink">
       <PublicNavbar activeHref="/events" />
 
       {/* BACK NAVIGATION */}
@@ -608,7 +608,7 @@ export function EventDetailPage({
             </div>
             <a
               href="#booking"
-              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-btn bg-festive-cta px-4 py-2 text-xs font-bold text-white shadow-sm hover:brightness-[1.06]"
+              className="btn-aurora inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-btn px-4 py-2 text-xs font-bold"
             >
               <Ticket className="size-3.5" aria-hidden />
               <span>Select Tickets</span>

@@ -82,7 +82,7 @@ export function EventsPage() {
   const BD_HUB_CITIES = ["Dhaka", "Chattogram", "Sylhet", "Rajshahi"];
 
   return (
-    <div className="min-h-screen flex flex-col bg-canvas text-ink">
+    <div className="min-h-screen flex flex-col bg-transparent text-ink">
       <PublicNavbar activeHref="/events" />
 
       <section className="border-b border-line bg-festive-wash py-8 sm:py-12">
@@ -116,7 +116,7 @@ export function EventsPage() {
               to={cityHref(undefined)}
               className={cn(
                 "rounded-full px-3 py-1 text-xs font-semibold transition",
-                !city ? "bg-brand-600 text-white shadow-xs" : "bg-surface border border-line text-ink hover:bg-canvas-alt"
+                !city ? "btn-aurora shadow-xs" : "bg-surface border border-line text-ink hover:bg-canvas-alt"
               )}
             >
               All
@@ -128,7 +128,7 @@ export function EventsPage() {
                 className={cn(
                   "rounded-full px-3 py-1 text-xs font-semibold transition",
                   city?.toLowerCase() === hub.toLowerCase()
-                    ? "bg-brand-600 text-white shadow-xs"
+                    ? "btn-aurora shadow-xs"
                     : "bg-surface border border-line text-ink hover:bg-canvas-alt"
                 )}
               >
@@ -143,7 +143,7 @@ export function EventsPage() {
               to={priceHref(undefined)}
               className={cn(
                 "rounded-full px-3.5 py-1.5 text-xs font-semibold transition",
-                !price ? "bg-festive-cta text-white shadow-xs" : "bg-surface border border-line text-ink hover:bg-canvas-alt"
+                !price ? "btn-aurora shadow-xs" : "bg-surface border border-line text-ink hover:bg-canvas-alt"
               )}
             >
               All
@@ -152,7 +152,7 @@ export function EventsPage() {
               to={priceHref("free")}
               className={cn(
                 "rounded-full px-3.5 py-1.5 text-xs font-semibold transition",
-                price === "free" ? "bg-festive-cta text-white shadow-xs" : "bg-surface border border-line text-ink hover:bg-canvas-alt"
+                price === "free" ? "btn-aurora shadow-xs" : "bg-surface border border-line text-ink hover:bg-canvas-alt"
               )}
             >
               Free
@@ -161,7 +161,7 @@ export function EventsPage() {
               to={priceHref("paid")}
               className={cn(
                 "rounded-full px-3.5 py-1.5 text-xs font-semibold transition",
-                price === "paid" ? "bg-festive-cta text-white shadow-xs" : "bg-surface border border-line text-ink hover:bg-canvas-alt"
+                price === "paid" ? "btn-aurora shadow-xs" : "bg-surface border border-line text-ink hover:bg-canvas-alt"
               )}
             >
               Paid
@@ -176,7 +176,7 @@ export function EventsPage() {
                 aria-pressed={viewMode === "grid"}
                 className={cn(
                   "inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition cursor-pointer",
-                  viewMode === "grid" ? "bg-pine-900 text-white" : "text-ink-muted hover:text-ink"
+                  viewMode === "grid" ? "bg-brand-600 text-white" : "text-ink-muted hover:text-ink"
                 )}
               >
                 <LayoutGrid className="size-3.5" aria-hidden />
@@ -188,7 +188,7 @@ export function EventsPage() {
                 aria-pressed={viewMode === "list"}
                 className={cn(
                   "inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition cursor-pointer",
-                  viewMode === "list" ? "bg-pine-900 text-white" : "text-ink-muted hover:text-ink"
+                  viewMode === "list" ? "bg-brand-600 text-white" : "text-ink-muted hover:text-ink"
                 )}
               >
                 <ListIcon className="size-3.5" aria-hidden />

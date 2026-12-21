@@ -9,7 +9,7 @@ import { AboutCTA } from "@/components/about/AboutCTA";
 
 export function AboutPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-canvas text-ink">
+    <div className="flex min-h-screen flex-col bg-transparent text-ink">
       <PublicNavbar activeHref="/about" />
       <main className="flex-1">
         <AboutHero />

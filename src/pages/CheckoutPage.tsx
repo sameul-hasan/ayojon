@@ -31,7 +31,7 @@ export function CheckoutPage({
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col bg-canvas text-ink">
+      <div className="min-h-screen flex flex-col bg-transparent text-ink">
         <PublicNavbar />
         <main className="flex-1 flex items-center justify-center py-24">
           <div className="flex flex-col items-center gap-3">
@@ -46,7 +46,7 @@ export function CheckoutPage({
 
   if (error || !event) {
     return (
-      <div className="min-h-screen flex flex-col bg-canvas text-ink">
+      <div className="min-h-screen flex flex-col bg-transparent text-ink">
         <PublicNavbar />
         <main className="flex-1 flex items-center justify-center py-20 px-4">
           <div className="max-w-md w-full text-center rounded-3xl border border-line bg-surface p-8 shadow-card">
@@ -75,7 +75,7 @@ export function CheckoutPage({
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen flex flex-col bg-canvas text-ink">
+      <div className="min-h-screen flex flex-col bg-transparent text-ink">
         <PublicNavbar />
 
         <main className="flex-1">

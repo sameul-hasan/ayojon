@@ -3,7 +3,7 @@ import { CheckCircle2, Compass, Sparkles } from "lucide-react";
 
 export function AboutMissionSection() {
   return (
-    <section className="py-16 sm:py-22 bg-canvas">
+    <section className="py-16 sm:py-22 bg-transparent">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <span className="text-xs font-semibold uppercase tracking-wider text-brand-700 block mb-2">

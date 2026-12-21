@@ -206,7 +206,7 @@ export function ProfilePage() {
 
   return (
     <ProtectedRoute allowedRoles={["attendee", "organizer", "staff", "sponsor", "venue_owner", "vendor", "admin", "super_admin"]}>
-      <div className="min-h-screen flex flex-col bg-canvas-alt text-ink">
+      <div className="min-h-screen flex flex-col bg-transparent text-ink">
         <Navbar activeHref="/profile" />
 
         <main className="flex-1 py-8 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full">

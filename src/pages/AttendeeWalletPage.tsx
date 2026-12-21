@@ -55,7 +55,7 @@ export function AttendeeWalletPage() {
 
   return (
     <ProtectedRoute allowedRoles={["attendee", "organizer", "staff", "sponsor", "venue_owner", "vendor", "admin", "super_admin"]}>
-      <div className="min-h-screen flex flex-col bg-canvas-alt text-ink">
+      <div className="min-h-screen flex flex-col bg-transparent text-ink">
         <Navbar activeHref="/wallet" />
 
         <div className="border-b border-line bg-surface py-5 px-4 sm:px-6 lg:px-8 shadow-xs">

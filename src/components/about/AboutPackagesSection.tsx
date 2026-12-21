@@ -195,7 +195,7 @@ export function AboutPackagesSection() {
                     className={cn(
                       "inline-flex w-full min-h-11 items-center justify-center gap-1.5 rounded-btn px-4 py-2 text-xs font-semibold transition-all",
                       pkg.popular
-                        ? "bg-festive-cta text-white shadow-sm hover:brightness-[1.06]"
+                        ? "btn-aurora"
                         : "border border-line bg-canvas-alt text-ink hover:border-brand-200 hover:bg-brand-50/60"
                     )}
                   >

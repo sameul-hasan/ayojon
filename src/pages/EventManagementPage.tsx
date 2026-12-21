@@ -347,7 +347,7 @@ export function EventManagementPage() {
                   className={cn(
                     "cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm",
                     mode === "managed"
-                      ? "bg-festive-cta text-white shadow-xs"
+                      ? "btn-aurora shadow-xs"
                       : "text-ink-muted hover:text-ink"
                   )}
                 >
@@ -361,7 +361,7 @@ export function EventManagementPage() {
                   className={cn(
                     "cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm",
                     mode === "hosts"
-                      ? "bg-festive-cta text-white shadow-xs"
+                      ? "btn-aurora shadow-xs"
                       : "text-ink-muted hover:text-ink"
                   )}
                 >
@@ -628,7 +628,7 @@ export function EventManagementPage() {
                       className={cn(
                         "inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-btn px-4 py-2 text-xs font-semibold transition",
                         preset.id === "pro"
-                          ? "bg-festive-cta text-white hover:brightness-105"
+                          ? "btn-aurora"
                           : "border border-line bg-canvas-alt text-ink hover:border-brand-300"
                       )}
                     >
