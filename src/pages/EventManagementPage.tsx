@@ -24,7 +24,13 @@ import {
 } from "lucide-react";
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
 import { PublicFooter } from "@/components/layout/PublicFooter";
-import { CornerQuarterMandalas, JaliVerticalPanel } from "@/components/ui/AlponaPattern";
+import {
+  AlponaRosette,
+  CornerQuarterMandalas,
+  DiagonalCornerBlooms,
+  JamdaniBorderStrip,
+  SideEdgeFloralRosette,
+} from "@/components/ui/AlponaPattern";
 import { cn } from "@/lib/ui/cn";
 
 function formatTaka(amount: number): string {
@@ -230,6 +236,7 @@ export function EventManagementPage() {
   };
 
   const [tier, setTier] = useState<"standard" | "enterprise">("standard");
+  const [activePresetId, setActivePresetId] = useState<string>("pro");
   const [selectedServices, setSelectedServices] = useState<string[]>([
     "decor",
     "lighting",
@@ -267,8 +274,6 @@ export function EventManagementPage() {
   const applyPreset = (preset: PackagePreset) => {
     setSelectedServices(preset.serviceIds);
     setTier(preset.id === "enterprise" ? "enterprise" : "standard");
-    const el = document.getElementById("quote-builder");
-    el?.scrollIntoView({ behavior: "smooth" });
   };
 
   const pricing = useMemo(() => {
@@ -328,50 +333,58 @@ export function EventManagementPage() {
       <PublicNavbar activeHref="/services" />
 
       <main className="flex-1">
-        {/* 1. HERO ANNOUNCEMENT + MODE SWITCHER */}
-        <section className="relative overflow-hidden border-b border-line bg-festive-wash py-12 sm:py-16">
+        {/* 1. HERO ANNOUNCEMENT + ALPONA MODE SWITCHER + 3-METRIC TRUST BAR */}
+        <section className="relative overflow-hidden border-b border-line bg-festive-wash">
           <CornerQuarterMandalas className="text-[#1E40AF]/24 dark:text-[#93C5FD]/38" />
-          <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="relative z-10 mx-auto max-w-7xl px-4 pt-10 pb-8 sm:px-6 sm:pt-12 sm:pb-10 lg:px-8">
             <div className="max-w-3xl space-y-5">
-              {/* Interactive Mode Switcher */}
+              {/* Interactive Alpona Mode Switcher */}
               <div
                 role="tablist"
                 aria-label="Choose Ayojon service mode"
-                className="inline-flex rounded-full border border-line bg-surface/90 p-1 shadow-xs backdrop-blur-xs"
+                className="inline-flex max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap rounded-full border border-line bg-surface/90 p-1 shadow-xs backdrop-blur-xs dark:border-[#60A5FA]/30 dark:bg-[#18181B]/95 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === "managed"}
-                  onClick={() => switchMode("managed")}
-                  className={cn(
-                    "cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm",
-                    mode === "managed"
-                      ? "btn-aurora shadow-xs"
-                      : "text-ink-muted hover:text-ink"
-                  )}
-                >
-                  Managed Event Firm
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === "hosts"}
-                  onClick={() => switchMode("hosts")}
-                  className={cn(
-                    "cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm",
-                    mode === "hosts"
-                      ? "btn-aurora shadow-xs"
-                      : "text-ink-muted hover:text-ink"
-                  )}
-                >
-                  Self-Serve Hosts
-                </button>
+                {(
+                  [
+                    { id: "managed", label: "Managed Event Firm" },
+                    { id: "hosts", label: "Self-Serve Hosts" },
+                  ] as const
+                ).map((tab, idx) => {
+                  const active = mode === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => switchMode(tab.id)}
+                      className={cn(
+                        "relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm",
+                        active
+                          ? "bg-gradient-to-r from-[#09090B] via-[#0F172A] to-[#1E3A8A] text-white shadow-xs dark:from-[#60A5FA] dark:via-[#3B82F6] dark:to-[#1E40AF]"
+                          : "text-ink-muted hover:text-ink"
+                      )}
+                    >
+                      {active && (
+                        <AlponaRosette
+                          variant={(idx % 4) as 0 | 1 | 2 | 3}
+                          className="absolute -right-1.5 top-1/2 size-8 -translate-y-1/2 text-[#93C5FD] opacity-30 dark:text-white"
+                        />
+                      )}
+                      <span className="relative z-10">{tab.label}</span>
+                      {active && (
+                        <span aria-hidden="true" className="relative z-10 text-[9px] text-[#93C5FD] dark:text-white/90">
+                          ✦
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
 
               {mode === "managed" ? (
                 <>
-                  <h1 className="text-[clamp(2rem,1.25rem+2.5vw,3.35rem)] font-extrabold tracking-tight leading-[1.08] text-ink text-balance">
+                  <h1 className="text-[clamp(2rem,1.25rem+2.5vw,3.25rem)] font-extrabold tracking-tight leading-[1.08] text-ink text-balance">
                     End-to-End Event Management,{" "}
                     <span className="bg-gradient-to-r from-[#60A5FA] via-[#3B82F6] to-[#1E40AF] bg-clip-text text-transparent">
                       Built Under One Quote.
@@ -392,21 +405,34 @@ export function EventManagementPage() {
                     </a>
                     <a
                       href="#extra-charges"
-                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn border border-line bg-surface/90 px-5 py-3 text-sm font-semibold text-ink transition hover:border-brand-300"
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn border border-line bg-surface/90 px-5 py-3 text-sm font-semibold text-ink transition hover:border-brand-300 dark:border-[#60A5FA]/35 dark:bg-[#1E293B]/80 dark:text-white"
                     >
                       <span>Fees &amp; Extra Charges</span>
                     </a>
                     <Link
                       to="/organizer"
-                      className="inline-flex min-h-12 items-center justify-center px-3 py-3 text-sm font-semibold text-brand-600 hover:underline"
+                      className="inline-flex min-h-12 items-center justify-center px-3 py-3 text-sm font-semibold text-brand-600 hover:underline dark:text-[#93C5FD]"
                     >
                       Organizer Studio →
                     </Link>
                   </div>
+
+                  {/* 3-Metric Trust Bar */}
+                  <div className="flex flex-wrap items-center gap-2.5 pt-2 text-xs font-semibold">
+                    <span className="rounded-full border border-brand-200/80 bg-surface/90 px-3 py-1 text-ink dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/35 dark:text-[#DBEAFE]">
+                      6 Managed Pillars
+                    </span>
+                    <span className="rounded-full border border-brand-200/80 bg-surface/90 px-3 py-1 text-ink dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/35 dark:text-[#DBEAFE]">
+                      ৳0 Attendee Fee
+                    </span>
+                    <span className="rounded-full border border-brand-200/80 bg-surface/90 px-3 py-1 text-ink dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/35 dark:text-[#DBEAFE]">
+                      30% / 50% / 20% Milestones
+                    </span>
+                  </div>
                 </>
               ) : (
                 <>
-                  <h1 className="text-[clamp(2rem,1.25rem+2.5vw,3.35rem)] font-extrabold tracking-tight leading-[1.08] text-ink text-balance">
+                  <h1 className="text-[clamp(2rem,1.25rem+2.5vw,3.25rem)] font-extrabold tracking-tight leading-[1.08] text-ink text-balance">
                     Launch events, sell tickets in BDT, and{" "}
                     <span className="bg-gradient-to-r from-[#60A5FA] via-[#3B82F6] to-[#1E40AF] bg-clip-text text-transparent">
                       run every gate seamlessly.
@@ -428,15 +454,29 @@ export function EventManagementPage() {
                     <button
                       type="button"
                       onClick={() => switchMode("managed")}
-                      className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-btn border border-line bg-surface/90 px-5 py-3 text-sm font-semibold text-ink transition hover:border-brand-300"
+                      className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-btn border border-line bg-surface/90 px-5 py-3 text-sm font-semibold text-ink transition hover:border-brand-300 dark:border-[#60A5FA]/35 dark:bg-[#1E293B]/80 dark:text-white"
                     >
                       <span>Need Full-Service Production?</span>
                     </button>
+                  </div>
+
+                  {/* 3-Metric Trust Bar */}
+                  <div className="flex flex-wrap items-center gap-2.5 pt-2 text-xs font-semibold">
+                    <span className="rounded-full border border-brand-200/80 bg-surface/90 px-3 py-1 text-ink dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/35 dark:text-[#DBEAFE]">
+                      5% Flat Paid Cut
+                    </span>
+                    <span className="rounded-full border border-brand-200/80 bg-surface/90 px-3 py-1 text-ink dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/35 dark:text-[#DBEAFE]">
+                      0% Free Events
+                    </span>
+                    <span className="rounded-full border border-brand-200/80 bg-surface/90 px-3 py-1 text-ink dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/35 dark:text-[#DBEAFE]">
+                      ৳0 Attendee Fee
+                    </span>
                   </div>
                 </>
               )}
             </div>
           </div>
+          <JamdaniBorderStrip className="relative z-10 text-brand-600/60 dark:text-[#93C5FD]/85" />
         </section>
 
         {mode === "hosts" ? (
@@ -505,8 +545,9 @@ export function EventManagementPage() {
                   ))}
                 </div>
 
-                <div className="flex flex-col gap-5 rounded-[24px] border border-brand-200/80 bg-gradient-to-br from-[#EFF6FF] via-surface to-[#DBEAFE]/75 p-7 shadow-card dark:border-brand-500/25 dark:from-[#0F172A] dark:via-[#18181B] dark:to-[#172554]/70 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
-                  <div className="max-w-2xl space-y-2">
+                <div className="relative flex flex-col gap-5 overflow-hidden rounded-[24px] border border-brand-200/80 bg-gradient-to-br from-[#EFF6FF] via-surface to-[#DBEAFE]/75 p-7 shadow-card dark:border-[#60A5FA]/35 dark:from-[#0F172A] dark:via-[#18181B] dark:to-[#172554]/70 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
+                  <SideEdgeFloralRosette className="text-[#1E40AF]/20 dark:text-[#93C5FD]/34" />
+                  <div className="relative z-10 max-w-2xl space-y-2">
                     <h3 className="text-xl font-extrabold text-ink sm:text-2xl">
                       Want Ayojon to Handle Decor, Lighting, Security &amp; Printings Too?
                     </h3>
@@ -517,7 +558,7 @@ export function EventManagementPage() {
                   <button
                     type="button"
                     onClick={() => switchMode("managed")}
-                    className="btn-aurora inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-btn px-6 py-3 text-sm font-semibold"
+                    className="btn-aurora relative z-10 inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-btn px-6 py-3 text-sm font-semibold"
                   >
                     <span>Switch to Managed Quotation</span>
                     <ArrowRight className="size-4" aria-hidden />
@@ -529,131 +570,107 @@ export function EventManagementPage() {
         ) : (
           <>
 
-        {/* 2. SIX MANAGED PILLARS */}
-        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <div className="mb-8 max-w-2xl space-y-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
-              Complete Production Scope
-            </p>
-            <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-              Everything Ayojon Handles For Your Event
-            </h2>
-            <p className="text-sm text-ink-muted">
-              No juggling 6 separate contractors. Pick what you need and get a single itemized quotation.
-            </p>
+        {/* 2. COMPACT 3x2 MANAGED PILLARS BENTO */}
+        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+          <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+            <div>
+              <h2 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+                6 Managed Production Pillars
+              </h2>
+              <p className="mt-1 text-xs sm:text-sm text-ink-muted">
+                No juggling 6 separate contractors — combine any pillar into one itemized quotation below.
+              </p>
+            </div>
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {MANAGED_PILLARS.map((item) => {
               const Icon = item.icon;
               return (
                 <div
                   key={item.id}
-                  className="rounded-card border border-line bg-surface p-6 shadow-card transition-all hover:border-brand-500/40 hover:shadow-pop"
+                  className="rounded-card border border-line bg-surface/95 p-4 sm:p-5 shadow-card transition-all hover:border-brand-500/40 hover:shadow-pop dark:border-white/10 dark:bg-[#18181B]/90"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <div className="flex size-11 items-center justify-center rounded-xl border border-brand-200 bg-brand-50 text-brand-600 dark:border-brand-500/30 dark:bg-brand-600/15 dark:text-[#60A5FA]">
-                      <Icon className="size-5" aria-hidden />
+                    <div className="flex size-10 items-center justify-center rounded-xl border border-brand-200 bg-brand-50 text-brand-600 dark:border-brand-500/30 dark:bg-brand-600/15 dark:text-[#60A5FA]">
+                      <Icon className="size-4.5" aria-hidden />
                     </div>
                     <span className="text-xs font-semibold text-ink-muted tabular-nums">
                       From {formatTaka(item.baseBDT)}
                     </span>
                   </div>
-                  <h3 className="mt-4 text-base font-bold text-ink">{item.name}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{item.desc}</p>
+                  <h3 className="mt-3 text-sm sm:text-base font-bold text-ink">{item.name}</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-ink-muted">{item.desc}</p>
                 </div>
               );
             })}
           </div>
         </section>
 
-        {/* 3. TIERED PACKAGES */}
-        <section className="border-y border-line bg-canvas-alt/40 py-14">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-8 max-w-2xl space-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
-                Managed Packages
-              </p>
-              <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-                Choose a Preset or Customize Item by Item
-              </h2>
-            </div>
-
-            <div className="grid gap-6 lg:grid-cols-3">
-              {PACKAGE_PRESETS.map((preset) => (
-                <div
-                  key={preset.id}
-                  className={cn(
-                    "flex flex-col justify-between overflow-hidden rounded-[20px] border bg-surface shadow-card",
-                    preset.id === "pro"
-                      ? "border-brand-400 ring-1 ring-brand-500/20"
-                      : "border-line"
-                  )}
-                >
-                  <div>
-                    {preset.id === "pro" && <div aria-hidden className="h-[3px] w-full bg-festive-ribbon" />}
-                    <div className="p-6 space-y-4">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-lg font-bold text-ink">{preset.name}</h3>
-                        {preset.badge && (
-                          <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-[11px] font-bold text-brand-700 dark:border-brand-500/30 dark:bg-brand-600/15 dark:text-[#93C5FD]">
-                            {preset.badge}
-                          </span>
-                        )}
-                      </div>
-                      <div>
-                        <p className="text-3xl font-extrabold text-ink tabular-nums">
-                          {formatTaka(preset.startingBDT)}
-                          <span className="ml-1.5 text-xs font-medium text-ink-muted">starting</span>
-                        </p>
-                        <p className="mt-1 text-xs font-medium text-brand-600">
-                          {preset.guestCap} · {Math.round(preset.feeRate * 100)}% management fee
-                        </p>
-                      </div>
-                      <p className="text-xs leading-relaxed text-ink-muted">{preset.summary}</p>
-                      <ul className="space-y-2 border-t border-line pt-4">
-                        {preset.features.map((f) => (
-                          <li key={f} className="flex items-start gap-2 text-xs text-ink">
-                            <Check className="mt-0.5 size-3.5 shrink-0 text-brand-600" aria-hidden />
-                            <span>{f}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                  <div className="px-6 pb-6">
-                    <button
-                      type="button"
-                      onClick={() => applyPreset(preset)}
-                      className={cn(
-                        "inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-btn px-4 py-2 text-xs font-semibold transition",
-                        preset.id === "pro"
-                          ? "btn-aurora"
-                          : "border border-line bg-canvas-alt text-ink hover:border-brand-300"
-                      )}
-                    >
-                      <span>Load into Quotation Builder</span>
-                      <ArrowRight className="size-3.5" aria-hidden />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 4. INTERACTIVE ITEMIZED QUOTATION BUILDER */}
-        <section id="quote-builder" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <div className="mb-8 max-w-2xl space-y-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
+        {/* 3. INTERACTIVE ITEMIZED QUOTATION BUILDER (WITH INTEGRATED PRESET SELECTOR) */}
+        <section id="quote-builder" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+          <div className="mb-6 max-w-2xl space-y-1.5">
+            <p className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-[#60A5FA]">
               Interactive Quotation &amp; Extra Charges Calculator
             </p>
             <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-              Request an Itemized Event Quotation
+              Choose a Package Preset or Customize Item by Item
             </h2>
             <p className="text-sm text-ink-muted">
-              Select your required production items and extra logistics below to preview your estimated BDT breakdown, management fee, and deposit milestones.
+              Click a preset below to pre-load services and fee tier, then fine-tune items, extra charges, and event details.
             </p>
+          </div>
+
+          {/* Integrated Compact Package Preset Selector */}
+          <div className="mb-7 grid gap-4 lg:grid-cols-3">
+            {PACKAGE_PRESETS.map((preset) => {
+              const isActive = activePresetId === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => {
+                    setActivePresetId(preset.id);
+                    applyPreset(preset);
+                  }}
+                  className={cn(
+                    "relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border p-5 text-left transition-all",
+                    isActive
+                      ? "border-brand-500 bg-gradient-to-br from-[#EFF6FF] via-surface to-[#DBEAFE]/75 shadow-card ring-1 ring-brand-500/25 dark:border-[#60A5FA] dark:from-[#0F1B33] dark:via-[#18181B] dark:to-[#1E3A8A]/60"
+                      : "border-line bg-surface/95 hover:border-brand-300 dark:border-white/10 dark:bg-[#18181B]/90"
+                  )}
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-extrabold text-ink">{preset.name}</span>
+                      {preset.badge ? (
+                        <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-[10px] font-bold text-brand-700 dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/45 dark:text-[#93C5FD]">
+                          {preset.badge}
+                        </span>
+                      ) : (
+                        <span className="text-[11px] font-semibold text-ink-muted">{preset.guestCap}</span>
+                      )}
+                    </div>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-xl font-extrabold text-ink tabular-nums">
+                        {formatTaka(preset.startingBDT)}
+                        <span className="ml-1 text-[11px] font-medium text-ink-muted">starting</span>
+                      </span>
+                      <span className="text-[11px] font-bold text-brand-600 dark:text-[#93C5FD]">
+                        {Math.round(preset.feeRate * 100)}% fee
+                      </span>
+                    </div>
+                    <p className="text-xs text-ink-muted line-clamp-2">{preset.summary}</p>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between border-t border-line/70 pt-2.5 text-[11px] font-semibold">
+                    <span className={isActive ? "text-brand-600 dark:text-[#93C5FD]" : "text-ink-muted"}>
+                      {isActive ? "✓ Active in calculator" : "Click to load preset"}
+                    </span>
+                    <ArrowRight className="size-3.5 text-brand-600 dark:text-[#93C5FD]" aria-hidden />
+                  </div>
+                </button>
+              );
+            })}
           </div>
 
           <form onSubmit={handleSubmitQuote} className="grid gap-8 lg:grid-cols-12">
@@ -867,8 +884,8 @@ export function EventManagementPage() {
 
             {/* Right Sticky Quotation Summary */}
             <div className="lg:col-span-5">
-              <div className="sticky top-24 relative overflow-hidden rounded-[20px] border border-brand-200/80 bg-gradient-to-br from-surface via-surface to-[#EFF6FF]/95 p-6 text-ink shadow-pop space-y-5 dark:border-[#27272A] dark:from-[#09090B] dark:via-[#0F172A] dark:to-[#1E3A8A]/90 dark:text-white">
-                <JaliVerticalPanel className="absolute inset-y-0 right-0 w-12 text-brand-500 opacity-15 dark:text-[#60A5FA] dark:opacity-25" />
+              <div className="sticky top-24 relative overflow-hidden rounded-[20px] border border-brand-200/80 bg-gradient-to-br from-surface via-surface to-[#EFF6FF]/95 p-6 text-ink shadow-pop space-y-5 dark:border-[#60A5FA]/35 dark:from-[#09090B] dark:via-[#0F172A] dark:to-[#1E3A8A]/90 dark:text-white">
+                <DiagonalCornerBlooms className="text-[#1E40AF]/20 dark:text-[#93C5FD]/34" />
                 <div className="relative z-10 flex items-center justify-between border-b border-line pb-4 dark:border-white/10">
                   <div>
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-600 dark:text-[#60A5FA]">

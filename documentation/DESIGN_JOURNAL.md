@@ -22,7 +22,11 @@ This journal tracks every visual, architectural, and business-model update on `r
 
 ## Chronological Update Log
 
-### 2026-12-22 — Page 3 Finalized: Split `4:5` Hero, Alpona Pill Tabs & Live-Subtotal `BookingPanel` (`latest`)
+### 2026-12-22 — Page 4 Finalized: Compact `/services` Hub & Integrated Preset Calculator (`latest`)
+- **Compact Hero (`EventManagementPage.tsx`):** Upgraded the mode switcher to the unified `AlponaRosette` pill rail, added a 3-metric trust strip, `CornerQuarterMandalas` (**A1**), and `JamdaniBorderStrip`.
+- **Streamlined Managed Flow:** Tightened the 6 Pillars into a compact 3×2 bento, folded the 3 Package Presets into interactive selector cards directly above `#quote-builder`, added `DiagonalCornerBlooms` (**A3**) to the sticky BDT Breakdown card, and added `SideEdgeFloralRosette` (**A2**) to the Hosts-mode upgrade banner.
+
+### 2026-12-22 — Page 3 Finalized: Split `4:5` Hero, Alpona Pill Tabs & Live-Subtotal `BookingPanel` (`dfccd35`)
 - **Split 2-Column Hero (`EventDetailPage.tsx`):** `4:5` poster left (Month/Day + countdown overlay) + Title, Date/Venue cards, `.btn-aurora` `Select Tickets`, `Share`, and `Favorite` right, framed by `CornerQuarterMandalas` (**A1**) and `JamdaniBorderStrip`.
 - **Interactive Alpona Pill Tabs + Horizontal Organizer Card:** Replaced long single-scroll sections with `Overview`, `Schedule`, `Venue & Map`, and `Policy` tabs, placing the horizontal `Hosted By` trust card inside `Overview` so the sticky right rail is 100% `BookingPanel`.
 - **Live Subtotal `BookingPanel` (`BookingPanel.tsx`):** Added remaining-seats count per tier, `৳0 Attendee Fee` badge, and live total inside the `.btn-aurora` CTA.
