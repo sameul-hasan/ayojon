@@ -410,142 +410,200 @@ export function HomePage() {
         {events.length > 0 && <NearYou events={events} categories={categories} />}
 
         {/* HIGHLIGHTED DUAL CTA: EVENT CREATOR & VENUE MARKETPLACE */}
-        <section className="space-y-8 pt-8 border-t border-line">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="max-w-2xl space-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
-                For Hosts, Venues &amp; Vendors
-              </p>
-              <h2 className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl text-balance">
-                Power Your Next Gathering with Ayojon
-              </h2>
-              <p className="max-w-[60ch] text-base text-ink-muted leading-relaxed text-pretty">
-                Whether you are organizing a university festival or booking a premier auditorium in Dhaka, we streamline ticketing, venues, and gate verification.
-              </p>
-            </div>
-            <Link
-              to="/partners"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-btn border border-line bg-surface px-4 py-2.5 text-xs sm:text-sm font-semibold text-ink hover:border-brand-300 hover:text-brand-600 transition group"
+        <section className="relative overflow-hidden rounded-[28px] border border-brand-200/70 bg-gradient-to-br from-[#EFF6FF] via-surface to-[#DBEAFE]/70 p-6 shadow-card dark:border-brand-500/20 dark:from-[#09090B] dark:via-[#0F172A] dark:to-[#172554]/85 sm:p-10 lg:p-12">
+          {/* Layered Sapphire Gradient & Orbital Background Elements */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 select-none overflow-hidden">
+            <div className="absolute -right-24 -top-24 size-96 rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.22)_0%,transparent_68%)] blur-2xl dark:bg-[radial-gradient(circle,rgba(59,130,246,0.32)_0%,transparent_68%)]" />
+            <div className="absolute -bottom-24 -left-24 size-80 rounded-full bg-[radial-gradient(circle,rgba(96,165,250,0.22)_0%,transparent_68%)] blur-2xl dark:bg-[radial-gradient(circle,rgba(30,64,175,0.38)_0%,transparent_68%)]" />
+            <div className="absolute inset-0 bg-dot-matrix opacity-70" />
+            <svg
+              className="absolute inset-0 h-full w-full opacity-30 dark:opacity-35"
+              viewBox="0 0 1200 620"
+              fill="none"
+              preserveAspectRatio="none"
             >
-              <span>Explore Hosts &amp; Vendors Hub</span>
-              <ArrowRight className="size-4 group-hover:translate-x-0.5 transition-transform" />
-            </Link>
+              <defs>
+                <linearGradient id="gathering-arc-1" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#60A5FA" stopOpacity="0.45" />
+                  <stop offset="50%" stopColor="#3B82F6" stopOpacity="0.28" />
+                  <stop offset="100%" stopColor="#1E40AF" stopOpacity="0" />
+                </linearGradient>
+                <linearGradient id="gathering-arc-2" x1="100%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#93C5FD" stopOpacity="0.4" />
+                  <stop offset="60%" stopColor="#3B82F6" stopOpacity="0.18" />
+                  <stop offset="100%" stopColor="#1E3A8A" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M-80 480 C 260 220, 620 560, 1280 140"
+                stroke="url(#gathering-arc-1)"
+                strokeWidth="2.5"
+              />
+              <path
+                d="M-40 540 C 340 280, 740 600, 1300 220"
+                stroke="url(#gathering-arc-2)"
+                strokeWidth="1.5"
+              />
+              <circle cx="1060" cy="110" r="190" stroke="url(#gathering-arc-2)" strokeWidth="1.25" />
+            </svg>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            {/* CTA 1: EVENT HOSTS & ORGANIZERS (Dark Sapphire Showcase) */}
-            <div className="group relative overflow-hidden rounded-[20px] border border-[#27272A] bg-sapphire-dark text-white shadow-pop transition-all duration-200 flex flex-col">
-              <div aria-hidden className="h-[3px] w-full bg-festive-ribbon shrink-0" />
-              <div className="flex flex-1 flex-col justify-between p-7 sm:p-9 space-y-6">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex size-12 items-center justify-center rounded-[14px] border border-brand-500/30 bg-brand-600/20 text-[#60A5FA]">
-                      <Calendar className="size-6" />
-                    </div>
-                    <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-[#60A5FA]">
-                      ৳0 Initial Setup Fee
-                    </span>
-                  </div>
-
-                  <div>
-                    <h3 className="text-2xl font-extrabold text-white">Host &amp; Publish Your Event</h3>
-                    <p className="mt-2 max-w-[56ch] text-sm text-[#A1A1AA] leading-relaxed text-pretty">
-                      Publish single or multi-track events, configure tier pricing in BDT, and reach enthusiastic attendees across Bangladesh.
-                    </p>
-                  </div>
-
-                  <ul className="space-y-2.5 pt-1 text-xs font-medium text-white/90">
-                    <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="size-4 text-[#60A5FA] shrink-0" />
-                      <span>Instant checkout via bKash, Nagad &amp; Cards with webhook verification</span>
-                    </li>
-                    <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="size-4 text-[#60A5FA] shrink-0" />
-                      <span>Encrypted offline QR passes sent straight to attendee digital wallets</span>
-                    </li>
-                    <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="size-4 text-[#60A5FA] shrink-0" />
-                      <span>Real-time attendee rosters, CSV export, and high-speed gate check-in scanner</span>
-                    </li>
-                  </ul>
-                </div>
-
-                <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row gap-3">
-                  <Link
-                    to="/partners?role=hosts"
-                    className="inline-flex flex-1 min-h-12 items-center justify-center gap-2 rounded-btn bg-festive-cta px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(59,130,246,0.28)] hover:brightness-[1.06] transition-all group"
-                  >
-                    <span>Explore Host Solutions</span>
-                    <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform" />
-                  </Link>
-                  <Link
-                    to="/organizer"
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white hover:bg-white/15 transition"
-                  >
-                    <span>Organizer Studio</span>
-                  </Link>
-                </div>
+          <div className="relative z-10 space-y-8">
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <div className="max-w-2xl space-y-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-[#60A5FA]">
+                  For Hosts, Venues &amp; Vendors
+                </p>
+                <h2 className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl text-balance">
+                  Power Your Next Gathering with Ayojon
+                </h2>
+                <p className="max-w-[60ch] text-base leading-relaxed text-ink-muted text-pretty">
+                  Whether you are organizing a university festival or booking a premier auditorium in Dhaka, we streamline ticketing, venues, and gate verification.
+                </p>
               </div>
+              <Link
+                to="/partners"
+                className="group inline-flex shrink-0 items-center gap-1.5 rounded-btn border border-line bg-surface/90 px-4 py-2.5 text-xs font-semibold text-ink backdrop-blur-sm transition hover:border-brand-300 hover:text-brand-600 sm:text-sm"
+              >
+                <span>Explore Hosts &amp; Vendors Hub</span>
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
             </div>
 
-            {/* CTA 2: VENUES & PRODUCTION PARTNERS */}
-            <div className="group relative overflow-hidden rounded-[20px] border border-line bg-surface shadow-card hover:border-brand-500/40 hover:shadow-pop transition-all duration-200 flex flex-col">
-              <div aria-hidden className="h-[3px] w-full bg-festive-ribbon shrink-0" />
-              <div className="flex flex-1 flex-col justify-between p-7 sm:p-9 space-y-6">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex size-12 items-center justify-center rounded-[14px] border border-brand-200 bg-brand-50 text-brand-600">
-                      <Building2 className="size-6" />
-                    </div>
-                    <span className="rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 dark:text-brand-500">
-                      Direct Venue RFQs
-                    </span>
-                  </div>
-
-                  <div>
-                    <h3 className="text-2xl font-extrabold text-ink">Discover Premier Event Venues</h3>
-                    <p className="mt-2 max-w-[56ch] text-sm text-ink-muted leading-relaxed text-pretty">
-                      Find auditoriums, convention centers, and university halls. Or submit an RFQ to receive competitive itemized quotes from certified production crews.
-                    </p>
-                  </div>
-
-                  <ul className="space-y-2.5 pt-1 text-xs font-medium text-ink">
-                    <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="size-4 text-brand-600 shrink-0" />
-                      <span>Certified acoustical isolation, central AC, and 200kVA generator backup</span>
-                    </li>
-                    <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="size-4 text-brand-600 shrink-0" />
-                      <span>Direct quotation bidding with stage lighting, sound, and catering vendors</span>
-                    </li>
-                    <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="size-4 text-brand-600 shrink-0" />
-                      <span>Secure escrow date lock with guaranteed venue availability</span>
-                    </li>
-                  </ul>
+            <div className="grid gap-6 lg:grid-cols-2">
+              {/* CTA 1: EVENT HOSTS & ORGANIZERS (Dark Sapphire Showcase) */}
+              <div className="group relative flex flex-col overflow-hidden rounded-[20px] border border-[#27272A] bg-sapphire-dark text-white shadow-pop transition-all duration-200 hover:border-[#3B82F6]/50">
+                <div aria-hidden className="h-[3px] w-full shrink-0 bg-festive-ribbon" />
+                {/* Internal Sapphire Radial Glow & Corner Arcs */}
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                  <div className="absolute -right-16 -top-16 size-64 rounded-full bg-[radial-gradient(circle,rgba(96,165,250,0.28)_0%,transparent_70%)] blur-xl" />
+                  <div className="absolute -bottom-20 -left-16 size-56 rounded-full bg-[radial-gradient(circle,rgba(30,64,175,0.35)_0%,transparent_70%)] blur-xl" />
+                  <svg className="absolute right-0 top-0 size-44 opacity-25" viewBox="0 0 180 180" fill="none">
+                    <circle cx="150" cy="30" r="95" stroke="#60A5FA" strokeWidth="1" />
+                    <circle cx="150" cy="30" r="65" stroke="#3B82F6" strokeWidth="1" />
+                  </svg>
                 </div>
 
-                <div className="pt-4 border-t border-line flex flex-wrap gap-2.5">
-                  <Link
-                    to="/partners?role=vendors"
-                    className="inline-flex flex-1 min-h-12 items-center justify-center gap-2 rounded-btn bg-festive-cta px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(59,130,246,0.18)] hover:brightness-[1.06] transition-all group"
-                  >
-                    <span>Partner with Ayojon</span>
-                    <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform" />
-                  </Link>
-                  <Link
-                    to="/venues"
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink hover:bg-canvas-alt transition"
-                  >
-                    <span>Browse Venues</span>
-                  </Link>
-                  <Link
-                    to="/ai-event-assistant"
-                    className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-btn border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink hover:bg-canvas-alt transition"
-                  >
-                    <Sparkles className="size-4 text-brand-600" />
-                    <span>AI Planner</span>
-                  </Link>
+                <div className="relative z-10 flex flex-1 flex-col justify-between space-y-6 p-7 sm:p-9">
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex size-12 items-center justify-center rounded-[14px] border border-brand-500/35 bg-gradient-to-br from-[#60A5FA]/25 to-[#1E40AF]/30 text-[#60A5FA] shadow-xs">
+                        <Calendar className="size-6" />
+                      </div>
+                      <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-[#93C5FD] backdrop-blur-xs">
+                        ৳0 Initial Setup Fee
+                      </span>
+                    </div>
+
+                    <div>
+                      <h3 className="text-2xl font-extrabold text-white">Host &amp; Publish Your Event</h3>
+                      <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-[#A1A1AA] text-pretty">
+                        Publish single or multi-track events, configure tier pricing in BDT, and reach enthusiastic attendees across Bangladesh.
+                      </p>
+                    </div>
+
+                    <ul className="space-y-2.5 rounded-xl border border-white/10 bg-white/[0.04] p-4 text-xs font-medium text-white/90 backdrop-blur-xs">
+                      <li className="flex items-center gap-2.5">
+                        <CheckCircle2 className="size-4 shrink-0 text-[#60A5FA]" />
+                        <span>Instant checkout via bKash, Nagad &amp; Cards with webhook verification</span>
+                      </li>
+                      <li className="flex items-center gap-2.5">
+                        <CheckCircle2 className="size-4 shrink-0 text-[#60A5FA]" />
+                        <span>Encrypted offline QR passes sent straight to attendee digital wallets</span>
+                      </li>
+                      <li className="flex items-center gap-2.5">
+                        <CheckCircle2 className="size-4 shrink-0 text-[#60A5FA]" />
+                        <span>Real-time attendee rosters, CSV export, and high-speed gate check-in scanner</span>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div className="flex flex-col gap-3 border-t border-white/10 pt-4 sm:flex-row">
+                    <Link
+                      to="/partners?role=hosts"
+                      className="group inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-btn bg-festive-cta px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(59,130,246,0.28)] transition-all hover:brightness-[1.06]"
+                    >
+                      <span>Explore Host Solutions</span>
+                      <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+                    </Link>
+                    <Link
+                      to="/organizer"
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/15"
+                    >
+                      <span>Organizer Studio</span>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+
+              {/* CTA 2: VENUES & PRODUCTION PARTNERS */}
+              <div className="group relative flex flex-col overflow-hidden rounded-[20px] border border-brand-200/80 bg-gradient-to-br from-surface/95 via-surface/90 to-[#EFF6FF]/95 shadow-card backdrop-blur-md transition-all duration-200 hover:border-brand-500/45 hover:shadow-pop dark:border-white/10 dark:from-[#18181B]/95 dark:via-[#18181B]/90 dark:to-[#172554]/60">
+                <div aria-hidden className="h-[3px] w-full shrink-0 bg-festive-ribbon" />
+                {/* Internal Sapphire Radial Glow & Corner Arcs */}
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                  <div className="absolute -bottom-16 -right-16 size-64 rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.16)_0%,transparent_70%)] blur-xl dark:bg-[radial-gradient(circle,rgba(96,165,250,0.22)_0%,transparent_70%)]" />
+                  <svg className="absolute bottom-0 right-0 size-44 opacity-20 dark:opacity-25" viewBox="0 0 180 180" fill="none">
+                    <circle cx="150" cy="150" r="95" stroke="#3B82F6" strokeWidth="1" />
+                    <circle cx="150" cy="150" r="65" stroke="#60A5FA" strokeWidth="1" />
+                  </svg>
+                </div>
+
+                <div className="relative z-10 flex flex-1 flex-col justify-between space-y-6 p-7 sm:p-9">
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex size-12 items-center justify-center rounded-[14px] border border-brand-200 bg-gradient-to-br from-[#EFF6FF] to-[#DBEAFE] text-brand-600 dark:border-brand-500/30 dark:from-[#1E3A8A]/40 dark:to-[#172554]/60 dark:text-[#60A5FA]">
+                        <Building2 className="size-6" />
+                      </div>
+                      <span className="rounded-full border border-brand-200 bg-brand-50/90 px-3 py-1 text-xs font-semibold text-brand-700 dark:border-brand-500/25 dark:bg-brand-600/15 dark:text-[#93C5FD]">
+                        Direct Venue RFQs
+                      </span>
+                    </div>
+
+                    <div>
+                      <h3 className="text-2xl font-extrabold text-ink">Discover Premier Event Venues</h3>
+                      <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-ink-muted text-pretty">
+                        Find auditoriums, convention centers, and university halls. Or submit an RFQ to receive competitive itemized quotes from certified production crews.
+                      </p>
+                    </div>
+
+                    <ul className="space-y-2.5 rounded-xl border border-brand-200/60 bg-surface/75 p-4 text-xs font-medium text-ink backdrop-blur-xs dark:border-white/10 dark:bg-white/[0.03]">
+                      <li className="flex items-center gap-2.5">
+                        <CheckCircle2 className="size-4 shrink-0 text-brand-600 dark:text-[#60A5FA]" />
+                        <span>Certified acoustical isolation, central AC, and 200kVA generator backup</span>
+                      </li>
+                      <li className="flex items-center gap-2.5">
+                        <CheckCircle2 className="size-4 shrink-0 text-brand-600 dark:text-[#60A5FA]" />
+                        <span>Direct quotation bidding with stage lighting, sound, and catering vendors</span>
+                      </li>
+                      <li className="flex items-center gap-2.5">
+                        <CheckCircle2 className="size-4 shrink-0 text-brand-600 dark:text-[#60A5FA]" />
+                        <span>Secure escrow date lock with guaranteed venue availability</span>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2.5 border-t border-line/80 pt-4">
+                    <Link
+                      to="/partners?role=vendors"
+                      className="group inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-btn bg-festive-cta px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(59,130,246,0.18)] transition-all hover:brightness-[1.06]"
+                    >
+                      <span>Partner with Ayojon</span>
+                      <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+                    </Link>
+                    <Link
+                      to="/venues"
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn border border-line bg-surface/90 px-4 py-3 text-sm font-semibold text-ink transition hover:bg-canvas-alt"
+                    >
+                      <span>Browse Venues</span>
+                    </Link>
+                    <Link
+                      to="/ai-event-assistant"
+                      className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-btn border border-line bg-surface/90 px-4 py-3 text-sm font-semibold text-ink transition hover:bg-canvas-alt"
+                    >
+                      <Sparkles className="size-4 text-brand-600 dark:text-[#60A5FA]" />
+                      <span>AI Planner</span>
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>
