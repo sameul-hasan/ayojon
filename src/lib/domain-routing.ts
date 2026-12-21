@@ -109,7 +109,11 @@ export function isLocalDevHost(hostname: string): boolean {
     clean === "localhost" ||
     clean === "127.0.0.1" ||
     clean === "[::1]" ||
-    clean.endsWith(".localhost")
+    clean.endsWith(".localhost") ||
+    clean.endsWith(".local") ||
+    /^192\.168\.\d{1,3}\.\d{1,3}$/.test(clean) ||
+    /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(clean) ||
+    /^172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}$/.test(clean)
   );
 }
 
@@ -141,9 +145,7 @@ export function extractTenantHostname(hostname: string, search = ""): string | n
   if (
     !host ||
     PRIMARY_PLATFORM_HOSTS.has(host) ||
-    host === "localhost" ||
-    host === "127.0.0.1" ||
-    host === "[::1]" ||
+    (!host.endsWith(".localhost") && isLocalDevHost(host)) ||
     host.endsWith(".vercel.app") ||
     host.endsWith(".web.app") ||
     host.endsWith(".firebaseapp.com")
