@@ -1,17 +1,24 @@
 # Ayojon — Brand Identity & UI Design Kit
 
-**MagicPath Sapphire Edition · Version 1.0**  
+**MagicPath Sapphire + Bangla Alpona Edition · Version 2.0**  
 **Website:** `ayojon.select` · **Sole Developer:** Sameul Hasan · **Parent Company:** [PipraLab](https://pipralab.com) (`pipralab.com`)
 
 ---
 
-## 01. Brand Foundation
+## 01. Brand Foundation & Business Model
+
 - **Brand Name:** Ayojon
-- **Positioning:** A modern event technology platform that makes discovering, planning, organizing, promoting, and attending events easier.
-- **Principles:** Simplicity over complexity · Experience over decoration · Accessibility over unnecessary effects · Consistency across all interfaces · Functionality before visual trends.
-- **Logo Rule:** No tagline in the logo. Only the Ayojon symbol and Ayojon wordmark.
+- **Positioning:** Bangladesh's unified event discovery, self-serve BDT ticketing, and **Managed Event Management Firm** connecting attendees, university clubs, and event hosts.
+- **Core Service Pillars:**
+  1. **Event Discovery & Self-Serve Ticketing:** `5%` flat commission on paid tickets · `0%` on free events · `৳0` attendee fee.
+  2. **Ayojon Managed Event Firm (`/services`):** End-to-end event execution (venue decoration, stage lighting & AV, security & marshals, tables/chairs & seating, printings & supporting materials, ticket keeping & gate maintenance) under one itemized BDT quotation (`10%` flat ticketing commission + `12%` management fee, reduced to `8%` for Campus & Enterprise packages; `30% / 50% / 20%` deposit milestones; transparent Overtime / Urgent `<48h` / Out-of-Dhaka extra charges).
+- **Design Principles:** Simplicity over complexity · Cultural warmth without clutter · Experience over decoration · Accessibility (WCAG 2.2 AA) · Consistency across Light and Dark modes.
+- **Logo Rule:** Never add a tagline below the logo, and never render text next to the full letterized logo.
+
+---
 
 ## 02. Logo Design System
+
 All official logo assets live in `public/` and `public/branding/`:
 - **Primary Horizontal (Light):** `public/logo.png`, `public/logo.webp`, `public/branding/ayojon-logo.png`, `public/branding/ayojon-logo.svg`
 - **Dark Mode Horizontal:** `public/logo-dark.png`, `public/logo-dark.webp`, `public/branding/ayojon-logo-dark.png`, `public/branding/ayojon-logo-dark.svg`
@@ -19,15 +26,49 @@ All official logo assets live in `public/` and `public/branding/`:
 - **Monochrome White (Dark Overlays):** `public/logo-mono-light.png`, `public/branding/ayojon-logo-mono-light.png`
 - **Symbol Only & App Icons:** `public/logo-symbol.png`, `public/branding/ayojon-symbol.png`, `public/logo-icon.png` (dark tile), `public/logo-icon-light.png` (light tile), `public/logo-icon-sapphire.png` (Sapphire gradient tile), `public/logo-icon-192.png`, `public/apple-touch-icon.png`, `public/favicon-32x32.png`, `public/favicon.ico`.
 
-## 03. Color System & Design Tokens
+---
+
+## 03. Color System, Sapphire Aurora & Bangla Alpona (*আল্পনা*) Patterns
+
+### Palette & Gradients
 - **Primary Sapphire Gradient:** `linear-gradient(135deg, #60A5FA 0%, #3B82F6 50%, #1E40AF 100%)`
+- **Soft Sapphire Gradient:** `linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 50%, #BFDBFE 100%)`
+- **Dark Sapphire Gradient:** `linear-gradient(135deg, #09090B 0%, #0F172A 55%, #1E3A8A 100%)`
 - **Light Mode:** Background `#FFFFFF`, Surface `#FFFFFF`, Secondary `#FAFAFA`, Text `#09090B`, Muted `#71717A`, Border `#E4E4E7`
-- **Dark Mode:** Background `#09090B`, Surface `#18181B`, Secondary `#27272A`, Text `#FFFFFF`, Muted `#A1A1AA`, Border `#27272A`, Brand `#60A5FA`
+- **Dark Mode (`html[data-theme="dark"]`):** Background `#09090B`, Surface `#18181B`, Secondary `#27272A`, Text `#FFFFFF`, Muted `#A1A1AA`, Border `#27272A`, Brand `#60A5FA`
 - **Semantic:** Success `#16A34A`, Warning `#F59E0B`, Error `#DC2626`, Info `#3B82F6`
 - **Code Tokens:** `src/styles/theme.css`, `src/styles/brand.css`, and `src/design-system/` (`colors.ts`, `typography.ts`, `spacing.ts`, `shadows.ts`, `radius.ts`).
 
-## 04. Typography & Layout
-- **Primary Font:** `Plus Jakarta Sans` (400, 500, 600, 700, 800) with `Hind Siliguri` for Bangla and `JetBrains Mono` for tabular/code telemetry.
-- **Spacing:** 4px base grid (`4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80`).
-- **Radius:** Small button `8px`, Standard button `12px`, Input `10px`, Card `16px`, Large card `20px`, Modal `24px`, Pill `999px`.
-- **Event Cards:** Exact `16:9` (`aspect-video`) image ratio, `16px` card radius, minimal shadows.
+### Site-Wide Sapphire Aurora & Alpona Lattice
+- **Ambient Backdrop (`src/components/layout/AuroraBackdrop.tsx`):** Mounted once in `src/App.tsx` behind all routes. Combines 3 GPU-accelerated drifting Sapphire aurora orbs (`ayojon-aurora-1`, `ayojon-aurora-2`, `ayojon-aurora-3`, paused under `prefers-reduced-motion`) with a subtle `.bg-alpona-tile` geometric *alpona* lattice (`opacity-[0.045]` Light / `0.06` Dark).
+- **Bangla Alpona Component Primitives (`src/components/ui/AlponaPattern.tsx`):**
+  - `AlponaMandala`: 8-petal Bangladeshi *alpona* lotus/mandala watermark used in the active Navbar pill, `CategoryCard` corners, `EventCard` booking bars, and `PublicFooter`.
+  - `AlponaDivider`: Hairline gradient section divider with centered `◇ ✦ ◇` *alpona* crest.
+  - `CampusAlponaPattern`: Repeating *alpona* lotus tile + celebratory campus bunting + 4-point sparkles (`✦`) powering the **University & Campus Fest Hub** and `/services` Hero.
+
+---
+
+## 04. Typography, Spacing & Card System
+
+- **Typography:** `Plus Jakarta Sans` (400–800) for UI & display headings, `Hind Siliguri` for Bangla (`:lang(bn)`), and `JetBrains Mono` for tabular metrics and quotation codes.
+- **Spacing & Radii:** `4px` base grid (`4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80`). Radii: `8px` small button, `12px` standard button, `10px` input, `16px` card, `20px` poster/large card, `24px–28px` showcase/modal, `999px` pill.
+- **Poster-First Event Card (`src/components/marketplace/EventCard.tsx`):**
+  - Floating layout with `aspect-[4/4.1]` (`rounded-[20px]`) full-bleed poster, crisp top-left Month/Weekday + Day/Date-Range overlay (`Asia/Dhaka`), top-right favorite toggle.
+  - Single-line truncated title + `Location` / `Time` row.
+  - Detached Sapphire gradient booking bar (`Starts from` / `Admission` + `Book now →` CTA) with subtle `AlponaMandala` watermark.
+
+---
+
+## 05. Final Visual Showcase
+
+### Navbar — Bangla Alpona Active Pill & Frosted Utility Dock (Light & Dark)
+![Navbar Light](./visuals/navbar-alpona-light.png)
+![Navbar Dark](./visuals/navbar-alpona-dark.png)
+
+### Homepage — Light & Dark Over Sapphire Aurora
+![Homepage Light](./visuals/home-light.png)
+![Homepage Dark](./visuals/home-dark.png)
+
+### University & Campus Fest Hub (Pattern-Driven Bangla Festival Graphic)
+![Campus Fest Hub Light](./visuals/campus-hub-light.png)
+![Campus Fest Hub Dark](./visuals/campus-hub-dark.png)

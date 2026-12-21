@@ -1,0 +1,69 @@
+# Ayojon — Design & Product Update Journal
+
+This journal tracks every visual, architectural, and business-model update on `redesign/mobbin-bd-ui` (pushed to `ayojon-re/main`) alongside the **Final Locked Style**.
+
+---
+
+## Final Locked Style Snapshot (Current Production)
+
+| Dimension | Final Decision |
+| :--- | :--- |
+| **Color & Theme** | **MagicPath Sapphire Edition** (`#60A5FA → #3B82F6 → #1E40AF`) over Pure Monochrome Light (`#FFFFFF`) and Dark (`#09090B` / `#18181B`) |
+| **Ambient Canvas** | Site-wide **Sapphire Aurora** (`AuroraBackdrop`) + subtle `.bg-alpona-tile` geometric *alpona* lattice |
+| **Navbar** | Translucent glass header, **Bangla Alpona (*আল্পনা*) active pill** (`AlponaMandala` + `✦`), icon-only inactive dock with tooltips, frosted utility pill, Aurora Glow `Get tickets` CTA |
+| **Search Bar** | Responsive `390px`–`1440px` layout (mobile 2-col Location + Date), SPA `useNavigate()`, live `usePublicCatalog()` suggestions dropdown |
+| **Event Cards** | Poster-first floating `aspect-[4/4.1]` card, top-left Month/Day(Range) overlay, single-line location/time row, detached Sapphire gradient `Book now →` bar |
+| **Homepage Focus** | Hero Carousel + Search → 8-card `Trending & Campus Gatherings` (Alpona filter pills) → `Browse by Category` → **University & Campus Fest Hub** (`CampusAlponaPattern`) → `Power Your Next Gathering` |
+| **Footer** | Restored original Ayojon 6-column layout with `AlponaDivider`, SSLCommerz banner (`/ssl.png`), and Bangladesh City Skyline (`/city1.png`) |
+| **Core Service Model** | Standalone `/venues` withdrawn & redirected to `/services` (**Ayojon Managed Event Firm** with itemized quotation calculator & extra charges) |
+| **Pricing & Cut** | **Ticketing:** `5%` self-serve · `10%` managed · `0%` free events · `৳0` attendee fee.<br>**Management Fee:** `12%` standard · `8%` Campus/Enterprise.<br>**Milestones:** `30%` lock date → `50%` 7d before → `20%` post-event settlement. |
+
+---
+
+## Chronological Update Log
+
+### 2026-12-21 — Bangla Alpona Pattern System, Campus Fest Hub & Homepage Declutter (`1fb5088`)
+- **Added:** `src/components/ui/AlponaPattern.tsx` (`AlponaMandala`, `AlponaDivider`, `CampusAlponaPattern`) and `.bg-alpona-tile` in `AuroraBackdrop`.
+- **Updated:** Applied *alpona* motifs to `Navbar`, `CategoryCard`, `EventCard`, `PublicFooter`, and `/services` Hero.
+- **Decluttered `HomePage.tsx`:** Removed duplicate `Happening Soon` 6-card wall, `NearYou` GPS radar, and redundant Hero Quick Hubs + live Dhaka clock; merged into an 8-card `Trending & Campus Gatherings` grid with Alpona filter pills (`All`, `Campus & Uni`, `Happening Soon`, `Free Entry`, `Online`, `Dhaka`) and added the **University & Campus Fest Hub**.
+
+### 2026-12-21 — Bangla Alpona Active Navbar Pill (`e76d4f2`)
+- **Removed:** Semicircular ticket-stub cutout notches from the active navigation button.
+- **Added:** Rounded Sapphire pill with an 8-petal Bangladeshi *alpona* lotus watermark and `✦` festive accent.
+
+### 2026-12-21 — Managed Event Firm Pivot & Restored Footer (`5b3b2a0`)
+- **Withdrawn:** Standalone Venue Booking flow (`/venues`, `/venues/:slug` now redirect to `/services`).
+- **Added:** `src/pages/EventManagementPage.tsx` (`/services`) with 6 managed production pillars, 3 tiered packages, interactive itemized BDT Quotation Builder, extra charges (`Overtime`, `Urgent <48h`, `Out-of-Dhaka`), and `30% / 50% / 20%` deposit milestones.
+- **Restored:** Original `PublicFooter` with `/ssl.png` SSLCommerz banner and `/city1.png` Bangladesh City Skyline (removing the copied Tickify ticket-stub layout).
+- **Updated:** `Navbar`, `HomePage`, `HostVendorsLandingPage`, `OrganizerWorkspaceView`, `AboutHero`, and `AboutPackagesSection` to announce the Managed Event Firm and locked `5%` / `10%` + `12%` / `8%` pricing.
+
+### 2026-12-21 — Site-Wide Sapphire Aurora & Reference-Inspired Navbar (`26cdd56`)
+- **Added:** `AuroraBackdrop.tsx` and `.ayojon-aurora-orb` animations in `brand.css` mounted globally in `App.tsx`, plus translucent glass `Navbar` with minimal icon dock, frosted utility pill, and glossy Aurora CTA.
+
+### 2026-12-21 — Poster-First Event Cards (`61b1527`) & Responsive Live Search (`6000ae8`)
+- **Redesigned:** `EventCard.tsx` to poster-first floating cards with `aspect-[4/4.1]` media, top-left date overlay, and detached Sapphire gradient booking bar.
+- **Upgraded:** `EventSearch.tsx` with SPA `useNavigate()`, live `usePublicCatalog()` suggestions, keyboard navigation, and zero-overflow `390px` mobile layout.
+
+### 2026-12-18 — MagicPath Sapphire Design Kit v1.0 & Cleanup (`57d265b` – `38429ed`)
+- **Adopted:** MagicPath Sapphire Edition v1.0 (`Plus Jakarta Sans`, official `Ayojon` letterized logo suite in `public/` and `public/branding/`, `DashboardShell`, `SapphireTrendChart`, `/partners` landing page).
+- **Removed:** Lab report / `/present*` pages, `CategoryStrip`, `MoodPlannerBar`, `Explore Local Hubs`, and UI footer/hero attribution text (retaining sole developer **Sameul Hasan** & parent company **PipraLab** in `README.md` and `BRAND_GUIDELINES.md`).
+
+---
+
+## Visual Verification Snapshots
+
+| Surface | Light Mode | Dark Mode |
+| :--- | :---: | :---: |
+| **Homepage** | ![Home Light](./visuals/home-light.png) | ![Home Dark](./visuals/home-dark.png) |
+| **Event Management (`/services`)** | ![Services Light](./visuals/services-light.png) | ![Services Dark](./visuals/services-dark.png) |
+
+---
+
+## Template for Future Journal Entries
+
+```markdown
+### YYYY-MM-DD — Short Title (`<commit-hash>`)
+- **Added / Updated:** ...
+- **Removed / Withdrawn:** ...
+- **Visuals:** `./visuals/<screenshot>.png`
+```
