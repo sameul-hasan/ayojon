@@ -169,7 +169,7 @@ export function BookingPanel({
                       ) : isUrgent ? (
                         <Badge tone="warning">Only {t.remaining} left</Badge>
                       ) : (
-                        <span className="text-xs text-ink-muted">{t.remaining} available</span>
+                        <span className="text-xs font-medium text-ink-muted">{t.remaining} seats available</span>
                       )}
                     </span>
                   </span>
@@ -215,24 +215,25 @@ export function BookingPanel({
               )}
 
               {/* Price Breakdown */}
-              <div className="mt-5 rounded-xl border border-line/80 bg-surface p-3.5">
-                <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">Order Breakdown</p>
-                <dl className="mt-2 space-y-1.5 text-sm">
+              <div className="mt-5 rounded-xl border border-line/80 bg-surface/90 p-3.5 dark:border-white/10 dark:bg-white/[0.03]">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">Order Breakdown</p>
+                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-300">
+                    ৳0 Attendee Fee
+                  </span>
+                </div>
+                <dl className="mt-2.5 space-y-1.5 text-sm">
                   <div className="flex justify-between text-ink-muted">
                     <dt>
-                      {selected.name} {safeQty > 1 && `(× ${safeQty})`}
+                      {safeQty} × {selected.name}
                     </dt>
                     <dd className="font-medium text-ink tabular-nums">{isFree ? "৳0" : formatBDT(totals.subtotalMinor)}</dd>
                   </div>
-                  {!isFree && (
-                    <div className="flex justify-between text-ink-muted">
-                      <dt>Booking / Service Fee</dt>
-                      <dd className="text-emerald-700 font-semibold tabular-nums">৳0</dd>
-                    </div>
-                  )}
                   <div className="flex justify-between border-t border-line pt-2 text-base font-bold text-ink">
-                    <dt>Total Amount</dt>
-                    <dd className="text-brand-700 tabular-nums">{totals.totalMinor === 0 ? "Free" : formatBDT(totals.totalMinor)}</dd>
+                    <dt>Subtotal</dt>
+                    <dd className="text-brand-700 dark:text-[#93C5FD] tabular-nums">
+                      {totals.totalMinor === 0 ? "Free" : formatBDT(totals.totalMinor)}
+                    </dd>
                   </div>
                 </dl>
               </div>
@@ -248,7 +249,11 @@ export function BookingPanel({
               href={href}
               className="btn-aurora mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-btn px-5 text-sm font-semibold transition active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-brand-500"
             >
-              <span>{isFree ? "Register for Free" : "Continue to Checkout"}</span>
+              <span>
+                {isFree
+                  ? "Register for Free"
+                  : `Continue to Checkout · ${formatBDT(totals?.totalMinor ?? selected.priceMinor * safeQty)}`}
+              </span>
               <ArrowRight className="size-4" aria-hidden />
             </Link>
           ) : (

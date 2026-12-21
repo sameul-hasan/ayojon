@@ -22,7 +22,12 @@ This journal tracks every visual, architectural, and business-model update on `r
 
 ## Chronological Update Log
 
-### 2026-12-22 — Unified 3-Block Homepage Hub (`latest`)
+### 2026-12-22 — Page 3 Finalized: Split `4:5` Hero, Alpona Pill Tabs & Live-Subtotal `BookingPanel` (`latest`)
+- **Split 2-Column Hero (`EventDetailPage.tsx`):** `4:5` poster left (Month/Day + countdown overlay) + Title, Date/Venue cards, `.btn-aurora` `Select Tickets`, `Share`, and `Favorite` right, framed by `CornerQuarterMandalas` (**A1**) and `JamdaniBorderStrip`.
+- **Interactive Alpona Pill Tabs + Horizontal Organizer Card:** Replaced long single-scroll sections with `Overview`, `Schedule`, `Venue & Map`, and `Policy` tabs, placing the horizontal `Hosted By` trust card inside `Overview` so the sticky right rail is 100% `BookingPanel`.
+- **Live Subtotal `BookingPanel` (`BookingPanel.tsx`):** Added remaining-seats count per tier, `৳0 Attendee Fee` badge, and live total inside the `.btn-aurora` CTA.
+
+### 2026-12-22 — Unified 3-Block Homepage Hub (`3139a6f`)
 - **Combined Campus Hub + Gathering CTA (`HomePage.tsx`):** Merged the Campus Fest Hub and `Power Your Next Gathering with Ayojon` into one compact Block 3 with `CornerQuarterMandalas` (**A1**), an integrated Campus Utshob strip (`SideEdgeFloralRosette` **A2**), and tightened 2-column Host & Managed Event Firm cards (no `bg-dot-matrix`, no eyebrow subtitle).
 
 ### 2026-12-22 — Page 3 Redesign (`EventDetailPage`) & Clean Aurora Backdrop (`6594877`)
