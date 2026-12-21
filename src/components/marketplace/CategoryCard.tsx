@@ -5,37 +5,13 @@ import { categoryIcon } from "./categoryStyle";
 import { cn } from "@/lib/ui/cn";
 import { ArrowRight } from "lucide-react";
 
-const CATEGORY_META: Record<
-  string,
-  {
-    iconBg: string;
-    tagline: string;
-  }
-> = {
-  "tech-workshops": {
-    iconBg: "bg-cyan-50 text-cyan-700 border-cyan-200",
-    tagline: "Workshops & Labs",
-  },
-  conferences: {
-    iconBg: "bg-indigo-50 text-indigo-700 border-indigo-200",
-    tagline: "Summits & Keynotes",
-  },
-  "university-clubs": {
-    iconBg: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    tagline: "Campus & Contests",
-  },
-  "cultural-festivals": {
-    iconBg: "bg-rose-50 text-rose-700 border-rose-200",
-    tagline: "Concerts & Music",
-  },
-  "startup-business": {
-    iconBg: "bg-amber-50 text-amber-700 border-amber-200",
-    tagline: "Pitch & Networking",
-  },
-  "design-arts": {
-    iconBg: "bg-pink-50 text-pink-700 border-pink-200",
-    tagline: "UI/UX & Creative",
-  },
+const CATEGORY_TAGLINES: Record<string, string> = {
+  "tech-workshops": "Workshops & Labs",
+  conferences: "Summits & Keynotes",
+  "university-clubs": "Campus & Contests",
+  "cultural-festivals": "Concerts & Music",
+  "startup-business": "Pitch & Networking",
+  "design-arts": "UI/UX & Creative",
 };
 
 export function CategoryCard({
@@ -47,11 +23,7 @@ export function CategoryCard({
   variant?: string;
 }) {
   const Icon = categoryIcon(category.icon);
-  const meta = CATEGORY_META[category.slug] || {
-    iconBg: "bg-brand-50 text-brand-700 border-brand-200",
-    tagline: "Explore events",
-  };
-
+  const tagline = CATEGORY_TAGLINES[category.slug] || "Explore events";
   const hasLiveEvents = category.count > 0;
 
   return (
@@ -59,39 +31,27 @@ export function CategoryCard({
       href={`/events?category=${encodeURIComponent(category.slug)}`}
       aria-current={active ? "true" : undefined}
       className={cn(
-        "group relative flex flex-col justify-between rounded-2xl border border-line bg-surface p-4 sm:p-4.5 shadow-2xs hover:border-brand-200 hover:bg-canvas-alt/50 hover:shadow-card hover:-translate-y-0.5 transition-all duration-200 motion-reduce:transform-none",
-        active && "border-brand-600 ring-2 ring-brand-500/20 bg-brand-50/20"
+        "group relative flex items-center justify-between gap-3 rounded-card border border-line bg-surface p-4 shadow-card hover:border-brand-500/40 hover:-translate-y-0.5 hover:shadow-pop transition-all duration-150 motion-reduce:transform-none",
+        active && "border-brand-600 ring-2 ring-brand-500/20 bg-brand-50/30"
       )}
     >
-      <div className="flex items-start justify-between gap-2">
-        <div
-          className={cn(
-            "flex size-10 items-center justify-center rounded-xl border transition-transform duration-200 group-hover:scale-105",
-            meta.iconBg
-          )}
-        >
+      <div className="flex min-w-0 items-center gap-3.5">
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-[12px] border border-brand-200 bg-brand-50 text-brand-600 transition-colors duration-150 group-hover:bg-festive-cta group-hover:text-white group-hover:border-transparent">
           <Icon className="size-5 shrink-0" aria-hidden />
         </div>
-        <ArrowRight className="size-3.5 text-ink-muted/50 group-hover:text-brand-600 group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+        <div className="min-w-0">
+          <h3 className="text-sm font-bold text-ink group-hover:text-brand-600 transition-colors leading-snug truncate">
+            {category.name}
+          </h3>
+          <p className="mt-0.5 text-xs text-ink-muted tabular-nums truncate">
+            {hasLiveEvents
+              ? `${category.count} ${category.count === 1 ? "event" : "events"}`
+              : tagline}
+          </p>
+        </div>
       </div>
 
-      <div className="mt-3">
-        <h3 className="text-sm font-bold text-ink group-hover:text-brand-600 transition-colors leading-snug truncate">
-          {category.name}
-        </h3>
-        <p className="mt-1 text-xs text-ink-muted flex items-center gap-1.5">
-          {hasLiveEvents ? (
-            <>
-              <span className="size-1.5 rounded-full bg-emerald-600 shrink-0" />
-              <span className="font-semibold text-emerald-700 tabular-nums">
-                {category.count} {category.count === 1 ? "event" : "events"}
-              </span>
-            </>
-          ) : (
-            <span>{meta.tagline}</span>
-          )}
-        </p>
-      </div>
+      <ArrowRight className="size-4 text-ink-muted/60 group-hover:text-brand-600 group-hover:translate-x-0.5 transition-all shrink-0" />
     </Link>
   );
 }

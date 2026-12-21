@@ -132,16 +132,16 @@ function Hero({
   return (
     <section className="border-b border-line bg-festive-wash bg-dot-matrix">
       <div className="mx-auto max-w-7xl px-4 pt-6 pb-8 sm:px-6 lg:px-8 space-y-5">
-        {/* Cinematic 21:9 Featured Event Carousel Stage (nextui.bickfoundation.org style) */}
+        {/* Cinematic Featured Event Carousel Stage */}
         {active ? (
-          <div className="relative min-h-[380px] sm:aspect-[21/9] w-full overflow-hidden rounded-3xl border border-line bg-pine-950 shadow-pop">
+          <div className="relative min-h-[300px] sm:min-h-[340px] lg:aspect-[24/9] max-h-[410px] w-full overflow-hidden rounded-[20px] border border-line bg-pine-950 shadow-pop">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={active.coverImageUrl || demoEventImage(active.categoryId)}
               alt={active.title}
               className="absolute inset-0 h-full w-full object-cover transition-all duration-500"
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/20" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09090B]/95 via-[#09090B]/50 to-[#09090B]/25" />
 
             {/* Top bar inside stage: Featured badge + Slide counter & arrows */}
             <div className="relative z-10 flex items-center justify-between gap-3 p-5 sm:p-7">
@@ -177,10 +177,10 @@ function Hero({
               )}
             </div>
 
-            {/* Bottom stage content: Righteous H1 + Metadata + Saffron CTA */}
-            <div className="relative z-10 mt-16 sm:mt-0 sm:absolute sm:inset-x-0 sm:bottom-0 flex flex-col sm:flex-row sm:items-end justify-between gap-5 p-5 sm:p-8">
+            {/* Bottom stage content */}
+            <div className="relative z-10 mt-10 sm:mt-0 sm:absolute sm:inset-x-0 sm:bottom-0 flex flex-col sm:flex-row sm:items-end justify-between gap-5 p-5 sm:p-8">
               <div className="max-w-3xl space-y-2 text-white">
-                <p className="text-xs font-semibold uppercase tracking-wider text-volt-400 tabular-nums">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#93C5FD] tabular-nums">
                   {new Date(active.startsAt).toLocaleString("en-GB", {
                     weekday: "short",
                     day: "numeric",
@@ -287,8 +287,16 @@ export function HomePage() {
     );
   }
 
+  const [quickFilter, setQuickFilter] = React.useState<"all" | "free" | "online" | "dhaka">("all");
+
   const featured = events.filter((e) => e.isFeatured);
-  const popular = [...events].sort((a, b) => b.popularity - a.popularity).slice(0, 6);
+  const popular = React.useMemo(() => {
+    const sorted = [...events].sort((a, b) => b.popularity - a.popularity);
+    if (quickFilter === "free") return sorted.filter((e) => e.minPriceMinor === 0).slice(0, 6);
+    if (quickFilter === "online") return sorted.filter((e) => e.isOnline).slice(0, 6);
+    if (quickFilter === "dhaka") return sorted.filter((e) => !e.isOnline && e.city.toLowerCase() === "dhaka").slice(0, 6);
+    return sorted.slice(0, 6);
+  }, [events, quickFilter]);
   const soonest = [...events].sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()).slice(0, 6);
 
   return (
@@ -297,9 +305,77 @@ export function HomePage() {
 
       <Hero cities={cities} slides={featured.length > 0 ? featured.slice(0, 5) : popular.slice(0, 5)} />
 
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12 py-10">
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10 py-8">
+        {/* POPULAR EXPERIENCES FIRST (Mobbin Direction A: Eventbrite / Meetup / Luma) */}
+        <section className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
+                Popular Experiences
+              </h2>
+              <p className="mt-0.5 text-xs sm:text-sm text-ink-muted">
+                Most-viewed and highly anticipated events across Bangladesh
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div role="tablist" aria-label="Quick event filter" className="inline-flex items-center gap-1 rounded-btn border border-line bg-surface p-1">
+                {(
+                  [
+                    { id: "all", label: "All" },
+                    { id: "free", label: "Free Entry" },
+                    { id: "online", label: "Online" },
+                    { id: "dhaka", label: "Dhaka" },
+                  ] as const
+                ).map((pill) => {
+                  const active = quickFilter === pill.id;
+                  return (
+                    <button
+                      key={pill.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setQuickFilter(pill.id)}
+                      className={`rounded-[8px] px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                        active
+                          ? "bg-festive-cta text-white shadow-xs"
+                          : "text-ink-muted hover:text-ink"
+                      }`}
+                    >
+                      {pill.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <Link
+                to="/events?sort=popularity"
+                className="inline-flex items-center gap-1 px-2 text-xs sm:text-sm font-semibold text-brand-600 hover:text-brand-700 group transition"
+              >
+                <span>View all</span>
+                <ArrowRight className="size-3.5 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
+            </div>
+          </div>
+
+          {popular.length > 0 ? (
+            <EventGrid events={popular} categories={categories} />
+          ) : (
+            <div className="rounded-card border border-line bg-surface p-8 text-center text-sm text-ink-muted">
+              No events match this filter right now.{" "}
+              <button
+                type="button"
+                onClick={() => setQuickFilter("all")}
+                className="font-semibold text-brand-600 hover:underline cursor-pointer"
+              >
+                Show all popular events
+              </button>
+            </div>
+          )}
+        </section>
+
         {/* CATEGORIES SECTION */}
-        <section id="categories" className="scroll-mt-20">
+        <section id="categories" className="scroll-mt-20 border-t border-line pt-8">
           <div className="mb-4 flex items-end justify-between">
             <div>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
@@ -318,17 +394,12 @@ export function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {homeCategories.map((c) => (
               <CategoryCard key={c.id} category={c} />
             ))}
           </div>
         </section>
-
-        {/* POPULAR EXPERIENCES */}
-        <Section title="Popular Experiences" subtitle="Most-viewed and highly anticipated events" href="/events?sort=popularity">
-          <EventGrid events={popular} categories={categories} />
-        </Section>
 
         {/* HAPPENING SOON */}
         <Section title="Happening Soon" subtitle="Gatherings taking place in the next few days" href="/events?sort=soonest">
@@ -360,12 +431,12 @@ export function HomePage() {
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {[
-              { name: "Dhaka", bn: "ঢাকা", tone: "bg-teal-50 text-teal-700 border-teal-200" },
-              { name: "Chattogram", bn: "চট্টগ্রাম", tone: "bg-sky-50 text-sky-700 border-sky-200" },
-              { name: "Sylhet", bn: "সিলেট", tone: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-              { name: "Rajshahi", bn: "রাজশাহী", tone: "bg-amber-50 text-amber-700 border-amber-200" },
-              { name: "Khulna", bn: "খুলনা", tone: "bg-rose-50 text-rose-700 border-rose-200" },
-              { name: "Online", bn: "অনলাইন", tone: "bg-slate-100 text-slate-700 border-slate-200" },
+              { name: "Dhaka", bn: "ঢাকা" },
+              { name: "Chattogram", bn: "চট্টগ্রাম" },
+              { name: "Sylhet", bn: "সিলেট" },
+              { name: "Rajshahi", bn: "রাজশাহী" },
+              { name: "Khulna", bn: "খুলনা" },
+              { name: "Online", bn: "অনলাইন" },
             ].map((hub) => {
               const count =
                 hub.name === "Online"
@@ -375,15 +446,13 @@ export function HomePage() {
                 <Link
                   key={hub.name}
                   to={hub.name === "Online" ? "/events?q=online" : `/events?city=${encodeURIComponent(hub.name)}`}
-                  className="group flex items-center gap-3 rounded-2xl border border-line bg-surface p-3.5 shadow-xs transition hover:border-brand-500 hover:shadow-card"
+                  className="group flex items-center gap-3 rounded-card border border-line bg-surface p-3.5 shadow-card transition-all duration-150 hover:border-brand-500/40 hover:-translate-y-0.5 hover:shadow-pop"
                 >
-                  <span
-                    className={`flex size-10 shrink-0 items-center justify-center rounded-full border text-sm font-bold ${hub.tone}`}
-                  >
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] border border-brand-200 bg-brand-50 text-sm font-bold text-brand-700 dark:text-brand-500 transition-colors group-hover:bg-festive-cta group-hover:text-white group-hover:border-transparent">
                     {hub.name.charAt(0)}
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-ink group-hover:text-brand-700">
+                    <p className="truncate text-sm font-bold text-ink group-hover:text-brand-600 transition-colors">
                       {hub.name}
                     </p>
                     <p className="text-[11px] font-medium text-ink-muted tabular-nums">
