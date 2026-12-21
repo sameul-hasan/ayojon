@@ -19,7 +19,6 @@ const SponsorMarketplacePage = lazy(() => import("@/pages/SponsorMarketplacePage
 const SuperAdminConsolePage = lazy(() => import("@/pages/SuperAdminConsolePage").then((m) => ({ default: m.SuperAdminConsolePage })));
 const ProfilePage = lazy(() => import("@/pages/ProfilePage").then((m) => ({ default: m.ProfilePage })));
 const AboutPage = lazy(() => import("@/pages/AboutPage").then((m) => ({ default: m.AboutPage })));
-const HostVendorsLandingPage = lazy(() => import("@/pages/HostVendorsLandingPage").then((m) => ({ default: m.HostVendorsLandingPage })));
 const AiAssistantPage = lazy(() => import("@/pages/AiAssistantPage").then((m) => ({ default: m.AiAssistantPage })));
 const LoginPage = lazy(() => import("@/pages/LoginPage").then((m) => ({ default: m.LoginPage })));
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })));
@@ -160,8 +159,8 @@ export function App() {
               <Route path="/portal/:tab" element={<PortalRedirect />} />
 
               <Route path="/about" element={<AboutPage />} />
-              <Route path="/partners" element={<HostVendorsLandingPage />} />
-              <Route path="/host" element={<Navigate to="/partners" replace />} />
+              <Route path="/partners" element={<Navigate to="/services" replace />} />
+              <Route path="/host" element={<Navigate to="/services?role=hosts" replace />} />
               <Route path="/ai-event-assistant" element={<AiAssistantPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="*" element={<NotFoundPage />} />

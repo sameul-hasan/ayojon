@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  GraduationCap,
   Layers,
   Sparkles,
 } from "lucide-react";
@@ -343,11 +342,6 @@ export function HomePage() {
 
           <div className="relative z-10 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl space-y-4">
-              <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-surface/90 px-3.5 py-1 text-xs font-semibold text-brand-700 shadow-xs backdrop-blur-xs dark:border-amber-400/30 dark:bg-white/5 dark:text-[#93C5FD]">
-                <GraduationCap className="size-3.5 text-amber-500" aria-hidden />
-                <span>✦ Campus Utshob &amp; University Clubs</span>
-              </span>
-
               <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl text-balance">
                 Built for Bangladesh&apos;s Campus Fests, Hackathons &amp; Cultural Nights
               </h2>
@@ -444,10 +438,10 @@ export function HomePage() {
                 </p>
               </div>
               <Link
-                to="/partners"
+                to="/services"
                 className="group inline-flex shrink-0 items-center gap-1.5 rounded-btn border border-line bg-surface/90 px-4 py-2.5 text-xs font-semibold text-ink backdrop-blur-sm transition hover:border-brand-300 hover:text-brand-600 sm:text-sm"
               >
-                <span>Explore Hosts &amp; Vendors Hub</span>
+                <span>Explore Host &amp; Production Hub</span>
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
@@ -502,7 +496,7 @@ export function HomePage() {
 
                   <div className="flex flex-col gap-3 border-t border-line/80 pt-4 dark:border-white/10 sm:flex-row">
                     <Link
-                      to="/partners?role=hosts"
+                      to="/services?role=hosts"
                       className="btn-aurora group inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-btn px-5 py-3 text-sm font-semibold"
                     >
                       <span>Explore Host Solutions</span>

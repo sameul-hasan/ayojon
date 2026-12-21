@@ -22,7 +22,12 @@ This journal tracks every visual, architectural, and business-model update on `r
 
 ## Chronological Update Log
 
-### 2026-12-21 — 6-Pattern Bangla Festival System, Unified `.btn-aurora`, Dark Mode Fix & 4-Block Homepage (`latest`)
+### 2026-12-22 — Unified `/services` Hub & Campus Pill Removal (`latest`)
+- **Combined:** Merged `/partners` (`HostVendorsLandingPage`) and `/services` (`EventManagementPage`) into one unified **Hosts & Event Management** hub at `/services` with an interactive `Managed Event Firm` | `Self-Serve Hosts` switcher (`?role=hosts`). `/partners`, `/host`, `/venues`, `/venues/:slug`, and `/event-management` all redirect cleanly to `/services`.
+- **Removed:** Removed the `✦ Campus Utshob & University Clubs` eyebrow pill above `<h2>` in the Campus Fest Hub on `HomePage.tsx`.
+- **Fixed:** Synced `.dark` class in `src/lib/theme.ts` and made `Host & Publish Your Event` + `Quotation Breakdown` cards Light-adaptive (`ae6602f`).
+
+### 2026-12-21 — 6-Pattern Bangla Festival System, Unified `.btn-aurora`, Dark Mode Fix & 4-Block Homepage (`485abb0`)
 - **Added 6 Shape-Matched Patterns (`src/components/ui/AlponaPattern.tsx`):** `JamdaniBorderStrip` (horizontal rails), `JaliVerticalPanel` (vertical card rails), `FramingAlponaStage` (open-center showcase framing), `RoyalSunburstMedallion` (square/round focal accents with subtle Festival Gold `#F59E0B`), `FolkCampusBlooms` (opposite diagonal corner blooms), and `AlponaRosette` (compact pills & badges).
 - **Unified `.btn-aurora` & Fixed Dark Mode:** Added `@custom-variant dark` in `src/styles/theme.css` so all `dark:` utilities follow the theme toggle, made page sections translucent over `AuroraBackdrop`, and applied `.btn-aurora` across Navbar, Hero, Search, EventCard, Campus Hub, Services, Partners, and About CTAs.
 - **4-Block Homepage:** Integrated category pills (`Campus & Uni`, `Tech & AI`, `Cultural & Music`) into `Trending & Campus Gatherings` and removed the redundant `Browse by Category` row.

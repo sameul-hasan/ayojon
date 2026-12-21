@@ -1,18 +1,24 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import Link from "@/components/ui/Link";
 import {
   ArrowRight,
   Armchair,
   BadgePercent,
+  BarChart3,
   Check,
   CheckCircle2,
   ClipboardCheck,
   Clock,
+  Globe,
+  Layers,
   Lightbulb,
   MapPin,
   Palette,
   Printer,
+  QrCode,
   ShieldCheck,
+  Sparkles,
   Ticket,
   Users,
 } from "lucide-react";
@@ -172,7 +178,57 @@ const EXTRA_CHARGES: ExtraChargeOption[] = [
   },
 ];
 
+const HOST_CAPABILITIES = [
+  {
+    icon: Layers,
+    title: "6-Step Event Studio",
+    desc: "Configure schedules, ticket tiers, and cover visuals in minutes with free unlimited drafts.",
+  },
+  {
+    icon: Ticket,
+    title: "bKash, Nagad & Card Ticketing",
+    desc: "Collect instant payments in BDT with 5% flat self-serve commission (0% on free events, ৳0 attendee fee).",
+  },
+  {
+    icon: QrCode,
+    title: "Offline Anti-Fraud QR Gate",
+    desc: "Single-use cryptographic passes with instant staff scanning — even on weak venue Wi-Fi.",
+  },
+  {
+    icon: Globe,
+    title: "Custom Subdomains & CNAMEs",
+    desc: "Launch dedicated event microsites on your own domain or an instant Ayojon subdomain.",
+  },
+  {
+    icon: BarChart3,
+    title: "UTM & Revenue Analytics",
+    desc: "Track campus ambassadors, referral links, and real-time conversion funnels.",
+  },
+  {
+    icon: Sparkles,
+    title: "Ayojon AI Event Architect",
+    desc: "Generate event budgets, timelines, and production scopes in seconds.",
+  },
+];
+
 export function EventManagementPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialMode = searchParams.get("role")?.toLowerCase() === "hosts" ? "hosts" : "managed";
+  const [mode, setMode] = useState<"managed" | "hosts">(initialMode);
+
+  useEffect(() => {
+    const role = searchParams.get("role")?.toLowerCase();
+    setMode(role === "hosts" ? "hosts" : "managed");
+  }, [searchParams]);
+
+  const switchMode = (next: "managed" | "hosts") => {
+    setMode(next);
+    const nextParams = new URLSearchParams(searchParams);
+    if (next === "hosts") nextParams.set("role", "hosts");
+    else nextParams.delete("role");
+    setSearchParams(nextParams, { replace: true });
+  };
+
   const [tier, setTier] = useState<"standard" | "enterprise">("standard");
   const [selectedServices, setSelectedServices] = useState<string[]>([
     "decor",
@@ -272,46 +328,206 @@ export function EventManagementPage() {
       <PublicNavbar activeHref="/services" />
 
       <main className="flex-1">
-        {/* 1. HERO ANNOUNCEMENT */}
+        {/* 1. HERO ANNOUNCEMENT + MODE SWITCHER */}
         <section className="relative overflow-hidden border-b border-line bg-festive-wash py-12 sm:py-16">
           <FramingAlponaStage className="absolute inset-0 h-full w-full opacity-75 dark:opacity-65" />
           <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-3xl space-y-4">
-              <h1 className="text-[clamp(2rem,1.25rem+2.5vw,3.35rem)] font-extrabold tracking-tight leading-[1.08] text-ink text-balance">
-                End-to-End Event Management,{" "}
-                <span className="bg-gradient-to-r from-[#60A5FA] via-[#3B82F6] to-[#1E40AF] bg-clip-text text-transparent">
-                  Built Under One Quote.
-                </span>
-              </h1>
-
-              <p className="max-w-[62ch] text-base leading-relaxed text-ink-muted sm:text-lg text-pretty">
-                We have evolved beyond standalone venue listings into a full-service event management firm. From venue decoration, lighting, security, tables &amp; chairs, and printings to ticket keeping and gate maintenance — Ayojon executes everything with transparent BDT quotations.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <a
-                  href="#quote-builder"
-                  className="btn-aurora inline-flex min-h-12 items-center justify-center gap-2 rounded-btn px-6 py-3 text-sm font-semibold"
+            <div className="max-w-3xl space-y-5">
+              {/* Interactive Mode Switcher */}
+              <div
+                role="tablist"
+                aria-label="Choose Ayojon service mode"
+                className="inline-flex rounded-full border border-line bg-surface/90 p-1 shadow-xs backdrop-blur-xs"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === "managed"}
+                  onClick={() => switchMode("managed")}
+                  className={cn(
+                    "cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm",
+                    mode === "managed"
+                      ? "bg-festive-cta text-white shadow-xs"
+                      : "text-ink-muted hover:text-ink"
+                  )}
                 >
-                  <span>Build Your Quotation</span>
-                  <ArrowRight className="size-4" aria-hidden />
-                </a>
-                <a
-                  href="#extra-charges"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn border border-line bg-surface/90 px-5 py-3 text-sm font-semibold text-ink transition hover:border-brand-300"
+                  Managed Event Firm
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === "hosts"}
+                  onClick={() => switchMode("hosts")}
+                  className={cn(
+                    "cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm",
+                    mode === "hosts"
+                      ? "bg-festive-cta text-white shadow-xs"
+                      : "text-ink-muted hover:text-ink"
+                  )}
                 >
-                  <span>Fees &amp; Extra Charges</span>
-                </a>
-                <Link
-                  to="/organizer"
-                  className="inline-flex min-h-12 items-center justify-center px-3 py-3 text-sm font-semibold text-brand-600 hover:underline"
-                >
-                  Organizer Studio →
-                </Link>
+                  Self-Serve Hosts
+                </button>
               </div>
+
+              {mode === "managed" ? (
+                <>
+                  <h1 className="text-[clamp(2rem,1.25rem+2.5vw,3.35rem)] font-extrabold tracking-tight leading-[1.08] text-ink text-balance">
+                    End-to-End Event Management,{" "}
+                    <span className="bg-gradient-to-r from-[#60A5FA] via-[#3B82F6] to-[#1E40AF] bg-clip-text text-transparent">
+                      Built Under One Quote.
+                    </span>
+                  </h1>
+
+                  <p className="max-w-[62ch] text-base leading-relaxed text-ink-muted sm:text-lg text-pretty">
+                    From venue decoration, lighting, security, tables &amp; chairs, and printings to ticket keeping and gate maintenance — Ayojon executes everything with transparent BDT quotations.
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <a
+                      href="#quote-builder"
+                      className="btn-aurora inline-flex min-h-12 items-center justify-center gap-2 rounded-btn px-6 py-3 text-sm font-semibold"
+                    >
+                      <span>Build Your Quotation</span>
+                      <ArrowRight className="size-4" aria-hidden />
+                    </a>
+                    <a
+                      href="#extra-charges"
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn border border-line bg-surface/90 px-5 py-3 text-sm font-semibold text-ink transition hover:border-brand-300"
+                    >
+                      <span>Fees &amp; Extra Charges</span>
+                    </a>
+                    <Link
+                      to="/organizer"
+                      className="inline-flex min-h-12 items-center justify-center px-3 py-3 text-sm font-semibold text-brand-600 hover:underline"
+                    >
+                      Organizer Studio →
+                    </Link>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <h1 className="text-[clamp(2rem,1.25rem+2.5vw,3.35rem)] font-extrabold tracking-tight leading-[1.08] text-ink text-balance">
+                    Launch events, sell tickets in BDT, and{" "}
+                    <span className="bg-gradient-to-r from-[#60A5FA] via-[#3B82F6] to-[#1E40AF] bg-clip-text text-transparent">
+                      run every gate seamlessly.
+                    </span>
+                  </h1>
+
+                  <p className="max-w-[62ch] text-base leading-relaxed text-ink-muted sm:text-lg text-pretty">
+                    Self-serve publishing for Dhaka, Chattogram, Sylhet, and campus organizers. Draft for free, accept bKash/Nagad &amp; Cards at 5% flat commission (0% on free events), and scan anti-fraud QR passes.
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <Link
+                      to="/organizer"
+                      className="btn-aurora inline-flex min-h-12 items-center justify-center gap-2 rounded-btn px-6 py-3 text-sm font-semibold"
+                    >
+                      <span>Open Organizer Studio</span>
+                      <ArrowRight className="size-4" aria-hidden />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => switchMode("managed")}
+                      className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-btn border border-line bg-surface/90 px-5 py-3 text-sm font-semibold text-ink transition hover:border-brand-300"
+                    >
+                      <span>Need Full-Service Production?</span>
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </section>
+
+        {mode === "hosts" ? (
+          <>
+            {/* SELF-SERVE HOST CAPABILITIES */}
+            <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+              <div className="mb-8 max-w-2xl space-y-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
+                  Organizer Capabilities
+                </p>
+                <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+                  Everything You Need to Publish &amp; Sell Tickets
+                </h2>
+              </div>
+
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {HOST_CAPABILITIES.map((cap) => {
+                  const Icon = cap.icon;
+                  return (
+                    <div
+                      key={cap.title}
+                      className="rounded-card border border-line bg-surface p-6 shadow-card transition-all hover:border-brand-500/40 hover:shadow-pop"
+                    >
+                      <div className="flex size-11 items-center justify-center rounded-xl border border-brand-200 bg-brand-50 text-brand-600 dark:border-brand-500/30 dark:bg-brand-600/15 dark:text-[#60A5FA]">
+                        <Icon className="size-5" aria-hidden />
+                      </div>
+                      <h3 className="mt-4 text-base font-bold text-ink">{cap.title}</h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{cap.desc}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* 3-STEP ONBOARDING + MANAGED PRODUCTION CROSS-LINK */}
+            <section className="border-t border-line bg-canvas-alt/40 py-14">
+              <div className="mx-auto max-w-7xl space-y-10 px-4 sm:px-6 lg:px-8">
+                <div className="grid gap-6 md:grid-cols-3">
+                  {[
+                    {
+                      step: "01",
+                      title: "Create your Ayojon account",
+                      desc: "Sign in with Google or email in seconds. Every account can upgrade from Profile anytime.",
+                    },
+                    {
+                      step: "02",
+                      title: "Activate Organizer role",
+                      desc: "Launch your Organizer Studio with free drafts, tier pricing, and custom CNAME microsites.",
+                    },
+                    {
+                      step: "03",
+                      title: "Publish & get paid in BDT",
+                      desc: "Accept bKash, Nagad & Cards (5% flat commission, 0% on free events) with live gate scanning.",
+                    },
+                  ].map((item) => (
+                    <div
+                      key={item.step}
+                      className="space-y-3 rounded-card border border-line bg-surface p-6 shadow-card"
+                    >
+                      <span className="inline-flex rounded-full bg-brand-50 px-3 py-1 font-mono text-xs font-bold text-brand-700 dark:bg-brand-600/15 dark:text-[#93C5FD]">
+                        STEP {item.step}
+                      </span>
+                      <h3 className="text-base font-bold text-ink">{item.title}</h3>
+                      <p className="text-xs leading-relaxed text-ink-muted">{item.desc}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex flex-col gap-5 rounded-[24px] border border-brand-200/80 bg-gradient-to-br from-[#EFF6FF] via-surface to-[#DBEAFE]/75 p-7 shadow-card dark:border-brand-500/25 dark:from-[#0F172A] dark:via-[#18181B] dark:to-[#172554]/70 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
+                  <div className="max-w-2xl space-y-2">
+                    <h3 className="text-xl font-extrabold text-ink sm:text-2xl">
+                      Want Ayojon to Handle Decor, Lighting, Security &amp; Printings Too?
+                    </h3>
+                    <p className="text-sm text-ink-muted">
+                      Switch to our Managed Event Firm mode to build an itemized BDT quotation with 12% management fee (8% for Campus &amp; Enterprise).
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => switchMode("managed")}
+                    className="btn-aurora inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-btn px-6 py-3 text-sm font-semibold"
+                  >
+                    <span>Switch to Managed Quotation</span>
+                    <ArrowRight className="size-4" aria-hidden />
+                  </button>
+                </div>
+              </div>
+            </section>
+          </>
+        ) : (
+          <>
 
         {/* 2. SIX MANAGED PILLARS */}
         <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
@@ -798,6 +1014,8 @@ export function EventManagementPage() {
             </div>
           </div>
         </section>
+          </>
+        )}
       </main>
 
       <PublicFooter />

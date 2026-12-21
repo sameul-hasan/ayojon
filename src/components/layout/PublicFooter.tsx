@@ -21,7 +21,7 @@ const FOOTER_SECTIONS = [
       { label: "Extra Charges & Fees", href: "/services#extra-charges" },
       { label: "AI Event Planner", href: "/ai-event-assistant" },
       { label: "Organizer Studio", href: "/organizer" },
-      { label: "For Hosts & Organizers", href: "/partners" },
+      { label: "For Hosts & Organizers", href: "/services?role=hosts" },
     ],
   },
   {
