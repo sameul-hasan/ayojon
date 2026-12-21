@@ -658,6 +658,29 @@ export function OrganizerWorkspaceView({
         </button>
       }
     >
+      {/* New: Managed Event Production & Quotations Banner */}
+      <div className="mb-5 flex flex-col gap-3 rounded-card border border-brand-200/80 bg-gradient-to-r from-[#EFF6FF] via-surface to-[#DBEAFE]/70 p-4 shadow-xs dark:border-brand-500/25 dark:from-[#0F172A] dark:via-[#18181B] dark:to-[#172554]/60 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-surface px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-700 dark:border-brand-500/30 dark:text-[#93C5FD]">
+            <Sparkles className="size-3 text-brand-600" aria-hidden />
+            <span>New · Managed Event Firm</span>
+          </div>
+          <p className="text-sm font-bold text-ink">
+            Need Ayojon to manage decor, lighting, security, seating, printings &amp; gate ops?
+          </p>
+          <p className="text-xs text-ink-muted">
+            Get an itemized BDT quotation (12% management fee, 8% for Campus/Enterprise) with 30% / 50% / 20% deposit milestones.
+          </p>
+        </div>
+        <Link
+          to="/services#quote-builder"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-btn bg-festive-cta px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:brightness-105"
+        >
+          <span>Request Production Quote</span>
+          <ArrowRight className="size-3.5" aria-hidden />
+        </Link>
+      </div>
+
       {/* KPI Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-card border border-line bg-surface p-5 shadow-card">

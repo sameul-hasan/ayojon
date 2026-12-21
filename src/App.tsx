@@ -9,8 +9,7 @@ import { AuroraBackdrop } from "@/components/layout/AuroraBackdrop";
 const EventsPage = lazy(() => import("@/pages/EventsPage").then((m) => ({ default: m.EventsPage })));
 const EventDetailPage = lazy(() => import("@/pages/EventDetailPage").then((m) => ({ default: m.EventDetailPage })));
 const CheckoutPage = lazy(() => import("@/pages/CheckoutPage").then((m) => ({ default: m.CheckoutPage })));
-const VenuesPage = lazy(() => import("@/pages/VenuesPage").then((m) => ({ default: m.VenuesPage })));
-const VenueDetailPage = lazy(() => import("@/pages/VenueDetailPage").then((m) => ({ default: m.VenueDetailPage })));
+const EventManagementPage = lazy(() => import("@/pages/EventManagementPage").then((m) => ({ default: m.EventManagementPage })));
 const TicketDetailPage = lazy(() => import("@/pages/TicketDetailPage").then((m) => ({ default: m.TicketDetailPage })));
 const AttendeeWalletPage = lazy(() => import("@/pages/AttendeeWalletPage").then((m) => ({ default: m.AttendeeWalletPage })));
 const OrganizerWorkspacePage = lazy(() => import("@/pages/OrganizerWorkspacePage").then((m) => ({ default: m.OrganizerWorkspacePage })));
@@ -141,8 +140,10 @@ export function App() {
               <Route path="/events/:slug" element={<EventDetailPage />} />
               <Route path="/events/:slug/checkout" element={<CheckoutPage />} />
               <Route path="/checkout/:slug" element={<CheckoutPage />} />
-              <Route path="/venues" element={<VenuesPage />} />
-              <Route path="/venues/:slug" element={<VenueDetailPage />} />
+              <Route path="/services" element={<EventManagementPage />} />
+              <Route path="/event-management" element={<Navigate to="/services" replace />} />
+              <Route path="/venues" element={<Navigate to="/services" replace />} />
+              <Route path="/venues/:slug" element={<Navigate to="/services" replace />} />
               <Route path="/tickets/:id" element={<TicketDetailPage />} />
 
               {/* DEDICATED ROLE-BASED ACCESS PAGES */}

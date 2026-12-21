@@ -544,6 +544,53 @@ export function HostVendorsLandingPage() {
           </div>
         </section>
 
+        {/* NEW: AYOOJN MANAGED EVENT MANAGEMENT & QUOTATION SYSTEM */}
+        <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+          <div className="rounded-[24px] border border-brand-200/80 bg-gradient-to-br from-[#EFF6FF] via-surface to-[#DBEAFE]/75 p-7 shadow-card dark:border-brand-500/25 dark:from-[#0F172A] dark:via-[#18181B] dark:to-[#172554]/70 sm:p-10">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="max-w-3xl space-y-3">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-surface px-3 py-1 text-xs font-bold text-brand-700 dark:border-brand-500/30 dark:text-[#93C5FD]">
+                  <Sparkles className="size-3.5 text-brand-600" aria-hidden />
+                  <span>New · Ayojon Managed Event Management &amp; Quotations</span>
+                </span>
+                <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+                  Hand Full Event Production to Ayojon Under One Quote
+                </h2>
+                <p className="text-sm leading-relaxed text-ink-muted">
+                  Standalone venue booking has been replaced by Ayojon&apos;s end-to-end Event Management Firm. We handle venue decoration, stage lighting &amp; sound, security &amp; crowd marshals, tables &amp; chairs, printings &amp; supporting materials, plus ticket keeping and gate maintenance.
+                </p>
+                <div className="flex flex-wrap gap-2 pt-1 text-xs font-semibold text-ink">
+                  <span className="rounded-full border border-line bg-surface px-3 py-1">
+                    12% Management Fee (8% Campus/Enterprise)
+                  </span>
+                  <span className="rounded-full border border-line bg-surface px-3 py-1">
+                    10% Managed · 5% Self-Serve Ticketing
+                  </span>
+                  <span className="rounded-full border border-line bg-surface px-3 py-1">
+                    30% / 50% / 20% Deposit Milestones
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row lg:flex-col">
+                <Link
+                  href="/services#quote-builder"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn bg-festive-cta px-6 py-3 text-sm font-semibold text-white shadow-sm hover:brightness-105 transition"
+                >
+                  <span>Build Itemized Quotation</span>
+                  <ArrowRight className="size-4" />
+                </Link>
+                <Link
+                  href="/services"
+                  className="inline-flex min-h-11 items-center justify-center rounded-btn border border-line bg-surface px-5 py-2.5 text-xs font-semibold text-ink hover:border-brand-300 transition"
+                >
+                  View Packages &amp; Extra Charges
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* 6. DARK SAPPHIRE FINAL CTA */}
         <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
           <div className="rounded-[24px] border border-[#27272A] bg-sapphire-dark p-8 sm:p-12 text-white shadow-pop flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">

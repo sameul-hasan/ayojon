@@ -58,12 +58,12 @@ export function AboutHero() {
           <div className="lg:col-span-7">
             <h1 className="text-[clamp(2rem,1.25rem+2.6vw,3.35rem)] font-bold tracking-tight leading-[1.1] text-ink text-balance">
               The modern platform for{" "}
-              <span className="text-festive-gradient">events, tickets, and venues</span>{" "}
+              <span className="text-festive-gradient">events, tickets, and managed production</span>{" "}
               in Bangladesh.
             </h1>
 
             <p className="mt-5 max-w-[58ch] text-base sm:text-lg leading-relaxed text-ink-muted text-pretty">
-              Ayojon connects attendees, university clubs, independent organizers, and venue partners on one transparent platform. Discover live experiences in BDT and run every check-in and RFQ from one studio.
+              Ayojon connects attendees, university clubs, and organizers on one transparent platform — offering self-serve BDT ticketing alongside full-service event management (decor, lighting, security, furniture, printings, and gate operations) under one itemized quotation.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -81,10 +81,10 @@ export function AboutHero() {
                 Host an Event
               </Link>
               <Link
-                href="/venues"
+                href="/services"
                 className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-btn px-3 py-2.5 text-sm font-semibold text-brand-700 hover:text-brand-600 transition-colors"
               >
-                <span>Browse Venues</span>
+                <span>Event Management</span>
                 <ArrowRight className="size-3.5" />
               </Link>
             </div>

@@ -452,13 +452,13 @@ export function HomePage() {
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
               <div className="max-w-2xl space-y-2">
                 <p className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-[#60A5FA]">
-                  For Hosts, Venues &amp; Vendors
+                  For Hosts &amp; Managed Productions
                 </p>
                 <h2 className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl text-balance">
                   Power Your Next Gathering with Ayojon
                 </h2>
                 <p className="max-w-[60ch] text-base leading-relaxed text-ink-muted text-pretty">
-                  Whether you are organizing a university festival or booking a premier auditorium in Dhaka, we streamline ticketing, venues, and gate verification.
+                  Whether you are self-publishing a campus festival or handing full production to Ayojon&apos;s managed event firm, we handle ticketing, decor, lighting, security, printings, and gate verification.
                 </p>
               </div>
               <Link
@@ -491,7 +491,7 @@ export function HomePage() {
                         <Calendar className="size-6" />
                       </div>
                       <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-[#93C5FD] backdrop-blur-xs">
-                        ৳0 Initial Setup Fee
+                        5% Self-Serve · 10% Managed
                       </span>
                     </div>
 
@@ -536,7 +536,7 @@ export function HomePage() {
                 </div>
               </div>
 
-              {/* CTA 2: VENUES & PRODUCTION PARTNERS */}
+              {/* CTA 2: FULL-SERVICE EVENT MANAGEMENT FIRM */}
               <div className="group relative flex flex-col overflow-hidden rounded-[20px] border border-brand-200/80 bg-gradient-to-br from-surface/95 via-surface/90 to-[#EFF6FF]/95 shadow-card backdrop-blur-md transition-all duration-200 hover:border-brand-500/45 hover:shadow-pop dark:border-white/10 dark:from-[#18181B]/95 dark:via-[#18181B]/90 dark:to-[#172554]/60">
                 <div aria-hidden className="h-[3px] w-full shrink-0 bg-festive-ribbon" />
                 {/* Internal Sapphire Radial Glow & Corner Arcs */}
@@ -552,49 +552,49 @@ export function HomePage() {
                   <div className="space-y-4">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex size-12 items-center justify-center rounded-[14px] border border-brand-200 bg-gradient-to-br from-[#EFF6FF] to-[#DBEAFE] text-brand-600 dark:border-brand-500/30 dark:from-[#1E3A8A]/40 dark:to-[#172554]/60 dark:text-[#60A5FA]">
-                        <Building2 className="size-6" />
+                        <Layers className="size-6" />
                       </div>
                       <span className="rounded-full border border-brand-200 bg-brand-50/90 px-3 py-1 text-xs font-semibold text-brand-700 dark:border-brand-500/25 dark:bg-brand-600/15 dark:text-[#93C5FD]">
-                        Direct Venue RFQs
+                        New · Managed Firm
                       </span>
                     </div>
 
                     <div>
-                      <h3 className="text-2xl font-extrabold text-ink">Discover Premier Event Venues</h3>
+                      <h3 className="text-2xl font-extrabold text-ink">Full-Service Event Management</h3>
                       <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-ink-muted text-pretty">
-                        Find auditoriums, convention centers, and university halls. Or submit an RFQ to receive competitive itemized quotes from certified production crews.
+                        Let Ayojon handle everything end-to-end under one itemized quotation — from venue decoration, lighting, security, tables &amp; chairs, and printings to ticket keeping and gate maintenance.
                       </p>
                     </div>
 
                     <ul className="space-y-2.5 rounded-xl border border-brand-200/60 bg-surface/75 p-4 text-xs font-medium text-ink backdrop-blur-xs dark:border-white/10 dark:bg-white/[0.03]">
                       <li className="flex items-center gap-2.5">
                         <CheckCircle2 className="size-4 shrink-0 text-brand-600 dark:text-[#60A5FA]" />
-                        <span>Certified acoustical isolation, central AC, and 200kVA generator backup</span>
+                        <span>Venue decoration, stage lighting, AV sound, tables, chairs &amp; printings</span>
                       </li>
                       <li className="flex items-center gap-2.5">
                         <CheckCircle2 className="size-4 shrink-0 text-brand-600 dark:text-[#60A5FA]" />
-                        <span>Direct quotation bidding with stage lighting, sound, and catering vendors</span>
+                        <span>Trained security, crowd marshals, ticket keeping &amp; gate maintenance</span>
                       </li>
                       <li className="flex items-center gap-2.5">
                         <CheckCircle2 className="size-4 shrink-0 text-brand-600 dark:text-[#60A5FA]" />
-                        <span>Secure escrow date lock with guaranteed venue availability</span>
+                        <span>12% management fee (8% Campus/Enterprise) · 30% / 50% / 20% milestones</span>
                       </li>
                     </ul>
                   </div>
 
                   <div className="flex flex-wrap gap-2.5 border-t border-line/80 pt-4">
                     <Link
-                      to="/partners?role=vendors"
+                      to="/services#quote-builder"
                       className="group inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-btn bg-festive-cta px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(59,130,246,0.18)] transition-all hover:brightness-[1.06]"
                     >
-                      <span>Partner with Ayojon</span>
+                      <span>Request a Quotation</span>
                       <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
                     </Link>
                     <Link
-                      to="/venues"
+                      to="/services"
                       className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn border border-line bg-surface/90 px-4 py-3 text-sm font-semibold text-ink transition hover:bg-canvas-alt"
                     >
-                      <span>Browse Venues</span>
+                      <span>Explore Services</span>
                     </Link>
                     <Link
                       to="/ai-event-assistant"

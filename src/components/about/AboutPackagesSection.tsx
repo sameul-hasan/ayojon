@@ -208,12 +208,26 @@ export function AboutPackagesSection() {
           })}
         </div>
 
-        <p className="mt-6 text-xs leading-relaxed text-ink-muted text-pretty">
-          Or publish with <strong className="font-semibold text-ink">৳0 upfront payment</strong> under Pay-As-You-Go mode — attendees always pay{" "}
-          <strong className="font-semibold text-ink">৳0 extra fees</strong>, while{" "}
-          <strong className="font-semibold text-ink">5% commission</strong> is deducted from organizer paid ticket payouts (or upgrade anytime to lower the cut to{" "}
-          <strong className="font-semibold text-ink">2.5% – 0.5%</strong>).
-        </p>
+        <div className="mt-6 rounded-2xl border border-brand-200/80 bg-gradient-to-r from-[#EFF6FF] via-surface to-[#DBEAFE]/70 p-6 shadow-xs dark:border-brand-500/25 dark:from-[#0F172A] dark:via-[#18181B] dark:to-[#172554]/60">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="space-y-1.5 max-w-3xl">
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
+                Updated Commission &amp; Managed Event Pricing
+              </p>
+              <p className="text-sm leading-relaxed text-ink">
+                <strong>Self-Serve Ticketing:</strong> <strong>5% flat</strong> commission on paid tickets (<strong>0%</strong> on free events, <strong>৳0</strong> attendee fee).{" "}
+                <strong>Managed Event Firm:</strong> <strong>10% flat</strong> ticketing commission plus a <strong>12% management fee</strong> (reduced to <strong>8%</strong> for Enterprise &amp; Campus packages) on itemized decor, lighting, security, seating, printings, and gate maintenance — billed in <strong>30% / 50% / 20%</strong> milestones with transparent extra charges.
+              </p>
+            </div>
+            <Link
+              href="/services#quote-builder"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-btn bg-festive-cta px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:brightness-105 transition"
+            >
+              <span>Build Managed Quote</span>
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </div>
+        </div>
       </div>
     </section>
   );
