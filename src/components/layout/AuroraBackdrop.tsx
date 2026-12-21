@@ -13,7 +13,7 @@ export function AuroraBackdrop() {
       <div className="ayojon-aurora-orb ayojon-aurora-1" />
       <div className="ayojon-aurora-orb ayojon-aurora-2" />
       <div className="ayojon-aurora-orb ayojon-aurora-3" />
-      <div className="bg-alpona-tile absolute inset-0 opacity-[0.045] dark:opacity-[0.06]" />
+      <div className="bg-alpona-tile absolute inset-0 opacity-[0.05] dark:opacity-[0.14]" />
     </div>
   );
 }

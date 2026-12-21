@@ -22,7 +22,11 @@ This journal tracks every visual, architectural, and business-model update on `r
 
 ## Chronological Update Log
 
-### 2026-12-22 — Site-Wide `.btn-aurora`, Light-Adaptive Login & Transparent Backdrop Rollout (`latest`)
+### 2026-12-22 — Dark Mode Luminous Sapphire `.btn-aurora` & Pattern Contrast Upgrade (`latest`)
+- **Highlighted `.btn-aurora` in Dark Mode:** Upgraded dark-mode `.btn-aurora` (`brand.css`) from muted `#0f172a` to a luminous Sapphire gradient (`#60A5FA → #3B82F6 → #1D4ED8`) with crisp `#BFDBFE` rim highlight and Sapphire glow so `Get tickets`, `Book now →`, and primary CTAs pop vividly on dark surfaces.
+- **Boosted Dark Mode Patterns & Cards:** Brightened `.bg-alpona-tile` (`#93C5FD` at `0.14` backdrop opacity), `JamdaniBorderStrip`, `FolkCampusBlooms`, `RoyalSunburstMedallion`, `FramingAlponaStage`, `JaliVerticalPanel`, and Homepage card/pill borders in Dark Mode.
+
+### 2026-12-22 — Site-Wide `.btn-aurora`, Light-Adaptive Login & Transparent Backdrop Rollout (`2610560`)
 - **Updated:** Propagated `.btn-aurora` to primary CTAs across `EventsPage`, `EventDetailPage`, `BookingPanel`, `EventManagementPage`, `AboutPackagesSection`, `AboutCTA`, and `LoginPage`.
 - **Fixed:** Replaced the hardcoded dark `bg-sapphire-dark` showcase card on `LoginPage` with a Light/Dark adaptive Sapphire gradient surface, removed its `"Ayojon · আয়োজন"` eyebrow, and updated copy to reflect the Managed Event Firm pivot.
 - **Backdrop Consistency:** Switched root wrappers on `EventsPage`, `EventDetailPage`, `AboutPage`, `LoginPage`, `CheckoutPage`, `AttendeeWalletPage`, and `ProfilePage` to `bg-transparent` so `AuroraBackdrop` shows cleanly site-wide.

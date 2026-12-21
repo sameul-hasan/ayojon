@@ -150,7 +150,7 @@ function Hero({
         {/* Search Bar */}
         <EventSearch cities={cities} />
       </div>
-      <JamdaniBorderStrip className="text-brand-600/60 dark:text-[#60A5FA]/60" />
+      <JamdaniBorderStrip className="text-brand-600/60 dark:text-[#93C5FD]/85" />
     </section>
   );
 }
@@ -276,7 +276,7 @@ export function HomePage() {
               <div
                 role="tablist"
                 aria-label="Quick event filter"
-                className="inline-flex max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap rounded-full border border-line bg-surface/90 p-1 shadow-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="inline-flex max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap rounded-full border border-line bg-surface/90 p-1 shadow-xs dark:border-[#60A5FA]/30 dark:bg-[#18181B]/95 dark:shadow-[0_4px_20px_rgba(37,99,235,0.16)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 {(
                   [
@@ -339,10 +339,10 @@ export function HomePage() {
         </section>
 
         {/* BLOCK 3: UNIVERSITY & CAMPUS FEST HUB (Folk Blooms + Royal Sunburst Medallion) */}
-        <section className="relative overflow-hidden rounded-[28px] border border-brand-200/80 bg-gradient-to-br from-[#EFF6FF] via-surface to-[#DBEAFE]/80 p-6 shadow-card dark:border-brand-500/25 dark:from-[#09090B] dark:via-[#0F172A] dark:to-[#172554]/85 sm:p-10">
-          <FolkCampusBlooms className="absolute inset-0 h-full w-full opacity-80 dark:opacity-70" />
+        <section className="relative overflow-hidden rounded-[28px] border border-brand-200/80 bg-gradient-to-br from-[#EFF6FF] via-surface to-[#DBEAFE]/80 p-6 shadow-card dark:border-[#60A5FA]/35 dark:from-[#0B1224] dark:via-[#111C36] dark:to-[#1E3A8A]/90 dark:shadow-[0_12px_40px_rgba(37,99,235,0.22)] sm:p-10">
+          <FolkCampusBlooms className="absolute inset-0 h-full w-full opacity-80 dark:opacity-100" />
           <RoyalSunburstMedallion
-            className="absolute -bottom-8 -right-8 size-40 text-brand-500 opacity-[0.22] dark:text-[#60A5FA]"
+            className="absolute -bottom-8 -right-8 size-40 text-brand-500 opacity-[0.22] dark:text-[#93C5FD] dark:opacity-[0.4]"
           />
 
           <div className="relative z-10 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
@@ -356,16 +356,16 @@ export function HomePage() {
               </p>
 
               <div className="flex flex-wrap gap-2 pt-1 text-xs font-semibold">
-                <span className="rounded-full border border-brand-200/80 bg-surface/90 px-3 py-1 text-ink dark:border-white/15 dark:bg-white/5">
+                <span className="rounded-full border border-brand-200/80 bg-surface/90 px-3 py-1 text-ink dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/35 dark:text-[#DBEAFE]">
                   8% Campus Management Fee
                 </span>
-                <span className="rounded-full border border-brand-200/80 bg-surface/90 px-3 py-1 text-ink dark:border-white/15 dark:bg-white/5">
+                <span className="rounded-full border border-brand-200/80 bg-surface/90 px-3 py-1 text-ink dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/35 dark:text-[#DBEAFE]">
                   ৳0 Free Club Events
                 </span>
-                <span className="rounded-full border border-brand-200/80 bg-surface/90 px-3 py-1 text-ink dark:border-white/15 dark:bg-white/5">
+                <span className="rounded-full border border-brand-200/80 bg-surface/90 px-3 py-1 text-ink dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/35 dark:text-[#DBEAFE]">
                   Instant bKash &amp; Nagad
                 </span>
-                <span className="rounded-full border border-brand-200/80 bg-surface/90 px-3 py-1 text-ink dark:border-white/15 dark:bg-white/5">
+                <span className="rounded-full border border-brand-200/80 bg-surface/90 px-3 py-1 text-ink dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/35 dark:text-[#DBEAFE]">
                   Offline QR Gate Scanner
                 </span>
               </div>
@@ -381,7 +381,7 @@ export function HomePage() {
               </Link>
               <Link
                 to="/services#quote-builder"
-                className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-surface/90 px-5 py-2.5 text-xs font-semibold text-ink backdrop-blur-xs transition hover:border-brand-400 hover:text-brand-600"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-surface/90 px-5 py-2.5 text-xs font-semibold text-ink backdrop-blur-xs transition hover:border-brand-400 hover:text-brand-600 dark:border-[#60A5FA]/35 dark:bg-[#1E293B]/80 dark:text-white dark:hover:border-[#93C5FD]/60 dark:hover:bg-[#1E3A8A]/45"
               >
                 Request Campus Quote
               </Link>
@@ -390,14 +390,14 @@ export function HomePage() {
         </section>
 
         {/* HIGHLIGHTED DUAL CTA: EVENT CREATOR & VENUE MARKETPLACE */}
-        <section className="relative overflow-hidden rounded-[28px] border border-brand-200/70 bg-gradient-to-br from-[#EFF6FF] via-surface to-[#DBEAFE]/70 p-6 shadow-card dark:border-brand-500/20 dark:from-[#09090B] dark:via-[#0F172A] dark:to-[#172554]/85 sm:p-10 lg:p-12">
+        <section className="relative overflow-hidden rounded-[28px] border border-brand-200/70 bg-gradient-to-br from-[#EFF6FF] via-surface to-[#DBEAFE]/70 p-6 shadow-card dark:border-[#60A5FA]/35 dark:from-[#0B1224] dark:via-[#0F172A] dark:to-[#1E3A8A]/85 dark:shadow-[0_14px_44px_rgba(37,99,235,0.24)] sm:p-10 lg:p-12">
           {/* Layered Sapphire Gradient & Orbital Background Elements */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 select-none overflow-hidden">
             <div className="absolute -right-24 -top-24 size-96 rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.22)_0%,transparent_68%)] blur-2xl dark:bg-[radial-gradient(circle,rgba(59,130,246,0.32)_0%,transparent_68%)]" />
             <div className="absolute -bottom-24 -left-24 size-80 rounded-full bg-[radial-gradient(circle,rgba(96,165,250,0.22)_0%,transparent_68%)] blur-2xl dark:bg-[radial-gradient(circle,rgba(30,64,175,0.38)_0%,transparent_68%)]" />
             <div className="absolute inset-0 bg-dot-matrix opacity-70" />
             <svg
-              className="absolute inset-0 h-full w-full opacity-30 dark:opacity-35"
+              className="absolute inset-0 h-full w-full opacity-30 dark:opacity-55"
               viewBox="0 0 1200 620"
               fill="none"
               preserveAspectRatio="none"
@@ -426,7 +426,7 @@ export function HomePage() {
               />
               <circle cx="1060" cy="110" r="190" stroke="url(#gathering-arc-2)" strokeWidth="1.25" />
             </svg>
-            <FramingAlponaStage className="absolute inset-0 h-full w-full opacity-75 dark:opacity-65" />
+            <FramingAlponaStage className="absolute inset-0 h-full w-full opacity-75 dark:opacity-95" />
           </div>
 
           <div className="relative z-10 space-y-8">
@@ -444,7 +444,7 @@ export function HomePage() {
               </div>
               <Link
                 to="/services"
-                className="group inline-flex shrink-0 items-center gap-1.5 rounded-btn border border-line bg-surface/90 px-4 py-2.5 text-xs font-semibold text-ink backdrop-blur-sm transition hover:border-brand-300 hover:text-brand-600 sm:text-sm"
+                className="group inline-flex shrink-0 items-center gap-1.5 rounded-btn border border-line bg-surface/90 px-4 py-2.5 text-xs font-semibold text-ink backdrop-blur-sm transition hover:border-brand-300 hover:text-brand-600 dark:border-[#60A5FA]/35 dark:bg-[#1E293B]/80 dark:text-white dark:hover:border-[#93C5FD]/60 sm:text-sm"
               >
                 <span>Explore Host &amp; Production Hub</span>
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
@@ -453,13 +453,13 @@ export function HomePage() {
 
             <div className="grid gap-6 lg:grid-cols-2">
               {/* CTA 1: EVENT HOSTS & ORGANIZERS */}
-              <div className="group relative flex flex-col overflow-hidden rounded-[20px] border border-brand-200/80 bg-gradient-to-br from-surface/95 via-surface/90 to-[#EFF6FF]/95 text-ink shadow-card backdrop-blur-md transition-all duration-200 hover:border-brand-500/45 hover:shadow-pop dark:border-[#27272A] dark:from-[#09090B] dark:via-[#0F172A] dark:to-[#1E3A8A]/90 dark:text-white">
+              <div className="group relative flex flex-col overflow-hidden rounded-[20px] border border-brand-200/80 bg-gradient-to-br from-surface/95 via-surface/90 to-[#EFF6FF]/95 text-ink shadow-card backdrop-blur-md transition-all duration-200 hover:border-brand-500/45 hover:shadow-pop dark:border-[#60A5FA]/30 dark:from-[#09090B] dark:via-[#0F172A] dark:to-[#1E3A8A]/90 dark:text-white dark:shadow-[0_10px_32px_rgba(30,64,175,0.28)] dark:hover:border-[#93C5FD]/55">
                 <div aria-hidden className="h-[3px] w-full shrink-0 bg-festive-ribbon" />
                 {/* Internal Sapphire Radial Glow & Vertical Jali Rail */}
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-                  <JaliVerticalPanel className="absolute inset-y-0 right-0 w-12 text-brand-500 opacity-20 dark:text-[#60A5FA] dark:opacity-25" />
+                  <JaliVerticalPanel className="absolute inset-y-0 right-0 w-12 text-brand-500 opacity-20 dark:text-[#93C5FD] dark:opacity-45" />
                   <div className="absolute -right-16 -top-16 size-64 rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.16)_0%,transparent_70%)] blur-xl dark:bg-[radial-gradient(circle,rgba(96,165,250,0.28)_0%,transparent_70%)]" />
-                  <svg className="absolute right-0 top-0 size-44 opacity-20 dark:opacity-25" viewBox="0 0 180 180" fill="none">
+                  <svg className="absolute right-0 top-0 size-44 opacity-20 dark:opacity-45" viewBox="0 0 180 180" fill="none">
                     <circle cx="150" cy="30" r="95" stroke="#60A5FA" strokeWidth="1" />
                     <circle cx="150" cy="30" r="65" stroke="#3B82F6" strokeWidth="1" />
                   </svg>
@@ -509,7 +509,7 @@ export function HomePage() {
                     </Link>
                     <Link
                       to="/organizer"
-                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn border border-line bg-surface/90 px-5 py-3 text-sm font-semibold text-ink transition hover:bg-canvas-alt dark:border-white/20 dark:bg-white/10 dark:text-white dark:hover:bg-white/15"
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn border border-line bg-surface/90 px-5 py-3 text-sm font-semibold text-ink transition hover:bg-canvas-alt dark:border-[#60A5FA]/35 dark:bg-[#1E293B]/80 dark:text-white dark:hover:border-[#93C5FD]/60 dark:hover:bg-[#1E3A8A]/45"
                     >
                       <span>Organizer Studio</span>
                     </Link>
@@ -518,13 +518,13 @@ export function HomePage() {
               </div>
 
               {/* CTA 2: FULL-SERVICE EVENT MANAGEMENT FIRM */}
-              <div className="group relative flex flex-col overflow-hidden rounded-[20px] border border-brand-200/80 bg-gradient-to-br from-surface/95 via-surface/90 to-[#EFF6FF]/95 shadow-card backdrop-blur-md transition-all duration-200 hover:border-brand-500/45 hover:shadow-pop dark:border-white/10 dark:from-[#18181B]/95 dark:via-[#18181B]/90 dark:to-[#172554]/60">
+              <div className="group relative flex flex-col overflow-hidden rounded-[20px] border border-brand-200/80 bg-gradient-to-br from-surface/95 via-surface/90 to-[#EFF6FF]/95 shadow-card backdrop-blur-md transition-all duration-200 hover:border-brand-500/45 hover:shadow-pop dark:border-[#60A5FA]/30 dark:from-[#18181B]/95 dark:via-[#18181B]/90 dark:to-[#172554]/60 dark:shadow-[0_10px_32px_rgba(30,64,175,0.28)] dark:hover:border-[#93C5FD]/55">
                 <div aria-hidden className="h-[3px] w-full shrink-0 bg-festive-ribbon" />
                 {/* Internal Sapphire Radial Glow & Corner Arcs */}
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-                  <JaliVerticalPanel className="absolute inset-y-0 right-0 w-12 text-brand-500 opacity-20 dark:text-[#60A5FA]" />
+                  <JaliVerticalPanel className="absolute inset-y-0 right-0 w-12 text-brand-500 opacity-20 dark:text-[#93C5FD] dark:opacity-45" />
                   <div className="absolute -bottom-16 -right-16 size-64 rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.16)_0%,transparent_70%)] blur-xl dark:bg-[radial-gradient(circle,rgba(96,165,250,0.22)_0%,transparent_70%)]" />
-                  <svg className="absolute bottom-0 right-0 size-44 opacity-20 dark:opacity-25" viewBox="0 0 180 180" fill="none">
+                  <svg className="absolute bottom-0 right-0 size-44 opacity-20 dark:opacity-45" viewBox="0 0 180 180" fill="none">
                     <circle cx="150" cy="150" r="95" stroke="#3B82F6" strokeWidth="1" />
                     <circle cx="150" cy="150" r="65" stroke="#60A5FA" strokeWidth="1" />
                   </svg>
@@ -564,7 +564,7 @@ export function HomePage() {
                     </ul>
                   </div>
 
-                  <div className="flex flex-wrap gap-2.5 border-t border-line/80 pt-4">
+                  <div className="flex flex-wrap gap-2.5 border-t border-line/80 pt-4 dark:border-white/10">
                     <Link
                       to="/services#quote-builder"
                       className="btn-aurora group inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-btn px-5 py-3 text-sm font-semibold"
@@ -574,13 +574,13 @@ export function HomePage() {
                     </Link>
                     <Link
                       to="/services"
-                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn border border-line bg-surface/90 px-4 py-3 text-sm font-semibold text-ink transition hover:bg-canvas-alt"
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn border border-line bg-surface/90 px-4 py-3 text-sm font-semibold text-ink transition hover:bg-canvas-alt dark:border-[#60A5FA]/35 dark:bg-[#1E293B]/80 dark:text-white dark:hover:border-[#93C5FD]/60 dark:hover:bg-[#1E3A8A]/45"
                     >
                       <span>Explore Services</span>
                     </Link>
                     <Link
                       to="/ai-event-assistant"
-                      className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-btn border border-line bg-surface/90 px-4 py-3 text-sm font-semibold text-ink transition hover:bg-canvas-alt"
+                      className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-btn border border-line bg-surface/90 px-4 py-3 text-sm font-semibold text-ink transition hover:bg-canvas-alt dark:border-[#60A5FA]/35 dark:bg-[#1E293B]/80 dark:text-white dark:hover:border-[#93C5FD]/60 dark:hover:bg-[#1E3A8A]/45"
                     >
                       <Sparkles className="size-4 text-brand-600 dark:text-[#60A5FA]" />
                       <span>AI Planner</span>

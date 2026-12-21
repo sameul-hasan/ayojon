@@ -132,8 +132,8 @@ export function EventCard({
       </div>
 
       {/* 3. Detached Soft Sapphire Gradient Booking Bar */}
-      <div className="relative mt-3.5 flex items-center justify-between gap-3 overflow-hidden rounded-2xl border border-[#BFDBFE]/70 bg-gradient-to-r from-[#EFF6FF] via-[#DBEAFE]/80 to-[#EFF6FF] px-4 py-3 transition-colors group-hover:border-brand-500/45 dark:border-[#3B82F6]/25 dark:from-[#0F172A] dark:via-[#172554]/85 dark:to-[#0F172A]">
-        <RoyalSunburstMedallion className="absolute -right-4 top-1/2 size-20 -translate-y-1/2 text-brand-500 opacity-[0.18] dark:text-[#60A5FA]" />
+      <div className="relative mt-3.5 flex items-center justify-between gap-3 overflow-hidden rounded-2xl border border-[#BFDBFE]/70 bg-gradient-to-r from-[#EFF6FF] via-[#DBEAFE]/80 to-[#EFF6FF] px-4 py-3 transition-colors group-hover:border-brand-500/45 dark:border-[#60A5FA]/35 dark:from-[#0F1B33] dark:via-[#172554]/90 dark:to-[#1E3A8A]/70 dark:shadow-[0_6px_22px_rgba(30,64,175,0.22)]">
+        <RoyalSunburstMedallion className="absolute -right-4 top-1/2 size-20 -translate-y-1/2 text-brand-500 opacity-[0.18] dark:text-[#93C5FD] dark:opacity-[0.34]" />
         <div className="relative z-10 min-w-0">
           <p className="text-[11px] font-medium leading-tight text-ink-muted">{priceLabel}</p>
           <p className="mt-0.5 text-[15px] font-extrabold leading-tight text-ink tabular-nums">
