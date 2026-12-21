@@ -2,23 +2,27 @@
 
 import React, { useState } from "react";
 import Link from "@/components/ui/Link";
-import { Tabs, type TabItem } from "@/components/ui/Tabs";
+import { AlponaRosette } from "@/components/ui/AlponaPattern";
 import {
   ArrowRight,
-  Building2,
   Calendar,
   Compass,
   CreditCard,
+  Layers,
   ShieldCheck,
   Smartphone,
 } from "lucide-react";
 
-type RoleTabId = "attendees" | "organizers" | "providers";
+type RoleTabId = "attendees" | "hosts" | "managed";
 
-const ROLE_TABS: TabItem[] = [
-  { id: "attendees", label: "Attendees", icon: <Compass className="size-4" /> },
-  { id: "organizers", label: "Organizers", icon: <Calendar className="size-4" /> },
-  { id: "providers", label: "Venues & Vendors", icon: <Building2 className="size-4" /> },
+const ROLE_TABS: Array<{
+  id: RoleTabId;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { id: "attendees", label: "Attendees", icon: Compass },
+  { id: "hosts", label: "Self-Serve Hosts", icon: Calendar },
+  { id: "managed", label: "Managed Firm", icon: Layers },
 ];
 
 const ROLE_CONTENT: Record<
@@ -57,8 +61,8 @@ const ROLE_CONTENT: Record<
       },
     ],
   },
-  organizers: {
-    tagline: "Start free drafts, launch ticketing cleanly, and manage doors from one studio.",
+  hosts: {
+    tagline: "Start free drafts, launch ticketing cleanly at 5% flat (or lower on plans), and scan doors from one studio.",
     ctaLabel: "Open Organizer Studio",
     ctaHref: "/organizer",
     steps: [
@@ -70,12 +74,12 @@ const ROLE_CONTENT: Record<
       {
         num: "02",
         title: "Configure Ticket Tiers",
-        desc: "Launch free RSVPs or paid tiers with promo codes and duplicate-proof inventory.",
+        desc: "Launch free RSVPs or paid BDT tiers with promo codes and duplicate-proof inventory.",
       },
       {
         num: "03",
-        title: "Book Venues & Crews",
-        desc: "Send itemized RFQs to partner auditoriums and vendors, or draft budgets with Ayojon AI.",
+        title: "Sell via bKash & Nagad",
+        desc: "Accept verified local payments with ৳0 attendee fee and instant digital wallet passes.",
       },
       {
         num: "04",
@@ -84,30 +88,30 @@ const ROLE_CONTENT: Record<
       },
     ],
   },
-  providers: {
-    tagline: "Connect directly with qualified event organizers looking for spaces and services.",
-    ctaLabel: "Browse Partner Venues",
-    ctaHref: "/venues",
+  managed: {
+    tagline: "Hand full event production to Ayojon under one itemized BDT RFQ — decor, lighting, security, seating & printings.",
+    ctaLabel: "Build Live RFQ Quote",
+    ctaHref: "/services#quote-builder",
     steps: [
       {
         num: "01",
-        title: "Publish Your Specs",
-        desc: "Showcase hall capacity, AC, generator backup, sound rigs, or catering packages.",
+        title: "Submit Live RFQ",
+        desc: "Pick your production pillars, guest count, and optional logistics in our Host Hub.",
       },
       {
         num: "02",
-        title: "Receive Structured RFQs",
-        desc: "Review guest count, target budget, dates, and technical requirements up front.",
+        title: "Approve Itemized Quote",
+        desc: "Review transparent BDT breakdown with 12% management fee (8% Campus/Enterprise).",
       },
       {
         num: "03",
-        title: "Send Itemized Bids",
-        desc: "Reply with transparent line-item quotations and clarify details in real-time threads.",
+        title: "30% Date Lock & Prep",
+        desc: "Reserve certified decor, AV lighting, security marshals, seating, and printings.",
       },
       {
         num: "04",
-        title: "Lock Dates Securely",
-        desc: "Confirm bookings with verified escrow holds and issue clean agreement vouchers.",
+        title: "Execute & 20% Settle",
+        desc: "Ayojon runs gate keeping and on-site ops, settling the final 20% post-event.",
       },
     ],
   },
@@ -151,42 +155,92 @@ export function AboutHowItWorksSection() {
             </h2>
           </div>
 
-          <Tabs
-            tabs={ROLE_TABS}
-            activeId={activeRole}
-            onChange={(id) => setActiveRole(id as RoleTabId)}
-            variant="pill"
-            size="md"
-          />
+          <div
+            role="tablist"
+            aria-label="How Ayojon works by role"
+            className="inline-flex max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap rounded-full border border-line bg-surface/90 p-1 shadow-xs dark:border-[#60A5FA]/30 dark:bg-[#18181B]/95 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {ROLE_TABS.map((tab, idx) => {
+              const Icon = tab.icon;
+              const active = activeRole === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveRole(tab.id)}
+                  className={`relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                    active
+                      ? "bg-gradient-to-r from-[#09090B] via-[#0F172A] to-[#1E3A8A] text-white shadow-xs dark:from-[#60A5FA] dark:via-[#3B82F6] dark:to-[#1E40AF]"
+                      : "text-ink-muted hover:text-ink"
+                  }`}
+                >
+                  {active && (
+                    <AlponaRosette
+                      variant={(idx % 4) as 0 | 1 | 2 | 3}
+                      className="absolute -right-1.5 top-1/2 size-8 -translate-y-1/2 text-[#93C5FD] opacity-30 dark:text-white"
+                    />
+                  )}
+                  <Icon className="relative z-10 size-3.5" aria-hidden />
+                  <span className="relative z-10">{tab.label}</span>
+                  {active && (
+                    <span aria-hidden="true" className="relative z-10 text-[9px] text-[#93C5FD] dark:text-white/90">
+                      ✦
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div role="tabpanel" className="mt-8 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-line bg-surface/90 px-5 py-4 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-line bg-surface/90 px-5 py-4 shadow-xs dark:border-white/10 dark:bg-[#18181B]/90">
             <p className="text-sm text-ink-muted text-pretty">{current.tagline}</p>
             <Link
               href={current.ctaHref}
-              className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold text-brand-700 hover:text-brand-600 transition-colors"
+              className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold text-brand-700 hover:text-brand-600 dark:text-[#93C5FD] transition-colors"
             >
               <span>{current.ctaLabel}</span>
               <ArrowRight className="size-3.5" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {current.steps.map((step) => (
-              <div
-                key={step.num}
-                className="rounded-2xl border border-line bg-surface p-5 shadow-card hover:border-brand-200 hover:-translate-y-0.5 transition-all duration-200 motion-reduce:transform-none"
-              >
-                <span className="inline-block font-mono text-xs font-semibold text-brand-700 bg-brand-50 border border-brand-200 rounded-md px-2 py-0.5 tabular-nums">
-                  {step.num}
-                </span>
-                <h3 className="mt-3 text-base font-bold text-ink">{step.title}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-ink-muted text-pretty">
-                  {step.desc}
-                </p>
-              </div>
-            ))}
+          <div className="relative">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 900 12"
+              className="pointer-events-none absolute top-8 left-12 right-12 hidden h-3 w-[calc(100%-6rem)] lg:block"
+              preserveAspectRatio="none"
+            >
+              <line
+                x1="0"
+                y1="6"
+                x2="900"
+                y2="6"
+                stroke="#3B82F6"
+                strokeWidth="2"
+                strokeDasharray="6 6"
+                className="flow-dash opacity-55"
+              />
+            </svg>
+            <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {current.steps.map((step) => (
+                <div
+                  key={step.num}
+                  className="rounded-2xl border border-line bg-surface/95 p-5 shadow-card hover:border-brand-300 hover:-translate-y-0.5 transition-all duration-200 motion-reduce:transform-none dark:border-[#60A5FA]/25 dark:bg-[#18181B]/95"
+                >
+                  <span className="inline-flex size-8 items-center justify-center rounded-full border border-[#60A5FA]/60 bg-gradient-to-br from-[#60A5FA] to-[#1E40AF] font-mono text-xs font-extrabold text-white tabular-nums shadow-xs">
+                    {step.num}
+                  </span>
+                  <h3 className="mt-3 text-base font-bold text-ink">{step.title}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-ink-muted text-pretty">
+                    {step.desc}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 

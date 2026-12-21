@@ -22,7 +22,11 @@ This journal tracks every visual, architectural, and business-model update on `r
 
 ## Chronological Update Log
 
-### 2026-12-22 — Page 4 Upgraded to Parallel `Host` Hub (`latest`)
+### 2026-12-22 — Page 5 Finalized (`AboutPage` `/about`) & Focused `Host` Hub (`latest`)
+- **Upgraded `/about` (`AboutHero`, `AboutHowItWorksSection`, `AboutPackagesSection`):** Added `CornerQuarterMandalas` (**A1**) + `JamdaniBorderStrip` to `AboutHero`, replaced orange RFQ badges with Monochrome/Sapphire `Managed Event Firm RFQs`, upgraded `AboutHowItWorksSection` to an animated `.flow-dash` 3-tab `AlponaRosette` timeline (`Attendees` | `Self-Serve Hosts` | `Managed Firm`), and combined the 4 Hosting Plans with the Unified Self-Serve vs. Managed Pricing Matrix on `/about#pricing`.
+- **Streamlined `/services` (`Host`):** Removed the duplicate `#pricing-matrix` table from `EventManagementPage.tsx` and linked straight to `/about#pricing`, keeping `/services` focused on the Parallel Host Gateway, Dual Workflows, Live RFQ System, and Supply Partner modal.
+
+### 2026-12-22 — Page 4 Upgraded to Parallel `Host` Hub (`d5bffdd`)
 - **1-Word Navbar Rename (`Navbar.tsx`):** Renamed `"Event Management"` to `"Host"` for cleaner navigation and broader clarity across both self-serve organizers and managed event requests.
 - **Parallel Architecture (`EventManagementPage.tsx`):** Replaced the hidden tab switcher with side-by-side `Apply as an Organizer` and `Request Managed Event` cards, added an animated 5-stage Dual-Workflow Visualizer (`.flow-dash`), persisted Live RFQ Tracker (`AYJ-RFQ-...` in `localStorage`), full Pricing Comparison Matrix, and a secondary Supply Partner modal strip (Venue Owners / Managers / Brokers / AV Crews).
 

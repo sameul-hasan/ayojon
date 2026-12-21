@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "@/components/ui/Link";
-import { ArrowRight, Building2, QrCode, Sparkles, Ticket } from "lucide-react";
+import { ArrowRight, Layers, QrCode, Sparkles, Ticket } from "lucide-react";
+import { CornerQuarterMandalas, JamdaniBorderStrip } from "@/components/ui/AlponaPattern";
 
 const LIFECYCLE_ROWS = [
   {
@@ -8,21 +9,21 @@ const LIFECYCLE_ROWS = [
     title: "Discover & MFS Checkout",
     detail: "Instant bKash, Nagad, Rocket & card ticketing in BDT.",
     status: "Verified",
-    statusCls: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    statusCls: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-500/30",
   },
   {
     icon: QrCode,
     title: "Offline Gate QR Pass",
     detail: "Single-scan anti-duplicate credentials ready offline.",
     status: "Instant",
-    statusCls: "bg-brand-50 text-brand-700 border-brand-200",
+    statusCls: "bg-brand-50 text-brand-700 border-brand-200 dark:bg-[#1E3A8A]/45 dark:text-[#93C5FD] dark:border-[#60A5FA]/35",
   },
   {
-    icon: Building2,
-    title: "Direct Venue & Vendor RFQs",
-    detail: "Send structured briefs and compare itemized bids directly.",
-    status: "Direct",
-    statusCls: "bg-orange-50 text-orange-700 border-orange-200",
+    icon: Layers,
+    title: "Managed Event Firm RFQs",
+    detail: "One itemized quote for decor, lighting, security, seating & printings.",
+    status: "Managed",
+    statusCls: "bg-brand-50 text-brand-700 border-brand-200 dark:bg-[#1E3A8A]/45 dark:text-[#93C5FD] dark:border-[#60A5FA]/35",
   },
 ];
 
@@ -38,9 +39,9 @@ const HIGHLIGHTS = [
     detail: "Single-scan anti-duplicate passes",
   },
   {
-    icon: Building2,
-    label: "Direct RFQs",
-    detail: "Itemized venue & vendor bids",
+    icon: Layers,
+    label: "Managed RFQs",
+    detail: "End-to-end production quotes",
   },
   {
     icon: Sparkles,
@@ -51,8 +52,9 @@ const HIGHLIGHTS = [
 
 export function AboutHero() {
   return (
-    <section className="bg-festive-wash border-b border-line">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-14 pb-16 sm:pt-20 sm:pb-22">
+    <section className="relative overflow-hidden bg-festive-wash border-b border-line">
+      <CornerQuarterMandalas className="text-[#1E40AF]/22 dark:text-[#93C5FD]/36" />
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-12 pb-14 sm:pt-16 sm:pb-18">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Narrative Column */}
           <div className="lg:col-span-7">
@@ -82,9 +84,9 @@ export function AboutHero() {
               </Link>
               <Link
                 href="/services"
-                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-btn px-3 py-2.5 text-sm font-semibold text-brand-700 hover:text-brand-600 transition-colors"
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-btn px-3 py-2.5 text-sm font-semibold text-brand-700 hover:text-brand-600 dark:text-[#93C5FD] transition-colors"
               >
-                <span>Event Management</span>
+                <span>Host Hub</span>
                 <ArrowRight className="size-3.5" />
               </Link>
             </div>
@@ -170,6 +172,7 @@ export function AboutHero() {
           })}
         </dl>
       </div>
+      <JamdaniBorderStrip className="relative z-10 text-brand-600/60 dark:text-[#93C5FD]/85" />
     </section>
   );
 }

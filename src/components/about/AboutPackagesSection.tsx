@@ -78,22 +78,55 @@ export const ORGANIZER_PACKAGES: PackageTier[] = [
   },
 ];
 
+const UNIFIED_PRICING_MATRIX = [
+  {
+    aspect: "Paid Ticketing Commission",
+    selfServe: "5% Pay-As-You-Go · 0.5%–2.5% on Hosting Plans",
+    managed: "10% flat per paid ticket",
+  },
+  {
+    aspect: "Free Events",
+    selfServe: "0% (৳0 commission)",
+    managed: "0% (৳0 commission)",
+  },
+  {
+    aspect: "Attendee Platform Fee",
+    selfServe: "৳0 (never charged to buyers)",
+    managed: "৳0 (never charged to buyers)",
+  },
+  {
+    aspect: "Production Management Fee",
+    selfServe: "None (self-managed)",
+    managed: "12% standard · 8% Campus & Enterprise",
+  },
+  {
+    aspect: "Optional Extra Charges",
+    selfServe: "None",
+    managed: "Overtime >10h +৳12,000 · Urgent <48h +15% · Out-of-Dhaka +৳18,000",
+  },
+  {
+    aspect: "Settlement & Milestones",
+    selfServe: "Direct BDT organizer payout",
+    managed: "30% Lock Date → 50% 7d Pre-Event → 20% Post-Event",
+  },
+];
+
 export function AboutPackagesSection() {
   const [includeSpotlight, setIncludeSpotlight] = useState(false);
 
   return (
-    <section id="packages" className="scroll-mt-24 py-16 sm:py-22 bg-canvas">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <section id="pricing" className="scroll-mt-24 py-16 sm:py-22 bg-transparent">
+      <div id="packages" className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-brand-700 block mb-2">
-              Pricing
+            <span className="text-xs font-semibold uppercase tracking-wider text-brand-700 dark:text-[#60A5FA] block mb-2">
+              Unified Pricing &amp; Hosting Plans
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink text-balance">
-              Transparent hosting packages.
+              Hosting plans &amp; managed production rates.
             </h2>
-            <p className="mt-2.5 max-w-[60ch] text-base leading-relaxed text-ink-muted text-pretty">
-              Start with free drafts and pay once when you publish. Clear BDT rates built for Bangladesh&apos;s university clubs and organizers.
+            <p className="mt-2.5 max-w-[64ch] text-base leading-relaxed text-ink-muted text-pretty">
+              Start with free drafts or Pay-As-You-Go at <strong>5% flat</strong> (<strong>0%</strong> on free events), lock lower ticket cuts with one-time hosting plans below, or request a full Managed Event Firm quotation.
             </p>
           </div>
 
@@ -208,22 +241,43 @@ export function AboutPackagesSection() {
           })}
         </div>
 
+        {/* UNIFIED SELF-SERVE VS. MANAGED EVENT FIRM PRICING MATRIX */}
+        <div className="mt-10 overflow-x-auto rounded-2xl border border-line bg-surface/95 shadow-card dark:border-[#60A5FA]/25 dark:bg-[#18181B]/95">
+          <table className="w-full min-w-[600px] text-left text-xs sm:text-sm">
+            <thead>
+              <tr className="border-b border-line bg-canvas-alt/70 text-xs font-bold uppercase tracking-wider text-ink-muted">
+                <th className="px-5 py-3.5">Pricing Dimension</th>
+                <th className="px-5 py-3.5 text-ink">Self-Serve Host</th>
+                <th className="px-5 py-3.5 text-brand-700 dark:text-[#93C5FD]">Managed Event Firm</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line/70">
+              {UNIFIED_PRICING_MATRIX.map((row) => (
+                <tr key={row.aspect} className="hover:bg-canvas-alt/40">
+                  <td className="px-5 py-3.5 font-semibold text-ink">{row.aspect}</td>
+                  <td className="px-5 py-3.5 text-ink-muted">{row.selfServe}</td>
+                  <td className="px-5 py-3.5 font-medium text-ink">{row.managed}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
         <div className="mt-6 rounded-2xl border border-brand-200/80 bg-gradient-to-r from-[#EFF6FF] via-surface to-[#DBEAFE]/70 p-6 shadow-xs dark:border-brand-500/25 dark:from-[#0F172A] dark:via-[#18181B] dark:to-[#172554]/60">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-1.5 max-w-3xl">
-              <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
-                Updated Commission &amp; Managed Event Pricing
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-[#60A5FA]">
+                Need Decor, Lighting, Security, Seating &amp; Printings?
               </p>
               <p className="text-sm leading-relaxed text-ink">
-                <strong>Self-Serve Ticketing:</strong> <strong>5% flat</strong> commission on paid tickets (<strong>0%</strong> on free events, <strong>৳0</strong> attendee fee).{" "}
-                <strong>Managed Event Firm:</strong> <strong>10% flat</strong> ticketing commission plus a <strong>12% management fee</strong> (reduced to <strong>8%</strong> for Enterprise &amp; Campus packages) on itemized decor, lighting, security, seating, printings, and gate maintenance — billed in <strong>30% / 50% / 20%</strong> milestones with transparent extra charges.
+                Use our interactive RFQ Builder on the <strong>Host Hub</strong> to calculate your exact itemized BDT quotation and <strong>30% / 50% / 20%</strong> milestone schedule.
               </p>
             </div>
             <Link
               href="/services#quote-builder"
               className="btn-aurora inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-btn px-5 py-2.5 text-xs font-semibold"
             >
-              <span>Build Managed Quote</span>
+              <span>Build Live RFQ Quote</span>
               <ArrowRight className="size-4" aria-hidden />
             </Link>
           </div>

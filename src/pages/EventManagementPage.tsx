@@ -251,39 +251,6 @@ const MANAGED_STEPS = [
   { step: "05", title: "Execute & 20% Settle", desc: "On-site ops & wrap" },
 ];
 
-const PRICING_COMPARISON = [
-  {
-    aspect: "Paid Ticketing Commission",
-    selfServe: "5% flat per paid ticket",
-    managed: "10% flat per paid ticket",
-  },
-  {
-    aspect: "Free Events",
-    selfServe: "0% (৳0 commission)",
-    managed: "0% (৳0 commission)",
-  },
-  {
-    aspect: "Attendee Platform Fee",
-    selfServe: "৳0 (never charged to buyers)",
-    managed: "৳0 (never charged to buyers)",
-  },
-  {
-    aspect: "Production Management Fee",
-    selfServe: "None (you manage logistics)",
-    managed: "12% standard · 8% Campus & Enterprise",
-  },
-  {
-    aspect: "Optional Extra Charges",
-    selfServe: "None",
-    managed: "Overtime >10h +৳12,000 · Urgent <48h +15% · Out-of-Dhaka +৳18,000",
-  },
-  {
-    aspect: "Settlement & Milestones",
-    selfServe: "Direct BDT organizer payout",
-    managed: "30% Lock Date → 50% 7d Pre-Event → 20% Post-Event",
-  },
-];
-
 export function EventManagementPage() {
   const [searchParams] = useSearchParams();
   const [tier, setTier] = useState<"standard" | "enterprise">("standard");
@@ -559,12 +526,12 @@ export function EventManagementPage() {
                     <span>Build Live RFQ Quote</span>
                     <ArrowRight className="size-4" aria-hidden />
                   </a>
-                  <a
-                    href="#pricing-matrix"
+                  <Link
+                    to="/about#pricing"
                     className="inline-flex min-h-11 items-center justify-center rounded-btn border border-line bg-canvas-alt px-4 py-2.5 text-xs font-semibold text-ink hover:border-brand-300 dark:border-[#60A5FA]/30 dark:bg-[#1E293B]/80 dark:text-white"
                   >
-                    Pricing Matrix
-                  </a>
+                    Full Pricing &amp; Plans
+                  </Link>
                   <a
                     href="#workflows"
                     className="ml-auto text-xs font-semibold text-brand-600 hover:underline dark:text-[#93C5FD]"
@@ -1099,42 +1066,7 @@ export function EventManagementPage() {
           </form>
         </section>
 
-        {/* 5. TRANSPARENT BUSINESS & PRICING COMPARISON MATRIX */}
-        <section id="pricing-matrix" className="scroll-mt-24 border-t border-line bg-canvas-alt/30 py-12">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
-            <div className="max-w-2xl space-y-1.5">
-              <p className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-[#60A5FA]">
-                Business &amp; Pricing Model
-              </p>
-              <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-                Self-Serve Organizer vs. Managed Event Firm
-              </h2>
-            </div>
-
-            <div className="overflow-x-auto rounded-2xl border border-line bg-surface/95 shadow-card dark:border-[#60A5FA]/25 dark:bg-[#18181B]/95">
-              <table className="w-full min-w-[600px] text-left text-xs sm:text-sm">
-                <thead>
-                  <tr className="border-b border-line bg-canvas-alt/70 text-xs font-bold uppercase tracking-wider text-ink-muted">
-                    <th className="px-5 py-3.5">Pricing Dimension</th>
-                    <th className="px-5 py-3.5 text-ink">Self-Serve Organizer</th>
-                    <th className="px-5 py-3.5 text-brand-700 dark:text-[#93C5FD]">Managed Event Firm</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line/70">
-                  {PRICING_COMPARISON.map((row) => (
-                    <tr key={row.aspect} className="hover:bg-canvas-alt/40">
-                      <td className="px-5 py-3.5 font-semibold text-ink">{row.aspect}</td>
-                      <td className="px-5 py-3.5 text-ink-muted">{row.selfServe}</td>
-                      <td className="px-5 py-3.5 font-medium text-ink">{row.managed}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        {/* 6. OPTIONAL SECONDARY SUPPLY PARTNER STRIP (VENUE OWNERS, MANAGERS & BROKERS) */}
+        {/* 5. OPTIONAL SECONDARY SUPPLY PARTNER STRIP (VENUE OWNERS, MANAGERS & BROKERS) */}
         <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           <div className="relative flex flex-col gap-5 overflow-hidden rounded-2xl border border-brand-200/80 bg-gradient-to-r from-[#EFF6FF] via-surface to-[#DBEAFE]/70 p-6 shadow-card dark:border-[#60A5FA]/30 dark:from-[#0F172A] dark:via-[#18181B] dark:to-[#172554]/60 sm:flex-row sm:items-center sm:justify-between">
             <SideEdgeFloralRosette className="text-[#1E40AF]/18 dark:text-[#93C5FD]/30" />
