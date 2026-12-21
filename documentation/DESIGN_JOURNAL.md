@@ -22,7 +22,11 @@ This journal tracks every visual, architectural, and business-model update on `r
 
 ## Chronological Update Log
 
-### 2026-12-22 — Unified `/services` Hub & Campus Pill Removal (`latest`)
+### 2026-12-22 — Single-Line Filter Bar & Intricate Pure Monochrome Patterns (`latest`)
+- **Fixed Responsiveness:** Converted the `Trending & Campus Gatherings` filter pills to a single-line horizontally scrollable pill rail (`38px` height across `390px`, `796px`, and `1440px`) with `View all →` aligned cleanly on the heading row.
+- **Removed Gold & Upgraded Patterns:** Removed all `#F59E0B` gold accents in favor of Pure Monochrome + Sapphire, and upgraded `AlponaRosette`, `JaliVerticalPanel`, `FramingAlponaStage`, `RoyalSunburstMedallion`, `FolkCampusBlooms`, and `CampusAlponaPattern` to denser, finer, compact filigree geometry.
+
+### 2026-12-22 — Unified `/services` Hub & Campus Pill Removal (`5b9049e`)
 - **Combined:** Merged `/partners` (`HostVendorsLandingPage`) and `/services` (`EventManagementPage`) into one unified **Hosts & Event Management** hub at `/services` with an interactive `Managed Event Firm` | `Self-Serve Hosts` switcher (`?role=hosts`). `/partners`, `/host`, `/venues`, `/venues/:slug`, and `/event-management` all redirect cleanly to `/services`.
 - **Removed:** Removed the `✦ Campus Utshob & University Clubs` eyebrow pill above `<h2>` in the Campus Fest Hub on `HomePage.tsx`.
 - **Fixed:** Synced `.dark` class in `src/lib/theme.ts` and made `Host & Publish Your Event` + `Quotation Breakdown` cards Light-adaptive (`ae6602f`).

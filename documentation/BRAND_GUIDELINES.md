@@ -48,8 +48,8 @@ All official logo assets live in `public/` and `public/branding/`:
   1. `JamdaniBorderStrip` *(long horizontal spaces)* — Hero bottom border & Footer framing.
   2. `JaliVerticalPanel` *(tall vertical spaces)* — Side-rails on sticky `Quotation Breakdown` & `Power Your Next Gathering` cards.
   3. `FramingAlponaStage` *(wide open-center stages)* — `Power Your Next Gathering` showcase & `/services` Hero.
-  4. `RoyalSunburstMedallion` *(square/round focal spaces)* — `EventCard` booking bar & `Campus Fest Hub` (with subtle Festival Gold `#F59E0B` accent).
-  5. `FolkCampusBlooms` *(opposite diagonal corners)* — **University & Campus Fest Hub** in Sapphire + restrained Festival Gold (`#F59E0B`).
+  4. `RoyalSunburstMedallion` *(square/round focal spaces)* — `EventCard` booking bar & `Campus Fest Hub` in Pure Monochrome + Sapphire.
+  5. `FolkCampusBlooms` *(opposite diagonal corners)* — **University & Campus Fest Hub** in Pure Monochrome + Sapphire.
   6. `AlponaRosette` *(compact circular pills & badges)* — Active Navbar pill, Homepage filter pills, and `CategoryCard` tiles.
 
 ---

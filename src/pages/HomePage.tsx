@@ -250,20 +250,34 @@ export function HomePage() {
       <Hero cities={cities} slides={featured.length > 0 ? featured.slice(0, 5) : popular.slice(0, 5)} />
 
       <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12 py-10">
-        {/* BLOCK 2: TRENDING & CAMPUS GATHERINGS (Integrated Category + Quick Alpona Pills) */}
+        {/* BLOCK 2: TRENDING & CAMPUS GATHERINGS (Single-Line Responsive Alpona Filter Rail) */}
         <section className="space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-            <div>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
-                Trending &amp; Campus Gatherings
-              </h2>
-              <p className="mt-0.5 text-xs sm:text-sm text-ink-muted">
-                Curated fests, hackathons, summits, and cultural nights across Bangladesh
-              </p>
+          <div className="flex flex-col gap-3">
+            <div className="flex items-end justify-between gap-4">
+              <div>
+                <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
+                  Trending &amp; Campus Gatherings
+                </h2>
+                <p className="mt-0.5 text-xs sm:text-sm text-ink-muted">
+                  Curated fests, hackathons, summits, and cultural nights across Bangladesh
+                </p>
+              </div>
+
+              <Link
+                to="/events?sort=popularity"
+                className="inline-flex shrink-0 items-center gap-1 text-xs sm:text-sm font-semibold text-brand-600 hover:text-brand-700 group transition"
+              >
+                <span>View all</span>
+                <ArrowRight className="size-3.5 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <div role="tablist" aria-label="Quick event filter" className="inline-flex flex-wrap items-center gap-1 rounded-full border border-line bg-surface/90 p-1 shadow-xs">
+            <div className="flex items-center">
+              <div
+                role="tablist"
+                aria-label="Quick event filter"
+                className="inline-flex max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap rounded-full border border-line bg-surface/90 p-1 shadow-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
                 {(
                   [
                     { id: "all", label: "All" },
@@ -283,7 +297,7 @@ export function HomePage() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setQuickFilter(pill.id)}
-                      className={`relative inline-flex items-center gap-1.5 overflow-hidden rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                      className={`relative inline-flex shrink-0 items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
                         active
                           ? "bg-gradient-to-r from-[#09090B] via-[#0F172A] to-[#1E3A8A] text-white shadow-xs dark:from-[#60A5FA] dark:via-[#3B82F6] dark:to-[#1E40AF]"
                           : "text-ink-muted hover:text-ink"
@@ -305,14 +319,6 @@ export function HomePage() {
                   );
                 })}
               </div>
-
-              <Link
-                to="/events?sort=popularity"
-                className="inline-flex items-center gap-1 px-2 text-xs sm:text-sm font-semibold text-brand-600 hover:text-brand-700 group transition"
-              >
-                <span>View all</span>
-                <ArrowRight className="size-3.5 group-hover:translate-x-0.5 transition-transform" />
-              </Link>
             </div>
           </div>
 
@@ -336,8 +342,7 @@ export function HomePage() {
         <section className="relative overflow-hidden rounded-[28px] border border-brand-200/80 bg-gradient-to-br from-[#EFF6FF] via-surface to-[#DBEAFE]/80 p-6 shadow-card dark:border-brand-500/25 dark:from-[#09090B] dark:via-[#0F172A] dark:to-[#172554]/85 sm:p-10">
           <FolkCampusBlooms className="absolute inset-0 h-full w-full opacity-80 dark:opacity-70" />
           <RoyalSunburstMedallion
-            goldAccent
-            className="absolute -bottom-10 -right-10 size-48 text-brand-500 opacity-[0.22] dark:text-[#60A5FA]"
+            className="absolute -bottom-8 -right-8 size-40 text-brand-500 opacity-[0.22] dark:text-[#60A5FA]"
           />
 
           <div className="relative z-10 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">

@@ -496,9 +496,6 @@
   .-right-8 {
     right: calc(var(--spacing) * -8);
   }
-  .-right-10 {
-    right: calc(var(--spacing) * -10);
-  }
   .-right-16 {
     right: calc(var(--spacing) * -16);
   }
@@ -535,8 +532,8 @@
   .-bottom-3 {
     bottom: calc(var(--spacing) * -3);
   }
-  .-bottom-10 {
-    bottom: calc(var(--spacing) * -10);
+  .-bottom-8 {
+    bottom: calc(var(--spacing) * -8);
   }
   .-bottom-16 {
     bottom: calc(var(--spacing) * -16);
@@ -867,6 +864,10 @@
   .size-36 {
     width: calc(var(--spacing) * 36);
     height: calc(var(--spacing) * 36);
+  }
+  .size-40 {
+    width: calc(var(--spacing) * 40);
+    height: calc(var(--spacing) * 40);
   }
   .size-44 {
     width: calc(var(--spacing) * 44);
@@ -1319,6 +1320,9 @@
   }
   .scroll-mt-24 {
     scroll-margin-top: calc(var(--spacing) * 24);
+  }
+  .\[scrollbar-width\:none\] {
+    scrollbar-width: none;
   }
   .scrollbar-none {
     scrollbar-width: none;
@@ -5919,6 +5923,11 @@
     @media print {
       --tw-shadow: 0 0 #0000;
       box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    }
+  }
+  .\[\&\:\:-webkit-scrollbar\]\:hidden {
+    &::-webkit-scrollbar {
+      display: none;
     }
   }
   .\[\&\:\:-webkit-search-cancel-button\]\:hidden {
