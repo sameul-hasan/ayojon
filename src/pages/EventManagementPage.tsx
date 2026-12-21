@@ -21,6 +21,9 @@ import {
   Sparkles,
   Ticket,
   Users,
+  Building2,
+  X,
+  Trash2,
 } from "lucide-react";
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
 import { PublicFooter } from "@/components/layout/PublicFooter";
@@ -217,24 +220,72 @@ const HOST_CAPABILITIES = [
   },
 ];
 
+interface RfqRecord {
+  id: string;
+  eventTitle: string;
+  city: string;
+  attendees: string;
+  totalBDT: number;
+  deposit30: number;
+  preEvent50: number;
+  settlement20: number;
+  tier: "standard" | "enterprise";
+  createdAt: string;
+}
+
+const RFQ_STORAGE_KEY = "ayojon_rfq_history_v1";
+
+const SELF_SERVE_STEPS = [
+  { step: "01", title: "Apply & Verify", desc: "Upgrade in Profile" },
+  { step: "02", title: "Create BDT Tiers", desc: "Free or paid tickets" },
+  { step: "03", title: "Sell via bKash/Nagad", desc: "Verified webhooks" },
+  { step: "04", title: "Offline QR Scan", desc: "Anti-fraud gate check" },
+  { step: "05", title: "95% Instant Payout", desc: "5% cut · 0% free" },
+];
+
+const MANAGED_STEPS = [
+  { step: "01", title: "Submit Live RFQ", desc: "Pick pillars & extras" },
+  { step: "02", title: "Itemized BDT Quote", desc: "12% or 8% campus fee" },
+  { step: "03", title: "30% Date Lock", desc: "Reserve crew & gear" },
+  { step: "04", title: "50% Pre-Event Setup", desc: "7 days before event" },
+  { step: "05", title: "Execute & 20% Settle", desc: "On-site ops & wrap" },
+];
+
+const PRICING_COMPARISON = [
+  {
+    aspect: "Paid Ticketing Commission",
+    selfServe: "5% flat per paid ticket",
+    managed: "10% flat per paid ticket",
+  },
+  {
+    aspect: "Free Events",
+    selfServe: "0% (৳0 commission)",
+    managed: "0% (৳0 commission)",
+  },
+  {
+    aspect: "Attendee Platform Fee",
+    selfServe: "৳0 (never charged to buyers)",
+    managed: "৳0 (never charged to buyers)",
+  },
+  {
+    aspect: "Production Management Fee",
+    selfServe: "None (you manage logistics)",
+    managed: "12% standard · 8% Campus & Enterprise",
+  },
+  {
+    aspect: "Optional Extra Charges",
+    selfServe: "None",
+    managed: "Overtime >10h +৳12,000 · Urgent <48h +15% · Out-of-Dhaka +৳18,000",
+  },
+  {
+    aspect: "Settlement & Milestones",
+    selfServe: "Direct BDT organizer payout",
+    managed: "30% Lock Date → 50% 7d Pre-Event → 20% Post-Event",
+  },
+];
+
 export function EventManagementPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const initialMode = searchParams.get("role")?.toLowerCase() === "hosts" ? "hosts" : "managed";
-  const [mode, setMode] = useState<"managed" | "hosts">(initialMode);
-
-  useEffect(() => {
-    const role = searchParams.get("role")?.toLowerCase();
-    setMode(role === "hosts" ? "hosts" : "managed");
-  }, [searchParams]);
-
-  const switchMode = (next: "managed" | "hosts") => {
-    setMode(next);
-    const nextParams = new URLSearchParams(searchParams);
-    if (next === "hosts") nextParams.set("role", "hosts");
-    else nextParams.delete("role");
-    setSearchParams(nextParams, { replace: true });
-  };
-
+  const [searchParams] = useSearchParams();
   const [tier, setTier] = useState<"standard" | "enterprise">("standard");
   const [activePresetId, setActivePresetId] = useState<string>("pro");
   const [selectedServices, setSelectedServices] = useState<string[]>([
@@ -254,10 +305,29 @@ export function EventManagementPage() {
   const [notes, setNotes] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [rfqHistory, setRfqHistory] = useState<RfqRecord[]>(() => {
+    try {
+      const raw = localStorage.getItem(RFQ_STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as RfqRecord[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // Optional Supply Partner Modal (Venue Owner / Manager / Broker / Crew)
+  const [partnerModalOpen, setPartnerModalOpen] = useState(false);
+  const [partnerRole, setPartnerRole] = useState("Venue Owner");
+  const [partnerName, setPartnerName] = useState("");
+  const [partnerCity, setPartnerCity] = useState("Dhaka");
+  const [partnerContact, setPartnerContact] = useState("");
+  const [partnerRef, setPartnerRef] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = "Event Management & Quotations | Ayojon";
-  }, []);
+    document.title = "Host with Ayojon | Self-Serve & Managed Event Firm";
+    if (searchParams.get("role")?.toLowerCase() === "hosts") {
+      document.getElementById("workflows")?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [searchParams]);
 
   const toggleService = (id: string) => {
     setSelectedServices((prev) =>
@@ -312,7 +382,7 @@ export function EventManagementPage() {
   const handleSubmitQuote = (e: React.FormEvent) => {
     e.preventDefault();
     if (!eventTitle.trim()) {
-      setFormError("Please enter your event name to generate a quotation request.");
+      setFormError("Please enter your event name to generate a live RFQ.");
       return;
     }
     if (selectedServices.length === 0) {
@@ -324,261 +394,276 @@ export function EventManagementPage() {
       return;
     }
     setFormError(null);
-    const code = `AYO-QT-${Math.floor(1000 + Math.random() * 9000)}`;
+    const code = `AYJ-RFQ-${Math.floor(1000 + Math.random() * 9000)}`;
+    const record: RfqRecord = {
+      id: code,
+      eventTitle: eventTitle.trim(),
+      city,
+      attendees,
+      totalBDT: pricing.grandTotal,
+      deposit30: pricing.deposit30,
+      preEvent50: pricing.preEvent50,
+      settlement20: pricing.settlement20,
+      tier,
+      createdAt: new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
+    };
+    const next = [record, ...rfqHistory].slice(0, 5);
+    setRfqHistory(next);
+    try {
+      localStorage.setItem(RFQ_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore storage quota errors
+    }
     setSubmittedRef(code);
   };
 
+  const clearRfqHistory = () => {
+    setRfqHistory([]);
+    setSubmittedRef(null);
+    try {
+      localStorage.removeItem(RFQ_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handlePartnerSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!partnerName.trim() || !partnerContact.trim()) return;
+    setPartnerRef(`AYJ-PTR-${Math.floor(1000 + Math.random() * 9000)}`);
+  };
+
+  const activeRfq = submittedRef ? rfqHistory.find((r) => r.id === submittedRef) || rfqHistory[0] : rfqHistory[0];
+
   return (
-    <div className="flex min-h-screen flex-col bg-canvas text-ink">
+    <div className="flex min-h-screen flex-col bg-transparent text-ink">
       <PublicNavbar activeHref="/services" />
 
       <main className="flex-1">
-        {/* 1. HERO ANNOUNCEMENT + ALPONA MODE SWITCHER + 3-METRIC TRUST BAR */}
+        {/* 1. PARALLEL SPLIT GATEWAY HERO (BOTH TRACKS SIDE-BY-SIDE) */}
         <section className="relative overflow-hidden border-b border-line bg-festive-wash">
           <CornerQuarterMandalas className="text-[#1E40AF]/24 dark:text-[#93C5FD]/38" />
-          <div className="relative z-10 mx-auto max-w-7xl px-4 pt-10 pb-8 sm:px-6 sm:pt-12 sm:pb-10 lg:px-8">
-            <div className="max-w-3xl space-y-5">
-              {/* Interactive Alpona Mode Switcher */}
-              <div
-                role="tablist"
-                aria-label="Choose Ayojon service mode"
-                className="inline-flex max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap rounded-full border border-line bg-surface/90 p-1 shadow-xs backdrop-blur-xs dark:border-[#60A5FA]/30 dark:bg-[#18181B]/95 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-              >
-                {(
-                  [
-                    { id: "managed", label: "Managed Event Firm" },
-                    { id: "hosts", label: "Self-Serve Hosts" },
-                  ] as const
-                ).map((tab, idx) => {
-                  const active = mode === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => switchMode(tab.id)}
-                      className={cn(
-                        "relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm",
-                        active
-                          ? "bg-gradient-to-r from-[#09090B] via-[#0F172A] to-[#1E3A8A] text-white shadow-xs dark:from-[#60A5FA] dark:via-[#3B82F6] dark:to-[#1E40AF]"
-                          : "text-ink-muted hover:text-ink"
-                      )}
-                    >
-                      {active && (
-                        <AlponaRosette
-                          variant={(idx % 4) as 0 | 1 | 2 | 3}
-                          className="absolute -right-1.5 top-1/2 size-8 -translate-y-1/2 text-[#93C5FD] opacity-30 dark:text-white"
-                        />
-                      )}
-                      <span className="relative z-10">{tab.label}</span>
-                      {active && (
-                        <span aria-hidden="true" className="relative z-10 text-[9px] text-[#93C5FD] dark:text-white/90">
-                          ✦
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
+          <div className="relative z-10 mx-auto max-w-7xl px-4 pt-10 pb-8 sm:px-6 sm:pt-12 sm:pb-10 lg:px-8 space-y-7">
+            <div className="max-w-3xl space-y-2.5">
+              <h1 className="text-[clamp(2rem,1.25rem+2.5vw,3.25rem)] font-extrabold tracking-tight leading-[1.08] text-ink text-balance">
+                Host &amp; Produce Any Gathering{" "}
+                <span className="bg-gradient-to-r from-[#60A5FA] via-[#3B82F6] to-[#1E40AF] bg-clip-text text-transparent">
+                  Your Way.
+                </span>
+              </h1>
+              <p className="max-w-[64ch] text-sm leading-relaxed text-ink-muted sm:text-base text-pretty">
+                Apply as a Self-Serve Organizer to sell tickets in BDT with instant QR passes, or request our Managed Event Firm to handle decor, lighting, security, seating, printings, and gate operations under one live RFQ.
+              </p>
+            </div>
+
+            {/* Parallel Dual-Track Cards */}
+            <div className="grid gap-5 lg:grid-cols-2">
+              {/* TRACK 1: SELF-SERVE ORGANIZER */}
+              <div className="relative flex flex-col justify-between overflow-hidden rounded-[22px] border border-brand-200/80 bg-surface/95 p-6 shadow-card backdrop-blur-md dark:border-[#60A5FA]/30 dark:bg-[#18181B]/90 sm:p-7">
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex size-10 items-center justify-center rounded-xl border border-brand-200 bg-brand-50 text-brand-600 dark:border-brand-500/35 dark:bg-[#1E3A8A]/45 dark:text-[#60A5FA]">
+                        <Ticket className="size-5" aria-hidden />
+                      </div>
+                      <h2 className="text-lg font-extrabold text-ink sm:text-xl">Apply as an Organizer</h2>
+                    </div>
+                    <span className="rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-[11px] font-bold text-brand-700 dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/45 dark:text-[#93C5FD]">
+                      5% Paid · 0% Free
+                    </span>
+                  </div>
+
+                  <p className="text-xs sm:text-sm leading-relaxed text-ink-muted">
+                    Best for campus clubs, tech communities, and independent hosts managing their own venue &amp; crew while using Ayojon for ticketing, payments, and gate verification.
+                  </p>
+
+                  <ul className="space-y-2 text-xs font-medium text-ink">
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="size-4 shrink-0 text-brand-600 dark:text-[#60A5FA]" />
+                      <span>Free event drafts, custom CNAME microsites &amp; BDT ticket tiers</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="size-4 shrink-0 text-brand-600 dark:text-[#60A5FA]" />
+                      <span>Instant bKash, Nagad &amp; Cards checkout with ৳0 attendee fee</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="size-4 shrink-0 text-brand-600 dark:text-[#60A5FA]" />
+                      <span>Encrypted offline QR passes &amp; live gate check-in scanner</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-line pt-4">
+                  <Link
+                    to="/organizer"
+                    className="btn-aurora inline-flex min-h-11 items-center justify-center gap-2 rounded-btn px-5 py-2.5 text-xs font-semibold sm:text-sm"
+                  >
+                    <span>Launch Organizer Studio</span>
+                    <ArrowRight className="size-4" aria-hidden />
+                  </Link>
+                  <Link
+                    to="/profile"
+                    className="inline-flex min-h-11 items-center justify-center rounded-btn border border-line bg-canvas-alt px-4 py-2.5 text-xs font-semibold text-ink hover:border-brand-300 dark:border-[#60A5FA]/30 dark:bg-[#1E293B]/80 dark:text-white"
+                  >
+                    Apply in Profile
+                  </Link>
+                  <a
+                    href="#workflows"
+                    className="ml-auto text-xs font-semibold text-brand-600 hover:underline dark:text-[#93C5FD]"
+                  >
+                    Workflow ↓
+                  </a>
+                </div>
               </div>
 
-              {mode === "managed" ? (
-                <>
-                  <h1 className="text-[clamp(2rem,1.25rem+2.5vw,3.25rem)] font-extrabold tracking-tight leading-[1.08] text-ink text-balance">
-                    End-to-End Event Management,{" "}
-                    <span className="bg-gradient-to-r from-[#60A5FA] via-[#3B82F6] to-[#1E40AF] bg-clip-text text-transparent">
-                      Built Under One Quote.
+              {/* TRACK 2: MANAGED EVENT FIRM & LIVE RFQ */}
+              <div className="relative flex flex-col justify-between overflow-hidden rounded-[22px] border border-brand-300/80 bg-gradient-to-br from-surface/95 via-surface/95 to-[#EFF6FF]/95 p-6 shadow-card backdrop-blur-md dark:border-[#60A5FA]/40 dark:from-[#0B1224]/95 dark:via-[#0F172A]/95 dark:to-[#1E3A8A]/80 sm:p-7">
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex size-10 items-center justify-center rounded-xl border border-brand-200 bg-brand-50 text-brand-600 dark:border-brand-500/35 dark:bg-[#1E3A8A]/45 dark:text-[#60A5FA]">
+                        <Layers className="size-5" aria-hidden />
+                      </div>
+                      <h2 className="text-lg font-extrabold text-ink sm:text-xl">Request Managed Event</h2>
+                    </div>
+                    <span className="rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-[11px] font-bold text-brand-700 dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/45 dark:text-[#93C5FD]">
+                      12% Fee · 8% Campus
                     </span>
-                  </h1>
+                  </div>
 
-                  <p className="max-w-[62ch] text-base leading-relaxed text-ink-muted sm:text-lg text-pretty">
-                    From venue decoration, lighting, security, tables &amp; chairs, and printings to ticket keeping and gate maintenance — Ayojon executes everything with transparent BDT quotations.
+                  <p className="text-xs sm:text-sm leading-relaxed text-ink-muted">
+                    Hand full production to Ayojon&apos;s Managed Event Firm. Submit one live RFQ for decor, lighting, security, seating, printings, and gate operations with milestone billing.
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-3 pt-1">
-                    <a
-                      href="#quote-builder"
-                      className="btn-aurora inline-flex min-h-12 items-center justify-center gap-2 rounded-btn px-6 py-3 text-sm font-semibold"
-                    >
-                      <span>Build Your Quotation</span>
-                      <ArrowRight className="size-4" aria-hidden />
-                    </a>
-                    <a
-                      href="#extra-charges"
-                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn border border-line bg-surface/90 px-5 py-3 text-sm font-semibold text-ink transition hover:border-brand-300 dark:border-[#60A5FA]/35 dark:bg-[#1E293B]/80 dark:text-white"
-                    >
-                      <span>Fees &amp; Extra Charges</span>
-                    </a>
-                    <Link
-                      to="/organizer"
-                      className="inline-flex min-h-12 items-center justify-center px-3 py-3 text-sm font-semibold text-brand-600 hover:underline dark:text-[#93C5FD]"
-                    >
-                      Organizer Studio →
-                    </Link>
-                  </div>
+                  <ul className="space-y-2 text-xs font-medium text-ink">
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="size-4 shrink-0 text-brand-600 dark:text-[#60A5FA]" />
+                      <span>6 production pillars under one itemized BDT quotation</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="size-4 shrink-0 text-brand-600 dark:text-[#60A5FA]" />
+                      <span>10% flat ticketing cut · 12% management fee (8% Campus/Enterprise)</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="size-4 shrink-0 text-brand-600 dark:text-[#60A5FA]" />
+                      <span>Tracked RFQ pipeline with 30% / 50% / 20% deposit milestones</span>
+                    </li>
+                  </ul>
+                </div>
 
-                  {/* 3-Metric Trust Bar */}
-                  <div className="flex flex-wrap items-center gap-2.5 pt-2 text-xs font-semibold">
-                    <span className="rounded-full border border-brand-200/80 bg-surface/90 px-3 py-1 text-ink dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/35 dark:text-[#DBEAFE]">
-                      6 Managed Pillars
-                    </span>
-                    <span className="rounded-full border border-brand-200/80 bg-surface/90 px-3 py-1 text-ink dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/35 dark:text-[#DBEAFE]">
-                      ৳0 Attendee Fee
-                    </span>
-                    <span className="rounded-full border border-brand-200/80 bg-surface/90 px-3 py-1 text-ink dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/35 dark:text-[#DBEAFE]">
-                      30% / 50% / 20% Milestones
-                    </span>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <h1 className="text-[clamp(2rem,1.25rem+2.5vw,3.25rem)] font-extrabold tracking-tight leading-[1.08] text-ink text-balance">
-                    Launch events, sell tickets in BDT, and{" "}
-                    <span className="bg-gradient-to-r from-[#60A5FA] via-[#3B82F6] to-[#1E40AF] bg-clip-text text-transparent">
-                      run every gate seamlessly.
-                    </span>
-                  </h1>
-
-                  <p className="max-w-[62ch] text-base leading-relaxed text-ink-muted sm:text-lg text-pretty">
-                    Self-serve publishing for Dhaka, Chattogram, Sylhet, and campus organizers. Draft for free, accept bKash/Nagad &amp; Cards at 5% flat commission (0% on free events), and scan anti-fraud QR passes.
-                  </p>
-
-                  <div className="flex flex-wrap items-center gap-3 pt-1">
-                    <Link
-                      to="/organizer"
-                      className="btn-aurora inline-flex min-h-12 items-center justify-center gap-2 rounded-btn px-6 py-3 text-sm font-semibold"
-                    >
-                      <span>Open Organizer Studio</span>
-                      <ArrowRight className="size-4" aria-hidden />
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => switchMode("managed")}
-                      className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-btn border border-line bg-surface/90 px-5 py-3 text-sm font-semibold text-ink transition hover:border-brand-300 dark:border-[#60A5FA]/35 dark:bg-[#1E293B]/80 dark:text-white"
-                    >
-                      <span>Need Full-Service Production?</span>
-                    </button>
-                  </div>
-
-                  {/* 3-Metric Trust Bar */}
-                  <div className="flex flex-wrap items-center gap-2.5 pt-2 text-xs font-semibold">
-                    <span className="rounded-full border border-brand-200/80 bg-surface/90 px-3 py-1 text-ink dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/35 dark:text-[#DBEAFE]">
-                      5% Flat Paid Cut
-                    </span>
-                    <span className="rounded-full border border-brand-200/80 bg-surface/90 px-3 py-1 text-ink dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/35 dark:text-[#DBEAFE]">
-                      0% Free Events
-                    </span>
-                    <span className="rounded-full border border-brand-200/80 bg-surface/90 px-3 py-1 text-ink dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/35 dark:text-[#DBEAFE]">
-                      ৳0 Attendee Fee
-                    </span>
-                  </div>
-                </>
-              )}
+                <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-line pt-4">
+                  <a
+                    href="#quote-builder"
+                    className="btn-aurora inline-flex min-h-11 items-center justify-center gap-2 rounded-btn px-5 py-2.5 text-xs font-semibold sm:text-sm"
+                  >
+                    <span>Build Live RFQ Quote</span>
+                    <ArrowRight className="size-4" aria-hidden />
+                  </a>
+                  <a
+                    href="#pricing-matrix"
+                    className="inline-flex min-h-11 items-center justify-center rounded-btn border border-line bg-canvas-alt px-4 py-2.5 text-xs font-semibold text-ink hover:border-brand-300 dark:border-[#60A5FA]/30 dark:bg-[#1E293B]/80 dark:text-white"
+                  >
+                    Pricing Matrix
+                  </a>
+                  <a
+                    href="#workflows"
+                    className="ml-auto text-xs font-semibold text-brand-600 hover:underline dark:text-[#93C5FD]"
+                  >
+                    Workflow ↓
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
           <JamdaniBorderStrip className="relative z-10 text-brand-600/60 dark:text-[#93C5FD]/85" />
         </section>
 
-        {mode === "hosts" ? (
-          <>
-            {/* SELF-SERVE HOST CAPABILITIES */}
-            <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-              <div className="mb-8 max-w-2xl space-y-2">
-                <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
-                  Organizer Capabilities
-                </p>
-                <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-                  Everything You Need to Publish &amp; Sell Tickets
-                </h2>
-              </div>
+        {/* 2. ANIMATED DUAL-WORKFLOW VISUALIZER */}
+        <section id="workflows" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-6">
+          <div className="max-w-2xl space-y-1.5">
+            <p className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-[#60A5FA]">
+              Parallel Operating Workflows
+            </p>
+            <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+              Two Clear Paths From Idea to Live Gate
+            </h2>
+          </div>
 
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {HOST_CAPABILITIES.map((cap) => {
-                  const Icon = cap.icon;
-                  return (
-                    <div
-                      key={cap.title}
-                      className="rounded-card border border-line bg-surface p-6 shadow-card transition-all hover:border-brand-500/40 hover:shadow-pop"
-                    >
-                      <div className="flex size-11 items-center justify-center rounded-xl border border-brand-200 bg-brand-50 text-brand-600 dark:border-brand-500/30 dark:bg-brand-600/15 dark:text-[#60A5FA]">
-                        <Icon className="size-5" aria-hidden />
-                      </div>
-                      <h3 className="mt-4 text-base font-bold text-ink">{cap.title}</h3>
-                      <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{cap.desc}</p>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* 3-STEP ONBOARDING + MANAGED PRODUCTION CROSS-LINK */}
-            <section className="border-t border-line bg-canvas-alt/40 py-14">
-              <div className="mx-auto max-w-7xl space-y-10 px-4 sm:px-6 lg:px-8">
-                <div className="grid gap-6 md:grid-cols-3">
-                  {[
-                    {
-                      step: "01",
-                      title: "Create your Ayojon account",
-                      desc: "Sign in with Google or email in seconds. Every account can upgrade from Profile anytime.",
-                    },
-                    {
-                      step: "02",
-                      title: "Activate Organizer role",
-                      desc: "Launch your Organizer Studio with free drafts, tier pricing, and custom CNAME microsites.",
-                    },
-                    {
-                      step: "03",
-                      title: "Publish & get paid in BDT",
-                      desc: "Accept bKash, Nagad & Cards (5% flat commission, 0% on free events) with live gate scanning.",
-                    },
-                  ].map((item) => (
-                    <div
-                      key={item.step}
-                      className="space-y-3 rounded-card border border-line bg-surface p-6 shadow-card"
-                    >
-                      <span className="inline-flex rounded-full bg-brand-50 px-3 py-1 font-mono text-xs font-bold text-brand-700 dark:bg-brand-600/15 dark:text-[#93C5FD]">
-                        STEP {item.step}
-                      </span>
-                      <h3 className="text-base font-bold text-ink">{item.title}</h3>
-                      <p className="text-xs leading-relaxed text-ink-muted">{item.desc}</p>
-                    </div>
-                  ))}
+          <div className="grid gap-6 lg:grid-cols-2">
+            {[
+              {
+                title: "Workflow A · Self-Serve Organizer",
+                badge: "5% Paid · 0% Free",
+                steps: SELF_SERVE_STEPS,
+              },
+              {
+                title: "Workflow B · Managed Event & RFQ Firm",
+                badge: "12% Fee (8% Campus)",
+                steps: MANAGED_STEPS,
+              },
+            ].map((wf) => (
+              <div
+                key={wf.title}
+                className="relative overflow-hidden rounded-2xl border border-line bg-surface/95 p-5 sm:p-6 shadow-card dark:border-[#60A5FA]/25 dark:bg-[#18181B]/90"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3.5">
+                  <h3 className="text-sm sm:text-base font-extrabold text-ink">{wf.title}</h3>
+                  <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-[11px] font-bold text-brand-700 dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/45 dark:text-[#93C5FD]">
+                    {wf.badge}
+                  </span>
                 </div>
 
-                <div className="relative flex flex-col gap-5 overflow-hidden rounded-[24px] border border-brand-200/80 bg-gradient-to-br from-[#EFF6FF] via-surface to-[#DBEAFE]/75 p-7 shadow-card dark:border-[#60A5FA]/35 dark:from-[#0F172A] dark:via-[#18181B] dark:to-[#172554]/70 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
-                  <SideEdgeFloralRosette className="text-[#1E40AF]/20 dark:text-[#93C5FD]/34" />
-                  <div className="relative z-10 max-w-2xl space-y-2">
-                    <h3 className="text-xl font-extrabold text-ink sm:text-2xl">
-                      Want Ayojon to Handle Decor, Lighting, Security &amp; Printings Too?
-                    </h3>
-                    <p className="text-sm text-ink-muted">
-                      Switch to our Managed Event Firm mode to build an itemized BDT quotation with 12% management fee (8% for Campus &amp; Enterprise).
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => switchMode("managed")}
-                    className="btn-aurora relative z-10 inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-btn px-6 py-3 text-sm font-semibold"
+                {/* Animated SVG Connector Line + 5 Step Nodes */}
+                <div className="relative mt-5">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 600 12"
+                    className="pointer-events-none absolute top-4 left-6 right-6 hidden h-3 w-[calc(100%-3rem)] sm:block"
+                    preserveAspectRatio="none"
                   >
-                    <span>Switch to Managed Quotation</span>
-                    <ArrowRight className="size-4" aria-hidden />
-                  </button>
+                    <line
+                      x1="0"
+                      y1="6"
+                      x2="600"
+                      y2="6"
+                      stroke="#3B82F6"
+                      strokeWidth="2"
+                      strokeDasharray="6 6"
+                      className="flow-dash opacity-65"
+                    />
+                  </svg>
+
+                  <div className="relative z-10 grid grid-cols-1 gap-3 sm:grid-cols-5 sm:gap-2">
+                    {wf.steps.map((st) => (
+                      <div
+                        key={st.step}
+                        className="flex items-center gap-3 rounded-xl border border-line/80 bg-canvas-alt/70 p-2.5 sm:flex-col sm:items-center sm:text-center sm:bg-transparent sm:border-0 sm:p-0 dark:border-white/10"
+                      >
+                        <div className="flex size-8 shrink-0 items-center justify-center rounded-full border border-[#60A5FA]/60 bg-gradient-to-br from-[#60A5FA] to-[#1E40AF] font-mono text-[11px] font-extrabold text-white shadow-xs">
+                          {st.step}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-ink leading-tight">{st.title}</p>
+                          <p className="mt-0.5 text-[10px] text-ink-muted leading-snug">{st.desc}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </section>
-          </>
-        ) : (
-          <>
+            ))}
+          </div>
+        </section>
 
-        {/* 2. COMPACT 3x2 MANAGED PILLARS BENTO */}
-        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        {/* 3. COMPACT 3x2 MANAGED PILLARS BENTO */}
+        <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          <div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
               <h2 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
                 6 Managed Production Pillars
               </h2>
               <p className="mt-1 text-xs sm:text-sm text-ink-muted">
-                No juggling 6 separate contractors — combine any pillar into one itemized quotation below.
+                No juggling 6 separate contractors — combine any pillar into one itemized RFQ below.
               </p>
             </div>
           </div>
@@ -607,17 +692,17 @@ export function EventManagementPage() {
           </div>
         </section>
 
-        {/* 3. INTERACTIVE ITEMIZED QUOTATION BUILDER (WITH INTEGRATED PRESET SELECTOR) */}
+        {/* 4. INTERACTIVE ITEMIZED RFQ SYSTEM + LIVE TRACKER */}
         <section id="quote-builder" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           <div className="mb-6 max-w-2xl space-y-1.5">
             <p className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-[#60A5FA]">
-              Interactive Quotation &amp; Extra Charges Calculator
+              Live RFQ &amp; Extra Charges Calculator
             </p>
             <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-              Choose a Package Preset or Customize Item by Item
+              Build &amp; Track Your Managed Event RFQ
             </h2>
             <p className="text-sm text-ink-muted">
-              Click a preset below to pre-load services and fee tier, then fine-tune items, extra charges, and event details.
+              Click a package preset or customize pillars and extra logistics below to generate a tracked BDT RFQ.
             </p>
           </div>
 
@@ -676,7 +761,6 @@ export function EventManagementPage() {
           <form onSubmit={handleSubmitQuote} className="grid gap-8 lg:grid-cols-12">
             {/* Left Configuration Column */}
             <div className="space-y-6 lg:col-span-7">
-              {/* Event Basics */}
               <div className="rounded-card border border-line bg-surface p-6 shadow-card space-y-4">
                 <h3 className="text-base font-bold text-ink">1. Event Details</h3>
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -701,7 +785,7 @@ export function EventManagementPage() {
                       id="qm-city"
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
-                      className="h-11 w-full rounded-btn border border-line bg-canvas px-3 text-sm text-ink focus:border-brand-600 focus:outline-none"
+                      className="h-11 w-full rounded-btn border border-line bg-canvas px-3.5 text-sm text-ink focus:border-brand-600 focus:outline-none"
                     >
                       <option value="Dhaka">Dhaka</option>
                       <option value="Chattogram">Chattogram</option>
@@ -711,14 +795,14 @@ export function EventManagementPage() {
                     </select>
                   </div>
                   <div>
-                    <label htmlFor="qm-guests" className="block text-xs font-semibold text-ink mb-1.5">
+                    <label htmlFor="qm-attendees" className="block text-xs font-semibold text-ink mb-1.5">
                       Expected Attendees
                     </label>
                     <input
-                      id="qm-guests"
+                      id="qm-attendees"
                       type="number"
                       min={50}
-                      max={10000}
+                      max={20000}
                       value={attendees}
                       onChange={(e) => setAttendees(e.target.value)}
                       className="h-11 w-full rounded-btn border border-line bg-canvas px-3.5 text-sm text-ink tabular-nums focus:border-brand-600 focus:outline-none"
@@ -751,12 +835,9 @@ export function EventManagementPage() {
                   </div>
                 </div>
 
-                {/* Tier Toggle */}
                 <div className="pt-2">
-                  <span className="block text-xs font-semibold text-ink mb-2">
-                    Management Fee Tier
-                  </span>
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <span className="block text-xs font-semibold text-ink mb-2">Management Fee Tier</span>
+                  <div className="grid gap-2.5 sm:grid-cols-2">
                     <button
                       type="button"
                       onClick={() => setTier("standard")}
@@ -767,8 +848,8 @@ export function EventManagementPage() {
                           : "border-line bg-canvas hover:border-brand-300"
                       )}
                     >
-                      <p className="text-xs font-bold text-ink">Standard Event (12%)</p>
-                      <p className="text-[11px] text-ink-muted">Corporate, concerts, private</p>
+                      <p className="text-xs font-bold text-ink">Standard Event (12% Fee)</p>
+                      <p className="text-[11px] text-ink-muted">Concerts, summits &amp; brand launches</p>
                     </button>
                     <button
                       type="button"
@@ -780,8 +861,8 @@ export function EventManagementPage() {
                           : "border-line bg-canvas hover:border-brand-300"
                       )}
                     >
-                      <p className="text-xs font-bold text-ink">Enterprise / Campus (8%)</p>
-                      <p className="text-[11px] text-ink-muted">University fests &amp; 1,200+ guests</p>
+                      <p className="text-xs font-bold text-ink">Enterprise &amp; Campus (8% Fee)</p>
+                      <p className="text-[11px] text-ink-muted">University fests &amp; multi-day conferences</p>
                     </button>
                   </div>
                 </div>
@@ -789,7 +870,7 @@ export function EventManagementPage() {
 
               {/* Service Checkboxes */}
               <div className="rounded-card border border-line bg-surface p-6 shadow-card space-y-3">
-                <h3 className="text-base font-bold text-ink">2. Select Production &amp; Support Items</h3>
+                <h3 className="text-base font-bold text-ink">2. Select Production Pillars</h3>
                 <div className="grid gap-2.5 sm:grid-cols-2">
                   {MANAGED_PILLARS.map((s) => {
                     const checked = selectedServices.includes(s.id);
@@ -882,158 +963,311 @@ export function EventManagementPage() {
               </div>
             </div>
 
-            {/* Right Sticky Quotation Summary */}
-            <div className="lg:col-span-5">
-              <div className="sticky top-24 relative overflow-hidden rounded-[20px] border border-brand-200/80 bg-gradient-to-br from-surface via-surface to-[#EFF6FF]/95 p-6 text-ink shadow-pop space-y-5 dark:border-[#60A5FA]/35 dark:from-[#09090B] dark:via-[#0F172A] dark:to-[#1E3A8A]/90 dark:text-white">
-                <DiagonalCornerBlooms className="text-[#1E40AF]/20 dark:text-[#93C5FD]/34" />
-                <div className="relative z-10 flex items-center justify-between border-b border-line pb-4 dark:border-white/10">
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-600 dark:text-[#60A5FA]">
-                      Live BDT Estimate
+            {/* Right Sticky Quotation Summary + Live RFQ Tracker */}
+            <div className="space-y-5 lg:col-span-5">
+              <div className="sticky top-24 space-y-5">
+                <div className="relative overflow-hidden rounded-[20px] border border-brand-200/80 bg-gradient-to-br from-surface via-surface to-[#EFF6FF]/95 p-6 text-ink shadow-pop space-y-5 dark:border-[#60A5FA]/35 dark:from-[#09090B] dark:via-[#0F172A] dark:to-[#1E3A8A]/90 dark:text-white">
+                  <DiagonalCornerBlooms className="text-[#1E40AF]/20 dark:text-[#93C5FD]/34" />
+                  <div className="relative z-10 flex items-center justify-between border-b border-line pb-4 dark:border-white/10">
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-600 dark:text-[#60A5FA]">
+                        Live BDT Estimate
+                      </p>
+                      <h3 className="text-lg font-bold text-ink dark:text-white">Quotation Breakdown</h3>
+                    </div>
+                    <ClipboardCheck className="size-5 text-brand-600 dark:text-[#60A5FA]" aria-hidden />
+                  </div>
+
+                  <div className="relative z-10 space-y-2.5 text-sm">
+                    <div className="flex items-center justify-between text-ink-muted dark:text-[#A1A1AA]">
+                      <span>Production Subtotal ({selectedServices.length} items)</span>
+                      <span className="font-semibold text-ink tabular-nums dark:text-white">
+                        {formatTaka(pricing.productionSubtotal)}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-ink-muted dark:text-[#A1A1AA]">
+                      <span>Ayojon Management Fee ({Math.round(pricing.managementRate * 100)}%)</span>
+                      <span className="font-semibold text-ink tabular-nums dark:text-white">
+                        {formatTaka(pricing.managementFee)}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-ink-muted dark:text-[#A1A1AA]">
+                      <span>Extra Charges ({selectedExtras.length})</span>
+                      <span className="font-semibold text-ink tabular-nums dark:text-white">
+                        {formatTaka(pricing.extraTotal)}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between border-t border-line pt-3 text-base font-extrabold dark:border-white/10">
+                      <span>Estimated Total</span>
+                      <span className="text-brand-600 tabular-nums dark:text-[#60A5FA]">
+                        {formatTaka(pricing.grandTotal)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Deposit Milestones */}
+                  <div className="relative z-10 rounded-xl border border-brand-200/70 bg-brand-50/55 p-4 space-y-2 dark:border-white/10 dark:bg-white/[0.04]">
+                    <p className="text-xs font-bold text-ink dark:text-white">Deposit &amp; Settlement Milestones</p>
+                    <div className="grid grid-cols-3 gap-2 text-center text-[11px]">
+                      <div className="rounded-lg border border-line/70 bg-surface/90 p-2 dark:border-transparent dark:bg-white/5">
+                        <p className="font-bold text-brand-600 tabular-nums dark:text-[#60A5FA]">30%</p>
+                        <p className="font-semibold text-ink tabular-nums dark:text-white/85">{formatTaka(pricing.deposit30)}</p>
+                        <p className="text-[10px] text-ink-muted dark:text-[#A1A1AA]">Lock Date</p>
+                      </div>
+                      <div className="rounded-lg border border-line/70 bg-surface/90 p-2 dark:border-transparent dark:bg-white/5">
+                        <p className="font-bold text-brand-600 tabular-nums dark:text-[#60A5FA]">50%</p>
+                        <p className="font-semibold text-ink tabular-nums dark:text-white/85">{formatTaka(pricing.preEvent50)}</p>
+                        <p className="text-[10px] text-ink-muted dark:text-[#A1A1AA]">7d Before</p>
+                      </div>
+                      <div className="rounded-lg border border-line/70 bg-surface/90 p-2 dark:border-transparent dark:bg-white/5">
+                        <p className="font-bold text-brand-600 tabular-nums dark:text-[#60A5FA]">20%</p>
+                        <p className="font-semibold text-ink tabular-nums dark:text-white/85">{formatTaka(pricing.settlement20)}</p>
+                        <p className="text-[10px] text-ink-muted dark:text-[#A1A1AA]">Post-Event</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {formError && (
+                    <p role="alert" className="relative z-10 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-200">
+                      {formError}
                     </p>
-                    <h3 className="text-lg font-bold text-ink dark:text-white">Quotation Breakdown</h3>
-                  </div>
-                  <ClipboardCheck className="size-5 text-brand-600 dark:text-[#60A5FA]" aria-hidden />
-                </div>
+                  )}
 
-                <div className="relative z-10 space-y-2.5 text-sm">
-                  <div className="flex items-center justify-between text-ink-muted dark:text-[#A1A1AA]">
-                    <span>Production Subtotal ({selectedServices.length} items)</span>
-                    <span className="font-semibold text-ink tabular-nums dark:text-white">
-                      {formatTaka(pricing.productionSubtotal)}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-ink-muted dark:text-[#A1A1AA]">
-                    <span>Ayojon Management Fee ({Math.round(pricing.managementRate * 100)}%)</span>
-                    <span className="font-semibold text-ink tabular-nums dark:text-white">
-                      {formatTaka(pricing.managementFee)}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-ink-muted dark:text-[#A1A1AA]">
-                    <span>Extra Charges ({selectedExtras.length})</span>
-                    <span className="font-semibold text-ink tabular-nums dark:text-white">
-                      {formatTaka(pricing.extraTotal)}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between border-t border-line pt-3 text-base font-extrabold dark:border-white/10">
-                    <span>Estimated Total</span>
-                    <span className="text-brand-600 tabular-nums dark:text-[#60A5FA]">
-                      {formatTaka(pricing.grandTotal)}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Deposit Milestones */}
-                <div className="relative z-10 rounded-xl border border-brand-200/70 bg-brand-50/55 p-4 space-y-2 dark:border-white/10 dark:bg-white/[0.04]">
-                  <p className="text-xs font-bold text-ink dark:text-white">Deposit &amp; Settlement Milestones</p>
-                  <div className="grid grid-cols-3 gap-2 text-center text-[11px]">
-                    <div className="rounded-lg border border-line/70 bg-surface/90 p-2 dark:border-transparent dark:bg-white/5">
-                      <p className="font-bold text-brand-600 tabular-nums dark:text-[#60A5FA]">30%</p>
-                      <p className="font-semibold text-ink tabular-nums dark:text-white/85">{formatTaka(pricing.deposit30)}</p>
-                      <p className="text-[10px] text-ink-muted dark:text-[#A1A1AA]">Lock Date</p>
-                    </div>
-                    <div className="rounded-lg border border-line/70 bg-surface/90 p-2 dark:border-transparent dark:bg-white/5">
-                      <p className="font-bold text-brand-600 tabular-nums dark:text-[#60A5FA]">50%</p>
-                      <p className="font-semibold text-ink tabular-nums dark:text-white/85">{formatTaka(pricing.preEvent50)}</p>
-                      <p className="text-[10px] text-ink-muted dark:text-[#A1A1AA]">7d Before</p>
-                    </div>
-                    <div className="rounded-lg border border-line/70 bg-surface/90 p-2 dark:border-transparent dark:bg-white/5">
-                      <p className="font-bold text-brand-600 tabular-nums dark:text-[#60A5FA]">20%</p>
-                      <p className="font-semibold text-ink tabular-nums dark:text-white/85">{formatTaka(pricing.settlement20)}</p>
-                      <p className="text-[10px] text-ink-muted dark:text-[#A1A1AA]">Post-Event</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="relative z-10 rounded-xl border border-brand-200 bg-brand-50/80 px-3.5 py-2.5 text-xs text-brand-700 dark:border-brand-500/25 dark:bg-brand-600/15 dark:text-[#93C5FD]">
-                  <strong className="text-ink dark:text-white">Ticketing Cut:</strong> 10% flat on managed events · 5% self-serve · ৳0 attendee fee · 0% on free events.
-                </div>
-
-                {formError && (
-                  <p role="alert" className="relative z-10 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-200">
-                    {formError}
-                  </p>
-                )}
-
-                {submittedRef ? (
-                  <div className="relative z-10 rounded-xl border border-emerald-300 bg-emerald-50 p-4 space-y-2 dark:border-emerald-400/35 dark:bg-emerald-500/15">
-                    <div className="flex items-center gap-2 text-sm font-bold text-emerald-700 dark:text-emerald-300">
-                      <CheckCircle2 className="size-4 shrink-0" />
-                      <span>Quotation Request Received ({submittedRef})</span>
-                    </div>
-                    <p className="text-xs text-ink-muted dark:text-white/85">
-                      Our production lead will send a finalized itemized quote for{" "}
-                      <strong className="text-ink dark:text-white">{eventTitle}</strong> ({city}) within 4 business hours.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setSubmittedRef(null)}
-                      className="text-xs font-semibold text-brand-600 hover:underline cursor-pointer dark:text-[#60A5FA]"
-                    >
-                      Edit or submit another request
-                    </button>
-                  </div>
-                ) : (
                   <button
                     type="submit"
-                    className="btn-aurora inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-btn px-5 py-3 text-sm font-semibold"
+                    className="btn-aurora relative z-10 inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-btn px-5 py-3 text-sm font-semibold"
                   >
-                    <span>Submit Quotation Request</span>
+                    <span>{submittedRef ? "Submit Another RFQ" : "Submit Live RFQ Request"}</span>
                     <ArrowRight className="size-4" aria-hidden />
                   </button>
+                </div>
+
+                {/* Tracked Live RFQ Status Card */}
+                {activeRfq && (
+                  <div
+                    data-testid="live-rfq-tracker"
+                    className="rounded-2xl border border-brand-300/80 bg-surface/95 p-5 shadow-card space-y-4 dark:border-[#60A5FA]/35 dark:bg-[#18181B]/95"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-300">
+                          ● Live RFQ Tracked · {activeRfq.id}
+                        </span>
+                        <h4 className="mt-1.5 text-sm font-extrabold text-ink">
+                          {activeRfq.eventTitle} ({activeRfq.city})
+                        </h4>
+                        <p className="text-[11px] text-ink-muted tabular-nums">
+                          {activeRfq.attendees} guests · {formatTaka(activeRfq.totalBDT)} total · Submitted {activeRfq.createdAt}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={clearRfqHistory}
+                        title="Clear saved RFQ history"
+                        className="rounded-lg p-1.5 text-ink-muted hover:bg-canvas-alt hover:text-ink cursor-pointer"
+                      >
+                        <Trash2 className="size-3.5" aria-hidden />
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-4 gap-1.5 text-center text-[10px] font-semibold">
+                      {[
+                        { label: "Submitted", done: true, active: false },
+                        { label: "Scope Review", done: false, active: true },
+                        { label: "Quote Ready", done: false, active: false },
+                        { label: "30% Lock", done: false, active: false },
+                      ].map((stage) => (
+                        <div
+                          key={stage.label}
+                          className={cn(
+                            "rounded-lg border px-1.5 py-2",
+                            stage.done
+                              ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-500/35 dark:bg-emerald-950/40 dark:text-emerald-300"
+                              : stage.active
+                                ? "border-brand-400 bg-brand-50 text-brand-700 dark:border-[#60A5FA]/50 dark:bg-[#1E3A8A]/45 dark:text-[#93C5FD]"
+                                : "border-line bg-canvas-alt/60 text-ink-muted"
+                          )}
+                        >
+                          {stage.label}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 )}
               </div>
             </div>
           </form>
         </section>
 
-        {/* 5. TRANSPARENT COMMISSION & EXTRA CHARGES SCHEDULE */}
-        <section id="extra-charges" className="scroll-mt-24 border-t border-line bg-canvas-alt/40 py-14">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-8 max-w-2xl space-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
-                Pricing Policy
+        {/* 5. TRANSPARENT BUSINESS & PRICING COMPARISON MATRIX */}
+        <section id="pricing-matrix" className="scroll-mt-24 border-t border-line bg-canvas-alt/30 py-12">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
+            <div className="max-w-2xl space-y-1.5">
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-[#60A5FA]">
+                Business &amp; Pricing Model
               </p>
               <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-                Transparent Commissions &amp; Extra Charges
+                Self-Serve Organizer vs. Managed Event Firm
               </h2>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-card border border-line bg-surface p-5 shadow-card space-y-2">
-                <BadgePercent className="size-5 text-brand-600" aria-hidden />
-                <h3 className="text-sm font-bold text-ink">Ticketing Commission</h3>
-                <p className="text-xs text-ink-muted leading-relaxed">
-                  <strong>10% flat</strong> on managed events · <strong>5%</strong> on self-serve events · <strong>0%</strong> on free events. Attendees always pay <strong>৳0</strong> extra fee.
-                </p>
-              </div>
-              <div className="rounded-card border border-line bg-surface p-5 shadow-card space-y-2">
-                <Users className="size-5 text-brand-600" aria-hidden />
-                <h3 className="text-sm font-bold text-ink">Management Fee</h3>
-                <p className="text-xs text-ink-muted leading-relaxed">
-                  <strong>12%</strong> coordination fee on itemized production cost, reduced to <strong>8%</strong> for Enterprise &amp; Campus festival packages.
-                </p>
-              </div>
-              <div className="rounded-card border border-line bg-surface p-5 shadow-card space-y-2">
-                <Clock className="size-5 text-brand-600" aria-hidden />
-                <h3 className="text-sm font-bold text-ink">Overtime &amp; Rush</h3>
-                <p className="text-xs text-ink-muted leading-relaxed">
-                  Overtime (&gt;10h) adds <strong>৳12,000</strong> crew standby. Urgent print &amp; rigging (&lt;48h notice) adds <strong>15%</strong> rush surcharge.
-                </p>
-              </div>
-              <div className="rounded-card border border-line bg-surface p-5 shadow-card space-y-2">
-                <MapPin className="size-5 text-brand-600" aria-hidden />
-                <h3 className="text-sm font-bold text-ink">Milestones &amp; Logistics</h3>
-                <p className="text-xs text-ink-muted leading-relaxed">
-                  <strong>30%</strong> deposit to lock date → <strong>50%</strong> 7 days prior → <strong>20%</strong> post-event (auto-deductible from ticket payout).
-                </p>
-              </div>
+            <div className="overflow-x-auto rounded-2xl border border-line bg-surface/95 shadow-card dark:border-[#60A5FA]/25 dark:bg-[#18181B]/95">
+              <table className="w-full min-w-[600px] text-left text-xs sm:text-sm">
+                <thead>
+                  <tr className="border-b border-line bg-canvas-alt/70 text-xs font-bold uppercase tracking-wider text-ink-muted">
+                    <th className="px-5 py-3.5">Pricing Dimension</th>
+                    <th className="px-5 py-3.5 text-ink">Self-Serve Organizer</th>
+                    <th className="px-5 py-3.5 text-brand-700 dark:text-[#93C5FD]">Managed Event Firm</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line/70">
+                  {PRICING_COMPARISON.map((row) => (
+                    <tr key={row.aspect} className="hover:bg-canvas-alt/40">
+                      <td className="px-5 py-3.5 font-semibold text-ink">{row.aspect}</td>
+                      <td className="px-5 py-3.5 text-ink-muted">{row.selfServe}</td>
+                      <td className="px-5 py-3.5 font-medium text-ink">{row.managed}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         </section>
-          </>
-        )}
+
+        {/* 6. OPTIONAL SECONDARY SUPPLY PARTNER STRIP (VENUE OWNERS, MANAGERS & BROKERS) */}
+        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+          <div className="relative flex flex-col gap-5 overflow-hidden rounded-2xl border border-brand-200/80 bg-gradient-to-r from-[#EFF6FF] via-surface to-[#DBEAFE]/70 p-6 shadow-card dark:border-[#60A5FA]/30 dark:from-[#0F172A] dark:via-[#18181B] dark:to-[#172554]/60 sm:flex-row sm:items-center sm:justify-between">
+            <SideEdgeFloralRosette className="text-[#1E40AF]/18 dark:text-[#93C5FD]/30" />
+            <div className="relative z-10 flex items-start gap-3.5 max-w-2xl">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-brand-200 bg-surface text-brand-600 dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/45 dark:text-[#60A5FA]">
+                <Building2 className="size-5" aria-hidden />
+              </div>
+              <div>
+                <h3 className="text-base font-extrabold text-ink">
+                  Own, manage, or broker a venue or production crew?
+                </h3>
+                <p className="mt-1 text-xs sm:text-sm text-ink-muted">
+                  Partner with Ayojon&apos;s managed supply network so our production team can book your auditorium, convention hall, or AV gear for verified events.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setPartnerRef(null);
+                setPartnerModalOpen(true);
+              }}
+              className="btn-aurora relative z-10 inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-btn px-5 py-2.5 text-xs font-semibold sm:text-sm"
+            >
+              <span>Apply as Supply Partner</span>
+              <ArrowRight className="size-4" aria-hidden />
+            </button>
+          </div>
+        </section>
       </main>
+
+      {/* OPTIONAL SUPPLY PARTNER INQUIRY MODAL */}
+      {partnerModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="partner-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+        >
+          <div className="relative w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-pop space-y-4 dark:border-[#60A5FA]/35 dark:bg-[#18181B]">
+            <button
+              type="button"
+              onClick={() => setPartnerModalOpen(false)}
+              aria-label="Close partner modal"
+              className="absolute right-4 top-4 rounded-lg p-1 text-ink-muted hover:bg-canvas-alt hover:text-ink cursor-pointer"
+            >
+              <X className="size-4" />
+            </button>
+
+            <div>
+              <h3 id="partner-modal-title" className="text-lg font-extrabold text-ink">
+                Partner with Ayojon Supply Network
+              </h3>
+              <p className="mt-1 text-xs text-ink-muted">
+                For Venue Owners, Venue Managers, Venue Brokers, and Production/AV Crews.
+              </p>
+            </div>
+
+            {partnerRef ? (
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 space-y-2 dark:border-emerald-500/35 dark:bg-emerald-950/40">
+                <p className="text-sm font-bold text-emerald-700 dark:text-emerald-300">
+                  Partner Application Received ({partnerRef})
+                </p>
+                <p className="text-xs text-ink-muted">
+                  Our partnerships team will review <strong className="text-ink">{partnerName}</strong> ({partnerRole} · {partnerCity}) within 24 hours.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setPartnerModalOpen(false)}
+                  className="btn-aurora rounded-btn px-4 py-2 text-xs font-semibold cursor-pointer"
+                >
+                  Done
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handlePartnerSubmit} className="space-y-3 text-xs">
+                <div>
+                  <label className="block font-semibold text-ink mb-1">Partner Role</label>
+                  <select
+                    value={partnerRole}
+                    onChange={(e) => setPartnerRole(e.target.value)}
+                    className="h-10 w-full rounded-btn border border-line bg-canvas px-3 text-xs text-ink focus:border-brand-600 focus:outline-none"
+                  >
+                    <option>Venue Owner</option>
+                    <option>Venue Manager</option>
+                    <option>Venue Broker</option>
+                    <option>Production / AV Crew</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold text-ink mb-1">Venue / Business Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={partnerName}
+                    onChange={(e) => setPartnerName(e.target.value)}
+                    placeholder="e.g., Gulshan Convention Hall"
+                    className="h-10 w-full rounded-btn border border-line bg-canvas px-3 text-xs text-ink focus:border-brand-600 focus:outline-none"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-semibold text-ink mb-1">City</label>
+                    <input
+                      type="text"
+                      value={partnerCity}
+                      onChange={(e) => setPartnerCity(e.target.value)}
+                      className="h-10 w-full rounded-btn border border-line bg-canvas px-3 text-xs text-ink focus:border-brand-600 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-ink mb-1">Phone / Email *</label>
+                    <input
+                      type="text"
+                      required
+                      value={partnerContact}
+                      onChange={(e) => setPartnerContact(e.target.value)}
+                      placeholder="+880 17XX..."
+                      className="h-10 w-full rounded-btn border border-line bg-canvas px-3 text-xs text-ink focus:border-brand-600 focus:outline-none"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="submit"
+                  className="btn-aurora w-full rounded-btn py-2.5 text-xs font-semibold cursor-pointer"
+                >
+                  Submit Partner Inquiry
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
 
       <PublicFooter />
     </div>

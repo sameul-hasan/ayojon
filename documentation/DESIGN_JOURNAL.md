@@ -22,7 +22,11 @@ This journal tracks every visual, architectural, and business-model update on `r
 
 ## Chronological Update Log
 
-### 2026-12-22 — Page 4 Finalized: Compact `/services` Hub & Integrated Preset Calculator (`latest`)
+### 2026-12-22 — Page 4 Upgraded to Parallel `Host` Hub (`latest`)
+- **1-Word Navbar Rename (`Navbar.tsx`):** Renamed `"Event Management"` to `"Host"` for cleaner navigation and broader clarity across both self-serve organizers and managed event requests.
+- **Parallel Architecture (`EventManagementPage.tsx`):** Replaced the hidden tab switcher with side-by-side `Apply as an Organizer` and `Request Managed Event` cards, added an animated 5-stage Dual-Workflow Visualizer (`.flow-dash`), persisted Live RFQ Tracker (`AYJ-RFQ-...` in `localStorage`), full Pricing Comparison Matrix, and a secondary Supply Partner modal strip (Venue Owners / Managers / Brokers / AV Crews).
+
+### 2026-12-22 — Page 4 Finalized: Compact `/services` Hub & Integrated Preset Calculator (`80d9e9c`)
 - **Compact Hero (`EventManagementPage.tsx`):** Upgraded the mode switcher to the unified `AlponaRosette` pill rail, added a 3-metric trust strip, `CornerQuarterMandalas` (**A1**), and `JamdaniBorderStrip`.
 - **Streamlined Managed Flow:** Tightened the 6 Pillars into a compact 3×2 bento, folded the 3 Package Presets into interactive selector cards directly above `#quote-builder`, added `DiagonalCornerBlooms` (**A3**) to the sticky BDT Breakdown card, and added `SideEdgeFloralRosette` (**A2**) to the Hosts-mode upgrade banner.
 

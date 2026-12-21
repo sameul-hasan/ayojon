@@ -202,7 +202,7 @@ export function Navbar({
     const baseItems: NavItem[] = [
       { label: "Home", href: "/", icon: Home },
       { label: "Explore Events", href: "/events", icon: Compass },
-      { label: "Event Management", href: "/services", icon: Layers },
+      { label: "Host", href: "/services", icon: Layers },
     ];
 
     if (!currentUser || role === "guest") {
