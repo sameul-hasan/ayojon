@@ -453,15 +453,14 @@ export function HomePage() {
             </div>
 
             <div className="grid gap-6 lg:grid-cols-2">
-              {/* CTA 1: EVENT HOSTS & ORGANIZERS (Dark Sapphire Showcase) */}
-              <div className="group relative flex flex-col overflow-hidden rounded-[20px] border border-[#27272A] bg-sapphire-dark text-white shadow-pop transition-all duration-200 hover:border-[#3B82F6]/50">
+              {/* CTA 1: EVENT HOSTS & ORGANIZERS */}
+              <div className="group relative flex flex-col overflow-hidden rounded-[20px] border border-brand-200/80 bg-gradient-to-br from-surface/95 via-surface/90 to-[#EFF6FF]/95 text-ink shadow-card backdrop-blur-md transition-all duration-200 hover:border-brand-500/45 hover:shadow-pop dark:border-[#27272A] dark:from-[#09090B] dark:via-[#0F172A] dark:to-[#1E3A8A]/90 dark:text-white">
                 <div aria-hidden className="h-[3px] w-full shrink-0 bg-festive-ribbon" />
-                {/* Internal Sapphire Radial Glow & Corner Arcs */}
+                {/* Internal Sapphire Radial Glow & Vertical Jali Rail */}
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-                  <JaliVerticalPanel className="absolute inset-y-0 right-0 w-12 text-[#60A5FA] opacity-25" />
-                  <div className="absolute -right-16 -top-16 size-64 rounded-full bg-[radial-gradient(circle,rgba(96,165,250,0.28)_0%,transparent_70%)] blur-xl" />
-                  <div className="absolute -bottom-20 -left-16 size-56 rounded-full bg-[radial-gradient(circle,rgba(30,64,175,0.35)_0%,transparent_70%)] blur-xl" />
-                  <svg className="absolute right-0 top-0 size-44 opacity-25" viewBox="0 0 180 180" fill="none">
+                  <JaliVerticalPanel className="absolute inset-y-0 right-0 w-12 text-brand-500 opacity-20 dark:text-[#60A5FA] dark:opacity-25" />
+                  <div className="absolute -right-16 -top-16 size-64 rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.16)_0%,transparent_70%)] blur-xl dark:bg-[radial-gradient(circle,rgba(96,165,250,0.28)_0%,transparent_70%)]" />
+                  <svg className="absolute right-0 top-0 size-44 opacity-20 dark:opacity-25" viewBox="0 0 180 180" fill="none">
                     <circle cx="150" cy="30" r="95" stroke="#60A5FA" strokeWidth="1" />
                     <circle cx="150" cy="30" r="65" stroke="#3B82F6" strokeWidth="1" />
                   </svg>
@@ -470,38 +469,38 @@ export function HomePage() {
                 <div className="relative z-10 flex flex-1 flex-col justify-between space-y-6 p-7 sm:p-9">
                   <div className="space-y-4">
                     <div className="flex items-center justify-between gap-3">
-                      <div className="flex size-12 items-center justify-center rounded-[14px] border border-brand-500/35 bg-gradient-to-br from-[#60A5FA]/25 to-[#1E40AF]/30 text-[#60A5FA] shadow-xs">
+                      <div className="flex size-12 items-center justify-center rounded-[14px] border border-brand-200 bg-gradient-to-br from-[#EFF6FF] to-[#DBEAFE] text-brand-600 shadow-xs dark:border-brand-500/35 dark:from-[#60A5FA]/25 dark:to-[#1E40AF]/30 dark:text-[#60A5FA]">
                         <Calendar className="size-6" />
                       </div>
-                      <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-[#93C5FD] backdrop-blur-xs">
+                      <span className="rounded-full border border-brand-200 bg-brand-50/90 px-3 py-1 text-xs font-semibold text-brand-700 backdrop-blur-xs dark:border-white/15 dark:bg-white/10 dark:text-[#93C5FD]">
                         5% Self-Serve · 10% Managed
                       </span>
                     </div>
 
                     <div>
-                      <h3 className="text-2xl font-extrabold text-white">Host &amp; Publish Your Event</h3>
-                      <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-[#A1A1AA] text-pretty">
+                      <h3 className="text-2xl font-extrabold text-ink dark:text-white">Host &amp; Publish Your Event</h3>
+                      <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-ink-muted text-pretty dark:text-[#A1A1AA]">
                         Publish single or multi-track events, configure tier pricing in BDT, and reach enthusiastic attendees across Bangladesh.
                       </p>
                     </div>
 
-                    <ul className="space-y-2.5 rounded-xl border border-white/10 bg-white/[0.04] p-4 text-xs font-medium text-white/90 backdrop-blur-xs">
+                    <ul className="space-y-2.5 rounded-xl border border-brand-200/60 bg-surface/75 p-4 text-xs font-medium text-ink backdrop-blur-xs dark:border-white/10 dark:bg-white/[0.04] dark:text-white/90">
                       <li className="flex items-center gap-2.5">
-                        <CheckCircle2 className="size-4 shrink-0 text-[#60A5FA]" />
+                        <CheckCircle2 className="size-4 shrink-0 text-brand-600 dark:text-[#60A5FA]" />
                         <span>Instant checkout via bKash, Nagad &amp; Cards with webhook verification</span>
                       </li>
                       <li className="flex items-center gap-2.5">
-                        <CheckCircle2 className="size-4 shrink-0 text-[#60A5FA]" />
+                        <CheckCircle2 className="size-4 shrink-0 text-brand-600 dark:text-[#60A5FA]" />
                         <span>Encrypted offline QR passes sent straight to attendee digital wallets</span>
                       </li>
                       <li className="flex items-center gap-2.5">
-                        <CheckCircle2 className="size-4 shrink-0 text-[#60A5FA]" />
+                        <CheckCircle2 className="size-4 shrink-0 text-brand-600 dark:text-[#60A5FA]" />
                         <span>Real-time attendee rosters, CSV export, and high-speed gate check-in scanner</span>
                       </li>
                     </ul>
                   </div>
 
-                  <div className="flex flex-col gap-3 border-t border-white/10 pt-4 sm:flex-row">
+                  <div className="flex flex-col gap-3 border-t border-line/80 pt-4 dark:border-white/10 sm:flex-row">
                     <Link
                       to="/partners?role=hosts"
                       className="btn-aurora group inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-btn px-5 py-3 text-sm font-semibold"
@@ -511,7 +510,7 @@ export function HomePage() {
                     </Link>
                     <Link
                       to="/organizer"
-                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/15"
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn border border-line bg-surface/90 px-5 py-3 text-sm font-semibold text-ink transition hover:bg-canvas-alt dark:border-white/20 dark:bg-white/10 dark:text-white dark:hover:bg-white/15"
                     >
                       <span>Organizer Studio</span>
                     </Link>
