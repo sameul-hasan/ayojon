@@ -13,7 +13,6 @@ import {
   Palette,
   Printer,
   ShieldCheck,
-  Sparkles,
   Ticket,
   Users,
 } from "lucide-react";
@@ -278,11 +277,6 @@ export function EventManagementPage() {
           <CampusAlponaPattern className="absolute inset-0 h-full w-full opacity-55 dark:opacity-45" />
           <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl space-y-4">
-              <span className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-surface/90 px-3.5 py-1 text-xs font-semibold text-brand-700 shadow-xs dark:border-brand-500/30 dark:text-[#93C5FD]">
-                <Sparkles className="size-3.5 text-brand-600" aria-hidden />
-                <span>New · Ayojon Managed Event Firm</span>
-              </span>
-
               <h1 className="text-[clamp(2rem,1.25rem+2.5vw,3.35rem)] font-extrabold tracking-tight leading-[1.08] text-ink text-balance">
                 End-to-End Event Management,{" "}
                 <span className="bg-gradient-to-r from-[#60A5FA] via-[#3B82F6] to-[#1E40AF] bg-clip-text text-transparent">

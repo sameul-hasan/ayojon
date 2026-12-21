@@ -164,11 +164,6 @@ export function HostVendorsLandingPage() {
             <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
               {/* Left Copy Column */}
               <div className="lg:col-span-7 space-y-6">
-                <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-brand-200 bg-surface/90 px-3.5 py-1.5 text-xs font-semibold text-brand-700 shadow-xs">
-                  <span>Ayojon for Hosts &amp; Partners ·</span>
-                  <span lang="bn">আয়োজন</span>
-                </div>
-
                 {/* Interactive Persona Switcher */}
                 <div
                   role="tablist"

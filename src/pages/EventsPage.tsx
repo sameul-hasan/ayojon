@@ -88,9 +88,6 @@ export function EventsPage() {
       <section className="border-b border-line bg-festive-wash py-8 sm:py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-5">
           <div className="max-w-3xl">
-            <p className="text-xs font-medium tracking-wide text-ink-muted mb-2">
-              Live Discovery · <span lang="bn">আয়োজন</span>
-            </p>
             <h1 className="text-[clamp(1.85rem,1.25rem+2vw,2.75rem)] font-semibold tracking-tight text-ink text-balance">
               Explore Events in Bangladesh
             </h1>

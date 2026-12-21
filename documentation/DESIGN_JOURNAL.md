@@ -22,6 +22,10 @@ This journal tracks every visual, architectural, and business-model update on `r
 
 ## Chronological Update Log
 
+### 2026-12-21 — Remove Hero Eyebrow Pill Subtitles (`pending`)
+- **Removed:** Eyebrow pill subtitles above `<h1>` in Hero sections (`"New · Ayojon Managed Event Firm"` on `/services`, `"Live Discovery · আয়োজন"` on `/events`, `"Ayojon for Hosts & Partners · আয়োজন"` on `/partners`).
+- **Rule Recorded:** Added **Hero & Footer Cleanliness Rule** to `BRAND_GUIDELINES.md` — never place eyebrow pill subtitles in Hero or Footer sections.
+
 ### 2026-12-21 — Bangla Alpona Pattern System, Campus Fest Hub & Homepage Declutter (`1fb5088`)
 - **Added:** `src/components/ui/AlponaPattern.tsx` (`AlponaMandala`, `AlponaDivider`, `CampusAlponaPattern`) and `.bg-alpona-tile` in `AuroraBackdrop`.
 - **Updated:** Applied *alpona* motifs to `Navbar`, `CategoryCard`, `EventCard`, `PublicFooter`, and `/services` Hero.

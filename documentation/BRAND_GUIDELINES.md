@@ -14,6 +14,7 @@
   2. **Ayojon Managed Event Firm (`/services`):** End-to-end event execution (venue decoration, stage lighting & AV, security & marshals, tables/chairs & seating, printings & supporting materials, ticket keeping & gate maintenance) under one itemized BDT quotation (`10%` flat ticketing commission + `12%` management fee, reduced to `8%` for Campus & Enterprise packages; `30% / 50% / 20%` deposit milestones; transparent Overtime / Urgent `<48h` / Out-of-Dhaka extra charges).
 - **Design Principles:** Simplicity over complexity · Cultural warmth without clutter · Experience over decoration · Accessibility (WCAG 2.2 AA) · Consistency across Light and Dark modes.
 - **Logo Rule:** Never add a tagline below the logo, and never render text next to the full letterized logo.
+- **Hero & Footer Cleanliness Rule:** Never use promotional/eyebrow pill subtitles (e.g., `New · ...`, `Live Discovery · ...`) in Hero or Footer sections; let the main `<h1>` headline lead directly.
 
 ---
 
