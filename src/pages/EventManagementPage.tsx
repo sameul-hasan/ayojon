@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
 import { PublicFooter } from "@/components/layout/PublicFooter";
-import { CampusAlponaPattern } from "@/components/ui/AlponaPattern";
+import { FramingAlponaStage, JaliVerticalPanel } from "@/components/ui/AlponaPattern";
 import { cn } from "@/lib/ui/cn";
 
 function formatTaka(amount: number): string {
@@ -274,7 +274,7 @@ export function EventManagementPage() {
       <main className="flex-1">
         {/* 1. HERO ANNOUNCEMENT */}
         <section className="relative overflow-hidden border-b border-line bg-festive-wash py-12 sm:py-16">
-          <CampusAlponaPattern className="absolute inset-0 h-full w-full opacity-55 dark:opacity-45" />
+          <FramingAlponaStage className="absolute inset-0 h-full w-full opacity-75 dark:opacity-65" />
           <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl space-y-4">
               <h1 className="text-[clamp(2rem,1.25rem+2.5vw,3.35rem)] font-extrabold tracking-tight leading-[1.08] text-ink text-balance">
@@ -291,7 +291,7 @@ export function EventManagementPage() {
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <a
                   href="#quote-builder"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn bg-festive-cta px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(59,130,246,0.22)] transition hover:brightness-[1.06]"
+                  className="btn-aurora inline-flex min-h-12 items-center justify-center gap-2 rounded-btn px-6 py-3 text-sm font-semibold"
                 >
                   <span>Build Your Quotation</span>
                   <ArrowRight className="size-4" aria-hidden />
@@ -651,7 +651,8 @@ export function EventManagementPage() {
 
             {/* Right Sticky Quotation Summary */}
             <div className="lg:col-span-5">
-              <div className="sticky top-24 overflow-hidden rounded-[20px] border border-[#27272A] bg-sapphire-dark p-6 text-white shadow-pop space-y-5">
+              <div className="sticky top-24 overflow-hidden rounded-[20px] border border-[#27272A] bg-sapphire-dark p-6 text-white shadow-pop space-y-5 relative">
+                <JaliVerticalPanel className="absolute inset-y-0 right-0 w-12 text-[#60A5FA] opacity-25" />
                 <div className="flex items-center justify-between border-b border-white/10 pb-4">
                   <div>
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-[#60A5FA]">
@@ -742,7 +743,7 @@ export function EventManagementPage() {
                 ) : (
                   <button
                     type="submit"
-                    className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-btn bg-festive-cta px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(59,130,246,0.3)] transition hover:brightness-110"
+                    className="btn-aurora inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-btn px-5 py-3 text-sm font-semibold"
                   >
                     <span>Submit Quotation Request</span>
                     <ArrowRight className="size-4" aria-hidden />

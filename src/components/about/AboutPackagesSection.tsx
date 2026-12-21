@@ -221,7 +221,7 @@ export function AboutPackagesSection() {
             </div>
             <Link
               href="/services#quote-builder"
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-btn bg-festive-cta px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:brightness-105 transition"
+              className="btn-aurora inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-btn px-5 py-2.5 text-xs font-semibold"
             >
               <span>Build Managed Quote</span>
               <ArrowRight className="size-4" aria-hidden />

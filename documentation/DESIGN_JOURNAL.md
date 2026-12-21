@@ -22,7 +22,12 @@ This journal tracks every visual, architectural, and business-model update on `r
 
 ## Chronological Update Log
 
-### 2026-12-21 — Remove Hero Eyebrow Pill Subtitles (`pending`)
+### 2026-12-21 — 6-Pattern Bangla Festival System, Unified `.btn-aurora`, Dark Mode Fix & 4-Block Homepage (`latest`)
+- **Added 6 Shape-Matched Patterns (`src/components/ui/AlponaPattern.tsx`):** `JamdaniBorderStrip` (horizontal rails), `JaliVerticalPanel` (vertical card rails), `FramingAlponaStage` (open-center showcase framing), `RoyalSunburstMedallion` (square/round focal accents with subtle Festival Gold `#F59E0B`), `FolkCampusBlooms` (opposite diagonal corner blooms), and `AlponaRosette` (compact pills & badges).
+- **Unified `.btn-aurora` & Fixed Dark Mode:** Added `@custom-variant dark` in `src/styles/theme.css` so all `dark:` utilities follow the theme toggle, made page sections translucent over `AuroraBackdrop`, and applied `.btn-aurora` across Navbar, Hero, Search, EventCard, Campus Hub, Services, Partners, and About CTAs.
+- **4-Block Homepage:** Integrated category pills (`Campus & Uni`, `Tech & AI`, `Cultural & Music`) into `Trending & Campus Gatherings` and removed the redundant `Browse by Category` row.
+
+### 2026-12-21 — Remove Hero Eyebrow Pill Subtitles (`1015d69`)
 - **Removed:** Eyebrow pill subtitles above `<h1>` in Hero sections (`"New · Ayojon Managed Event Firm"` on `/services`, `"Live Discovery · আয়োজন"` on `/events`, `"Ayojon for Hosts & Partners · আয়োজন"` on `/partners`).
 - **Rule Recorded:** Added **Hero & Footer Cleanliness Rule** to `BRAND_GUIDELINES.md` — never place eyebrow pill subtitles in Hero or Footer sections.
 

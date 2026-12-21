@@ -221,7 +221,7 @@ export function HostVendorsLandingPage() {
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <Link
                     href={isHosts ? "/organizer" : "/provider"}
-                    className="inline-flex min-h-12 items-center gap-2 rounded-btn bg-festive-cta px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(59,130,246,0.22)] hover:brightness-105 transition"
+                    className="btn-aurora inline-flex min-h-12 items-center gap-2 rounded-btn px-6 py-3 text-sm font-semibold"
                   >
                     <span>{isHosts ? "Open Organizer Studio" : "Open Provider Studio"}</span>
                     <ArrowRight className="size-4" />
@@ -570,7 +570,7 @@ export function HostVendorsLandingPage() {
               <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row lg:flex-col">
                 <Link
                   href="/services#quote-builder"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn bg-festive-cta px-6 py-3 text-sm font-semibold text-white shadow-sm hover:brightness-105 transition"
+                  className="btn-aurora inline-flex min-h-12 items-center justify-center gap-2 rounded-btn px-6 py-3 text-sm font-semibold"
                 >
                   <span>Build Itemized Quotation</span>
                   <ArrowRight className="size-4" />

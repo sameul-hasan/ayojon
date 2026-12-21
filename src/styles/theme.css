@@ -1,4 +1,5 @@
-/* Aayojon Design Tokens — MagicPath Sapphire Edition v1.0 (Pure Monochrome + Sapphire Soft Gradient) */
+/* Aayojon Design Tokens — MagicPath Sapphire Edition v2.0 (Pure Monochrome + Sapphire Soft Gradient) */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
 @theme static {
   /* MagicPath Sapphire Palette (#60A5FA -> #3B82F6 -> #1E40AF) */
   --color-brand-50: #eff6ff;

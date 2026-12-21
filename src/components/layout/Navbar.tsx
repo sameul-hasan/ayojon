@@ -35,7 +35,7 @@ import {
   Info,
 } from "lucide-react";
 import { Logo } from "./Logo";
-import { AlponaMandala } from "@/components/ui/AlponaPattern";
+import { AlponaRosette } from "@/components/ui/AlponaPattern";
 import { cn } from "@/lib/ui/cn";
 import { useTheme } from "@/lib/theme";
 import { useAuth, type UserRole } from "@/lib/firebase/auth-context";
@@ -375,8 +375,8 @@ export function Navbar({
                     aria-current="page"
                     className="relative inline-flex h-10 items-center gap-2 overflow-hidden rounded-full border border-[#60A5FA]/35 bg-gradient-to-r from-[#09090B] via-[#0F172A] to-[#1E3A8A] px-4 text-xs font-semibold text-white shadow-[0_6px_18px_rgba(30,64,175,0.28)] transition-all dark:border-white/25 dark:from-[#60A5FA] dark:via-[#3B82F6] dark:to-[#1E40AF]"
                   >
-                    {/* Bangla Alpona Festive Lotus/Mandala Motif */}
-                    <AlponaMandala className="absolute -right-1 top-1/2 size-12 -translate-y-1/2 text-[#93C5FD] opacity-30 dark:text-white" />
+                    {/* Bangla Alpona Festive Rosette Motif */}
+                    <AlponaRosette variant={0} className="absolute -right-1 top-1/2 size-12 -translate-y-1/2 text-[#93C5FD] opacity-30 dark:text-white" />
                     <Icon className="relative z-10 size-4 shrink-0" aria-hidden />
                     <span className="relative z-10">{item.label}</span>
                     <span aria-hidden="true" className="relative z-10 text-[10px] leading-none text-[#93C5FD] dark:text-white/90">
@@ -722,13 +722,9 @@ export function Navbar({
                 </Link>
                 <Link
                   to="/events"
-                  className="relative inline-flex h-9 items-center justify-center overflow-hidden rounded-full bg-[#09090B] px-4 text-xs font-semibold text-white shadow-[0_6px_18px_rgba(30,64,175,0.28)] transition hover:brightness-110 dark:bg-festive-cta"
+                  className="btn-aurora inline-flex h-9 items-center justify-center rounded-full px-4 text-xs font-semibold"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgba(96,165,250,0.7)_0%,rgba(59,130,246,0.25)_50%,transparent_75%)]"
-                  />
-                  <span className="relative z-10">Get tickets</span>
+                  <span>Get tickets</span>
                 </Link>
               </div>
             )}

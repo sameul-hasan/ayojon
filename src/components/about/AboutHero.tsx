@@ -69,7 +69,7 @@ export function AboutHero() {
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href="/events"
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-btn bg-festive-cta px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:brightness-[1.06] transition-all"
+                className="btn-aurora inline-flex min-h-11 items-center justify-center gap-2 rounded-btn px-5 py-2.5 text-sm font-semibold"
               >
                 <span>Explore Events</span>
                 <ArrowRight className="size-4" />

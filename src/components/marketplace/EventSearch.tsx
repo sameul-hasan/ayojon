@@ -234,7 +234,7 @@ export function EventSearch({
 
         <button
           type="submit"
-          className="inline-flex min-h-11 sm:min-h-12 cursor-pointer items-center justify-center gap-2 rounded-btn bg-festive-cta px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:brightness-[1.06] sm:col-span-2 lg:col-span-1"
+          className="btn-aurora inline-flex min-h-11 sm:min-h-12 cursor-pointer items-center justify-center gap-2 rounded-btn px-6 py-2.5 text-sm font-semibold sm:col-span-2 lg:col-span-1"
         >
           <Search className="size-4" aria-hidden />
           <span>Search</span>

@@ -40,12 +40,17 @@ All official logo assets live in `public/` and `public/branding/`:
 - **Semantic:** Success `#16A34A`, Warning `#F59E0B`, Error `#DC2626`, Info `#3B82F6`
 - **Code Tokens:** `src/styles/theme.css`, `src/styles/brand.css`, and `src/design-system/` (`colors.ts`, `typography.ts`, `spacing.ts`, `shadows.ts`, `radius.ts`).
 
-### Site-Wide Sapphire Aurora & Alpona Lattice
-- **Ambient Backdrop (`src/components/layout/AuroraBackdrop.tsx`):** Mounted once in `src/App.tsx` behind all routes. Combines 3 GPU-accelerated drifting Sapphire aurora orbs (`ayojon-aurora-1`, `ayojon-aurora-2`, `ayojon-aurora-3`, paused under `prefers-reduced-motion`) with a subtle `.bg-alpona-tile` geometric *alpona* lattice (`opacity-[0.045]` Light / `0.06` Dark).
-- **Bangla Alpona Component Primitives (`src/components/ui/AlponaPattern.tsx`):**
-  - `AlponaMandala`: 8-petal Bangladeshi *alpona* lotus/mandala watermark used in the active Navbar pill, `CategoryCard` corners, `EventCard` booking bars, and `PublicFooter`.
-  - `AlponaDivider`: Hairline gradient section divider with centered `◇ ✦ ◇` *alpona* crest.
-  - `CampusAlponaPattern`: Repeating *alpona* lotus tile + celebratory campus bunting + 4-point sparkles (`✦`) powering the **University & Campus Fest Hub** and `/services` Hero.
+### Site-Wide Sapphire Aurora, `.btn-aurora` & 6-Pattern Bangla Festival System
+- **Ambient Backdrop (`src/components/layout/AuroraBackdrop.tsx`):** Mounted once in `src/App.tsx` behind all routes. Combines 3 GPU-accelerated drifting Sapphire aurora orbs (`ayojon-aurora-1`, `ayojon-aurora-2`, `ayojon-aurora-3`, paused under `prefers-reduced-motion`) with a subtle `.bg-alpona-tile` geometric *alpona* lattice (`opacity-[0.045]` Light / `0.06` Dark). Full-page `bg-canvas` / `bg-canvas-alt` sections inside `.ayojon-app-shell` remain transparent/translucent so the Aurora shines visibly across every page.
+- **Dark Mode Custom Variant (`src/styles/theme.css`):** Uses `@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));` so all `dark:` utilities respond immediately to the user's Light/Dark theme toggle.
+- **Unified Glossy Aurora CTAs (`.btn-aurora` in `src/styles/brand.css`):** Shared across Navbar `Get tickets`, Hero `Get tickets`, `EventSearch` `Search`, `EventCard` `Book now`, Campus Hub `Explore Campus Events`, Managed Firm `Request a Quotation` / `Submit Quotation Request`, and `/about` / `/partners` primary CTAs.
+- **6 Shape-Matched Bangla Festival Patterns (`src/components/ui/AlponaPattern.tsx`):**
+  1. `JamdaniBorderStrip` *(long horizontal spaces)* — Hero bottom border & Footer framing.
+  2. `JaliVerticalPanel` *(tall vertical spaces)* — Side-rails on sticky `Quotation Breakdown` & `Power Your Next Gathering` cards.
+  3. `FramingAlponaStage` *(wide open-center stages)* — `Power Your Next Gathering` showcase & `/services` Hero.
+  4. `RoyalSunburstMedallion` *(square/round focal spaces)* — `EventCard` booking bar & `Campus Fest Hub` (with subtle Festival Gold `#F59E0B` accent).
+  5. `FolkCampusBlooms` *(opposite diagonal corners)* — **University & Campus Fest Hub** in Sapphire + restrained Festival Gold (`#F59E0B`).
+  6. `AlponaRosette` *(compact circular pills & badges)* — Active Navbar pill, Homepage filter pills, and `CategoryCard` tiles.
 
 ---
 

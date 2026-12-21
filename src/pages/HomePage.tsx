@@ -13,9 +13,15 @@ import {
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
 import { PublicFooter } from "@/components/layout/PublicFooter";
 import { EventSearch } from "@/components/marketplace/EventSearch";
-import { CategoryCard } from "@/components/marketplace/CategoryCard";
 import { EventGrid } from "@/components/marketplace/EventCard";
-import { AlponaDivider, AlponaMandala, CampusAlponaPattern } from "@/components/ui/AlponaPattern";
+import {
+  AlponaRosette,
+  FolkCampusBlooms,
+  FramingAlponaStage,
+  JaliVerticalPanel,
+  JamdaniBorderStrip,
+  RoyalSunburstMedallion,
+} from "@/components/ui/AlponaPattern";
 import { usePublicCatalog } from "@/lib/client-api";
 import { eventHref, type PublicEvent } from "@/lib/public-events-shared";
 import { formatBDT } from "@/lib/ui/cn";
@@ -124,7 +130,7 @@ function Hero({
 
               <Link
                 to={eventHref(active)}
-                className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-volt-cta px-6 py-3 text-sm font-extrabold shadow-pop transition"
+                className="btn-aurora inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-extrabold transition"
               >
                 <span>Get tickets · {activePrice}</span>
                 <ArrowRight className="size-4" aria-hidden />
@@ -145,6 +151,7 @@ function Hero({
         {/* Search Bar */}
         <EventSearch cities={cities} />
       </div>
+      <JamdaniBorderStrip className="text-brand-600/60 dark:text-[#60A5FA]/60" />
     </section>
   );
 }
@@ -188,7 +195,7 @@ export function HomePage() {
   }
 
   const [quickFilter, setQuickFilter] = React.useState<
-    "all" | "campus" | "soonest" | "free" | "online" | "dhaka"
+    "all" | "campus" | "tech" | "cultural" | "soonest" | "free" | "dhaka"
   >("all");
 
   const featured = events.filter((e) => e.isFeatured);
@@ -212,8 +219,27 @@ export function HomePage() {
         )
         .slice(0, 8);
     }
+    if (quickFilter === "tech") {
+      return sorted
+        .filter(
+          (e) =>
+            e.categoryId === "cat-tech-workshops" ||
+            e.categoryName.toLowerCase().includes("tech") ||
+            e.categoryName.toLowerCase().includes("ai")
+        )
+        .slice(0, 8);
+    }
+    if (quickFilter === "cultural") {
+      return sorted
+        .filter(
+          (e) =>
+            e.categoryId === "cat-cultural-festivals" ||
+            e.categoryName.toLowerCase().includes("cultural") ||
+            e.categoryName.toLowerCase().includes("music")
+        )
+        .slice(0, 8);
+    }
     if (quickFilter === "free") return sorted.filter((e) => e.minPriceMinor === 0).slice(0, 8);
-    if (quickFilter === "online") return sorted.filter((e) => e.isOnline).slice(0, 8);
     if (quickFilter === "dhaka") return sorted.filter((e) => !e.isOnline && e.city.toLowerCase() === "dhaka").slice(0, 8);
     return sorted.slice(0, 8);
   }, [events, quickFilter]);
@@ -224,8 +250,8 @@ export function HomePage() {
 
       <Hero cities={cities} slides={featured.length > 0 ? featured.slice(0, 5) : popular.slice(0, 5)} />
 
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10 py-8">
-        {/* TRENDING & CAMPUS GATHERINGS (Unified 8-card grid with Bangla Alpona active pills) */}
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12 py-10">
+        {/* BLOCK 2: TRENDING & CAMPUS GATHERINGS (Integrated Category + Quick Alpona Pills) */}
         <section className="space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
@@ -243,12 +269,13 @@ export function HomePage() {
                   [
                     { id: "all", label: "All" },
                     { id: "campus", label: "Campus & Uni" },
+                    { id: "tech", label: "Tech & AI" },
+                    { id: "cultural", label: "Cultural & Music" },
                     { id: "soonest", label: "Happening Soon" },
                     { id: "free", label: "Free Entry" },
-                    { id: "online", label: "Online" },
                     { id: "dhaka", label: "Dhaka" },
                   ] as const
-                ).map((pill) => {
+                ).map((pill, idx) => {
                   const active = quickFilter === pill.id;
                   return (
                     <button
@@ -264,7 +291,10 @@ export function HomePage() {
                       }`}
                     >
                       {active && (
-                        <AlponaMandala className="absolute -right-1.5 top-1/2 size-8 -translate-y-1/2 text-[#93C5FD] opacity-30 dark:text-white" />
+                        <AlponaRosette
+                          variant={(idx % 4) as 0 | 1 | 2 | 3}
+                          className="absolute -right-1.5 top-1/2 size-8 -translate-y-1/2 text-[#93C5FD] opacity-30 dark:text-white"
+                        />
                       )}
                       <span className="relative z-10">{pill.label}</span>
                       {active && (
@@ -303,44 +333,18 @@ export function HomePage() {
           )}
         </section>
 
-        <AlponaDivider />
-
-        {/* CATEGORIES SECTION */}
-        <section id="categories" className="scroll-mt-20">
-          <div className="mb-4 flex items-end justify-between">
-            <div>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
-                Browse by Category
-              </h2>
-              <p className="mt-0.5 text-xs sm:text-sm text-ink-muted">
-                Explore verified events across all categories
-              </p>
-            </div>
-            <Link
-              to="/events"
-              className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-brand-600 hover:text-brand-700 group transition"
-            >
-              <span>All events</span>
-              <ArrowRight className="size-3.5 group-hover:translate-x-0.5 transition-transform" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            {homeCategories.map((c) => (
-              <CategoryCard key={c.id} category={c} />
-            ))}
-          </div>
-        </section>
-
-        {/* UNIVERSITY & CAMPUS FEST HUB (Pattern-Driven Bangla Festival Showcase) */}
+        {/* BLOCK 3: UNIVERSITY & CAMPUS FEST HUB (Folk Blooms + Royal Sunburst Medallion) */}
         <section className="relative overflow-hidden rounded-[28px] border border-brand-200/80 bg-gradient-to-br from-[#EFF6FF] via-surface to-[#DBEAFE]/80 p-6 shadow-card dark:border-brand-500/25 dark:from-[#09090B] dark:via-[#0F172A] dark:to-[#172554]/85 sm:p-10">
-          <CampusAlponaPattern className="absolute inset-0 h-full w-full opacity-70 dark:opacity-55" />
-          <AlponaMandala className="absolute -bottom-10 -right-10 size-52 text-brand-500 opacity-[0.12] dark:text-[#60A5FA]" />
+          <FolkCampusBlooms className="absolute inset-0 h-full w-full opacity-80 dark:opacity-70" />
+          <RoyalSunburstMedallion
+            goldAccent
+            className="absolute -bottom-10 -right-10 size-48 text-brand-500 opacity-[0.22] dark:text-[#60A5FA]"
+          />
 
           <div className="relative z-10 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl space-y-4">
-              <span className="inline-flex items-center gap-2 rounded-full border border-brand-200/80 bg-surface/90 px-3.5 py-1 text-xs font-semibold text-brand-700 shadow-xs backdrop-blur-xs dark:border-brand-500/30 dark:bg-white/5 dark:text-[#93C5FD]">
-                <GraduationCap className="size-3.5 text-brand-600 dark:text-[#60A5FA]" aria-hidden />
+              <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-surface/90 px-3.5 py-1 text-xs font-semibold text-brand-700 shadow-xs backdrop-blur-xs dark:border-amber-400/30 dark:bg-white/5 dark:text-[#93C5FD]">
+                <GraduationCap className="size-3.5 text-amber-500" aria-hidden />
                 <span>✦ Campus Utshob &amp; University Clubs</span>
               </span>
 
@@ -371,7 +375,7 @@ export function HomePage() {
             <div className="flex shrink-0 flex-col gap-3 sm:flex-row lg:flex-col">
               <Link
                 to="/events?category=university-clubs"
-                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-festive-cta px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(59,130,246,0.28)] transition hover:brightness-105"
+                className="btn-aurora group inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
               >
                 <span>Explore Campus Events</span>
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
@@ -423,7 +427,7 @@ export function HomePage() {
               />
               <circle cx="1060" cy="110" r="190" stroke="url(#gathering-arc-2)" strokeWidth="1.25" />
             </svg>
-            <AlponaMandala className="absolute -left-10 -top-10 size-44 text-brand-500 opacity-[0.1] dark:text-[#60A5FA]" />
+            <FramingAlponaStage className="absolute inset-0 h-full w-full opacity-75 dark:opacity-65" />
           </div>
 
           <div className="relative z-10 space-y-8">
@@ -454,6 +458,7 @@ export function HomePage() {
                 <div aria-hidden className="h-[3px] w-full shrink-0 bg-festive-ribbon" />
                 {/* Internal Sapphire Radial Glow & Corner Arcs */}
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                  <JaliVerticalPanel className="absolute inset-y-0 right-0 w-12 text-[#60A5FA] opacity-25" />
                   <div className="absolute -right-16 -top-16 size-64 rounded-full bg-[radial-gradient(circle,rgba(96,165,250,0.28)_0%,transparent_70%)] blur-xl" />
                   <div className="absolute -bottom-20 -left-16 size-56 rounded-full bg-[radial-gradient(circle,rgba(30,64,175,0.35)_0%,transparent_70%)] blur-xl" />
                   <svg className="absolute right-0 top-0 size-44 opacity-25" viewBox="0 0 180 180" fill="none">
@@ -499,7 +504,7 @@ export function HomePage() {
                   <div className="flex flex-col gap-3 border-t border-white/10 pt-4 sm:flex-row">
                     <Link
                       to="/partners?role=hosts"
-                      className="group inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-btn bg-festive-cta px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(59,130,246,0.28)] transition-all hover:brightness-[1.06]"
+                      className="btn-aurora group inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-btn px-5 py-3 text-sm font-semibold"
                     >
                       <span>Explore Host Solutions</span>
                       <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
@@ -519,6 +524,7 @@ export function HomePage() {
                 <div aria-hidden className="h-[3px] w-full shrink-0 bg-festive-ribbon" />
                 {/* Internal Sapphire Radial Glow & Corner Arcs */}
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                  <JaliVerticalPanel className="absolute inset-y-0 right-0 w-12 text-brand-500 opacity-20 dark:text-[#60A5FA]" />
                   <div className="absolute -bottom-16 -right-16 size-64 rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.16)_0%,transparent_70%)] blur-xl dark:bg-[radial-gradient(circle,rgba(96,165,250,0.22)_0%,transparent_70%)]" />
                   <svg className="absolute bottom-0 right-0 size-44 opacity-20 dark:opacity-25" viewBox="0 0 180 180" fill="none">
                     <circle cx="150" cy="150" r="95" stroke="#3B82F6" strokeWidth="1" />
@@ -563,7 +569,7 @@ export function HomePage() {
                   <div className="flex flex-wrap gap-2.5 border-t border-line/80 pt-4">
                     <Link
                       to="/services#quote-builder"
-                      className="group inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-btn bg-festive-cta px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(59,130,246,0.18)] transition-all hover:brightness-[1.06]"
+                      className="btn-aurora group inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-btn px-5 py-3 text-sm font-semibold"
                     >
                       <span>Request a Quotation</span>
                       <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
