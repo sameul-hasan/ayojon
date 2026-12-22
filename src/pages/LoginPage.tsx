@@ -19,6 +19,7 @@ import {
   buildCanonicalPlatformUrl,
   extractTenantHostname,
   isLocalDevHost,
+  isPreviewTunnelHost,
   isTrustedReturnUrl,
 } from "@/lib/domain-routing";
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
@@ -71,7 +72,9 @@ export function LoginPage() {
     loading: authLoading,
   } = useAuth();
 
-  const isLocalHost = typeof window !== "undefined" && isLocalDevHost(window.location.hostname);
+  const canUseTestLogin =
+    typeof window !== "undefined" &&
+    (isLocalDevHost(window.location.hostname) || isPreviewTunnelHost(window.location.hostname));
 
   const LOCAL_DEV_ACCOUNTS: Array<{
     label: string;
@@ -79,7 +82,7 @@ export function LoginPage() {
     uid: string;
     email: string;
     displayName: string;
-    role: "attendee" | "organizer" | "venue_owner" | "super_admin";
+    role: "attendee" | "organizer" | "staff" | "super_admin";
   }> = [
     {
       label: "Attendee",
@@ -98,12 +101,12 @@ export function LoginPage() {
       role: "organizer",
     },
     {
-      label: "Venue Partner",
-      hint: "Provider Portal",
-      uid: "usr-venue-kib",
-      email: "venue@aayojon.local",
-      displayName: "KIB Auditorium Dhaka",
-      role: "venue_owner",
+      label: "Gate Staff",
+      hint: "QR Gate Scanner",
+      uid: "usr-staff-gate",
+      email: "staff@aayojon.local",
+      displayName: "Gate Check-in Staff",
+      role: "staff",
     },
     {
       label: "Admin",
@@ -183,7 +186,11 @@ export function LoginPage() {
       await signInWithGoogle();
       // Navigation handled by currentUser useEffect using the resolved user role or returnUrl
     } catch (err: any) {
-      if (err?.code !== "auth/popup-closed-by-user") {
+      if (err?.code === "auth/unauthorized-domain" || String(err?.message || "").includes("unauthorized-domain")) {
+        setErrorMsg(
+          "Google Sign-In is disabled on temporary preview URLs. Use Testing Quick Sign-In below to preview any role."
+        );
+      } else if (err?.code !== "auth/popup-closed-by-user") {
         setErrorMsg(err?.message || "Google sign-in failed. Please try again.");
       }
     } finally {
@@ -493,14 +500,14 @@ export function LoginPage() {
             </button>
           </form>
 
-          {isLocalHost && (
+          {canUseTestLogin && (
             <div className="mt-5 border-t border-line pt-5">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-ink">
-                  Local Dev Quick Sign-In
+                  Testing Quick Sign-In
                 </span>
-                <span className="rounded-full bg-brand-50 border border-brand-200 px-2.5 py-0.5 text-[10px] font-bold text-brand-700">
-                  Localhost only
+                <span className="rounded-full border border-brand-200 dark:border-brand-500/30 bg-brand-50 dark:bg-brand-500/10 px-2.5 py-0.5 text-[10px] font-bold text-brand-700 dark:text-brand-300">
+                  Preview &amp; Dev
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -510,7 +517,7 @@ export function LoginPage() {
                     type="button"
                     disabled={loading}
                     onClick={() => handleLocalDevLogin(acc)}
-                    className="flex flex-col items-start rounded-xl border border-line bg-canvas-alt px-3 py-2 text-left transition hover:border-pine-900/40 hover:bg-brand-50 disabled:opacity-50 cursor-pointer"
+                    className="flex flex-col items-start rounded-xl border border-line bg-canvas-alt/70 dark:bg-white/[0.03] px-3 py-2 text-left transition hover:border-brand-400 dark:hover:border-brand-500/50 hover:bg-brand-50/70 dark:hover:bg-brand-500/10 disabled:opacity-50 cursor-pointer"
                   >
                     <span className="text-xs font-bold text-ink">{acc.label}</span>
                     <span className="text-[11px] text-ink-muted">{acc.hint}</span>

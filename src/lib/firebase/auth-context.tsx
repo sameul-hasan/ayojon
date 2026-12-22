@@ -30,7 +30,7 @@ import {
   restoreSessionFromSsoCookie,
   clearSsoCookie,
 } from "./sso-client";
-import { isLocalDevHost } from "@/lib/domain-routing";
+import { isLocalDevHost, isPreviewTunnelHost } from "@/lib/domain-routing";
 
 export type UserRole = "attendee" | "organizer" | "staff" | "sponsor" | "admin" | "venue_owner" | "vendor" | "super_admin";
 
@@ -251,7 +251,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Localhost-only quick sign-in for local dev / preview testing
+  // Localhost/LAN & preview tunnel quick sign-in for testing
   const signInLocalDev = useCallback(
     async (params: {
       uid: string;
@@ -259,8 +259,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       displayName: string;
       role: UserRole;
     }): Promise<void> => {
-      if (typeof window === "undefined" || !isLocalDevHost(window.location.hostname)) {
-        throw new Error("Local dev login is only available on localhost.");
+      if (
+        typeof window === "undefined" ||
+        !(isLocalDevHost(window.location.hostname) || isPreviewTunnelHost(window.location.hostname))
+      ) {
+        throw new Error("Testing quick sign-in is only available on localhost or preview tunnels.");
       }
       const user = createDefaultAuthUser(params);
       setCurrentUser(user);

@@ -117,6 +117,20 @@ export function isLocalDevHost(hostname: string): boolean {
   );
 }
 
+export function isPreviewTunnelHost(hostname: string): boolean {
+  const clean = String(hostname || "")
+    .trim()
+    .toLowerCase()
+    .replace(/:\d+$/, "")
+    .replace(/\.+$/, "");
+  return (
+    clean.endsWith(".trycloudflare.com") ||
+    clean.endsWith(".ngrok-free.app") ||
+    clean.endsWith(".ngrok-free.dev") ||
+    clean.endsWith(".ngrok.io")
+  );
+}
+
 /**
  * Determine if the current request hostname (or dev `?__cname=` override) targets an event
  * or organization microsite rather than the primary Aayojon platform.
@@ -146,13 +160,10 @@ export function extractTenantHostname(hostname: string, search = ""): string | n
     !host ||
     PRIMARY_PLATFORM_HOSTS.has(host) ||
     (!host.endsWith(".localhost") && isLocalDevHost(host)) ||
+    isPreviewTunnelHost(host) ||
     host.endsWith(".vercel.app") ||
     host.endsWith(".web.app") ||
-    host.endsWith(".firebaseapp.com") ||
-    host.endsWith(".trycloudflare.com") ||
-    host.endsWith(".ngrok-free.app") ||
-    host.endsWith(".ngrok-free.dev") ||
-    host.endsWith(".ngrok.io")
+    host.endsWith(".firebaseapp.com")
   ) {
     return null;
   }
