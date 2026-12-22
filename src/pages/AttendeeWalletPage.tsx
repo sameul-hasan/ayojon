@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Navbar } from "@/components/layout/Navbar";
+import { PublicFooter } from "@/components/layout/PublicFooter";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AttendeeWalletView } from "@/components/AttendeeWalletView";
 import { useAuth } from "@/lib/firebase/auth-context";
 import { fetchDatabaseState, dispatchStateAction, subscribeToDbChanges } from "@/lib/client-api";
 import type { DatabaseState, Profile } from "@/lib/types";
 import { createInitialSeed } from "@/lib/seed";
-import { Ticket, Sparkles } from "lucide-react";
 
 export function AttendeeWalletPage() {
   const navigate = useNavigate();
@@ -58,24 +58,10 @@ export function AttendeeWalletPage() {
       <div className="min-h-screen flex flex-col bg-transparent text-ink">
         <Navbar activeHref="/wallet" />
 
-        <div className="border-b border-line bg-surface py-5 px-4 sm:px-6 lg:px-8 shadow-xs">
-          <div className="mx-auto max-w-7xl flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 border border-brand-200 shadow-xs">
-                <Ticket className="size-5" />
-              </div>
-              <div>
-                <h1 className="text-xl font-bold tracking-tight text-ink">My Ticket Wallet</h1>
-                <p className="text-xs text-ink-muted">View your active admission passes, cryptographic QR tickets, and receipts</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 lg:px-8 py-6">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           {loading ? (
-            <div className="flex min-h-[300px] items-center justify-center">
-              <div className="size-8 rounded-full border-3 border-brand-600 border-t-transparent animate-spin" />
+            <div className="flex min-h-[320px] items-center justify-center">
+              <div className="size-8 rounded-full border-3 border-brand-500 border-t-transparent animate-spin" />
             </div>
           ) : (
             <AttendeeWalletView
@@ -91,6 +77,8 @@ export function AttendeeWalletPage() {
             />
           )}
         </main>
+
+        <PublicFooter />
       </div>
     </ProtectedRoute>
   );

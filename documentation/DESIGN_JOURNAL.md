@@ -22,7 +22,11 @@ This journal tracks every visual, architectural, and business-model update on `r
 
 ## Chronological Update Log
 
-### 2026-12-22 — Page 7 Finalized (`LoginPage` `/login`) (`latest`)
+### 2026-12-22 — Page 8 Finalized (`AttendeeWalletPage` `/wallet` & `TicketDetailPage` `/tickets/:id`)
+- **Unified Wallet (`AttendeeWalletPage.tsx`, `AttendeeWallet.tsx`):** Removed duplicate sub-header and added `<PublicFooter />`; built unified Wallet Hero (`CornerQuarterMandalas` **A1**, `JamdaniBorderStrip`, no eyebrow pill, 3 `tabular-nums` KPIs) and single-line 5-tab `AlponaRosette` pill rail (`Passes` | `Saved` | `Orders` | `Profile` | `Security`). Replaced legacy `pink` accents, `"Aayojon"` typos, and `bg-brand-600` buttons with Sapphire + `.btn-aurora`.
+- **Boarding-Pass QR Cards & Dedicated Pass (`TicketCard.tsx`, `BookingHistory.tsx`, `TicketDetailPage.tsx`):** Redesigned `TicketCard` with Sapphire hairline, `DiagonalCornerBlooms` (**A3**), dashed perforated divider, and pure-white scannable QR frames in both Light and Dark modes; replaced broken `/logo.png` in `TicketQrModal` with `<Logo />`; upgraded `TicketDetailPage` (`/tickets/:id`) from purple to MagicPath Sapphire (`CornerQuarterMandalas` **A1** + `JamdaniBorderStrip`).
+
+### 2026-12-22 — Page 7 Finalized (`LoginPage` `/login`) (`f2182b6`)
 - **Live Event Photography Visual (`LoginPage.tsx`):** Added high-resolution live festival stage photography inside both the desktop Light/Dark Sapphire showcase (`aspect-[16/10]`, `DiagonalCornerBlooms` **A3**, `JamdaniBorderStrip`) and a compact mobile banner (`aspect-[16/7]`).
 - **Alpona Switcher & Clean Copy:** Upgraded `Sign In` / `Create Account` to the unified `AlponaRosette` pill switcher, kept Google Sign-In prominent above the email form with `.btn-aurora` submit CTA, and removed withdrawn `Venue Partner` / `Sponsor` copy.
 

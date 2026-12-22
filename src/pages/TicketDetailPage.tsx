@@ -18,11 +18,10 @@ import {
 } from "lucide-react";
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
 import { PublicFooter } from "@/components/layout/PublicFooter";
-import { Badge } from "@/components/ui/Badge";
 import { QrMatrixSvg } from "@/components/QrMatrixSvg";
 import { TicketPrintActions } from "@/components/attendee/TicketPrintActions";
+import { CornerQuarterMandalas, JamdaniBorderStrip } from "@/components/ui/AlponaPattern";
 import { clientTransferTicket, fetchDatabaseState, subscribeToDbChanges } from "@/lib/client-api";
-import { coverGradient } from "@/components/marketplace/categoryStyle";
 import { useAuth } from "@/lib/firebase/auth-context";
 
 export function TicketDetailPage() {
@@ -88,11 +87,11 @@ export function TicketDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-canvas">
+      <div className="min-h-screen flex flex-col bg-transparent text-ink">
         <PublicNavbar />
-        <div className="flex min-h-[500px] items-center justify-center">
+        <div className="flex flex-1 min-h-[500px] items-center justify-center">
           <div className="flex flex-col items-center gap-3">
-            <div className="size-8 rounded-full border-3 border-brand-600 border-t-transparent animate-spin" />
+            <div className="size-8 rounded-full border-3 border-brand-500 border-t-transparent animate-spin" />
             <p className="text-sm font-medium text-ink-muted">Loading admission ticket...</p>
           </div>
         </div>
@@ -103,14 +102,14 @@ export function TicketDetailPage() {
 
   if (error || !ticketData) {
     return (
-      <div className="min-h-screen bg-canvas">
+      <div className="min-h-screen flex flex-col bg-transparent text-ink">
         <PublicNavbar />
-        <div className="mx-auto max-w-md px-4 py-20 text-center">
-          <AlertCircle className="mx-auto size-12 text-red-500 mb-3" />
+        <div className="mx-auto max-w-md flex-1 px-4 py-20 text-center">
+          <AlertCircle className="mx-auto size-12 text-rose-500 mb-3" />
           <h1 className="text-xl font-bold text-ink">Ticket Not Found</h1>
           <p className="mt-2 text-sm text-ink-muted">This ticket does not exist or you do not have permission to view it.</p>
           <div className="mt-6">
-            <Link to="/wallet" className="rounded-btn bg-brand-600 px-4 py-2 text-xs font-semibold text-white">
+            <Link to="/wallet" className="btn-aurora inline-flex items-center rounded-full px-5 py-2.5 text-xs font-semibold text-white">
               Back to My Wallet
             </Link>
           </div>
@@ -148,13 +147,13 @@ export function TicketDetailPage() {
   const isValid = ticket.status === "VALID" && !isUsed;
 
   return (
-    <div className="min-h-screen flex flex-col bg-canvas text-ink">
+    <div className="min-h-screen flex flex-col bg-transparent text-ink">
       <div className="print:hidden">
         <PublicNavbar />
       </div>
 
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8 flex-1 w-full space-y-6 print:py-0">
-        <div className="flex items-center justify-between print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
           <Link
             to="/wallet"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted hover:text-ink transition"
@@ -169,7 +168,7 @@ export function TicketDetailPage() {
                   setTransferErr(null);
                   setTransferOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-btn border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-100 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 dark:border-brand-500/40 bg-brand-50 dark:bg-brand-500/10 px-3.5 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 hover:bg-brand-100 dark:hover:bg-brand-500/20 transition cursor-pointer"
               >
                 <Send className="size-3.5" />
                 <span>Transfer Pass</span>
@@ -186,43 +185,47 @@ export function TicketDetailPage() {
         </div>
 
         {/* TICKET CARD PASS */}
-        <div className="rounded-3xl border border-line bg-surface overflow-hidden shadow-card print:shadow-none print:border-slate-300">
-          <div className="bg-gradient-to-r from-purple-800 to-indigo-900 p-6 sm:p-8 text-white relative">
-            <div className="flex items-start justify-between gap-4">
+        <div className="rounded-[24px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md overflow-hidden shadow-card print:shadow-none print:border-zinc-300">
+          <div className="relative overflow-hidden bg-gradient-to-br from-[#0B162C] via-[#132952] to-[#1E40AF] p-6 sm:p-8 text-white">
+            <CornerQuarterMandalas className="text-brand-300/25" />
+            <div className="relative z-10 flex items-start justify-between gap-4">
               <div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/20 backdrop-blur-md px-3 py-0.5 text-xs font-semibold text-white mb-2">
-                  <Ticket className="size-3.5" />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-md px-3 py-1 text-[11px] font-semibold text-white mb-2.5 border border-white/15">
+                  <Ticket className="size-3.5 text-brand-300" />
                   <span>Ayojon Official Admission Pass</span>
                 </span>
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">{event?.title}</h1>
-                <p className="mt-1 text-xs text-purple-200">{org?.name}</p>
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">{event?.title}</h1>
+                {org?.name && <p className="mt-1 text-xs text-brand-200">{org.name}</p>}
               </div>
 
               <div className="shrink-0 text-right">
                 {isValid ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 px-3 py-1 text-xs font-bold text-emerald-300">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 px-3 py-1 text-xs font-bold text-emerald-200">
                     <CheckCircle2 className="size-3.5" /> VALID PASS
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 border border-amber-400/40 px-3 py-1 text-xs font-bold text-amber-300">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 border border-amber-400/40 px-3 py-1 text-xs font-bold text-amber-200">
                     ALREADY USED
                   </span>
                 )}
               </div>
             </div>
+            <div className="relative z-10 mt-6 -mx-6 -mb-6 sm:-mx-8 sm:-mb-8 text-brand-300/35">
+              <JamdaniBorderStrip />
+            </div>
           </div>
 
           <div className="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
             {/* QR CODE CONTAINER */}
-            <div className="md:col-span-5 flex flex-col items-center justify-center p-6 bg-canvas-alt rounded-2xl border border-line/80 text-center">
-              <div className="p-3 bg-white rounded-xl shadow-xs border border-line">
+            <div className="md:col-span-5 flex flex-col items-center justify-center p-6 bg-canvas-alt/70 dark:bg-white/[0.03] rounded-2xl border border-line text-center">
+              <div className="p-3.5 bg-white rounded-2xl shadow-xs border border-zinc-200">
                 <QrMatrixSvg tokenHash={ticket.token_hash || ticket.id} size={180} />
               </div>
               <p className="mt-3 text-xs font-mono text-ink font-bold tracking-wider">{ticket.id}</p>
               {ticket.qr_token && (
                 <p className="mt-1 text-[10px] font-mono text-ink-muted break-all">{ticket.qr_token}</p>
               )}
-              <p className="text-[11px] text-ink-muted mt-0.5">Present this QR at the entrance gate</p>
+              <p className="text-[11px] text-ink-muted mt-1">Present this QR at the entrance gate</p>
             </div>
 
             {/* DETAILS */}
@@ -268,7 +271,7 @@ export function TicketDetailPage() {
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs print:hidden"
         >
-          <div className="relative w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-pop space-y-4">
+          <div className="relative w-full max-w-md rounded-[24px] border border-line bg-surface dark:bg-[#111318] p-6 shadow-pop space-y-4">
             <button
               type="button"
               onClick={() => setTransferOpen(false)}
@@ -312,7 +315,7 @@ export function TicketDetailPage() {
                 value={transferName}
                 onChange={(e) => setTransferName(e.target.value)}
                 placeholder="Recipient full name"
-                className="w-full rounded-btn border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-brand-600 focus:outline-none"
+                className="w-full rounded-xl border border-line bg-surface dark:bg-[#09090B] px-3 py-2.5 text-xs text-ink focus:border-brand-500 focus:outline-none"
               />
               <input
                 type="email"
@@ -320,10 +323,10 @@ export function TicketDetailPage() {
                 value={transferEmail}
                 onChange={(e) => setTransferEmail(e.target.value)}
                 placeholder="recipient@example.com"
-                className="w-full rounded-btn border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-brand-600 focus:outline-none"
+                className="w-full rounded-xl border border-line bg-surface dark:bg-[#09090B] px-3 py-2.5 text-xs text-ink focus:border-brand-500 focus:outline-none"
               />
               {transferErr && (
-                <p className="rounded-lg bg-rose-50 border border-rose-200 p-2 text-rose-700 font-medium">
+                <p className="rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 p-2.5 text-rose-700 dark:text-rose-300 font-medium">
                   {transferErr}
                 </p>
               )}
@@ -331,14 +334,14 @@ export function TicketDetailPage() {
                 <button
                   type="button"
                   onClick={() => setTransferOpen(false)}
-                  className="rounded-btn border border-line px-3.5 py-2 font-semibold text-ink-muted hover:bg-canvas-alt cursor-pointer"
+                  className="rounded-full border border-line px-4 py-2 font-semibold text-ink-muted hover:bg-canvas-alt hover:text-ink cursor-pointer transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={transferring}
-                  className="rounded-btn bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700 disabled:opacity-50 cursor-pointer"
+                  className="btn-aurora rounded-full px-5 py-2 font-semibold text-white disabled:opacity-50 cursor-pointer transition"
                 >
                   {transferring ? "Transferring..." : "Confirm Transfer"}
                 </button>
