@@ -148,7 +148,11 @@ export function extractTenantHostname(hostname: string, search = ""): string | n
     (!host.endsWith(".localhost") && isLocalDevHost(host)) ||
     host.endsWith(".vercel.app") ||
     host.endsWith(".web.app") ||
-    host.endsWith(".firebaseapp.com")
+    host.endsWith(".firebaseapp.com") ||
+    host.endsWith(".trycloudflare.com") ||
+    host.endsWith(".ngrok-free.app") ||
+    host.endsWith(".ngrok-free.dev") ||
+    host.endsWith(".ngrok.io")
   ) {
     return null;
   }
