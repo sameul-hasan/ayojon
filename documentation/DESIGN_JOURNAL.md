@@ -22,7 +22,11 @@ This journal tracks every visual, architectural, and business-model update on `r
 
 ## Chronological Update Log
 
-### 2026-12-22 — Page 8 Finalized (`AttendeeWalletPage` `/wallet` & `TicketDetailPage` `/tickets/:id`)
+### 2026-12-22 — Page 9 Finalized (`CheckoutPage` `/events/:slug/checkout` & `CheckoutFlow`)
+- **3-Step Express Flow (`CheckoutFlow.tsx`):** Streamlined the 5-step checkout into `1. Tickets & Details` → `2. Payment` → `3. Confirmed Pass`, with a unified Sapphire/Alpona header (`CornerQuarterMandalas` **A1**, `JamdaniBorderStrip`), live `15:00` seat-hold countdown pill, and sticky Order Summary (`DiagonalCornerBlooms` **A3**, collapsible `Have a promo code?` toggle).
+- **BD Payment & Preview Testing:** Styled bKash, Nagad, and Card/SSLCommerz tiles with 1-tap merchant number & reference copy, TrxID verification form, `.btn-aurora` primary CTAs, and an `Instant Test Confirm` button visible on localhost/preview tunnels.
+
+### 2026-12-22 — Page 8 Finalized (`AttendeeWalletPage` `/wallet` & `TicketDetailPage` `/tickets/:id`) (`90820e3`)
 - **Unified Wallet (`AttendeeWalletPage.tsx`, `AttendeeWallet.tsx`):** Removed duplicate sub-header and added `<PublicFooter />`; built unified Wallet Hero (`CornerQuarterMandalas` **A1**, `JamdaniBorderStrip`, no eyebrow pill, 3 `tabular-nums` KPIs) and single-line 5-tab `AlponaRosette` pill rail (`Passes` | `Saved` | `Orders` | `Profile` | `Security`). Replaced legacy `pink` accents, `"Aayojon"` typos, and `bg-brand-600` buttons with Sapphire + `.btn-aurora`.
 - **Boarding-Pass QR Cards & Dedicated Pass (`TicketCard.tsx`, `BookingHistory.tsx`, `TicketDetailPage.tsx`):** Redesigned `TicketCard` with Sapphire hairline, `DiagonalCornerBlooms` (**A3**), dashed perforated divider, and pure-white scannable QR frames in both Light and Dark modes; replaced broken `/logo.png` in `TicketQrModal` with `<Logo />`; upgraded `TicketDetailPage` (`/tickets/:id`) from purple to MagicPath Sapphire (`CornerQuarterMandalas` **A1** + `JamdaniBorderStrip`).
 

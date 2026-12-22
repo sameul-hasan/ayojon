@@ -6,14 +6,16 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
+  BellRing,
   Building2,
   CalendarDays,
   Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
+  Copy,
   CreditCard,
   Edit2,
-  Loader2,
   Lock,
   Mail,
   MapPin,
@@ -22,21 +24,19 @@ import {
   Plus,
   RefreshCw,
   ShieldCheck,
+  Smartphone,
+  Sparkles,
+  Tag,
   Ticket,
   User,
   XCircle,
-  BellRing,
-  Smartphone,
-  Copy,
 } from "lucide-react";
-import { Stepper } from "@/components/ui/Stepper";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { AlponaRosette, CornerQuarterMandalas, DiagonalCornerBlooms, JamdaniBorderStrip } from "@/components/ui/AlponaPattern";
 import { computeTotals, MAX_TICKETS_PER_ORDER, type PublicTicketType } from "@/lib/public-events-shared";
 import { cn, formatBDT } from "@/lib/ui/cn";
 import { useAuth } from "@/lib/firebase/auth-context";
+import { isLocalDevHost, isPreviewTunnelHost } from "@/lib/domain-routing";
 import {
   getEffectivePlatformPaymentAccounts,
   formatReceivingAccountSummary,
@@ -57,7 +57,11 @@ function isStaticHostingFallback(res: Response): boolean {
   return res.status === 404 || res.status === 405 || (res.ok && !ct.includes("application/json"));
 }
 
-const STEPS = ["Tickets", "Your Details", "Review", "Payment", "Confirmation"];
+const STEPS = [
+  { id: 1, label: "Tickets & Details" },
+  { id: 2, label: "Payment" },
+  { id: 3, label: "Confirmed Pass" },
+] as const;
 
 interface CheckoutEvent {
   id: string;
@@ -126,9 +130,13 @@ export function CheckoutFlow({
   const buyerId = authUser?.uid || "";
   const resolvedEventHref = backToEventHref || `/events/${event.slug}`;
 
+  const canUseSandboxConfirm =
+    typeof window !== "undefined" &&
+    (isLocalDevHost(window.location.hostname) || isPreviewTunnelHost(window.location.hostname));
+
   const firstAvailable = tickets.find((t) => t.remaining > 0);
   const preferred = tickets.find((t) => t.id === initialTicketId && t.remaining > 0);
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [ticketId, setTicketId] = useState((preferred ?? firstAvailable)?.id ?? "");
   const [qty, setQty] = useState(Math.max(1, Math.min(initialQty ?? 1, MAX_TICKETS_PER_ORDER)));
   const [selectedProvider, setSelectedProvider] = useState<ProviderChoice>("BKASH_SANDBOX");
@@ -158,15 +166,19 @@ export function CheckoutFlow({
   const [error, setError] = useState<string | null>(null);
   const [order, setOrder] = useState<OrderLite | null>(null);
   const [freeDone, setFreeDone] = useState(false);
+
+  const [promoOpen, setPromoOpen] = useState(false);
   const [promoInput, setPromoInput] = useState("");
   const [appliedPromo, setAppliedPromo] = useState<string | null>(null);
   const [promoError, setPromoError] = useState<string | null>(null);
+
   const [reservationSecondsLeft, setReservationSecondsLeft] = useState(15 * 60);
   const [trxId, setTrxId] = useState("");
   const [senderPhone, setSenderPhone] = useState("");
   const [submittingProof, setSubmittingProof] = useState(false);
   const [copiedRef, setCopiedRef] = useState(false);
   const [copiedAccount, setCopiedAccount] = useState(false);
+
   const [platformAccounts, setPlatformAccounts] = useState<PlatformPaymentAccountsMap>(
     () => getEffectivePlatformPaymentAccounts()
   );
@@ -200,7 +212,6 @@ export function CheckoutFlow({
   const selected = tickets.find((t) => t.id === ticketId);
   const maxQty = selected ? Math.max(1, Math.min(MAX_TICKETS_PER_ORDER, selected.remaining)) : 1;
   const isFree = selected?.priceMinor === 0;
-  // Free registration issues exactly one ticket per registration
   const safeQty = isFree ? 1 : Math.min(qty, maxQty);
   const baseTotals = selected ? computeTotals(selected.priceMinor, safeQty) : null;
   const discountMinor =
@@ -231,14 +242,33 @@ export function CheckoutFlow({
     }
   };
 
+  // Live 15:00 seat-hold countdown during checkout (resets when an order is locked)
   useEffect(() => {
-    if (!order || (order.status !== "PENDING" && order.status !== "AWAITING_VERIFICATION")) return;
-    setReservationSecondsLeft(15 * 60);
+    if (step === 3 && (freeDone || order?.status === "PAID")) return;
     const timer = window.setInterval(() => {
       setReservationSecondsLeft((s) => (s > 0 ? s - 1 : 0));
     }, 1000);
     return () => window.clearInterval(timer);
+  }, [step, freeDone, order?.status]);
+
+  useEffect(() => {
+    if (order?.id && order.status === "PENDING") {
+      setReservationSecondsLeft(15 * 60);
+    }
   }, [order?.id, order?.status]);
+
+  // Auto-advance to Step 3 once payment is verified, submitted for verification, or failed
+  useEffect(() => {
+    if (
+      freeDone ||
+      order?.status === "PAID" ||
+      order?.status === "AWAITING_VERIFICATION" ||
+      order?.status === "FAILED" ||
+      order?.status === "CANCELLED"
+    ) {
+      setStep(3);
+    }
+  }, [freeDone, order?.status]);
 
   const errors = {
     name: form.name.trim().length < 2 ? "Please enter your full name" : "",
@@ -249,7 +279,7 @@ export function CheckoutFlow({
         : "Please enter a valid Bangladesh mobile number (e.g. 01712345678)",
   };
   const detailsValid = !errors.name && !errors.email && !errors.phone;
-  const show = (k: keyof typeof errors) => (touched[k] ? errors[k] : "");
+  const showErr = (k: keyof typeof errors) => (touched[k] ? errors[k] : "");
 
   const buildHeaders = useCallback(
     (extra?: Record<string, string>) => ({
@@ -260,7 +290,7 @@ export function CheckoutFlow({
     [buyerId]
   );
 
-  // Poll the real order status after a paid order is created.
+  // Poll order status while pending or awaiting verification
   const orderId = order?.id;
   const orderStatus = order?.status;
   useEffect(() => {
@@ -369,6 +399,7 @@ export function CheckoutFlow({
         payment_reference: updated.payment_reference,
         sender_number: updated.sender_number,
       });
+      setStep(3);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not submit payment proof.");
     } finally {
@@ -378,6 +409,7 @@ export function CheckoutFlow({
 
   const simulateSandboxPayment = async () => {
     if (!orderId || verifyingSandbox) return;
+    setError(null);
     setVerifyingSandbox(true);
     try {
       let handledViaApi = false;
@@ -400,8 +432,9 @@ export function CheckoutFlow({
         await clientSandboxConfirmPayment({ orderId, provider: selectedProvider });
       }
       await refreshNow();
+      setStep(3);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Sandbox payment simulation failed.");
+      setError(e instanceof Error ? e.message : "Instant test confirmation failed.");
     } finally {
       setVerifyingSandbox(false);
     }
@@ -409,8 +442,12 @@ export function CheckoutFlow({
 
   const submit = async () => {
     if (!selected || inFlight.current || submitting) return;
-    if (freeDone || order?.status === "PAID" || order?.status === "PENDING") {
-      setStep(5);
+    if (freeDone || order?.status === "PAID") {
+      setStep(3);
+      return;
+    }
+    if (order?.status === "PENDING") {
+      setStep(2);
       return;
     }
     inFlight.current = true;
@@ -458,7 +495,7 @@ export function CheckoutFlow({
           });
         }
         setFreeDone(true);
-        setStep(5);
+        setStep(3);
       } else {
         const key = `ui-ord-${event.id}-${selected.id}-${safeQty}-${attendee.email}-${sessionNonce()}`;
         let createdOrder: OrderLite | null = null;
@@ -484,7 +521,7 @@ export function CheckoutFlow({
           }
         }
         if (!createdOrder) {
-          const fallbackOrder = await clientCreateTicketOrder({
+          const localOrd = await clientCreateTicketOrder({
             eventId: event.id,
             buyerUserId: buyerId,
             items: [{ ticketTypeId: selected.id, quantity: safeQty }],
@@ -493,855 +530,870 @@ export function CheckoutFlow({
             idempotencyKey: key,
           });
           createdOrder = {
-            id: fallbackOrder.id,
-            status: fallbackOrder.status,
-            total_minor: fallbackOrder.total_minor,
+            id: localOrd.id,
+            status: localOrd.status,
+            total_minor: localOrd.total_minor,
           };
         }
-        setOrder({ id: createdOrder.id, status: createdOrder.status, total_minor: createdOrder.total_minor });
-        setStep(5);
+        setOrder(createdOrder);
+        setStep(2);
       }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not complete checkout. Please try again.");
     } finally {
       inFlight.current = false;
       setSubmitting(false);
     }
   };
 
-  const next = () => {
+  const handleStep1Continue = async () => {
     setError(null);
-    if (step === 2) {
-      setTouched({ name: true, email: true, phone: true });
-      if (!detailsValid) return;
+    if (!selected) {
+      setError("Please select an available ticket tier.");
+      return;
     }
-    setStep((s) => Math.min(4, s + 1));
+    setTouched({ name: true, email: true, phone: true });
+    if (!detailsValid) {
+      setError("Please fill in your name and a valid email address.");
+      return;
+    }
+    if (isFree) {
+      await submit();
+      return;
+    }
+    setStep(2);
   };
 
   if (ended) {
     return (
-      <Card className="p-8 text-center">
-        <p className="font-semibold text-lg text-ink">This event has already ended.</p>
-        <p className="mt-1 text-sm text-ink-muted">Ticket booking is closed for this event.</p>
-        <Link
-          href={resolvedEventHref}
-          className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
-        >
-          <ArrowLeft className="size-4" /> Back to event page
-        </Link>
-      </Card>
+      <div className="mx-auto max-w-xl px-4 py-14">
+        <div className="rounded-[24px] border border-line bg-surface/95 dark:bg-[#111318]/90 p-8 text-center shadow-card space-y-4">
+          <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-500">
+            <Clock className="size-7" />
+          </div>
+          <h2 className="text-2xl font-bold text-ink">Sales Have Ended</h2>
+          <p className="text-sm text-ink-muted">
+            This event has already taken place. Explore upcoming events across Bangladesh.
+          </p>
+          <div className="pt-2">
+            <Link
+              href="/events"
+              className="btn-aurora inline-flex h-11 items-center rounded-full px-6 text-sm font-semibold text-white transition"
+            >
+              Browse Upcoming Events
+            </Link>
+          </div>
+        </div>
+      </div>
     );
   }
 
-  if (!selected) {
+  if (tickets.length === 0 || !firstAvailable) {
     return (
-      <Card className="p-8 text-center">
-        <p className="font-semibold text-lg text-ink">No tickets are currently available for this event.</p>
-        <p className="mt-1 text-sm text-ink-muted">All available inventory has been allocated or sold out.</p>
-        <Link
-          href={resolvedEventHref}
-          className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
-        >
-          <ArrowLeft className="size-4" /> Back to event page
-        </Link>
-      </Card>
+      <div className="mx-auto max-w-xl px-4 py-14">
+        <div className="rounded-[24px] border border-line bg-surface/95 dark:bg-[#111318]/90 p-8 text-center shadow-card space-y-4">
+          <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-brand-500/10 text-brand-500">
+            <Ticket className="size-7" />
+          </div>
+          <h2 className="text-2xl font-bold text-ink">Sold Out</h2>
+          <p className="text-sm text-ink-muted">
+            All ticket tiers for this event are currently sold out.
+          </p>
+          <div className="pt-2">
+            <Link
+              href="/events"
+              className="btn-aurora inline-flex h-11 items-center rounded-full px-6 text-sm font-semibold text-white transition"
+            >
+              Explore Other Events
+            </Link>
+          </div>
+        </div>
+      </div>
     );
   }
 
-  // Sidebar Order Summary Component
-  const summary = (
-    <Card className="rounded-2xl border border-line bg-surface p-5 shadow-card">
-      <h2 className="text-base font-bold text-ink border-b border-line pb-3">Order Summary</h2>
+  const mm = String(Math.floor(reservationSecondsLeft / 60)).padStart(2, "0");
+  const ss = String(reservationSecondsLeft % 60).padStart(2, "0");
 
-      <div className="mt-3">
-        <h3 className="text-sm font-bold text-ink line-clamp-1">{event.title}</h3>
-        <p className="mt-1.5 flex items-center gap-1.5 text-xs text-ink-muted">
-          <CalendarDays className="size-3.5 text-brand-600" aria-hidden />
-          {new Date(event.startsAt).toLocaleString("en-GB", {
-            dateStyle: "medium",
-            timeStyle: "short",
-            timeZone: "Asia/Dhaka",
-          })}
-        </p>
-        <p className="mt-1 flex items-center gap-1.5 text-xs text-ink-muted">
-          <MapPin className="size-3.5 text-pink" aria-hidden />
-          {event.isOnline ? "Online Event" : [event.venueName, event.city].filter(Boolean).join(", ")}
-        </p>
+  const providerOptions: Array<{
+    id: ProviderChoice;
+    name: string;
+    subtitle: string;
+    dotColor: string;
+    badge: string;
+  }> = [
+    {
+      id: "BKASH_SANDBOX",
+      name: "bKash",
+      subtitle: "Instant mobile wallet payment",
+      dotColor: "bg-[#E2136E]",
+      badge: "Popular",
+    },
+    {
+      id: "NAGAD_SANDBOX",
+      name: "Nagad",
+      subtitle: "Fast digital wallet transfer",
+      dotColor: "bg-[#F26522]",
+      badge: "Instant",
+    },
+    {
+      id: "SSLCOMMERZ_SANDBOX",
+      name: "Cards / Bank",
+      subtitle: "Visa, Mastercard, Nexus & NetBanking",
+      dotColor: "bg-[#3B82F6]",
+      badge: "SSLCommerz",
+    },
+  ];
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+      {/* Unified Checkout Header + Express 3-Step Stepper */}
+      <div className="relative overflow-hidden rounded-[22px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 sm:p-6 shadow-card">
+        <CornerQuarterMandalas className="text-brand-600/20 dark:text-brand-400/25" />
+
+        <div className="relative z-10 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Link
+              href={resolvedEventHref}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted hover:text-ink transition"
+            >
+              <ArrowLeft className="size-3.5" />
+              <span>Back to Event</span>
+            </Link>
+
+            <div className="inline-flex items-center gap-2 rounded-full border border-brand-200 dark:border-brand-500/30 bg-brand-50/90 dark:bg-brand-500/10 px-3 py-1 text-xs font-semibold text-brand-700 dark:text-brand-300 tabular-nums">
+              <Clock className="size-3.5 shrink-0" />
+              <span>Seat hold: {mm}:{ss}</span>
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-ink">{event.title}</h1>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarDays className="size-3.5 text-brand-500" />
+                {new Date(event.startsAt).toLocaleString("en-GB", {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                  timeZone: "Asia/Dhaka",
+                })}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="size-3.5 text-brand-500" />
+                {event.isOnline ? "Online Live Stream" : `${event.venueName}, ${event.city}`}
+              </span>
+            </div>
+          </div>
+
+          {/* Express 3-Step Indicator */}
+          <div className="grid grid-cols-3 gap-1.5 sm:gap-2 pt-1" role="list" aria-label="Checkout progress">
+            {STEPS.map((s) => {
+              const isCurrent = step === s.id;
+              const isDone = step > s.id || (s.id === 3 && (freeDone || order?.status === "PAID"));
+              return (
+                <div
+                  key={s.id}
+                  role="listitem"
+                  className={cn(
+                    "min-w-0 flex items-center gap-1.5 sm:gap-2 rounded-xl border px-2.5 sm:px-3 py-2 text-[11px] sm:text-xs font-semibold transition",
+                    isCurrent
+                      ? "border-brand-500 bg-brand-50/80 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300"
+                      : isDone
+                      ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                      : "border-line bg-canvas-alt/50 dark:bg-white/[0.02] text-ink-muted"
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "flex size-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold tabular-nums",
+                      isCurrent
+                        ? "bg-brand-600 text-white"
+                        : isDone
+                        ? "bg-emerald-600 text-white"
+                        : "bg-line text-ink-muted"
+                    )}
+                  >
+                    {isDone ? <Check className="size-3" /> : s.id}
+                  </span>
+                  <span className="truncate">{s.label}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="relative z-10 mt-5 -mx-5 -mb-5 sm:-mx-6 sm:-mb-6 text-brand-600/25 dark:text-brand-400/30">
+          <JamdaniBorderStrip />
+        </div>
       </div>
 
-      {totals && (
-        <div className="mt-4 border-t border-line pt-3">
-          <dl className="space-y-2 text-xs">
-            <div className="flex justify-between text-ink-muted">
-              <dt>
-                {selected.name} {safeQty > 1 && `(× ${safeQty})`}
-              </dt>
-              <dd className="font-semibold text-ink">{isFree ? "৳ 0" : formatBDT(totals.subtotalMinor)}</dd>
-            </div>
-            {totals.discountMinor > 0 && (
-              <div className="flex justify-between text-emerald-700">
-                <dt>Promo Discount ({appliedPromo})</dt>
-                <dd className="font-semibold">- {formatBDT(totals.discountMinor)}</dd>
-              </div>
-            )}
-            {!isFree && (
-              <div className="flex justify-between text-ink-muted">
-                <dt>Booking / Service Fee</dt>
-                <dd className="text-emerald-700 font-semibold">৳ 0</dd>
-              </div>
-            )}
-            <div className="flex justify-between border-t border-line pt-2 text-sm font-bold text-ink">
-              <dt>Total Amount</dt>
-              <dd className="text-brand-700">{totals.totalMinor === 0 ? "Free" : formatBDT(totals.totalMinor)}</dd>
-            </div>
-          </dl>
+      {error && (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-2xl border border-rose-200 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 text-xs sm:text-sm font-medium text-rose-700 dark:text-rose-300"
+        >
+          <AlertCircle className="size-4 shrink-0 mt-0.5" />
+          <span>{error}</span>
         </div>
       )}
 
-      <div className="mt-4 rounded-xl bg-canvas-alt/60 p-3 text-[11px] text-ink-muted space-y-1.5 border border-line/70">
-        <div className="flex items-center gap-1.5 font-medium text-ink">
-          <ShieldCheck className="size-3.5 text-success" /> Verified Ticket Guarantee
-        </div>
-        <p>Issued directly with official Ayojon digital QR verification token.</p>
-      </div>
-    </Card>
-  );
-
-  return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
-      <div className="min-w-0 space-y-6">
-        <div className="rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5">
-          <Stepper steps={STEPS} current={step} />
-        </div>
-
-        {error && (
-          <div
-            role="alert"
-            className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-danger animate-in fade-in"
-          >
-            <AlertCircle className="mt-0.5 size-5 shrink-0" aria-hidden />
-            <div>
-              <p className="font-semibold">Notice</p>
-              <p className="mt-0.5">{error}</p>
-            </div>
-          </div>
-        )}
-
-        {/* STEP 1: TICKET SELECTION */}
-        {step === 1 && (
-          <Card className="rounded-2xl border border-line bg-surface p-6 shadow-card space-y-5">
-            <div>
-              <h2 className="text-xl font-bold text-ink">Step 1: Select Your Ticket</h2>
-              <p className="mt-1 text-sm text-ink-muted">Choose your ticket tier and attendance quantity.</p>
-            </div>
-
-            <fieldset className="space-y-3">
-              <legend className="sr-only">Ticket Type</legend>
-              {tickets.map((t) => {
-                const out = t.remaining <= 0;
-                const isCritical = !out && t.remaining <= 5;
-                const isUrgent = !out && t.remaining > 5 && t.remaining <= 10;
-                const active = t.id === ticketId;
-
-                return (
-                  <label
-                    key={t.id}
-                    className={cn(
-                      "relative flex cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition-all duration-150",
-                      active
-                        ? "border-brand-600 bg-brand-50/70 shadow-sm ring-1 ring-brand-500/20"
-                        : "border-line bg-surface hover:border-brand-300 hover:bg-canvas-alt",
-                      out && "cursor-not-allowed opacity-55 hover:border-line hover:bg-surface"
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="ticket"
-                      className="mt-1 size-4 accent-brand-600"
-                      checked={active}
-                      disabled={out}
-                      onChange={() => setTicketId(t.id)}
-                    />
-                    <span className="flex-1">
-                      <span className="flex items-start justify-between gap-2">
-                        <span className="text-base font-bold text-ink">{t.name}</span>
-                        <span className="text-base font-extrabold text-brand-700">
-                          {t.priceMinor === 0 ? "Free" : formatBDT(t.priceMinor)}
-                        </span>
-                      </span>
-                      {t.description && (
-                        <span className="mt-1 block text-xs leading-relaxed text-ink-muted">{t.description}</span>
-                      )}
-                      <span className="mt-2.5 flex items-center gap-2">
-                        {out ? (
-                          <Badge tone="danger">Sold Out</Badge>
-                        ) : isCritical ? (
-                          <Badge tone="danger">Only {t.remaining} left — Selling fast!</Badge>
-                        ) : isUrgent ? (
-                          <Badge tone="warning">Low stock ({t.remaining} left)</Badge>
-                        ) : (
-                          <span className="text-xs text-ink-muted font-medium">{t.remaining} available</span>
-                        )}
-                      </span>
-                    </span>
-                  </label>
-                );
-              })}
-            </fieldset>
-
-            {isFree ? (
-              <div className="rounded-xl bg-brand-50/80 p-3.5 text-xs text-brand-900 border border-brand-200">
-                <span className="font-bold">Free Event Policy:</span> Free registration issues exactly 1 ticket per
-                attendee. For multiple attendees, each attendee registers individually.
-              </div>
-            ) : (
-              <div className="flex items-center justify-between rounded-xl bg-canvas-alt/70 p-4 border border-line">
-                <div>
-                  <span id="qty-label" className="text-sm font-bold text-ink">
-                    Ticket Quantity
+      {/* Main 2-Col Checkout Grid */}
+      <div className="grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
+        <div className="space-y-5 min-w-0">
+          {/* ========================================================
+              STEP 1: TICKETS & ATTENDEE DETAILS
+             ======================================================== */}
+          {step === 1 && (
+            <>
+              {/* 1A. Ticket Tier & Quantity */}
+              <div className="rounded-[20px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 sm:p-6 shadow-xs space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-base sm:text-lg font-bold text-ink">1. Select Ticket Tier</h2>
+                    <p className="text-xs text-ink-muted">Choose your admission category and quantity</p>
+                  </div>
+                  <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                    ৳0 Attendee Fee
                   </span>
-                  <p className="text-xs text-ink-muted">Maximum {maxQty} tickets per booking</p>
                 </div>
-                <div className="flex items-center gap-2" role="group" aria-labelledby="qty-label">
-                  <button
-                    type="button"
-                    aria-label="Decrease quantity"
-                    disabled={safeQty <= 1}
-                    onClick={() => setQty(safeQty - 1)}
-                    className="flex size-10 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-ink transition hover:bg-canvas-alt disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    <Minus className="size-4" />
-                  </button>
-                  <output className="w-10 text-center text-base font-bold text-ink" aria-live="polite">
-                    {safeQty}
-                  </output>
-                  <button
-                    type="button"
-                    aria-label="Increase quantity"
-                    disabled={safeQty >= maxQty}
-                    onClick={() => setQty(safeQty + 1)}
-                    className="flex size-10 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-ink transition hover:bg-canvas-alt disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    <Plus className="size-4" />
-                  </button>
+
+                <div className="space-y-2.5">
+                  {tickets.map((t) => {
+                    const soldOut = t.remaining <= 0;
+                    const active = ticketId === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        disabled={soldOut}
+                        onClick={() => {
+                          setTicketId(t.id);
+                          setQty((q) => Math.min(q, Math.max(1, Math.min(MAX_TICKETS_PER_ORDER, t.remaining))));
+                        }}
+                        className={cn(
+                          "w-full text-left rounded-2xl border p-4 transition flex items-center justify-between gap-4 cursor-pointer",
+                          soldOut && "opacity-50 cursor-not-allowed",
+                          active
+                            ? "border-brand-500 bg-brand-50/70 dark:bg-brand-500/10 ring-1 ring-brand-500/40"
+                            : "border-line bg-canvas-alt/40 dark:bg-white/[0.02] hover:border-brand-300 dark:hover:border-brand-500/40"
+                        )}
+                      >
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-sm text-ink">{t.name}</span>
+                            {soldOut ? (
+                              <Badge tone="danger">Sold Out</Badge>
+                            ) : t.remaining <= 10 ? (
+                              <Badge tone="warning">{t.remaining} left</Badge>
+                            ) : (
+                              <span className="text-[11px] text-ink-muted tabular-nums">
+                                {t.remaining} available
+                              </span>
+                            )}
+                          </div>
+                          {t.description && (
+                            <p className="text-xs text-ink-muted line-clamp-1">{t.description}</p>
+                          )}
+                        </div>
+
+                        <div className="shrink-0 text-right">
+                          <span className="text-base font-extrabold text-ink tabular-nums">
+                            {t.priceMinor === 0 ? "Free" : formatBDT(t.priceMinor)}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
-              </div>
-            )}
-          </Card>
-        )}
 
-        {/* STEP 2: ATTENDEE INFORMATION */}
-        {step === 2 && (
-          <Card className="rounded-2xl border border-line bg-surface p-6 shadow-card space-y-5">
-            <div>
-              <h2 className="text-xl font-bold text-ink">Step 2: Attendee Details</h2>
-              <p className="mt-1 text-sm text-ink-muted">
-                Enter the details of the primary attendee. The QR ticket pass will be registered under this name.
-              </p>
-            </div>
-
-            <form
-              noValidate
-              onSubmit={(e) => {
-                e.preventDefault();
-                next();
-              }}
-              className="space-y-4"
-              id="details-form"
-            >
-              <div>
-                <Input
-                  label="Full Name"
-                  autoComplete="name"
-                  placeholder="e.g. Tanvir Ahmed"
-                  required
-                  value={form.name}
-                  error={show("name")}
-                  onBlur={() => setTouched((t) => ({ ...t, name: true }))}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                />
+                {/* Quantity Stepper */}
+                {selected && !isFree && (
+                  <div className="flex items-center justify-between rounded-xl border border-line bg-canvas-alt/60 dark:bg-white/[0.03] px-4 py-3">
+                    <div>
+                      <p className="text-xs font-bold text-ink">Quantity</p>
+                      <p className="text-[11px] text-ink-muted">Up to {maxQty} passes per order</p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        aria-label="Decrease quantity"
+                        disabled={safeQty <= 1}
+                        onClick={() => setQty((q) => Math.max(1, q - 1))}
+                        className="flex size-8 cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-ink hover:bg-canvas-alt disabled:opacity-40"
+                      >
+                        <Minus className="size-3.5" />
+                      </button>
+                      <span className="w-6 text-center text-sm font-extrabold text-ink tabular-nums">{safeQty}</span>
+                      <button
+                        type="button"
+                        aria-label="Increase quantity"
+                        disabled={safeQty >= maxQty}
+                        onClick={() => setQty((q) => Math.min(maxQty, q + 1))}
+                        className="flex size-8 cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-ink hover:bg-canvas-alt disabled:opacity-40"
+                      >
+                        <Plus className="size-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
 
-              <div>
-                <Input
-                  label="Email Address"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="e.g. tanvir@gmail.com"
-                  required
-                  value={form.email}
-                  error={show("email")}
-                  hint="Your official QR code pass and confirmation receipt will be delivered here."
-                  onBlur={() => setTouched((t) => ({ ...t, email: true }))}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                />
-              </div>
-
-              <div>
-                <Input
-                  label="Mobile Phone Number (Optional)"
-                  type="tel"
-                  autoComplete="tel"
-                  placeholder="01XXXXXXXXX"
-                  value={form.phone}
-                  error={show("phone")}
-                  hint="Used for event SMS alerts and bKash/Nagad verification."
-                  onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
-                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                />
-              </div>
-
-              <div>
-                <Input
-                  label="Institution or Company (Optional)"
-                  autoComplete="organization"
-                  placeholder="e.g. BUET / Pathao"
-                  value={form.institute}
-                  onChange={(e) => setForm({ ...form, institute: e.target.value })}
-                />
-              </div>
-            </form>
-          </Card>
-        )}
-
-        {/* STEP 3: ORDER REVIEW */}
-        {step === 3 && (
-          <Card className="rounded-2xl border border-line bg-surface p-6 shadow-card space-y-6">
-            <div className="flex items-center justify-between border-b border-line pb-4">
-              <div>
-                <h2 className="text-xl font-bold text-ink">Step 3: Review Your Order</h2>
-                <p className="mt-1 text-sm text-ink-muted">Please double check your details before proceeding to payment.</p>
-              </div>
-              <Badge tone="brand">Review</Badge>
-            </div>
-
-            {/* Attendee Details Card */}
-            <div className="rounded-xl border border-line bg-canvas-alt/50 p-4">
-              <div className="flex items-center justify-between border-b border-line pb-2 mb-3">
-                <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink-muted">
-                  <User className="size-3.5 text-brand-600" /> Primary Attendee
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setStep(2)}
-                  className="flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700"
-                >
-                  <Edit2 className="size-3" /> Edit
-                </button>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2 text-sm">
+              {/* 1B. Attendee Details */}
+              <div className="rounded-[20px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 sm:p-6 shadow-xs space-y-4">
                 <div>
-                  <span className="text-xs text-ink-muted">Name:</span>
-                  <p className="font-bold text-ink">{form.name}</p>
+                  <h2 className="text-base sm:text-lg font-bold text-ink">2. Attendee Details</h2>
+                  <p className="text-xs text-ink-muted">Your encrypted QR pass will be issued to this identity</p>
                 </div>
-                <div>
-                  <span className="text-xs text-ink-muted">Email:</span>
-                  <p className="font-bold text-ink break-all">{form.email}</p>
-                </div>
-                {form.phone && (
+
+                <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <span className="text-xs text-ink-muted">Phone:</span>
-                    <p className="font-medium text-ink">{form.phone}</p>
-                  </div>
-                )}
-                {form.institute && (
-                  <div>
-                    <span className="text-xs text-ink-muted">Organization:</span>
-                    <p className="font-medium text-ink">{form.institute}</p>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Ticket Details Card */}
-            <div className="rounded-xl border border-line bg-canvas-alt/50 p-4">
-              <div className="flex items-center justify-between border-b border-line pb-2 mb-3">
-                <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink-muted">
-                  <Ticket className="size-3.5 text-brand-600" /> Ticket Information
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setStep(1)}
-                  className="flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700"
-                >
-                  <Edit2 className="size-3" /> Edit
-                </button>
-              </div>
-              <div className="flex justify-between items-center text-sm">
-                <div>
-                  <p className="font-bold text-ink">{selected.name}</p>
-                  <p className="text-xs text-ink-muted">Quantity: {safeQty}</p>
-                </div>
-                <div className="text-right">
-                  <p className="font-bold text-ink">{isFree ? "Free" : formatBDT(totals?.subtotalMinor ?? 0)}</p>
-                  {totals && totals.discountMinor > 0 && (
-                    <p className="text-[11px] font-semibold text-emerald-700">
-                      - {formatBDT(totals.discountMinor)} ({appliedPromo})
-                    </p>
-                  )}
-                  {totals && totals.feeMinor > 0 && (
-                    <p className="text-[11px] text-ink-muted">+ ৳ {Math.round(totals.feeMinor / 100)} fee</p>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {!isFree && (
-              <div className="rounded-xl border border-line bg-canvas-alt/40 p-4 space-y-2">
-                <label htmlFor="promo-code-input" className="block text-xs font-bold uppercase tracking-wider text-ink-muted">
-                  Promo / Discount Code
-                </label>
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <input
-                    id="promo-code-input"
-                    type="text"
-                    value={promoInput}
-                    onChange={(e) => setPromoInput(e.target.value)}
-                    placeholder="Enter code (e.g. HALF50)"
-                    className="h-10 flex-1 rounded-btn border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-muted focus:border-brand-600 focus:outline-none"
-                  />
-                  <Button type="button" variant="outline" size="sm" onClick={applyPromoCode} className="h-10 px-4">
-                    {appliedPromo ? "Update" : "Apply Code"}
-                  </Button>
-                </div>
-                {appliedPromo && (
-                  <p className="text-xs font-semibold text-emerald-700">
-                    Code {appliedPromo} applied — 50% off ticket subtotal!
-                  </p>
-                )}
-                {promoError && <p className="text-xs font-medium text-danger">{promoError}</p>}
-              </div>
-            )}
-
-            {/* Total Highlight */}
-            <div className="flex items-center justify-between rounded-xl bg-brand-50/60 p-4 border border-brand-200">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-brand-800">Total Payable Amount</span>
-                <p className="text-xs text-brand-700">Includes all applicable platform fees</p>
-              </div>
-              <p className="text-2xl font-extrabold text-brand-700">
-                {totals?.totalMinor === 0 ? "Free" : formatBDT(totals?.totalMinor ?? 0)}
-              </p>
-            </div>
-          </Card>
-        )}
-
-        {/* STEP 4: PAYMENT */}
-        {step === 4 && (
-          <Card className="rounded-2xl border border-line bg-surface p-6 shadow-card space-y-6">
-            <div className="border-b border-line pb-4">
-              <h2 className="text-xl font-bold text-ink">
-                {isFree ? "Step 4: Confirm Registration" : "Step 4: Choose Payment Method"}
-              </h2>
-              <p className="mt-1 text-sm text-ink-muted">
-                {isFree
-                  ? "This ticket is completely free. Confirm to issue your admission pass."
-                  : "Select your preferred Bangladesh payment channel to complete your order."}
-              </p>
-            </div>
-
-            {isFree ? (
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-5 text-sm text-emerald-950 space-y-2">
-                <p className="font-bold text-base flex items-center gap-2">
-                  <CheckCircle2 className="size-5 text-emerald-600" /> No Payment Required
-                </p>
-                <p className="text-emerald-800">
-                  Your registration will be recorded and a personalized QR entry ticket will be generated instantly.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                <fieldset className="space-y-3">
-                  <legend className="sr-only">Payment Provider</legend>
-
-                  {/* bKash */}
-                  <label
-                    className={cn(
-                      "flex cursor-pointer items-center justify-between rounded-xl border p-4 transition-all duration-150",
-                      selectedProvider === "BKASH_SANDBOX"
-                        ? "border-pink-500 bg-pink-50/50 shadow-sm ring-1 ring-pink-500"
-                        : "border-line bg-surface hover:border-pink-300 hover:bg-canvas-alt"
-                    )}
-                  >
-                    <div className="flex items-center gap-3">
+                    <label htmlFor="chk-name" className="block text-xs font-semibold text-ink mb-1.5">
+                      Full Name <span className="text-rose-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <User className="pointer-events-none absolute left-3 top-3 size-4 text-ink-muted" />
                       <input
-                        type="radio"
-                        name="payment-provider"
-                        value="BKASH_SANDBOX"
-                        checked={selectedProvider === "BKASH_SANDBOX"}
-                        onChange={() => setSelectedProvider("BKASH_SANDBOX")}
-                        className="size-4 accent-pink-600"
-                      />
-                      <div>
-                        <p className="text-sm font-bold text-ink">bKash</p>
-                        <p className="text-xs text-ink-muted">Direct Mobile Financial Service</p>
-                      </div>
-                    </div>
-                    <span className="rounded-md bg-pink-100 px-2.5 py-1 text-xs font-bold text-pink-700">bKash</span>
-                  </label>
-
-                  {/* Nagad */}
-                  <label
-                    className={cn(
-                      "flex cursor-pointer items-center justify-between rounded-xl border p-4 transition-all duration-150",
-                      selectedProvider === "NAGAD_SANDBOX"
-                        ? "border-orange-500 bg-orange-50/50 shadow-sm ring-1 ring-orange-500"
-                        : "border-line bg-surface hover:border-orange-300 hover:bg-canvas-alt"
-                    )}
-                  >
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="radio"
-                        name="payment-provider"
-                        value="NAGAD_SANDBOX"
-                        checked={selectedProvider === "NAGAD_SANDBOX"}
-                        onChange={() => setSelectedProvider("NAGAD_SANDBOX")}
-                        className="size-4 accent-orange-600"
-                      />
-                      <div>
-                        <p className="text-sm font-bold text-ink">Nagad</p>
-                        <p className="text-xs text-ink-muted">Post Office Digital Financial Service</p>
-                      </div>
-                    </div>
-                    <span className="rounded-md bg-orange-100 px-2.5 py-1 text-xs font-bold text-orange-700">Nagad</span>
-                  </label>
-
-                  {/* SSLCommerz Cards */}
-                  <label
-                    className={cn(
-                      "flex cursor-pointer items-center justify-between rounded-xl border p-4 transition-all duration-150",
-                      selectedProvider === "SSLCOMMERZ_SANDBOX"
-                        ? "border-brand-600 bg-brand-50/50 shadow-sm ring-1 ring-brand-600"
-                        : "border-line bg-surface hover:border-brand-300 hover:bg-canvas-alt"
-                    )}
-                  >
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="radio"
-                        name="payment-provider"
-                        value="SSLCOMMERZ_SANDBOX"
-                        checked={selectedProvider === "SSLCOMMERZ_SANDBOX"}
-                        onChange={() => setSelectedProvider("SSLCOMMERZ_SANDBOX")}
-                        className="size-4 accent-brand-600"
-                      />
-                      <div>
-                        <p className="text-sm font-bold text-ink">SSLCommerz Gateway</p>
-                        <p className="text-xs text-ink-muted">Visa, Mastercard, DBBL Nexus & Internet Banking</p>
-                      </div>
-                    </div>
-                    <span className="rounded-md bg-brand-100 px-2.5 py-1 text-xs font-bold text-brand-700">Cards/NetBanking</span>
-                  </label>
-                </fieldset>
-
-                <div className="rounded-xl border border-line bg-canvas-alt/50 p-4 space-y-2 text-xs text-ink-muted">
-                  <div className="flex items-center gap-2 font-semibold text-ink">
-                    <Lock className="size-4 text-brand-600" />
-                    <span>Bank-grade 256-bit Encrypted Transaction</span>
-                  </div>
-                  <p>
-                    Your order is reserved for 15 minutes. Official ticket pass and QR verification code are issued only
-                    after verified webhook confirmation from our payment gateway.
-                  </p>
-                  <p className="flex items-center gap-1.5 text-ink">
-                    <ShieldCheck className="size-4 text-success" />
-                    <span>Protected by idempotency keys against duplicate charges.</span>
-                  </p>
-                </div>
-              </div>
-            )}
-          </Card>
-        )}
-
-        {/* STEP 5: CONFIRMATION & VERIFICATION */}
-        {step === 5 && (
-          <Card className="rounded-2xl border border-line bg-surface p-8 text-center shadow-card space-y-5" aria-live="polite">
-            {freeDone ? (
-              <>
-                <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 shadow-sm">
-                  <CheckCircle2 className="size-10" aria-hidden />
-                </div>
-                <div>
-                  <Badge tone="success">Registration Confirmed</Badge>
-                  <h2 className="mt-3 text-2xl font-extrabold text-ink sm:text-3xl">You&apos;re All Set!</h2>
-                  <p className="mt-2 text-sm text-ink-muted max-w-md mx-auto">
-                    Your free admission pass for <strong className="text-ink">{event.title}</strong> has been issued to{" "}
-                    <strong className="text-ink">{form.email}</strong>.
-                  </p>
-                </div>
-              </>
-            ) : order?.status === "PAID" ? (
-              <>
-                <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 shadow-sm">
-                  <CheckCircle2 className="size-10" aria-hidden />
-                </div>
-                <div>
-                  <Badge tone="success">Payment Verified</Badge>
-                  <h2 className="mt-3 text-2xl font-extrabold text-ink sm:text-3xl">Payment Confirmed!</h2>
-                  <p className="mt-2 text-sm text-ink-muted max-w-md mx-auto">
-                    Order <strong className="text-ink">{order.id}</strong> has been successfully processed. Your official QR
-                    admission ticket has been generated and added to your wallet.
-                  </p>
-                </div>
-              </>
-            ) : order?.status === "AWAITING_VERIFICATION" ? (
-              <>
-                <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-amber-100 text-amber-600 shadow-sm">
-                  <BellRing className="size-9 animate-pulse" aria-hidden />
-                </div>
-                <div>
-                  <Badge tone="warning">
-                    <Clock className="mr-1 size-3.5" aria-hidden /> Awaiting Organizer / Staff Verification
-                  </Badge>
-                  <h2 className="mt-3 text-2xl font-extrabold text-ink sm:text-3xl">Payment Proof Submitted!</h2>
-                  <p className="mt-2 text-sm text-ink-muted max-w-md mx-auto leading-relaxed">
-                    Your transaction <strong className="font-mono text-ink">{order.payment_reference}</strong> for Order{" "}
-                    <strong className="text-ink">{order.id}</strong> has been received. Your QR ticket will be issued
-                    automatically as soon as it is verified.
-                  </p>
-                </div>
-
-                <div className="mx-auto max-w-md rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-left space-y-2.5 text-xs">
-                  <div className="flex items-center gap-2 font-bold text-amber-900">
-                    <ShieldCheck className="size-4 text-amber-700 shrink-0" />
-                    <span>Verification Notifications Dispatched</span>
-                  </div>
-                  <p className="text-amber-800 leading-relaxed">
-                    Live notifications have been sent to the <strong>Event Organizer</strong>,{" "}
-                    <strong>Dedicated Verification Staff</strong>, and <strong>Platform Admin</strong>. This page
-                    updates automatically once approved.
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                  <Button variant="outline" size="lg" onClick={refreshNow} className="gap-1.5">
-                    <RefreshCw className="size-4" /> Check Verification Status
-                  </Button>
-                </div>
-              </>
-            ) : order && order.status !== "PENDING" ? (
-              <>
-                <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-red-100 text-danger shadow-sm">
-                  <XCircle className="size-10" aria-hidden />
-                </div>
-                <div>
-                  <Badge tone="danger">Order {order.status}</Badge>
-                  <h2 className="mt-3 text-2xl font-extrabold text-ink sm:text-3xl">Payment Not Completed</h2>
-                  <p className="mt-2 text-sm text-ink-muted max-w-md mx-auto">
-                    {order.rejection_reason
-                      ? order.rejection_reason
-                      : `Order ${order.id} was ${order.status.toLowerCase()}. No ticket was issued and no funds were settled.`}
-                  </p>
-                </div>
-                <div className="pt-2">
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setError(null);
-                      setStep(4);
-                    }}
-                  >
-                    Try Again
-                  </Button>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 shadow-sm">
-                  <Smartphone className="size-9" aria-hidden />
-                </div>
-                <div>
-                  <Badge tone="warning">
-                    <Clock className="mr-1 size-3.5" aria-hidden /> Reserved ·{" "}
-                    {String(Math.floor(reservationSecondsLeft / 60)).padStart(2, "0")}:
-                    {String(reservationSecondsLeft % 60).padStart(2, "0")} left
-                  </Badge>
-                  <h2 className="mt-3 text-2xl font-extrabold text-ink sm:text-3xl">Complete Your Payment</h2>
-                  <p className="mt-2 text-sm text-ink-muted max-w-md mx-auto leading-relaxed">
-                    Send{" "}
-                    <strong className="text-ink">
-                      {formatBDT(order?.total_minor ?? totals?.totalMinor ?? 0)}
-                    </strong>{" "}
-                    via{" "}
-                    <strong className="text-ink">
-                      {selectedProvider === "BKASH_SANDBOX"
-                        ? "bKash"
-                        : selectedProvider === "NAGAD_SANDBOX"
-                        ? "Nagad"
-                        : "SSLCommerz"}
-                    </strong>{" "}
-                    and enter your Transaction ID below for instant organizer/admin verification.
-                  </p>
-                </div>
-
-                <form
-                  onSubmit={submitPaymentProof}
-                  className="mx-auto max-w-md rounded-2xl border border-line bg-canvas-alt/60 p-5 text-left space-y-4"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs border-b border-line pb-3">
-                    <div>
-                      <span className="block text-[11px] font-semibold text-ink-muted uppercase">
-                        {platformAccounts[selectedProvider].accountLabel} ({platformAccounts[selectedProvider].accountType || "MERCHANT"})
-                      </span>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-sm font-bold text-ink">
-                          {platformAccounts[selectedProvider].accountNumber}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            navigator.clipboard?.writeText(platformAccounts[selectedProvider].accountNumber);
-                            setCopiedAccount(true);
-                            setTimeout(() => setCopiedAccount(false), 1800);
-                          }}
-                          className="inline-flex items-center gap-1 rounded border border-line bg-surface px-2 py-0.5 text-[10px] font-semibold text-brand-700 hover:bg-brand-50"
-                        >
-                          <Copy className="size-2.5" /> {copiedAccount ? "Copied" : "Copy Number"}
-                        </button>
-                      </div>
-                      <span className="block text-[11px] text-ink-muted mt-1">
-                        {platformAccounts[selectedProvider].instructions}
-                      </span>
-                      {organizerReceivingAccount?.account_number && (
-                        <span className="block text-[11px] text-emerald-700 font-medium mt-1">
-                          Organizer Payout Account: {organizerReceivingAccount.account_name} ({formatReceivingAccountSummary(organizerReceivingAccount)})
-                        </span>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        navigator.clipboard?.writeText(order?.id || "");
-                        setCopiedRef(true);
-                        setTimeout(() => setCopiedRef(false), 1800);
-                      }}
-                      className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-canvas-alt shrink-0 self-start sm:self-center"
-                    >
-                      <Copy className="size-3" /> {copiedRef ? "Copied!" : `Ref: ${order?.id}`}
-                    </button>
-                  </div>
-
-                  <div className="space-y-3">
-                    <div>
-                      <label htmlFor="sender-phone" className="block text-xs font-bold text-ink mb-1">
-                        Sender Mobile Number
-                      </label>
-                      <input
-                        id="sender-phone"
-                        type="tel"
-                        value={senderPhone || form.phone}
-                        onChange={(e) => setSenderPhone(e.target.value)}
-                        placeholder="017XXXXXXXX"
-                        className="h-10 w-full rounded-btn border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-muted focus:border-brand-600 focus:outline-none"
-                      />
-                    </div>
-
-                    <div>
-                      <label htmlFor="trx-id-input" className="block text-xs font-bold text-ink mb-1">
-                        Transaction ID (TrxID) <span className="text-danger">*</span>
-                      </label>
-                      <input
-                        id="trx-id-input"
+                        id="chk-name"
                         type="text"
                         required
-                        minLength={6}
-                        maxLength={24}
-                        value={trxId}
-                        onChange={(e) => setTrxId(e.target.value.toUpperCase())}
-                        placeholder="e.g. BKA9X2M7Q4"
-                        className="h-10 w-full rounded-btn border border-line bg-surface px-3 font-mono text-sm uppercase text-ink placeholder:text-ink-muted focus:border-brand-600 focus:outline-none"
+                        value={form.name}
+                        onBlur={() => setTouched((t) => ({ ...t, name: true }))}
+                        onChange={(e) => setForm({ ...form, name: e.target.value })}
+                        placeholder="e.g., Rafiqul Islam"
+                        className="h-10 w-full rounded-xl border border-line bg-surface dark:bg-[#09090B] pl-9 pr-3 text-xs sm:text-sm text-ink placeholder:text-ink-muted focus:border-brand-500 focus:outline-none"
+                      />
+                    </div>
+                    {showErr("name") && <p className="mt-1 text-[11px] text-rose-500">{showErr("name")}</p>}
+                  </div>
+
+                  <div>
+                    <label htmlFor="chk-email" className="block text-xs font-semibold text-ink mb-1.5">
+                      Email Address <span className="text-rose-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <Mail className="pointer-events-none absolute left-3 top-3 size-4 text-ink-muted" />
+                      <input
+                        id="chk-email"
+                        type="email"
+                        required
+                        value={form.email}
+                        onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+                        onChange={(e) => setForm({ ...form, email: e.target.value })}
+                        placeholder="you@example.com"
+                        className="h-10 w-full rounded-xl border border-line bg-surface dark:bg-[#09090B] pl-9 pr-3 text-xs sm:text-sm text-ink placeholder:text-ink-muted focus:border-brand-500 focus:outline-none"
+                      />
+                    </div>
+                    {showErr("email") && <p className="mt-1 text-[11px] text-rose-500">{showErr("email")}</p>}
+                  </div>
+
+                  <div>
+                    <label htmlFor="chk-phone" className="block text-xs font-semibold text-ink mb-1.5">
+                      Bangladesh Mobile
+                    </label>
+                    <div className="relative">
+                      <Phone className="pointer-events-none absolute left-3 top-3 size-4 text-ink-muted" />
+                      <input
+                        id="chk-phone"
+                        type="tel"
+                        value={form.phone}
+                        onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
+                        onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                        placeholder="017XXXXXXXX"
+                        className="h-10 w-full rounded-xl border border-line bg-surface dark:bg-[#09090B] pl-9 pr-3 text-xs sm:text-sm text-ink placeholder:text-ink-muted focus:border-brand-500 focus:outline-none"
+                      />
+                    </div>
+                    {showErr("phone") && <p className="mt-1 text-[11px] text-rose-500">{showErr("phone")}</p>}
+                  </div>
+
+                  <div>
+                    <label htmlFor="chk-org" className="block text-xs font-semibold text-ink mb-1.5">
+                      University / Organization
+                    </label>
+                    <div className="relative">
+                      <Building2 className="pointer-events-none absolute left-3 top-3 size-4 text-ink-muted" />
+                      <input
+                        id="chk-org"
+                        type="text"
+                        value={form.institute}
+                        onChange={(e) => setForm({ ...form, institute: e.target.value })}
+                        placeholder="e.g., DIU, BUET, NSU"
+                        className="h-10 w-full rounded-xl border border-line bg-surface dark:bg-[#09090B] pl-9 pr-3 text-xs sm:text-sm text-ink placeholder:text-ink-muted focus:border-brand-500 focus:outline-none"
                       />
                     </div>
                   </div>
-
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    size="lg"
-                    loading={submittingProof}
-                    className="w-full gap-2"
-                  >
-                    <Check className="size-4" /> Submit Payment for Verification (
-                    {formatBDT(order?.total_minor ?? totals?.totalMinor ?? 0)})
-                  </Button>
-                </form>
-
-                <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-                  <Button variant="outline" size="sm" onClick={refreshNow} className="gap-1.5">
-                    <RefreshCw className="size-3.5" /> Check Status
-                  </Button>
                 </div>
-              </>
-            )}
 
-            {/* CTAs */}
-            <div className="flex flex-wrap justify-center gap-3 border-t border-line/80 pt-6">
-              {(freeDone || order?.status === "PAID") && (
-                <Link
-                  href="/wallet"
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-btn bg-brand-600 px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 active:scale-95"
-                >
-                  <Ticket className="size-4" /> Go to My Tickets
-                </Link>
+                <div className="flex items-center justify-end pt-2">
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={handleStep1Continue}
+                    className="btn-aurora inline-flex h-11 cursor-pointer items-center gap-2 rounded-full px-7 text-sm font-semibold text-white disabled:opacity-50 transition"
+                  >
+                    {isFree ? (
+                      <>
+                        <CheckCircle2 className="size-4" />
+                        <span>{submitting ? "Registering..." : "Confirm Free Registration"}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Continue to Payment</span>
+                        <ArrowRight className="size-4" />
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* ========================================================
+              STEP 2: PAYMENT (bKash / Nagad / SSLCommerz + TrxID + Instant Test)
+             ======================================================== */}
+          {step === 2 && (
+            <div className="rounded-[20px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 sm:p-6 shadow-xs space-y-5">
+              {/* Compact Attendee Review Strip */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-canvas-alt/60 dark:bg-white/[0.03] px-4 py-2.5 text-xs">
+                <div className="min-w-0">
+                  <span className="font-semibold text-ink">{form.name}</span>{" "}
+                  <span className="text-ink-muted">· {form.email}</span>
+                </div>
+                {!order && (
+                  <button
+                    type="button"
+                    onClick={() => setStep(1)}
+                    className="inline-flex cursor-pointer items-center gap-1 font-semibold text-brand-600 dark:text-brand-400 hover:underline"
+                  >
+                    <Edit2 className="size-3" /> Edit Details
+                  </button>
+                )}
+              </div>
+
+              {/* Payment Method Tiles */}
+              <div className="space-y-3">
+                <h2 className="text-base sm:text-lg font-bold text-ink">Choose Payment Method</h2>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {providerOptions.map((prov) => {
+                    const active = selectedProvider === prov.id;
+                    return (
+                      <button
+                        key={prov.id}
+                        type="button"
+                        onClick={() => setSelectedProvider(prov.id)}
+                        className={cn(
+                          "flex flex-col items-start gap-2 rounded-2xl border p-4 text-left transition cursor-pointer",
+                          active
+                            ? "border-brand-500 bg-brand-50/70 dark:bg-brand-500/10 ring-1 ring-brand-500/40"
+                            : "border-line bg-canvas-alt/40 dark:bg-white/[0.02] hover:border-brand-300 dark:hover:border-brand-500/40"
+                        )}
+                      >
+                        <div className="flex w-full items-center justify-between">
+                          <span className="inline-flex items-center gap-2 font-bold text-sm text-ink">
+                            <span className={`size-2.5 rounded-full ${prov.dotColor}`} aria-hidden />
+                            {prov.name}
+                          </span>
+                          <span className="rounded-full border border-line bg-surface dark:bg-white/[0.06] px-2 py-0.5 text-[10px] font-semibold text-ink-muted">
+                            {prov.badge}
+                          </span>
+                        </div>
+                        <span className="text-[11px] text-ink-muted leading-snug">{prov.subtitle}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Before Order Lock: Lock Seats & Show Instructions */}
+              {!order ? (
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setStep(1)}
+                    className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-line px-5 text-xs font-semibold text-ink-muted hover:bg-canvas-alt hover:text-ink transition"
+                  >
+                    <ArrowLeft className="size-3.5" /> Back
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={submit}
+                    className="btn-aurora inline-flex h-11 cursor-pointer items-center gap-2 rounded-full px-7 text-sm font-semibold text-white disabled:opacity-50 transition"
+                  >
+                    <Lock className="size-4" />
+                    <span>
+                      {submitting
+                        ? "Reserving Seats..."
+                        : `Lock Seats & Pay ${formatBDT(totals?.totalMinor ?? 0)}`}
+                    </span>
+                  </button>
+                </div>
+              ) : (
+                /* Order Created (PENDING): Merchant Account + 1-Tap Copy + TrxID + Instant Test Confirm */
+                <div className="space-y-4 border-t border-line pt-4">
+                  <div className="rounded-2xl border border-line bg-canvas-alt/60 dark:bg-white/[0.03] p-4 sm:p-5 space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-3">
+                      <div className="space-y-1">
+                        <span className="block text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                          {platformAccounts[selectedProvider].accountLabel} (
+                          {platformAccounts[selectedProvider].accountType || "MERCHANT"})
+                        </span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-base font-extrabold text-ink">
+                            {platformAccounts[selectedProvider].accountNumber}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(platformAccounts[selectedProvider].accountNumber);
+                              setCopiedAccount(true);
+                              setTimeout(() => setCopiedAccount(false), 1800);
+                            }}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-line bg-surface dark:bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-semibold text-brand-600 dark:text-brand-400 hover:border-brand-400"
+                          >
+                            <Copy className="size-3" /> {copiedAccount ? "Copied!" : "Copy Number"}
+                          </button>
+                        </div>
+                        <p className="text-[11px] text-ink-muted">
+                          {platformAccounts[selectedProvider].instructions}
+                        </p>
+                        {organizerReceivingAccount?.account_number && (
+                          <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                            Organizer Payout: {organizerReceivingAccount.account_name} (
+                            {formatReceivingAccountSummary(organizerReceivingAccount)})
+                          </p>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(order.id);
+                          setCopiedRef(true);
+                          setTimeout(() => setCopiedRef(false), 1800);
+                        }}
+                        className="inline-flex cursor-pointer items-center gap-1.5 self-start rounded-full border border-line bg-surface dark:bg-white/[0.06] px-3 py-1 text-[11px] font-mono font-semibold text-ink hover:border-brand-400 shrink-0"
+                      >
+                        <Copy className="size-3" /> {copiedRef ? "Copied!" : `Ref: ${order.id}`}
+                      </button>
+                    </div>
+
+                    <form onSubmit={submitPaymentProof} className="space-y-3">
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <div>
+                          <label htmlFor="sender-phone" className="block text-xs font-semibold text-ink mb-1">
+                            Sender Mobile Number
+                          </label>
+                          <input
+                            id="sender-phone"
+                            type="tel"
+                            value={senderPhone || form.phone}
+                            onChange={(e) => setSenderPhone(e.target.value)}
+                            placeholder="017XXXXXXXX"
+                            className="h-10 w-full rounded-xl border border-line bg-surface dark:bg-[#09090B] px-3 text-xs sm:text-sm text-ink placeholder:text-ink-muted focus:border-brand-500 focus:outline-none"
+                          />
+                        </div>
+
+                        <div>
+                          <label htmlFor="trx-id-input" className="block text-xs font-semibold text-ink mb-1">
+                            Transaction ID (TrxID) <span className="text-rose-500">*</span>
+                          </label>
+                          <input
+                            id="trx-id-input"
+                            type="text"
+                            required
+                            minLength={6}
+                            maxLength={24}
+                            value={trxId}
+                            onChange={(e) => setTrxId(e.target.value.toUpperCase())}
+                            placeholder="e.g. BKA9X2M7Q4"
+                            className="h-10 w-full rounded-xl border border-line bg-surface dark:bg-[#09090B] px-3 font-mono text-xs sm:text-sm uppercase text-ink placeholder:text-ink-muted focus:border-brand-500 focus:outline-none"
+                          />
+                        </div>
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={submittingProof}
+                        className="btn-aurora w-full inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full text-sm font-semibold text-white disabled:opacity-50 transition"
+                      >
+                        <Check className="size-4" />
+                        <span>
+                          {submittingProof
+                            ? "Submitting Proof..."
+                            : `Submit TrxID for Verification (${formatBDT(order.total_minor)})`}
+                        </span>
+                      </button>
+                    </form>
+                  </div>
+
+                  {/* Preview / Dev Instant Test Confirm */}
+                  {canUseSandboxConfirm && (
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-brand-200 dark:border-brand-500/30 bg-brand-50/70 dark:bg-brand-500/10 p-4">
+                      <div className="space-y-0.5">
+                        <p className="flex items-center gap-1.5 text-xs font-bold text-brand-700 dark:text-brand-300">
+                          <Sparkles className="size-3.5" /> Preview &amp; Dev Instant Confirm
+                        </p>
+                        <p className="text-[11px] text-ink-muted">
+                          Skip manual TrxID review and mint your QR admission pass immediately for testing.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={verifyingSandbox}
+                        onClick={simulateSandboxPayment}
+                        className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-brand-500 bg-surface dark:bg-[#09090B] px-4 text-xs font-bold text-brand-600 dark:text-brand-300 hover:bg-brand-500 hover:text-white disabled:opacity-50 transition"
+                      >
+                        <CreditCard className="size-3.5" />
+                        <span>{verifyingSandbox ? "Confirming..." : "Instant Test Confirm"}</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
               )}
-              <Link
-                href="/events"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-btn border border-line bg-surface px-6 text-sm font-semibold text-ink shadow-sm transition hover:bg-canvas-alt active:scale-95"
-              >
-                Browse More Events
-              </Link>
             </div>
-          </Card>
-        )}
+          )}
 
-        {/* BOTTOM NAVIGATION ACTIONS */}
-        {step < 5 && (
-          <div className="flex items-center justify-between gap-3 pt-2">
-            {step > 1 ? (
-              <Button
-                variant="outline"
-                disabled={submitting}
-                onClick={() => {
-                  setError(null);
-                  setStep(step - 1);
-                }}
-                className="gap-1.5"
-              >
-                <ArrowLeft className="size-4" /> Back
-              </Button>
-            ) : (
-              <Link
-                href={resolvedEventHref}
-                className="inline-flex h-11 items-center gap-1.5 rounded-btn border border-line bg-surface px-4 text-sm font-semibold text-ink transition hover:bg-canvas-alt"
-              >
-                <ArrowLeft className="size-4" /> Back to Event
-              </Link>
-            )}
+          {/* ========================================================
+              STEP 3: CONFIRMED PASS / VERIFICATION STATUS
+             ======================================================== */}
+          {step === 3 && (
+            <div
+              aria-live="polite"
+              className="relative overflow-hidden rounded-[22px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-7 sm:p-8 text-center shadow-card space-y-5"
+            >
+              <CornerQuarterMandalas className="text-brand-600/20 dark:text-brand-400/25" />
 
-            {step < 4 ? (
-              <Button onClick={next} className="gap-1.5">
-                Continue <ArrowRight className="size-4" />
-              </Button>
-            ) : (
-              <Button loading={submitting} onClick={submit} className="gap-2">
-                {isFree ? (
+              <div className="relative z-10 space-y-5">
+                {freeDone || order?.status === "PAID" ? (
                   <>
-                    <CheckCircle2 className="size-4" /> Confirm Free Registration
+                    <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-500">
+                      <CheckCircle2 className="size-10" aria-hidden />
+                    </div>
+                    <div>
+                      <Badge tone="success">
+                        {freeDone ? "Registration Confirmed" : "Payment Verified"}
+                      </Badge>
+                      <h2 className="mt-3 text-2xl font-extrabold text-ink sm:text-3xl">
+                        {freeDone ? "You're All Set!" : "Pass Issued to Wallet!"}
+                      </h2>
+                      <p className="mt-2 text-sm text-ink-muted max-w-md mx-auto leading-relaxed">
+                        {freeDone ? (
+                          <>
+                            Your free admission pass for <strong className="text-ink">{event.title}</strong> has been
+                            issued to <strong className="text-ink">{form.email}</strong>.
+                          </>
+                        ) : (
+                          <>
+                            Order <strong className="font-mono text-ink">{order?.id}</strong> is verified. Your
+                            SHA-256 QR admission pass is ready in your Ticket Wallet.
+                          </>
+                        )}
+                      </p>
+                    </div>
+                  </>
+                ) : order?.status === "AWAITING_VERIFICATION" ? (
+                  <>
+                    <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-500">
+                      <BellRing className="size-9 animate-pulse" aria-hidden />
+                    </div>
+                    <div>
+                      <Badge tone="warning">
+                        <Clock className="mr-1 size-3.5" aria-hidden /> Awaiting Organizer Verification
+                      </Badge>
+                      <h2 className="mt-3 text-2xl font-extrabold text-ink sm:text-3xl">
+                        Payment Proof Submitted!
+                      </h2>
+                      <p className="mt-2 text-sm text-ink-muted max-w-md mx-auto leading-relaxed">
+                        Transaction <strong className="font-mono text-ink">{order.payment_reference}</strong> for
+                        Order <strong className="font-mono text-ink">{order.id}</strong> has been received. Your QR
+                        pass will appear automatically once approved.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+                      <button
+                        type="button"
+                        onClick={refreshNow}
+                        className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface dark:bg-white/[0.04] px-5 text-xs font-semibold text-ink hover:border-brand-400 transition"
+                      >
+                        <RefreshCw className="size-3.5" /> Check Status
+                      </button>
+
+                      {canUseSandboxConfirm && (
+                        <button
+                          type="button"
+                          disabled={verifyingSandbox}
+                          onClick={simulateSandboxPayment}
+                          className="btn-aurora inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-5 text-xs font-semibold text-white disabled:opacity-50 transition"
+                        >
+                          <Sparkles className="size-3.5" />
+                          <span>{verifyingSandbox ? "Confirming..." : "Instant Test Confirm"}</span>
+                        </button>
+                      )}
+                    </div>
                   </>
                 ) : (
                   <>
-                    <Lock className="size-4" /> Pay {formatBDT(totals?.totalMinor ?? 0)}
+                    <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-500">
+                      <XCircle className="size-10" aria-hidden />
+                    </div>
+                    <div>
+                      <Badge tone="danger">Order {order?.status || "FAILED"}</Badge>
+                      <h2 className="mt-3 text-2xl font-extrabold text-ink sm:text-3xl">Payment Not Completed</h2>
+                      <p className="mt-2 text-sm text-ink-muted max-w-md mx-auto">
+                        {order?.rejection_reason ||
+                          `Order ${order?.id ?? ""} was not completed. No ticket was issued.`}
+                      </p>
+                    </div>
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setError(null);
+                          setStep(2);
+                        }}
+                        className="btn-aurora inline-flex h-10 cursor-pointer items-center rounded-full px-6 text-xs font-semibold text-white"
+                      >
+                        Try Again
+                      </button>
+                    </div>
                   </>
                 )}
-              </Button>
-            )}
-          </div>
-        )}
-      </div>
 
-      {/* RIGHT RAIL ORDER SUMMARY */}
-      <aside className="lg:sticky lg:top-24 lg:self-start" aria-label="Order Summary Sidebar">
-        {summary}
-      </aside>
+                <div className="flex flex-wrap justify-center gap-3 border-t border-line pt-5">
+                  {(freeDone || order?.status === "PAID") && (
+                    <Link
+                      href="/wallet"
+                      className="btn-aurora inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold text-white transition"
+                    >
+                      <Ticket className="size-4" /> Open My Ticket Wallet
+                    </Link>
+                  )}
+                  <Link
+                    href="/events"
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-line bg-surface dark:bg-white/[0.04] px-6 text-sm font-semibold text-ink hover:bg-canvas-alt transition"
+                  >
+                    Browse More Events
+                  </Link>
+                </div>
+              </div>
+
+              <div className="relative z-10 mt-6 -mx-7 -mb-7 sm:-mx-8 sm:-mb-8 text-brand-600/25 dark:text-brand-400/30">
+                <JamdaniBorderStrip />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* ========================================================
+            RIGHT STICKY ORDER SUMMARY RAIL
+           ======================================================== */}
+        <aside className="lg:sticky lg:top-24 lg:self-start" aria-label="Order Summary">
+          <div className="relative overflow-hidden rounded-[22px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 sm:p-6 shadow-card space-y-4">
+            <DiagonalCornerBlooms className="text-brand-600/15 dark:text-brand-400/20" />
+
+            <div className="relative z-10 space-y-4">
+              <div className="flex items-center justify-between border-b border-line pb-3">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-ink-muted">Order Summary</h2>
+                <span className="font-mono text-[11px] font-semibold text-brand-600 dark:text-brand-400">
+                  {safeQty} {safeQty === 1 ? "Pass" : "Passes"}
+                </span>
+              </div>
+
+              {selected && totals && (
+                <div className="space-y-2.5 text-xs">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-medium text-ink">
+                      {safeQty} × {selected.name}
+                    </span>
+                    <span className="font-semibold text-ink tabular-nums">
+                      {isFree ? "Free" : formatBDT(totals.subtotalMinor)}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between text-ink-muted">
+                    <span>Attendee Platform Fee</span>
+                    <span className="font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">৳0</span>
+                  </div>
+
+                  {totals.discountMinor > 0 && (
+                    <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400 font-semibold">
+                      <span>Promo ({appliedPromo})</span>
+                      <span className="tabular-nums">-{formatBDT(totals.discountMinor)}</span>
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between border-t border-line pt-3 text-base font-extrabold text-ink">
+                    <span>Total</span>
+                    <span className="tabular-nums">
+                      {totals.totalMinor === 0 ? "Free" : formatBDT(totals.totalMinor)}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* Collapsible Promo Code Toggle (only for paid tickets before order creation) */}
+              {!isFree && !order && (
+                <div className="border-t border-line pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setPromoOpen((v) => !v)}
+                    aria-expanded={promoOpen}
+                    className="flex w-full cursor-pointer items-center justify-between text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline"
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <Tag className="size-3.5" />
+                      {appliedPromo ? `Promo applied: ${appliedPromo}` : "Have a promo code?"}
+                    </span>
+                    <ChevronDown className={`size-3.5 transition-transform ${promoOpen ? "rotate-180" : ""}`} />
+                  </button>
+
+                  {promoOpen && (
+                    <div className="mt-3 space-y-2">
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={promoInput}
+                          onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                          placeholder="Enter code (e.g. HALF50)"
+                          className="h-9 flex-1 rounded-xl border border-line bg-surface dark:bg-[#09090B] px-3 font-mono text-xs uppercase text-ink placeholder:text-ink-muted focus:border-brand-500 focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={applyPromoCode}
+                          className="cursor-pointer rounded-xl bg-brand-600 px-3.5 text-xs font-semibold text-white hover:bg-brand-700 transition"
+                        >
+                          Apply
+                        </button>
+                      </div>
+                      {promoError && <p className="text-[11px] text-rose-500">{promoError}</p>}
+                      {appliedPromo && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAppliedPromo(null);
+                            setPromoInput("");
+                            setPromoError(null);
+                          }}
+                          className="cursor-pointer text-[11px] font-medium text-ink-muted hover:text-rose-500"
+                        >
+                          Remove promo code
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="rounded-xl border border-line bg-canvas-alt/70 dark:bg-white/[0.03] p-3 flex items-start gap-2 text-[11px] text-ink-muted">
+                <ShieldCheck className="size-4 text-brand-500 shrink-0 mt-0.5" />
+                <span>Encrypted SHA-256 QR pass delivered straight to your Ticket Wallet.</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

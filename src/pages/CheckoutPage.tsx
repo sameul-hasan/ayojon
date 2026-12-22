@@ -35,7 +35,7 @@ export function CheckoutPage({
         <PublicNavbar />
         <main className="flex-1 flex items-center justify-center py-24">
           <div className="flex flex-col items-center gap-3">
-            <Loader2 className="size-8 text-brand-600 animate-spin" />
+            <Loader2 className="size-8 text-brand-500 animate-spin" />
             <p className="text-sm font-medium text-ink-muted">Loading checkout session...</p>
           </div>
         </main>
@@ -49,8 +49,8 @@ export function CheckoutPage({
       <div className="min-h-screen flex flex-col bg-transparent text-ink">
         <PublicNavbar />
         <main className="flex-1 flex items-center justify-center py-20 px-4">
-          <div className="max-w-md w-full text-center rounded-3xl border border-line bg-surface p-8 shadow-card">
-            <div className="size-16 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4">
+          <div className="max-w-md w-full text-center rounded-[24px] border border-line bg-surface/95 dark:bg-[#111318]/90 p-8 shadow-card">
+            <div className="size-16 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto mb-4">
               <Ticket className="size-8" />
             </div>
             <h1 className="text-2xl font-bold text-ink">Event Not Found</h1>
@@ -60,7 +60,7 @@ export function CheckoutPage({
             <div className="mt-6 flex justify-center">
               <Link
                 href="/events"
-                className="inline-flex items-center gap-2 rounded-btn bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 transition"
+                className="btn-aurora inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold text-white transition"
               >
                 <ArrowLeft className="size-4" />
                 <span>Browse All Events</span>
