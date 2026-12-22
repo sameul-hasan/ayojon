@@ -22,7 +22,11 @@ This journal tracks every visual, architectural, and business-model update on `r
 
 ## Chronological Update Log
 
-### 2026-12-22 — Page 6 Finalized (`AiAssistantPage` `/ai-event-assistant`) (`latest`)
+### 2026-12-22 — Page 7 Finalized (`LoginPage` `/login`) (`latest`)
+- **Live Event Photography Visual (`LoginPage.tsx`):** Added high-resolution live festival stage photography inside both the desktop Light/Dark Sapphire showcase (`aspect-[16/10]`, `DiagonalCornerBlooms` **A3**, `JamdaniBorderStrip`) and a compact mobile banner (`aspect-[16/7]`).
+- **Alpona Switcher & Clean Copy:** Upgraded `Sign In` / `Create Account` to the unified `AlponaRosette` pill switcher, kept Google Sign-In prominent above the email form with `.btn-aurora` submit CTA, and removed withdrawn `Venue Partner` / `Sponsor` copy.
+
+### 2026-12-22 — Page 6 Finalized (`AiAssistantPage` `/ai-event-assistant`) (`cecab73`)
 - **Transparent Aurora Workspace (`AiAssistantPage.tsx`, `AIAssistantWidget.tsx`):** Switched to `bg-transparent` over `AuroraBackdrop`, added `CornerQuarterMandalas` (**A1**) to the centered welcome card and `DiagonalCornerBlooms` (**A3**) to the guest sign-in card, and upgraded the Send button to `.btn-aurora`.
 - **Updated BD Starters & RFQ Handoff:** Replaced legacy venue-booking prompts with 4 Bangladesh Campus/Managed Firm starter cards and added a 1-click `Send Plan to Live RFQ →` action pill below AI responses.
 

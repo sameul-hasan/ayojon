@@ -24,7 +24,7 @@ import {
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
 import { PublicFooter } from "@/components/layout/PublicFooter";
 import { Logo } from "@/components/layout/Logo";
-import { DiagonalCornerBlooms } from "@/components/ui/AlponaPattern";
+import { AlponaRosette, DiagonalCornerBlooms, JamdaniBorderStrip } from "@/components/ui/AlponaPattern";
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -217,48 +217,62 @@ export function LoginPage() {
 
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-10">
         <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* LEFT ENGAGING BRAND SHOWCASE (Desktop only, Light & Dark Adaptive Sapphire) */}
-          <div className="hidden lg:flex lg:col-span-6 rounded-[20px] border border-line bg-gradient-to-br from-surface/95 via-surface/90 to-[#EFF6FF]/95 text-ink dark:border-[#27272A] dark:from-[#09090B]/95 dark:via-[#0F172A]/95 dark:to-[#1E3A8A]/90 dark:text-white flex-col justify-between shadow-card relative overflow-hidden">
+          {/* LEFT ENGAGING BRAND SHOWCASE (Desktop only, Light & Dark Adaptive Sapphire + Live Visual) */}
+          <div className="hidden lg:flex lg:col-span-6 rounded-[20px] border border-line bg-gradient-to-br from-surface/95 via-surface/90 to-[#EFF6FF]/95 text-ink dark:border-[#60A5FA]/30 dark:from-[#09090B]/95 dark:via-[#0F172A]/95 dark:to-[#1E3A8A]/90 dark:text-white flex-col justify-between shadow-card relative overflow-hidden">
             <div aria-hidden className="h-[3px] w-full bg-festive-ribbon shrink-0" />
-            <DiagonalCornerBlooms className="text-[#1E40AF]/24 dark:text-[#93C5FD]/36" />
+            <DiagonalCornerBlooms className="text-[#1E40AF]/20 dark:text-[#93C5FD]/34" />
 
-            <div className="relative flex flex-1 flex-col justify-between p-10 space-y-6">
-              <div className="space-y-3">
-                <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight text-ink dark:text-white text-balance">
+            <div className="relative z-10 flex flex-1 flex-col justify-between p-8 space-y-5">
+              {/* Live Event Stage Visual */}
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-line/80 shadow-card dark:border-white/15">
+                <img
+                  src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=85"
+                  alt="Live concert and festival crowd in Bangladesh"
+                  className="h-full w-full object-cover"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09090B]/85 via-[#09090B]/20 to-transparent" />
+                <div className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/55 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
+                  <span className="size-2 rounded-full bg-[#60A5FA]" aria-hidden />
+                  <span>Instant QR Wallet · bKash &amp; Nagad</span>
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight text-ink dark:text-white text-balance">
                   {mode === "signin"
                     ? "Your next unforgettable event starts here."
                     : "One account for every live experience in Bangladesh."}
                 </h1>
-                <p className="max-w-[54ch] text-sm text-ink-muted dark:text-[#A1A1AA] leading-relaxed text-pretty">
-                  Discover concerts, tech summits, and workshops across Bangladesh. Manage instant QR passes, or apply from your Profile to host events or partner with Ayojon&apos;s managed event firm.
+                <p className="max-w-[54ch] text-xs sm:text-sm text-ink-muted dark:text-[#A1A1AA] leading-relaxed text-pretty">
+                  Discover concerts, tech summits, and campus fests across Bangladesh — or manage ticketing and full-service productions from one account.
                 </p>
               </div>
 
-              <div className="space-y-3 pt-2">
+              <div className="space-y-2.5">
                 {[
                   {
                     icon: QrCode,
                     title: "Cryptographic QR Ticket Wallet",
-                    desc: "Instant digital passes with offline gate verification and transfer protection.",
+                    desc: "Instant digital passes with offline gate verification.",
                   },
                   {
                     icon: CheckCircle2,
                     title: "Verified bKash, Nagad & Card Checkout",
-                    desc: "Protected payment proof verification before ticket minting.",
+                    desc: "Protected payment proof before ticket minting.",
                   },
                   {
                     icon: ShieldCheck,
-                    title: "Admin-Verified Organizer & Managed Access",
-                    desc: "Start as an Attendee, then apply in Profile to host events or request managed event production.",
+                    title: "Organizer & Managed Production Access",
+                    desc: "Upgrade in Profile to host events or submit live RFQs.",
                   },
                 ].map((item) => {
                   const Icon = item.icon;
                   return (
                     <div
                       key={item.title}
-                      className="flex items-start gap-3 rounded-card border border-line/80 bg-surface/80 dark:border-white/10 dark:bg-white/6 p-3.5 backdrop-blur-xs"
+                      className="flex items-start gap-3 rounded-card border border-line/80 bg-surface/85 dark:border-white/10 dark:bg-white/6 p-3 backdrop-blur-xs"
                     >
-                      <div className="size-9 rounded-[10px] bg-brand-50 border border-brand-200/80 dark:bg-brand-600/20 dark:border-brand-500/30 flex items-center justify-center shrink-0">
+                      <div className="size-8 rounded-[10px] bg-brand-50 border border-brand-200/80 dark:bg-brand-600/20 dark:border-brand-500/30 flex items-center justify-center shrink-0">
                         <Icon className="size-4 text-brand-600 dark:text-[#60A5FA]" />
                       </div>
                       <div>
@@ -272,10 +286,24 @@ export function LoginPage() {
                 })}
               </div>
             </div>
+            <JamdaniBorderStrip className="relative z-10 text-brand-600/60 dark:text-[#93C5FD]/85" />
           </div>
 
           {/* RIGHT AUTHENTICATION CARD */}
-          <div className="lg:col-span-6 w-full max-w-md mx-auto lg:max-w-none bg-surface border border-line rounded-[20px] p-6 sm:p-8 shadow-card flex flex-col justify-center space-y-6">
+          <div className="lg:col-span-6 w-full max-w-md mx-auto lg:max-w-none bg-surface/95 border border-line rounded-[20px] p-6 sm:p-8 shadow-card backdrop-blur-md flex flex-col justify-center space-y-5 dark:border-[#60A5FA]/30 dark:bg-[#18181B]/95">
+            {/* Mobile Visual Banner */}
+            <div className="relative aspect-[16/7] w-full overflow-hidden rounded-2xl border border-line/80 lg:hidden">
+              <img
+                src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=900&q=80"
+                alt="Live event crowd on Ayojon"
+                className="h-full w-full object-cover"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09090B]/75 via-transparent to-transparent" />
+              <span className="absolute bottom-2.5 left-3 text-[11px] font-semibold text-white">
+                Instant QR Wallet · bKash &amp; Nagad
+              </span>
+            </div>
+
             <div className="text-center space-y-2">
               <div className="flex justify-center mb-1">
                 <Logo size="md" variant="full" showText={false} />
@@ -289,36 +317,52 @@ export function LoginPage() {
                   : "Create your Attendee account to discover events and book tickets"}
               </p>
 
-              {/* Mode Toggle Buttons */}
-              <div className="grid grid-cols-2 gap-1 rounded-btn bg-canvas-alt p-1 border border-line mt-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode("signin");
-                    setErrorMsg(null);
-                  }}
-                  className={`py-2 text-xs font-semibold rounded-btn transition cursor-pointer ${
-                    mode === "signin"
-                      ? "bg-surface text-ink shadow-xs"
-                      : "text-ink-muted hover:text-ink"
-                  }`}
+              {/* Alpona Pill Mode Toggle */}
+              <div className="pt-2 flex justify-center">
+                <div
+                  role="tablist"
+                  aria-label="Authentication mode"
+                  className="inline-flex w-full max-w-xs items-center gap-1 rounded-full border border-line bg-canvas-alt p-1 dark:border-[#60A5FA]/30 dark:bg-[#0F172A]/80"
                 >
-                  Sign In
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode("signup");
-                    setErrorMsg(null);
-                  }}
-                  className={`py-2 text-xs font-semibold rounded-btn transition cursor-pointer ${
-                    mode === "signup"
-                      ? "bg-surface text-ink shadow-xs"
-                      : "text-ink-muted hover:text-ink"
-                  }`}
-                >
-                  Create Account
-                </button>
+                  {(
+                    [
+                      { id: "signin", label: "Sign In" },
+                      { id: "signup", label: "Create Account" },
+                    ] as const
+                  ).map((tab, idx) => {
+                    const active = mode === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => {
+                          setMode(tab.id);
+                          setErrorMsg(null);
+                        }}
+                        className={`relative flex-1 inline-flex items-center justify-center gap-1.5 overflow-hidden rounded-full py-2 text-xs font-semibold transition cursor-pointer ${
+                          active
+                            ? "bg-gradient-to-r from-[#09090B] via-[#0F172A] to-[#1E3A8A] text-white shadow-xs dark:from-[#60A5FA] dark:via-[#3B82F6] dark:to-[#1E40AF]"
+                            : "text-ink-muted hover:text-ink"
+                        }`}
+                      >
+                        {active && (
+                          <AlponaRosette
+                            variant={(idx % 4) as 0 | 1 | 2 | 3}
+                            className="absolute -right-1.5 top-1/2 size-8 -translate-y-1/2 text-[#93C5FD] opacity-30 dark:text-white"
+                          />
+                        )}
+                        <span className="relative z-10">{tab.label}</span>
+                        {active && (
+                          <span aria-hidden="true" className="relative z-10 text-[9px] text-[#93C5FD] dark:text-white/90">
+                            ✦
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
@@ -433,7 +477,7 @@ export function LoginPage() {
                 <div className="space-y-0.5">
                   <p className="font-semibold text-ink">Standard Attendee Account</p>
                   <p className="text-[11px] text-ink-muted leading-relaxed">
-                    All new accounts start as <strong>Attendee</strong>. Need Organizer, Venue Partner, Vendor, Sponsor, or Staff access? Apply separately from your <strong>Profile</strong> after signing in for Admin verification.
+                    All new accounts start as <strong>Attendee</strong>. Want to host events, request Managed Event Firm production, or scan gates? Upgrade anytime from your <strong>Profile</strong> or <strong>Host Hub</strong>.
                   </p>
                 </div>
               </div>
