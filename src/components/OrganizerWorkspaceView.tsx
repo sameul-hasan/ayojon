@@ -42,6 +42,7 @@ import {
   Check,
   Pencil,
   RotateCcw,
+  ScanLine,
 } from "lucide-react";
 import {
   DatabaseState,
@@ -83,6 +84,7 @@ import { RfqMessageThread } from "@/components/venue/RfqMessageThread";
 import { ReceivingAccountCard } from "@/components/payments/ReceivingAccountCard";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { SapphireTrendChart } from "@/components/ui/SapphireTrendChart";
+import { CornerQuarterMandalas, DiagonalCornerBlooms, JamdaniBorderStrip } from "@/components/ui/AlponaPattern";
 
 interface OrganizerWorkspaceViewProps {
   db: DatabaseState;
@@ -307,6 +309,11 @@ export function OrganizerWorkspaceView({
         (c) => orgEventIds.has(c.event_id) || c.created_by === currentUser.id
       ),
     [db.campaign_links, orgEventIds, currentUser.id]
+  );
+
+  const pendingVerifications = useMemo(
+    () => orgOrders.filter((o) => o.status === "AWAITING_VERIFICATION"),
+    [orgOrders]
   );
 
   const recentOrders = useMemo(
@@ -596,10 +603,14 @@ export function OrganizerWorkspaceView({
     { id: "EVENTS", label: "My Events", icon: CalendarDays, badge: orgEvents.length },
     { id: "WIZARD", label: "Create Event", icon: PlusCircle },
     { id: "ATTENDEES", label: "Attendees", icon: Users, badge: orgRegistrations.length },
-    { id: "ORDERS", label: "Orders", icon: Receipt, badge: orgOrders.length },
+    {
+      id: "ORDERS",
+      label: "Orders",
+      icon: Receipt,
+      badge: pendingVerifications.length > 0 ? pendingVerifications.length : orgOrders.length,
+    },
     { id: "ANALYTICS", label: "Analytics & UTM", icon: BarChart3 },
-    { id: "SPONSORS", label: "Sponsors", icon: Award, badge: orgSponsors.length },
-    { id: "VENUES_RFQS", label: "Venues & RFQs", icon: Building2, badge: rfqList.length },
+    { id: "VENUES_RFQS", label: "Managed RFQs", icon: Building2, badge: rfqList.length },
     { id: "SETTINGS", label: "Domain & Team", icon: Globe },
   ];
 
@@ -645,119 +656,38 @@ export function OrganizerWorkspaceView({
         ) : undefined
       }
       headerActions={
-        <button
-          type="button"
-          onClick={() => {
-            setSubTab("WIZARD");
-            setWizardStep(1);
-          }}
-          className="inline-flex items-center gap-2 rounded-btn bg-festive-cta px-4 py-2 text-xs font-semibold text-white shadow-[0_8px_24px_rgba(59,130,246,0.18)] hover:brightness-105 transition cursor-pointer"
-        >
-          <PlusCircle className="size-4" />
-          <span>Create Event</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSubTab("SPONSORS")}
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-line bg-surface dark:bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-ink hover:border-brand-400 transition cursor-pointer"
+          >
+            <Award className="size-3.5 text-brand-500" />
+            <span>Sponsors</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSubTab("WIZARD");
+              setWizardStep(1);
+            }}
+            className="btn-aurora inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-white transition cursor-pointer"
+          >
+            <PlusCircle className="size-4" />
+            <span>Create Event</span>
+          </button>
+        </div>
       }
     >
-      {/* New: Managed Event Production & Quotations Banner */}
-      <div className="mb-5 flex flex-col gap-3 rounded-card border border-brand-200/80 bg-gradient-to-r from-[#EFF6FF] via-surface to-[#DBEAFE]/70 p-4 shadow-xs dark:border-brand-500/25 dark:from-[#0F172A] dark:via-[#18181B] dark:to-[#172554]/60 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-surface px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-700 dark:border-brand-500/30 dark:text-[#93C5FD]">
-            <Sparkles className="size-3 text-brand-600" aria-hidden />
-            <span>New · Managed Event Firm</span>
-          </div>
-          <p className="text-sm font-bold text-ink">
-            Need Ayojon to manage decor, lighting, security, seating, printings &amp; gate ops?
-          </p>
-          <p className="text-xs text-ink-muted">
-            Get an itemized BDT quotation (12% management fee, 8% for Campus/Enterprise) with 30% / 50% / 20% deposit milestones.
-          </p>
-        </div>
-        <Link
-          to="/services#quote-builder"
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-btn bg-festive-cta px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:brightness-105"
-        >
-          <span>Request Production Quote</span>
-          <ArrowRight className="size-3.5" aria-hidden />
-        </Link>
-      </div>
-
-      {/* KPI Summary Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-card border border-line bg-surface p-5 shadow-card">
-          <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
-            <span>Total Events</span>
-            <span className="flex size-8 items-center justify-center rounded-[10px] bg-brand-50 text-brand-600">
-              <CalendarDays className="size-4" />
-            </span>
-          </div>
-          <p className="mt-2 text-2xl font-extrabold text-ink tabular-nums">
-            {orgEvents.length}
-          </p>
-          <p className="text-[11px] font-medium text-brand-600 mt-1 tabular-nums">
-            {totalViews.toLocaleString()} total views
-          </p>
-        </div>
-
-        <div className="rounded-card border border-line bg-surface p-5 shadow-card">
-          <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
-            <span>Total Attendees</span>
-            <span className="flex size-8 items-center justify-center rounded-[10px] bg-brand-50 text-brand-600">
-              <Users className="size-4" />
-            </span>
-          </div>
-          <p className="mt-2 text-2xl font-extrabold text-ink tabular-nums">
-            {orgRegistrations.length.toLocaleString()}
-          </p>
-          <p className="text-[11px] text-ink-muted mt-1 tabular-nums">
-            Conv:{" "}
-            {totalViews > 0
-              ? ((orgTicketsSold / totalViews) * 100).toFixed(1)
-              : "0.0"}
-            %
-          </p>
-        </div>
-
-        <div className="rounded-card border border-line bg-surface p-5 shadow-card">
-          <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
-            <span>Tickets Sold</span>
-            <span className="flex size-8 items-center justify-center rounded-[10px] bg-brand-50 text-brand-600">
-              <Ticket className="size-4" />
-            </span>
-          </div>
-          <p className="mt-2 text-2xl font-extrabold text-ink tabular-nums">
-            {orgTicketsSold.toLocaleString()}
-          </p>
-          <p className="text-[11px] text-ink-muted mt-1">
-            Verified single-use QR tickets
-          </p>
-        </div>
-
-        <div className="rounded-card border border-line bg-surface p-5 shadow-card">
-          <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
-            <span>Revenue</span>
-            <span className="flex size-8 items-center justify-center rounded-[10px] bg-brand-50 text-brand-600">
-              <Banknote className="size-4" />
-            </span>
-          </div>
-          <p className="mt-2 text-2xl font-extrabold text-brand-600 tabular-nums">
-            {formatBDT(orgTicketRevenueMinor)}
-          </p>
-          <p className="text-[11px] text-ink-muted mt-1 tabular-nums">
-            Net payout:{" "}
-            <strong className="text-emerald-600">{formatBDT(orgNetPayoutMinor)}</strong>
-          </p>
-        </div>
-      </div>
-
       {/* Status Notification Banner */}
       {statusBanner && (
         <div
-          className={`flex items-center justify-between rounded-card border p-4 text-xs shadow-sm ${
+          className={`mb-5 flex items-center justify-between rounded-2xl border p-4 text-xs shadow-sm ${
             statusBanner.type === "success"
-              ? "border-emerald-300 bg-brand-50 text-emerald-800"
+              ? "border-emerald-300 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300"
               : statusBanner.type === "warning"
-              ? "border-amber-300 bg-amber-50 text-amber-800"
-              : "border-rose-300 bg-rose-50 text-rose-800"
+              ? "border-amber-300 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300"
+              : "border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300"
           }`}
         >
           <span className="font-semibold">{statusBanner.text}</span>
@@ -771,45 +701,215 @@ export function OrganizerWorkspaceView({
         </div>
       )}
 
-      {/* Sub-Navigation Pills (8 Modules) */}
-      {orgOrders.some((o) => o.status === "AWAITING_VERIFICATION") && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-card border border-amber-300 bg-amber-50 p-4 shadow-sm">
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
-            <div>
-              <p className="text-sm font-bold text-amber-950">
-                {orgOrders.filter((o) => o.status === "AWAITING_VERIFICATION").length} Payment(s) Awaiting Verification
-              </p>
-              <p className="text-xs text-amber-800">
-                Attendees have submitted MFS/Card Transaction IDs. Verify to mint and deliver their QR tickets.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setOrderStatusFilter("AWAITING_VERIFICATION");
-              setSubTab("ORDERS");
-            }}
-            className="shrink-0 rounded-btn bg-amber-600 px-4 py-2 text-xs font-bold text-white hover:bg-amber-700 transition cursor-pointer"
-          >
-            Review &amp; Verify Now
-          </button>
-        </div>
-      )}
-
-      {/* TAB 0: OVERVIEW (METRICS, CHARTS, PERFORMANCE, RECENT ORDERS) */}
+      {/* TAB 0: OVERVIEW (4 KPIs -> QUICK ACTIONS BAR -> TREND CHART + PENDING VERIFICATIONS) */}
       {subTab === "OVERVIEW" && (
         <div className="space-y-6">
-          <SapphireTrendChart
-            title="Registration &amp; Discovery Trends"
-            subtitle="Event traffic momentum across active organization listings"
-            badgeLabel={`${totalViews.toLocaleString()} views`}
-            points={trendPoints}
-            valueFormatter={(v) => `${v.toLocaleString()} views`}
-          />
+          {/* 1. 4 Tabular KPI Cards */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-[20px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 shadow-xs">
+              <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
+                <span>Total Events</span>
+                <span className="flex size-8 items-center justify-center rounded-xl bg-brand-500/10 text-brand-500">
+                  <CalendarDays className="size-4" />
+                </span>
+              </div>
+              <p className="mt-2 text-2xl font-extrabold text-ink tabular-nums">
+                {orgEvents.length}
+              </p>
+              <p className="text-[11px] font-medium text-brand-600 dark:text-brand-400 mt-1 tabular-nums">
+                {totalViews.toLocaleString()} total views
+              </p>
+            </div>
 
-          {/* Revenue Chart & Sales Capacity Progress */}
+            <div className="rounded-[20px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 shadow-xs">
+              <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
+                <span>Tickets Sold</span>
+                <span className="flex size-8 items-center justify-center rounded-xl bg-brand-500/10 text-brand-500">
+                  <Ticket className="size-4" />
+                </span>
+              </div>
+              <p className="mt-2 text-2xl font-extrabold text-ink tabular-nums">
+                {orgTicketsSold.toLocaleString()}
+              </p>
+              <p className="text-[11px] text-ink-muted mt-1 tabular-nums">
+                Conv:{" "}
+                {totalViews > 0
+                  ? ((orgTicketsSold / totalViews) * 100).toFixed(1)
+                  : "0.0"}
+                % · {orgRegistrations.length.toLocaleString()} attendees
+              </p>
+            </div>
+
+            <div className="rounded-[20px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 shadow-xs">
+              <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
+                <span>Net Revenue</span>
+                <span className="flex size-8 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500">
+                  <Banknote className="size-4" />
+                </span>
+              </div>
+              <p className="mt-2 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                {formatBDT(orgNetPayoutMinor)}
+              </p>
+              <p className="text-[11px] text-ink-muted mt-1 tabular-nums">
+                Gross: <strong className="text-ink">{formatBDT(orgTicketRevenueMinor)}</strong>
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setOrderStatusFilter(pendingVerifications.length > 0 ? "AWAITING_VERIFICATION" : "ALL");
+                setSubTab("ORDERS");
+              }}
+              className="text-left rounded-[20px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 shadow-xs transition hover:border-brand-400 dark:hover:border-brand-500/50 cursor-pointer"
+            >
+              <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
+                <span>Pending Verifications</span>
+                <span
+                  className={`flex size-8 items-center justify-center rounded-xl ${
+                    pendingVerifications.length > 0
+                      ? "bg-amber-500/15 text-amber-500"
+                      : "bg-emerald-500/10 text-emerald-500"
+                  }`}
+                >
+                  {pendingVerifications.length > 0 ? (
+                    <AlertTriangle className="size-4" />
+                  ) : (
+                    <CheckCircle2 className="size-4" />
+                  )}
+                </span>
+              </div>
+              <p className="mt-2 text-2xl font-extrabold text-ink tabular-nums">
+                {pendingVerifications.length}
+              </p>
+              <p className="text-[11px] font-medium text-brand-600 dark:text-brand-400 mt-1">
+                {pendingVerifications.length > 0 ? "Review MFS / Card proofs →" : "All payments verified"}
+              </p>
+            </button>
+          </div>
+
+          {/* 2. Quick Actions Bar (CornerQuarterMandalas A1 + JamdaniBorderStrip, no eyebrow pill) */}
+          <div className="relative overflow-hidden rounded-[20px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 shadow-xs">
+            <CornerQuarterMandalas className="text-brand-600/15 dark:text-brand-400/20" />
+            <div className="relative z-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <div className="space-y-1">
+                <h2 className="text-base font-bold text-ink">Studio Quick Actions</h2>
+                <p className="text-xs text-ink-muted">
+                  Launch a self-serve event, open the offline QR gate scanner, or request full-service Managed Firm production.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubTab("WIZARD");
+                    setWizardStep(1);
+                  }}
+                  className="btn-aurora inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-white transition"
+                >
+                  <PlusCircle className="size-3.5" />
+                  <span>Create Event</span>
+                </button>
+                <Link
+                  href="/scanner"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface dark:bg-white/[0.04] px-4 text-xs font-semibold text-ink hover:border-brand-400 transition"
+                >
+                  <ScanLine className="size-3.5 text-brand-500" />
+                  <span>Gate Scanner</span>
+                </Link>
+                <Link
+                  href="/services#quote-builder"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface dark:bg-white/[0.04] px-4 text-xs font-semibold text-ink hover:border-brand-400 transition"
+                >
+                  <Building2 className="size-3.5 text-brand-500" />
+                  <span>Managed Firm Quote</span>
+                </Link>
+              </div>
+            </div>
+            <div className="relative z-10 mt-4 -mx-5 -mb-5 text-brand-600/20 dark:text-brand-400/25">
+              <JamdaniBorderStrip />
+            </div>
+          </div>
+
+          {/* 3. 2-Column Sapphire Trend Chart + Pending Verifications Queue */}
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+            <div className="xl:col-span-7">
+              <SapphireTrendChart
+                title="Registration &amp; Discovery Trends"
+                subtitle="Event traffic momentum across active organization listings"
+                badgeLabel={`${totalViews.toLocaleString()} views`}
+                points={trendPoints}
+                valueFormatter={(v) => `${v.toLocaleString()} views`}
+              />
+            </div>
+
+            <div className="xl:col-span-5 relative overflow-hidden rounded-[20px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 shadow-xs flex flex-col justify-between space-y-4">
+              <DiagonalCornerBlooms className="text-brand-600/15 dark:text-brand-400/20" />
+              <div className="relative z-10 space-y-3 flex-1">
+                <div className="flex items-center justify-between border-b border-line pb-3">
+                  <div>
+                    <h3 className="text-sm font-bold text-ink">Pending Payment Verifications</h3>
+                    <p className="text-[11px] text-ink-muted">MFS &amp; Card TrxID proofs awaiting approval</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOrderStatusFilter("AWAITING_VERIFICATION");
+                      setSubTab("ORDERS");
+                    }}
+                    className="cursor-pointer text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline"
+                  >
+                    View all
+                  </button>
+                </div>
+
+                {pendingVerifications.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-8 text-center space-y-2">
+                    <div className="flex size-11 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-500">
+                      <CheckCircle2 className="size-6" />
+                    </div>
+                    <p className="text-sm font-bold text-ink">All payments verified</p>
+                    <p className="text-xs text-ink-muted max-w-xs">
+                      No pending TrxID submissions right now. Verified orders mint QR passes automatically.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    {pendingVerifications.slice(0, 4).map((ord) => (
+                      <div
+                        key={ord.id}
+                        className="flex items-center justify-between gap-3 rounded-xl border border-line bg-canvas-alt/60 dark:bg-white/[0.03] px-3.5 py-2.5"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-bold text-ink">{ord.attendee_name}</p>
+                          <p className="truncate font-mono text-[11px] text-ink-muted">
+                            {ord.payment_reference || `#${ord.id.slice(0, 8)}`}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2.5 shrink-0">
+                          <span className="text-xs font-extrabold text-ink tabular-nums">
+                            {formatBDT(ord.total_minor)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOrderStatusFilter("AWAITING_VERIFICATION");
+                              setSubTab("ORDERS");
+                            }}
+                            className="btn-aurora cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold text-white"
+                          >
+                            Review
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* 4. Revenue Chart & Sales Capacity Progress */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Visual Revenue Comparison Bar Chart */}
             <div className="rounded-card border border-line bg-surface p-5 shadow-sm space-y-4">

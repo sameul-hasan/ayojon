@@ -3,6 +3,7 @@ import Link from "@/components/ui/Link";
 import { ArrowLeft, Menu, Moon, Sun, X } from "lucide-react";
 import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/ui/cn";
+import { AlponaRosette, JamdaniBorderStrip } from "@/components/ui/AlponaPattern";
 
 export interface DashboardNavItem {
   id: string;
@@ -72,6 +73,7 @@ export function DashboardShell({
           </button>
         )}
       </div>
+      <JamdaniBorderStrip className="h-3 text-[#60A5FA]/25 shrink-0" />
 
       {/* Workspace Badge & Optional Org Switcher */}
       <div className="px-4 pt-4 pb-2 space-y-2">
@@ -95,14 +97,18 @@ export function DashboardShell({
                 onItemClick?.();
               }}
               className={cn(
-                "flex w-full items-center justify-between gap-2.5 rounded-[12px] px-3.5 py-2.5 text-left text-sm font-medium transition-all duration-150 cursor-pointer",
+                "flex w-full items-center justify-between gap-2.5 rounded-full px-3.5 py-2.5 text-left text-sm font-medium transition-all duration-150 cursor-pointer",
                 active
-                  ? "bg-festive-cta text-white font-semibold shadow-[0_6px_18px_rgba(59,130,246,0.28)]"
+                  ? "btn-aurora text-white font-semibold shadow-[0_6px_18px_rgba(59,130,246,0.28)]"
                   : "text-[#A1A1AA] hover:bg-[#18181B] hover:text-white"
               )}
             >
-              <span className="flex min-w-0 items-center gap-3">
-                <Icon className={cn("size-4 shrink-0", active ? "text-white" : "text-[#A1A1AA]")} />
+              <span className="flex min-w-0 items-center gap-2.5">
+                {active ? (
+                  <AlponaRosette className="size-4 shrink-0 text-white/90" />
+                ) : (
+                  <Icon className="size-4 shrink-0 text-[#A1A1AA]" />
+                )}
                 <span className="truncate">{item.label}</span>
               </span>
               {item.badge !== undefined && item.badge !== null && (
@@ -146,7 +152,7 @@ export function DashboardShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-canvas-alt text-ink">
+    <div className="flex min-h-screen bg-transparent text-ink">
       {/* Desktop Fixed Dark Sidebar */}
       <aside className="hidden lg:flex w-64 shrink-0 flex-col border-r border-[#27272A] bg-[#09090B] sticky top-0 h-screen">
         {renderSidebarContent()}
@@ -167,7 +173,7 @@ export function DashboardShell({
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-line bg-surface/95 px-4 sm:px-6 backdrop-blur-md">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-line bg-surface/85 dark:bg-[#09090B]/85 px-4 sm:px-6 backdrop-blur-xl">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"

@@ -58,8 +58,8 @@ export function OrganizerWorkspacePage() {
   return (
     <ProtectedRoute allowedRoles={["organizer", "admin", "super_admin"]}>
       {loading ? (
-        <div className="flex min-h-screen items-center justify-center bg-canvas">
-          <div className="size-8 rounded-full border-3 border-brand-600 border-t-transparent animate-spin" />
+        <div className="flex min-h-screen items-center justify-center bg-transparent">
+          <div className="size-8 rounded-full border-3 border-brand-500 border-t-transparent animate-spin" />
         </div>
       ) : (
         <OrganizerWorkspaceView
