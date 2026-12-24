@@ -34,6 +34,7 @@ import type {
   EventRecord,
   TicketType,
   Profile,
+  PlatformRole,
   Venue,
   VenueProfile,
   Category,
@@ -237,10 +238,11 @@ export async function loadFirestoreState(): Promise<DatabaseState | null> {
       const profilesSnapshot = await getDocs(collection(fs, "profiles"));
       const liveProfiles: Profile[] = [];
       profilesSnapshot.forEach((d) => {
-        liveProfiles.push(d.data() as Profile);
+        liveProfiles.push(normalizeFirestoreProfile(d.id, d.data() as Record<string, any>));
       });
       seed.profiles = liveProfiles;
-    } catch {
+    } catch (err) {
+      console.warn("[Firestore] Failed to load profiles:", err);
       seed.profiles = [];
     }
 
@@ -678,6 +680,79 @@ export async function deleteUserProfileFromFirestore(uid: string): Promise<void>
 }
 
 /**
+ * Normalizes any legacy/lowercase role string into a valid PlatformRole.
+ */
+export function normalizePlatformRole(raw?: unknown): PlatformRole {
+  const norm = String(raw || "")
+    .trim()
+    .toUpperCase();
+  switch (norm) {
+    case "SUPER_ADMIN":
+      return "SUPER_ADMIN";
+    case "ADMIN":
+      return "ADMIN";
+    case "ORGANIZER":
+    case "ORGANIZER_OWNER":
+      return "ORGANIZER_OWNER";
+    case "EVENT_MANAGER":
+      return "EVENT_MANAGER";
+    case "STAFF":
+    case "CHECKIN_STAFF":
+      return "CHECKIN_STAFF";
+    case "SPONSOR":
+      return "SPONSOR";
+    case "VENUE_OWNER":
+      return "VENUE_OWNER";
+    case "VENDOR":
+      return "VENDOR";
+    default:
+      return "ATTENDEE";
+  }
+}
+
+/**
+ * Normalizes a raw Firestore /profiles/{uid} document into a safe Profile object.
+ */
+export function normalizeFirestoreProfile(
+  docId: string,
+  raw: Record<string, any>
+): Profile {
+  const email = typeof raw?.email === "string" ? raw.email : "";
+  const displayName =
+    raw?.display_name ||
+    raw?.displayName ||
+    (email ? email.split("@")[0] : "User");
+  const isSuspended =
+    raw?.status === "SUSPENDED" || raw?.is_suspended === true;
+
+  return {
+    ...(raw as Profile),
+    id: typeof raw?.id === "string" && raw.id.trim() ? raw.id : docId,
+    email,
+    display_name: displayName,
+    platform_role: normalizePlatformRole(raw?.platform_role || raw?.role),
+    status: isSuspended ? "SUSPENDED" : "ACTIVE",
+    created_at: raw?.created_at || raw?.createdAt || new Date().toISOString(),
+  };
+}
+
+/**
+ * Directly fetches all user profiles from Cloud Firestore (/profiles).
+ * Throws on Firestore error so callers can surface permission/network issues.
+ */
+export async function fetchAllProfilesFromFirestore(): Promise<Profile[]> {
+  const fs = getFirestoreDb();
+  if (!fs) return [];
+
+  const snap = await getDocs(collection(fs, "profiles"));
+  const list: Profile[] = [];
+  snap.forEach((d) => {
+    list.push(normalizeFirestoreProfile(d.id, d.data() as Record<string, any>));
+  });
+  return list;
+}
+
+/**
  * Fetches a single user profile from Cloud Firestore.
  */
 export async function fetchUserProfileFromFirestore(uid: string): Promise<Profile | null> {
@@ -687,7 +762,7 @@ export async function fetchUserProfileFromFirestore(uid: string): Promise<Profil
   try {
     const snap = await getDoc(doc(fs, "profiles", uid));
     if (snap.exists()) {
-      return snap.data() as Profile;
+      return normalizeFirestoreProfile(snap.id, snap.data() as Record<string, any>);
     }
     return null;
   } catch (err: any) {

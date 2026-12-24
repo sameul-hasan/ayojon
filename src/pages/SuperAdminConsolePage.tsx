@@ -30,6 +30,7 @@ import {
   invalidateDbCache,
   subscribeToDbChanges,
 } from "@/lib/client-api";
+import { fetchAllProfilesFromFirestore } from "@/lib/firebase/firestore";
 import { createInitialSeed, formatBDT } from "@/lib/seed";
 import { summarizeTicketCommissionLedger } from "@/lib/commission";
 import type { RoleDefinition, DatabaseState, PlatformRole } from "@/lib/types";
@@ -108,12 +109,32 @@ export function SuperAdminConsolePage() {
   const [busyUserId, setBusyUserId] = useState<string | null>(null);
   const [userSearch, setUserSearch] = useState("");
   const [userActionNotice, setUserActionNotice] = useState<{ text: string; type: "success" | "error" } | null>(null);
+  const [loadingUsers, setLoadingUsers] = useState(false);
+  const [usersLoadError, setUsersLoadError] = useState<string | null>(null);
 
   const loadConsoleState = useCallback(async (forceFresh = false) => {
     if (forceFresh) invalidateDbCache();
+    setLoadingUsers(true);
+    setUsersLoadError(null);
     try {
-      const data = await fetchDatabaseState();
-      setDbState({ ...data });
+      const [data, liveProfilesResult] = await Promise.all([
+        fetchDatabaseState(),
+        fetchAllProfilesFromFirestore().catch((err: any) => {
+          setUsersLoadError(err?.message || "Failed to load user profiles from Cloud Firestore.");
+          return null;
+        }),
+      ]);
+
+      let mergedProfiles = data.profiles || [];
+      if (Array.isArray(liveProfilesResult)) {
+        const profileMap = new Map(mergedProfiles.map((p) => [p.id, p]));
+        for (const lp of liveProfilesResult) {
+          profileMap.set(lp.id, lp);
+        }
+        mergedProfiles = Array.from(profileMap.values());
+      }
+
+      setDbState({ ...data, profiles: mergedProfiles });
       const rolesList =
         data.roles && data.roles.length > 0 ? data.roles : createInitialSeed().roles;
       setRoles(rolesList);
@@ -134,6 +155,8 @@ export function SuperAdminConsolePage() {
         setSelectedRole(initial.roles[0]);
         setRolePermissions(initial.roles[0].permissions || []);
       }
+    } finally {
+      setLoadingUsers(false);
     }
   }, []);
 
@@ -141,11 +164,11 @@ export function SuperAdminConsolePage() {
     document.title = isSuperAdmin
       ? "Super Admin Console | Ayojon"
       : "Admin Governance Console | Ayojon";
-    loadConsoleState(false);
+    loadConsoleState(true);
     return subscribeToDbChanges(() => {
       loadConsoleState(false);
     });
-  }, [isSuperAdmin, loadConsoleState]);
+  }, [isSuperAdmin, currentUser?.uid, loadConsoleState]);
 
   const handleAdminAction = async (
     action: string,
@@ -800,19 +823,41 @@ export function SuperAdminConsolePage() {
                     Showing only live Cloud Firestore accounts. Update roles, suspend/activate access, or delete profiles.
                   </p>
                 </div>
-                <div className="relative w-full sm:w-72">
-                  <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-ink-muted" />
-                  <input
-                    type="text"
-                    value={userSearch}
-                    onChange={(e) => setUserSearch(e.target.value)}
-                    placeholder="Filter by name, email, or role..."
-                    className="h-9 w-full rounded-lg border border-line bg-canvas-alt pl-9 pr-3 text-xs text-ink focus:border-brand-600 focus:outline-none"
-                  />
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <div className="relative flex-1 sm:w-72">
+                    <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-ink-muted" />
+                    <input
+                      type="text"
+                      value={userSearch}
+                      onChange={(e) => setUserSearch(e.target.value)}
+                      placeholder="Filter by name, email, or role..."
+                      className="h-9 w-full rounded-lg border border-line bg-canvas-alt pl-9 pr-3 text-xs text-ink focus:border-brand-600 focus:outline-none"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={loadingUsers}
+                    onClick={() => loadConsoleState(true)}
+                    className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-canvas-alt px-3 text-xs font-semibold text-ink hover:border-brand-400 disabled:opacity-50 cursor-pointer transition"
+                  >
+                    <RefreshCw className={`size-3.5 ${loadingUsers ? "animate-spin" : ""}`} />
+                    <span>{loadingUsers ? "Refreshing..." : "Refresh"}</span>
+                  </button>
                 </div>
               </div>
 
-              {visibleProfiles.length === 0 ? (
+              {usersLoadError && (
+                <div className="flex items-center gap-2 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-700 dark:text-rose-300">
+                  <AlertTriangle className="size-4 shrink-0" />
+                  <span>{usersLoadError}</span>
+                </div>
+              )}
+
+              {loadingUsers && visibleProfiles.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-line bg-canvas-alt p-8 text-center text-xs text-ink-muted">
+                  Loading registered user profiles from Cloud Firestore...
+                </div>
+              ) : visibleProfiles.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-line bg-canvas-alt p-8 text-center text-xs text-ink-muted">
                   No matching registered user profiles found in Firestore.
                 </div>
@@ -831,12 +876,13 @@ export function SuperAdminConsolePage() {
                     </thead>
                     <tbody className="divide-y divide-line/60">
                       {visibleProfiles.map((p) => {
-                        const draftRole = pendingRoleDrafts[p.id] || p.platform_role;
+                        const currentRole: PlatformRole = (p.platform_role || "ATTENDEE") as PlatformRole;
+                        const draftRole = pendingRoleDrafts[p.id] || currentRole;
                         const isSelf = p.id === currentUser?.uid;
                         const isBusy = busyUserId === p.id;
                         const isSuspended = p.status === "SUSPENDED";
                         const assignable = ASSIGNABLE_USER_ROLES.filter(
-                          (r) => isSuperAdmin || r !== "SUPER_ADMIN" || p.platform_role === "SUPER_ADMIN"
+                          (r) => isSuperAdmin || r !== "SUPER_ADMIN" || currentRole === "SUPER_ADMIN"
                         );
                         return (
                           <tr key={p.id} className="hover:bg-canvas-alt/50">
@@ -851,16 +897,16 @@ export function SuperAdminConsolePage() {
                             <td className="py-3 pr-3">
                               <span
                                 className={`px-2 py-0.5 rounded font-semibold ${
-                                  p.platform_role === "SUPER_ADMIN"
-                                    ? "bg-purple-100 text-purple-800 border border-purple-300"
-                                    : p.platform_role === "ADMIN"
-                                    ? "bg-rose-100 text-rose-800"
-                                    : p.platform_role.includes("ORGANIZER")
-                                    ? "bg-emerald-100 text-emerald-800"
-                                    : "bg-slate-100 text-slate-800"
+                                  currentRole === "SUPER_ADMIN"
+                                    ? "bg-purple-100 text-purple-800 border border-purple-300 dark:bg-purple-500/15 dark:text-purple-300 dark:border-purple-500/30"
+                                    : currentRole === "ADMIN"
+                                    ? "bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-300"
+                                    : String(currentRole).includes("ORGANIZER")
+                                    ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300"
+                                    : "bg-slate-100 text-slate-800 dark:bg-white/10 dark:text-slate-200"
                                 }`}
                               >
-                                {p.platform_role}
+                                {currentRole}
                               </span>
                             </td>
                             <td className="py-3 pr-3">
@@ -882,7 +928,7 @@ export function SuperAdminConsolePage() {
                                     </option>
                                   ))}
                                 </select>
-                                {draftRole !== p.platform_role && (
+                                {draftRole !== currentRole && (
                                   <button
                                     type="button"
                                     disabled={isBusy}
@@ -897,7 +943,7 @@ export function SuperAdminConsolePage() {
                             <td className="py-3 pr-3">
                               <span
                                 className={`font-semibold ${
-                                  isSuspended ? "text-rose-600" : "text-emerald-700"
+                                  isSuspended ? "text-rose-600 dark:text-rose-400" : "text-emerald-700 dark:text-emerald-400"
                                 }`}
                               >
                                 {isSuspended ? "SUSPENDED" : "ACTIVE"}
