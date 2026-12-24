@@ -44,10 +44,10 @@ export function AboutCTA() {
     <>
       <section
         aria-labelledby="about-faq-heading"
-        className="about-faq border-t border-line py-11 sm:py-14 bg-transparent"
+        className="about-faq border-t border-line py-8 sm:py-10 bg-transparent"
       >
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-10">
+          <div className="max-w-2xl mb-6">
             <span className="text-xs font-semibold uppercase tracking-wider text-brand-700 dark:text-brand-400 block mb-2">
               Common Questions
             </span>
@@ -78,26 +78,26 @@ export function AboutCTA() {
         </div>
       </section>
 
-      <section id="contact" className="scroll-mt-24 pb-12 sm:pb-16 bg-transparent">
+      <section id="contact" className="scroll-mt-24 pb-10 sm:pb-12 bg-transparent">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="relative rounded-3xl border border-line bg-festive-wash shadow-card overflow-hidden">
             <DiagonalCornerBlooms className="text-[#1E40AF]/24 dark:text-[#93C5FD]/36" />
             <div aria-hidden className="relative z-10 h-[3px] w-full bg-festive-ribbon" />
-            <div className="relative z-10 p-8 sm:p-12 grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
+            <div className="relative z-10 p-6 sm:p-9 grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
               <div className="md:col-span-7">
                 <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink text-balance">
-                  Ready for your next gathering?
+                  Ready to host your next event?
                 </h2>
-                <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-ink-muted text-pretty">
-                  Explore upcoming events across Bangladesh or step into Organizer Studio to plan, ticket, and produce events end-to-end without unnecessary complexity.
+                <p className="mt-2.5 max-w-[58ch] text-sm sm:text-base leading-relaxed text-ink-muted text-pretty">
+                  Start free in Organizer Studio for self-serve BDT ticketing, or let Ayojon Managed handle decor, lighting, security, printings, and gate ops end-to-end.
                 </p>
 
-                <div className="mt-7 flex flex-wrap items-center gap-3">
+                <div className="mt-6 flex flex-wrap items-center gap-3">
                   <Link
-                    href="/events"
+                    href="/services"
                     className="btn-aurora inline-flex min-h-11 items-center justify-center gap-2 rounded-btn px-5 py-2.5 text-sm font-semibold transition-all"
                   >
-                    <span>Explore Events</span>
+                    <span>Start Hosting</span>
                     <ArrowRight className="size-4" />
                   </Link>
                   <Link

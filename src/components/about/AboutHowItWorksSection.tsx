@@ -20,9 +20,9 @@ const ROLE_TABS: Array<{
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { id: "attendees", label: "Attendees", icon: Compass },
   { id: "hosts", label: "Self-Serve", icon: Calendar },
   { id: "managed", label: "Ayojon Managed", icon: Layers },
+  { id: "attendees", label: "Attendees", icon: Compass },
 ];
 
 const ROLE_CONTENT: Record<
@@ -136,13 +136,13 @@ const RELIABILITY_CARDS = [
 ];
 
 export function AboutHowItWorksSection() {
-  const [activeRole, setActiveRole] = useState<RoleTabId>("attendees");
+  const [activeRole, setActiveRole] = useState<RoleTabId>("hosts");
   const current = ROLE_CONTENT[activeRole];
 
   return (
     <section
       id="how-it-works"
-      className="scroll-mt-24 border-y border-line bg-festive-wash py-11 sm:py-14"
+      className="scroll-mt-24 border-y border-line bg-festive-wash py-8 sm:py-10"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
@@ -244,23 +244,15 @@ export function AboutHowItWorksSection() {
           </div>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface/95 px-4 py-3 shadow-xs dark:border-white/10 dark:bg-[#18181B]/90">
           {RELIABILITY_CARDS.map((card) => {
             const Icon = card.icon;
             return (
-              <div
-                key={card.title}
-                className="flex items-start gap-3.5 rounded-2xl border border-line bg-surface p-5 shadow-xs"
-              >
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-brand-200 bg-brand-50 text-brand-700">
-                  <Icon className="size-4" aria-hidden />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-ink">{card.title}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-ink-muted text-pretty">
-                    {card.detail}
-                  </p>
-                </div>
+              <div key={card.title} className="flex items-center gap-2 text-xs">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-brand-200 dark:border-brand-500/30 bg-brand-50 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300">
+                  <Icon className="size-3.5" aria-hidden />
+                </span>
+                <span className="font-bold text-ink">{card.title}</span>
               </div>
             );
           })}

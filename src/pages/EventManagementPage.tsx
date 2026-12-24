@@ -349,7 +349,7 @@ export function EventManagementPage() {
   const [calcPlanId, setCalcPlanId] = useState<"payg" | SelfServePlan["code"]>("payg");
   const [pricingTrack, setPricingTrack] = useState<"self_serve" | "managed">("self_serve");
   const [managedCampusSwitch, setManagedCampusSwitch] = useState<boolean>(false);
-  const [workflowTab, setWorkflowTab] = useState<"self_serve" | "managed">("self_serve");
+  const [workflowTab, setWorkflowTab] = useState<"self_serve" | "managed" | "services">("self_serve");
   const [eventTitle, setEventTitle] = useState("");
   const [city, setCity] = useState("Dhaka");
   const [attendees, setAttendees] = useState("450");
@@ -496,7 +496,7 @@ export function EventManagementPage() {
         {/* 1. PARALLEL SPLIT GATEWAY HERO (BOTH TRACKS SIDE-BY-SIDE) */}
         <section className="relative overflow-hidden border-b border-line bg-festive-wash">
           <CornerQuarterMandalas className="text-[#1E40AF]/24 dark:text-[#93C5FD]/38" />
-          <div className="relative z-10 mx-auto max-w-7xl px-4 pt-10 pb-8 sm:px-6 sm:pt-12 sm:pb-10 lg:px-8 space-y-7">
+          <div className="relative z-10 mx-auto max-w-7xl px-4 pt-8 pb-6 sm:px-6 sm:pt-10 sm:pb-8 lg:px-8 space-y-5">
             <div className="max-w-3xl space-y-2.5">
               <h1 className="text-[clamp(2rem,1.25rem+2.5vw,3.25rem)] font-extrabold tracking-tight leading-[1.08] text-ink text-balance">
                 Host &amp; Produce Any Gathering{" "}
@@ -631,27 +631,28 @@ export function EventManagementPage() {
           <JamdaniBorderStrip className="relative z-10 text-brand-600/60 dark:text-[#93C5FD]/85" />
         </section>
 
-        {/* 2. COMPACT INTERACTIVE WORKFLOW SWITCHER */}
-        <section id="workflows" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8 space-y-4">
+        {/* 2. COMPACT 3-TAB WORKFLOW & SERVICES SWITCHER */}
+        <section id="workflows" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div className="max-w-xl space-y-1">
               <p className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-[#60A5FA]">
-                Operating Workflows
+                How It Works &amp; What We Handle
               </p>
               <h2 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
-                Idea to Live Gate in 5 Steps
+                Idea to Live Gate — Or Full Turnkey Setup
               </h2>
             </div>
 
-            {/* Segmented Switch */}
+            {/* 3-Tab Segmented Switch */}
             <div
               role="tablist"
-              aria-label="Workflow mode"
-              className="inline-flex items-center gap-1 rounded-full border border-line bg-surface/95 p-1 shadow-xs dark:border-[#60A5FA]/30 dark:bg-[#18181B]/95"
+              aria-label="Workflow and services"
+              className="inline-flex max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap rounded-full border border-line bg-surface/95 p-1 shadow-xs dark:border-[#60A5FA]/30 dark:bg-[#18181B]/95 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {[
-                { id: "self_serve" as const, label: "Self-Serve · 5%–0.5%" },
-                { id: "managed" as const, label: "Ayojon Managed · 12% / 8%" },
+                { id: "self_serve" as const, label: "Self-Serve Flow" },
+                { id: "managed" as const, label: "Managed Flow" },
+                { id: "services" as const, label: "What We Handle (6)" },
               ].map((t) => (
                 <button
                   key={t.id}
@@ -672,109 +673,97 @@ export function EventManagementPage() {
             </div>
           </div>
 
-          {(() => {
-            const wf =
-              workflowTab === "self_serve"
-                ? {
-                    title: "Workflow A · Self-Serve",
-                    badge: "৳0 Free · 5%–0.5% Paid",
-                    steps: SELF_SERVE_STEPS,
-                  }
-                : {
-                    title: "Workflow B · Ayojon Managed",
-                    badge: "12% Fee · 8% Campus",
-                    steps: MANAGED_STEPS,
-                  };
-            return (
-              <div className="relative overflow-hidden rounded-2xl border border-line bg-surface/95 p-5 shadow-card dark:border-[#60A5FA]/25 dark:bg-[#18181B]/90">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
-                  <h3 className="text-sm font-extrabold text-ink">{wf.title}</h3>
-                  <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-[11px] font-bold text-brand-700 dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/45 dark:text-[#93C5FD]">
-                    {wf.badge}
-                  </span>
-                </div>
-
-                {/* Animated SVG Connector Line + 5 Step Nodes */}
-                <div className="relative mt-4">
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 600 12"
-                    className="pointer-events-none absolute top-4 left-6 right-6 hidden h-3 w-[calc(100%-3rem)] sm:block"
-                    preserveAspectRatio="none"
+          {workflowTab === "services" ? (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {MANAGED_PILLARS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.id}
+                    className="rounded-card border border-line bg-surface/95 p-4 shadow-card transition-all hover:border-brand-500/40 dark:border-white/10 dark:bg-[#18181B]/90"
                   >
-                    <line
-                      x1="0"
-                      y1="6"
-                      x2="600"
-                      y2="6"
-                      stroke="#3B82F6"
-                      strokeWidth="2"
-                      strokeDasharray="6 6"
-                      className="flow-dash opacity-65"
-                    />
-                  </svg>
-
-                  <div className="relative z-10 grid grid-cols-1 gap-3 sm:grid-cols-5 sm:gap-2">
-                    {wf.steps.map((st) => (
-                      <div
-                        key={st.step}
-                        className="flex items-center gap-3 rounded-xl border border-line/80 bg-canvas-alt/70 p-2.5 sm:flex-col sm:items-center sm:text-center sm:bg-transparent sm:border-0 sm:p-0 dark:border-white/10"
-                      >
-                        <div className="flex size-8 shrink-0 items-center justify-center rounded-full border border-[#60A5FA]/60 bg-gradient-to-br from-[#60A5FA] to-[#1E40AF] font-mono text-[11px] font-extrabold text-white shadow-xs">
-                          {st.step}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold text-ink leading-tight">{st.title}</p>
-                          <p className="mt-0.5 text-[10px] text-ink-muted leading-snug">{st.desc}</p>
-                        </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex size-9 items-center justify-center rounded-xl border border-brand-200 bg-brand-50 text-brand-600 dark:border-brand-500/30 dark:bg-brand-600/15 dark:text-[#60A5FA]">
+                        <Icon className="size-4" aria-hidden />
                       </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            );
-          })()}
-        </section>
-
-        {/* 3. COMPACT 3x2 MANAGED PILLARS BENTO */}
-        <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-          <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-            <div>
-              <h2 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
-                What We Handle
-              </h2>
-              <p className="mt-0.5 text-xs sm:text-sm text-ink-muted">
-                No juggling 6 separate contractors — combine any service into one instant quote below.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-            {MANAGED_PILLARS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.id}
-                  className="rounded-card border border-line bg-surface/95 p-4 shadow-card transition-all hover:border-brand-500/40 hover:shadow-pop dark:border-white/10 dark:bg-[#18181B]/90"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex size-9 items-center justify-center rounded-xl border border-brand-200 bg-brand-50 text-brand-600 dark:border-brand-500/30 dark:bg-brand-600/15 dark:text-[#60A5FA]">
-                      <Icon className="size-4" aria-hidden />
+                      <span className="text-xs font-semibold text-ink-muted tabular-nums">
+                        From {formatTaka(item.baseBDT)}
+                      </span>
                     </div>
-                    <span className="text-xs font-semibold text-ink-muted tabular-nums">
-                      From {formatTaka(item.baseBDT)}
+                    <h3 className="mt-2.5 text-sm font-bold text-ink">{item.name}</h3>
+                    <p className="mt-1 text-xs leading-relaxed text-ink-muted">{item.desc}</p>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            (() => {
+              const wf =
+                workflowTab === "self_serve"
+                  ? {
+                      title: "Workflow A · Self-Serve",
+                      badge: "৳0 Free · 5%–0.5% Paid",
+                      steps: SELF_SERVE_STEPS,
+                    }
+                  : {
+                      title: "Workflow B · Ayojon Managed",
+                      badge: "12% Fee · 8% Campus",
+                      steps: MANAGED_STEPS,
+                    };
+              return (
+                <div className="relative overflow-hidden rounded-2xl border border-line bg-surface/95 p-5 shadow-card dark:border-[#60A5FA]/25 dark:bg-[#18181B]/90">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+                    <h3 className="text-sm font-extrabold text-ink">{wf.title}</h3>
+                    <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-[11px] font-bold text-brand-700 dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/45 dark:text-[#93C5FD]">
+                      {wf.badge}
                     </span>
                   </div>
-                  <h3 className="mt-2.5 text-sm font-bold text-ink">{item.name}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-ink-muted">{item.desc}</p>
+
+                  {/* Animated SVG Connector Line + 5 Step Nodes */}
+                  <div className="relative mt-4">
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 600 12"
+                      className="pointer-events-none absolute top-4 left-6 right-6 hidden h-3 w-[calc(100%-3rem)] sm:block"
+                      preserveAspectRatio="none"
+                    >
+                      <line
+                        x1="0"
+                        y1="6"
+                        x2="600"
+                        y2="6"
+                        stroke="#3B82F6"
+                        strokeWidth="2"
+                        strokeDasharray="6 6"
+                        className="flow-dash opacity-65"
+                      />
+                    </svg>
+
+                    <div className="relative z-10 grid grid-cols-1 gap-3 sm:grid-cols-5 sm:gap-2">
+                      {wf.steps.map((st) => (
+                        <div
+                          key={st.step}
+                          className="flex items-center gap-3 rounded-xl border border-line/80 bg-canvas-alt/70 p-2.5 sm:flex-col sm:items-center sm:text-center sm:bg-transparent sm:border-0 sm:p-0 dark:border-white/10"
+                        >
+                          <div className="flex size-8 shrink-0 items-center justify-center rounded-full border border-[#60A5FA]/60 bg-gradient-to-br from-[#60A5FA] to-[#1E40AF] font-mono text-[11px] font-extrabold text-white shadow-xs">
+                            {st.step}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-ink leading-tight">{st.title}</p>
+                            <p className="mt-0.5 text-[10px] text-ink-muted leading-snug">{st.desc}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               );
-            })}
-          </div>
+            })()
+          )}
         </section>
 
         {/* 3.5 COMPACT INTERACTIVE PRICING (SWITCH + SLIDERS) */}
-        <section id="pricing" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8 space-y-5">
+        <section id="pricing" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="max-w-xl space-y-1">
               <p className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-[#60A5FA]">

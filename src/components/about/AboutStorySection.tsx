@@ -17,9 +17,9 @@ const STORY_TABS: Array<{
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { id: "campus", label: "Campus & Culture", icon: GraduationCap },
-  { id: "tech", label: "Local-First Tech", icon: Cpu },
+  { id: "tech", label: "Self-Serve Hosting", icon: Cpu },
   { id: "managed", label: "Ayojon Managed", icon: Layers },
+  { id: "campus", label: "Campus & Culture", icon: GraduationCap },
 ];
 
 const UNIVERSITIES = ["DIU", "BUET", "DU", "NSU", "BRACU", "SUST", "CUET"];
@@ -34,19 +34,19 @@ const PRODUCTION_PILLARS = [
 ];
 
 export function AboutStorySection() {
-  const [activeTab, setActiveTab] = useState<StoryTab>("campus");
+  const [activeTab, setActiveTab] = useState<StoryTab>("tech");
   const festCover = demoEventImage("cat-culture");
 
   return (
-    <section className="py-11 sm:py-14 bg-transparent">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-6">
+    <section className="py-8 sm:py-10 bg-transparent">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <span className="text-xs font-semibold uppercase tracking-wider text-brand-700 dark:text-brand-400 block mb-1.5">
-              Built for Campuses &amp; Culture
+            <span className="text-xs font-semibold uppercase tracking-wider text-brand-700 dark:text-brand-400 block mb-1">
+              Built for Hosts
             </span>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink text-balance">
-              One platform from campus quad to flagship stage.
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink text-balance">
+              Everything you need to host, sell &amp; run the gate.
             </h2>
           </div>
 
@@ -86,7 +86,7 @@ export function AboutStorySection() {
           <article className="relative overflow-hidden rounded-[22px] border border-line bg-surface shadow-card">
             <CornerQuarterMandalas className="text-brand-600/15 dark:text-blue-300/20" />
             <div aria-hidden className="h-[3px] w-full bg-festive-ribbon" />
-            <div className="relative z-10 p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="relative z-10 p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
               <div className="lg:col-span-7 space-y-4">
                 <h3 className="text-xl font-bold text-ink">
                   Made for student clubs, fests &amp; cultural nights
@@ -136,7 +136,7 @@ export function AboutStorySection() {
         {activeTab === "tech" && (
           <article className="relative overflow-hidden rounded-[22px] border border-line bg-surface shadow-card">
             <div aria-hidden className="h-[3px] w-full bg-festive-ribbon" />
-            <div className="p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
               <div className="lg:col-span-7 space-y-4">
                 <h3 className="text-xl font-bold text-ink">
                   BDT payments &amp; offline gate passes
@@ -183,7 +183,7 @@ export function AboutStorySection() {
             }}
           >
             <DiagonalCornerBlooms className="text-blue-200/25" />
-            <div className="relative z-10 p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="relative z-10 p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
               <div className="lg:col-span-8 space-y-3.5">
                 <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
                   Turnkey physical production under one instant quote.

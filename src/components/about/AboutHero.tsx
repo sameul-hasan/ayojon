@@ -18,50 +18,49 @@ export function AboutHero() {
     <section className="relative overflow-hidden bg-festive-wash border-b border-line">
       <CornerQuarterMandalas className="text-[#1E40AF]/20 dark:text-[#93C5FD]/30" />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-10 pb-12 sm:pt-14 sm:pb-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-8 pb-10 sm:pt-12 sm:pb-14">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left Typography Column (50%) */}
           <div className="lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-brand-200 dark:border-blue-400/30 bg-white/85 dark:bg-white/10 backdrop-blur-md px-3.5 py-1 text-xs font-semibold text-brand-700 dark:text-blue-200 mb-5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-brand-200 dark:border-blue-400/30 bg-white/85 dark:bg-white/10 backdrop-blur-md px-3.5 py-1 text-xs font-semibold text-brand-700 dark:text-blue-200 mb-4">
               <Sparkles className="size-3.5" aria-hidden />
-              <span>About Ayojon · Unified Event Platform</span>
+              <span>About Ayojon · Built for Event Hosts</span>
             </div>
 
-            <h1 className="text-[clamp(2.1rem,1.3rem+2.6vw,3.35rem)] font-extrabold tracking-tight leading-[1.08] text-ink text-balance">
-              Everything you need to{" "}
-              <span className="text-festive-gradient">discover, ticket &amp; produce</span>{" "}
-              unforgettable events.
+            <h1 className="text-[clamp(2rem,1.25rem+2.5vw,3.15rem)] font-extrabold tracking-tight leading-[1.08] text-ink text-balance">
+              Host unforgettable events —{" "}
+              <span className="text-festive-gradient">self-serve or fully managed.</span>
             </h1>
 
-            <p className="mt-5 max-w-[54ch] text-base sm:text-lg leading-relaxed text-ink-muted text-pretty">
-              Ayojon brings event discovery, instant bKash &amp; Nagad ticketing, offline SHA-256 QR passes, and full-service physical production into one clean experience for student clubs, creators, and organizations.
+            <p className="mt-4 max-w-[54ch] text-base leading-relaxed text-ink-muted text-pretty">
+              Whether you are launching a free campus meetup or a 2,000-guest flagship festival, Ayojon equips hosts with instant bKash &amp; Nagad ticketing, offline QR gates, and turnkey production.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link
-                href="/events"
+                href="/services"
                 className="btn-aurora inline-flex min-h-11 items-center justify-center gap-2 rounded-btn px-5 py-2.5 text-sm font-semibold"
               >
-                <span>Explore Events</span>
+                <span>Start Hosting</span>
                 <ArrowRight className="size-4" />
               </Link>
               <Link
-                href="/services"
+                href="/organizer"
                 className="inline-flex min-h-11 items-center justify-center rounded-btn border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink hover:border-brand-300 dark:hover:border-brand-500/40 hover:bg-canvas-alt transition-colors"
               >
-                Host with Ayojon
+                Open Organizer Studio
               </Link>
               <Link
-                href="/ai-event-assistant"
+                href="/events"
                 className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-btn px-3 py-2.5 text-sm font-semibold text-brand-700 hover:text-brand-600 dark:text-[#93C5FD] transition-colors"
               >
-                <Sparkles className="size-4" aria-hidden />
-                <span>AI Planner</span>
+                <span>Browse Events</span>
+                <ArrowRight className="size-3.5" />
               </Link>
             </div>
 
             {/* 3-Stat Monochrome / Sapphire Bar */}
-            <dl className="mt-9 pt-6 border-t border-line grid grid-cols-3 gap-4 max-w-md">
+            <dl className="mt-7 pt-5 border-t border-line grid grid-cols-3 gap-4 max-w-md">
               {HERO_STATS.map((stat) => (
                 <div key={stat.label}>
                   <dt className="text-xl sm:text-2xl font-extrabold tracking-tight text-ink tabular-nums">
@@ -98,7 +97,7 @@ export function AboutHero() {
                 <div className="absolute top-3.5 left-4 right-4 flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/45 backdrop-blur-md px-3 py-1 text-[11px] font-semibold text-white">
                     <Ticket className="size-3.5 text-brand-300" aria-hidden />
-                    Live Stage &amp; Crowd
+                    Host Studio &amp; Live Gate
                   </span>
                   <span className="rounded-full bg-emerald-500/90 px-2.5 py-0.5 text-[10px] font-bold text-white">
                     BDT Native
