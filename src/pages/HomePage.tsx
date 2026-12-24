@@ -35,17 +35,11 @@ function Hero({
   slides: PublicEvent[];
 }) {
   const [slideIdx, setSlideIdx] = React.useState(0);
+  const [isPaused, setIsPaused] = React.useState(false);
 
   const totalSlides = slides.length;
   const safeIdx = totalSlides > 0 ? slideIdx % totalSlides : 0;
   const active = slides[safeIdx];
-
-  const activePrice =
-    active?.minPriceMinor === 0
-      ? "Free Entry"
-      : active?.minPriceMinor
-        ? `From ${formatBDT(active.minPriceMinor)}`
-        : "Tickets open";
 
   const prevSlide = () => {
     if (totalSlides <= 1) return;
@@ -57,85 +51,152 @@ function Hero({
     setSlideIdx((prev) => (prev + 1) % totalSlides);
   };
 
+  React.useEffect(() => {
+    if (totalSlides <= 1 || isPaused) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
+    ) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % totalSlides);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [totalSlides, isPaused]);
+
+  const formatSlidePrice = (ev: PublicEvent) =>
+    ev.minPriceMinor === 0
+      ? "Free Entry"
+      : ev.minPriceMinor
+        ? `From ${formatBDT(ev.minPriceMinor)}`
+        : "Tickets open";
+
   return (
     <section className="border-b border-line bg-festive-wash bg-dot-matrix">
       <div className="mx-auto max-w-7xl px-4 pt-6 pb-8 sm:px-6 lg:px-8 space-y-5">
-        {/* Cinematic Featured Event Carousel Stage */}
+        {/* Cinematic Featured Event Auto-Sliding Carousel Stage */}
         {active ? (
-          <div className="relative min-h-[300px] sm:min-h-[340px] lg:aspect-[24/9] max-h-[410px] w-full overflow-hidden rounded-[20px] border border-line bg-pine-950 shadow-pop">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={active.coverImageUrl || demoEventImage(active.categoryId)}
-              alt={active.title}
-              className="absolute inset-0 h-full w-full object-cover transition-all duration-500"
-            />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09090B]/95 via-[#09090B]/50 to-[#09090B]/25" />
+          <div
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+            onFocus={() => setIsPaused(true)}
+            onBlur={() => setIsPaused(false)}
+            className="relative min-h-[300px] sm:min-h-[340px] lg:aspect-[24/9] max-h-[410px] w-full overflow-hidden rounded-[20px] border border-line bg-pine-950 shadow-pop"
+          >
+            {/* Horizontal Sliding Track (Moves Left -> Right Across Slides) */}
+            <div
+              className="flex h-full w-full transition-transform duration-700 ease-out"
+              style={{ transform: `translateX(-${safeIdx * 100}%)` }}
+            >
+              {slides.map((slide) => {
+                const slidePrice = formatSlidePrice(slide);
+                const bannerSrc =
+                  slide.bannerImageUrl ||
+                  slide.coverImageUrl ||
+                  demoEventImage(slide.categoryId);
+                return (
+                  <div
+                    key={slide.id}
+                    className="relative h-full min-h-[300px] sm:min-h-[340px] w-full shrink-0"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={bannerSrc}
+                      alt={slide.title}
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09090B]/95 via-[#09090B]/50 to-[#09090B]/25" />
 
-            {/* Top bar inside stage: Featured badge + Slide counter & arrows */}
-            <div className="relative z-10 flex items-center justify-between gap-3 p-5 sm:p-7">
-              <span className="inline-flex min-w-0 items-center gap-2 rounded-full border border-white/20 bg-black/50 px-3.5 py-1.5 text-xs font-bold text-white backdrop-blur-md">
-                <span className="size-2 shrink-0 rounded-full bg-volt-400" aria-hidden />
-                <span className="truncate">
-                  Featured · {active.isOnline ? "Online" : active.city} · {active.categoryName}
+                    {/* Top-left Featured badge */}
+                    <div className="relative z-10 flex items-center justify-between gap-3 p-5 sm:p-7 pr-36">
+                      <span className="inline-flex min-w-0 items-center gap-2 rounded-full border border-white/20 bg-black/50 px-3.5 py-1.5 text-xs font-bold text-white backdrop-blur-md">
+                        <span className="size-2 shrink-0 rounded-full bg-volt-400" aria-hidden />
+                        <span className="truncate">
+                          Featured · {slide.isOnline ? "Online" : slide.city} · {slide.categoryName}
+                        </span>
+                      </span>
+                    </div>
+
+                    {/* Bottom stage content */}
+                    <div className="relative z-10 mt-10 sm:mt-0 sm:absolute sm:inset-x-0 sm:bottom-0 flex flex-col sm:flex-row sm:items-end justify-between gap-5 p-5 sm:p-8 pb-10 sm:pb-9">
+                      <div className="max-w-3xl space-y-2 text-white">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-[#93C5FD] tabular-nums">
+                          {new Date(slide.startsAt).toLocaleString("en-GB", {
+                            weekday: "short",
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                            hour: "numeric",
+                            minute: "2-digit",
+                            timeZone: "Asia/Dhaka",
+                          })}{" "}
+                          BST ·{" "}
+                          {slide.isOnline
+                            ? "Live Virtual Stream"
+                            : [slide.venueName, slide.city].filter(Boolean).join(", ")}
+                        </p>
+                        <h1 className="font-display text-[clamp(1.85rem,1.25rem+2.5vw,3.4rem)] font-bold leading-[1.04] tracking-[-0.03em] text-white text-balance">
+                          {slide.title}
+                        </h1>
+                      </div>
+
+                      <Link
+                        to={eventHref(slide)}
+                        className="btn-aurora inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-extrabold transition"
+                      >
+                        <span>Get tickets · {slidePrice}</span>
+                        <ArrowRight className="size-4" aria-hidden />
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Top-right Fixed Slide Counter & Arrows */}
+            {totalSlides > 1 && (
+              <div className="absolute right-5 top-5 sm:right-7 sm:top-7 z-20 flex shrink-0 items-center gap-2">
+                <span className="shrink-0 whitespace-nowrap rounded-full border border-white/20 bg-black/50 px-3 py-1 text-xs font-bold text-white tabular-nums backdrop-blur-md">
+                  {safeIdx + 1} / {totalSlides}
                 </span>
-              </span>
-
-              {totalSlides > 1 && (
-                <div className="flex shrink-0 items-center gap-2">
-                  <span className="shrink-0 whitespace-nowrap rounded-full border border-white/20 bg-black/50 px-3 py-1 text-xs font-bold text-white tabular-nums backdrop-blur-md">
-                    {safeIdx + 1} / {totalSlides}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={prevSlide}
-                    aria-label="Previous featured event"
-                    className="flex size-9 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white backdrop-blur-md transition hover:bg-black/75 cursor-pointer"
-                  >
-                    <ChevronLeft className="size-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={nextSlide}
-                    aria-label="Next featured event"
-                    className="flex size-9 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white backdrop-blur-md transition hover:bg-black/75 cursor-pointer"
-                  >
-                    <ChevronRight className="size-4" />
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Bottom stage content */}
-            <div className="relative z-10 mt-10 sm:mt-0 sm:absolute sm:inset-x-0 sm:bottom-0 flex flex-col sm:flex-row sm:items-end justify-between gap-5 p-5 sm:p-8">
-              <div className="max-w-3xl space-y-2 text-white">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#93C5FD] tabular-nums">
-                  {new Date(active.startsAt).toLocaleString("en-GB", {
-                    weekday: "short",
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                    hour: "numeric",
-                    minute: "2-digit",
-                    timeZone: "Asia/Dhaka",
-                  })}{" "}
-                  BST ·{" "}
-                  {active.isOnline
-                    ? "Live Virtual Stream"
-                    : [active.venueName, active.city].filter(Boolean).join(", ")}
-                </p>
-                <h1 className="font-display text-[clamp(1.85rem,1.25rem+2.5vw,3.4rem)] font-bold leading-[1.04] tracking-[-0.03em] text-white text-balance">
-                  {active.title}
-                </h1>
+                <button
+                  type="button"
+                  onClick={prevSlide}
+                  aria-label="Previous featured event"
+                  className="flex size-9 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white backdrop-blur-md transition hover:bg-black/75 cursor-pointer"
+                >
+                  <ChevronLeft className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={nextSlide}
+                  aria-label="Next featured event"
+                  className="flex size-9 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white backdrop-blur-md transition hover:bg-black/75 cursor-pointer"
+                >
+                  <ChevronRight className="size-4" />
+                </button>
               </div>
+            )}
 
-              <Link
-                to={eventHref(active)}
-                className="btn-aurora inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-extrabold transition"
-              >
-                <span>Get tickets · {activePrice}</span>
-                <ArrowRight className="size-4" aria-hidden />
-              </Link>
-            </div>
+            {/* Bottom-center Slide Indicator Dots */}
+            {totalSlides > 1 && (
+              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5">
+                {slides.map((s, idx) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setSlideIdx(idx)}
+                    aria-label={`Show featured slide ${idx + 1}`}
+                    className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                      idx === safeIdx
+                        ? "w-6 bg-white"
+                        : "w-1.5 bg-white/45 hover:bg-white/75"
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         ) : (
           <div className="rounded-3xl border border-line bg-surface p-8 sm:p-12 text-center space-y-3">

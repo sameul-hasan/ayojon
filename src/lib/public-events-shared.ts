@@ -22,6 +22,7 @@ export interface PublicEvent {
   isFeatured: boolean;
   popularity: number;
   coverImageUrl?: string;
+  bannerImageUrl?: string;
 }
 
 export interface PublicCategory {

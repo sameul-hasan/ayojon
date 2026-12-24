@@ -516,6 +516,10 @@ export async function dispatchStateAction(
           typeof p.coverImageUrl === "string" && p.coverImageUrl.trim()
             ? p.coverImageUrl.trim()
             : undefined,
+        banner_image_url:
+          typeof p.bannerImageUrl === "string" && p.bannerImageUrl.trim()
+            ? p.bannerImageUrl.trim()
+            : undefined,
         brand_theme: p.brandTheme || "#2563eb",
         agenda: [],
         speakers: [],
@@ -1900,6 +1904,9 @@ export function transformDbToCatalog(db: PublicMicrositeSnapshot | DatabaseState
         isFeatured: Boolean(e.is_featured),
         popularity: e.views_count || 100,
         coverImageUrl: resolveEventCoverUrl(e, db),
+        bannerImageUrl:
+          (e.banner_image_url && e.banner_image_url.trim()) ||
+          resolveEventCoverUrl(e, db),
       };
     });
 
@@ -2004,6 +2011,9 @@ export function buildPublicEventDetailFromSnapshot(
     isFeatured: Boolean(event.is_featured),
     popularity: event.views_count || 150,
     coverImageUrl: resolveEventCoverUrl(event, db),
+    bannerImageUrl:
+      (event.banner_image_url && event.banner_image_url.trim()) ||
+      resolveEventCoverUrl(event, db),
     description: event.description,
     address: venue?.address || "Dhaka, Bangladesh",
     agenda: event.agenda || [],

@@ -169,6 +169,7 @@ export interface EventRecord {
   online_url?: string;
   cover_gradient: string;
   cover_image_url?: string;
+  banner_image_url?: string;
   brand_theme: string;
   agenda: AgendaItem[];
   speakers: SpeakerItem[];

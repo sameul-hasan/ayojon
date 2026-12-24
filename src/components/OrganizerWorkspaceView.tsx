@@ -253,7 +253,49 @@ export function OrganizerWorkspaceView({
   const [wizTicketPriceBDT, setWizTicketPriceBDT] = useState(500);
   const [wizThemeColor, setWizThemeColor] = useState("#0D9488");
   const [wizCoverImageUrl, setWizCoverImageUrl] = useState("");
+  const [wizBannerImageUrl, setWizBannerImageUrl] = useState("");
   const [wizCustomCname, setWizCustomCname] = useState("");
+
+  const resizeImageFileToDataUrl = (
+    file: File,
+    targetW: number,
+    targetH: number
+  ): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Could not read image file."));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Invalid image file."));
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            reject(new Error("Canvas not supported."));
+            return;
+          }
+          const srcRatio = img.width / img.height;
+          const dstRatio = targetW / targetH;
+          let sx = 0;
+          let sy = 0;
+          let sw = img.width;
+          let sh = img.height;
+          if (srcRatio > dstRatio) {
+            sw = img.height * dstRatio;
+            sx = (img.width - sw) / 2;
+          } else {
+            sh = img.width / dstRatio;
+            sy = (img.height - sh) / 2;
+          }
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+          resolve(canvas.toDataURL("image/jpeg", 0.82));
+        };
+        img.src = String(reader.result || "");
+      };
+      reader.readAsDataURL(file);
+    });
   const [wizPackageChoice, setWizPackageChoice] = useState<
     "DRAFT_ONLY" | PackageCode
   >("DRAFT_ONLY");
@@ -552,6 +594,7 @@ export function OrganizerWorkspaceView({
           venueCity: wizIsOnline ? "Online" : wizVenueCity,
           brandTheme: wizThemeColor,
           coverImageUrl: wizCoverImageUrl.trim() || undefined,
+          bannerImageUrl: wizBannerImageUrl.trim() || undefined,
           customCname: wizCustomCname.trim() || undefined,
           ticketTypes: [
             {
@@ -1992,61 +2035,166 @@ export function OrganizerWorkspaceView({
                   </div>
                 </div>
 
-                <div className="space-y-2 pt-1">
-                  <label className="block font-medium text-ink">
-                    Event Cover Banner URL (Optional)
-                  </label>
-                  <input
-                    type="url"
-                    value={wizCoverImageUrl}
-                    onChange={(e) => setWizCoverImageUrl(e.target.value)}
-                    placeholder="https://images.unsplash.com/photo-... (leave blank for category banner)"
-                    className="w-full rounded-btn border border-line bg-surface px-3.5 py-2.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 shadow-xs"
-                  />
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <span className="text-[11px] font-medium text-ink-muted">Quick presets:</span>
-                    {[
-                      {
-                        label: "Conference Hall",
-                        url: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80",
-                      },
-                      {
-                        label: "Live Concert",
-                        url: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=80",
-                      },
-                      {
-                        label: "Startup Stage",
-                        url: "https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=1200&q=80",
-                      },
-                      {
-                        label: "Campus Summit",
-                        url: "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1200&q=80",
-                      },
-                    ].map((preset) => (
-                      <button
-                        key={preset.label}
-                        type="button"
-                        onClick={() => setWizCoverImageUrl(preset.url)}
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
-                          wizCoverImageUrl === preset.url
-                            ? "border-brand-600 bg-brand-50 text-brand-700"
-                            : "border-line bg-surface text-ink-muted hover:border-brand-300"
-                        }`}
-                      >
-                        <img src={preset.url} alt={preset.label} className="size-4 rounded-full object-cover" />
-                        <span>{preset.label}</span>
-                      </button>
-                    ))}
-                  </div>
-                  {wizCoverImageUrl.trim() && (
-                    <div className="mt-2 overflow-hidden rounded-xl border border-line bg-canvas-alt h-28 w-full sm:w-72">
-                      <img
-                        src={wizCoverImageUrl}
-                        alt="Event cover preview"
-                        className="h-full w-full object-cover"
+                <div className="grid gap-4 pt-1 sm:grid-cols-2">
+                  {/* 1. Event Card Poster (1080 × 1080 px · 1:1 Square) */}
+                  <div className="space-y-2 rounded-xl border border-line bg-canvas-alt/40 p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="block text-xs font-bold text-ink">
+                        1. Card Poster Image
+                      </label>
+                      <span className="rounded-full bg-brand-50 dark:bg-brand-500/15 border border-brand-200 dark:border-brand-500/30 px-2 py-0.5 text-[10px] font-bold text-brand-700 dark:text-brand-300 tabular-nums">
+                        1080 × 1080 px (1:1)
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-ink-muted">
+                      Used on Event Cards &amp; Event Details poster.
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-btn border border-line bg-surface px-3 py-2 text-[11px] font-bold text-ink hover:border-brand-400 transition">
+                        <Upload className="size-3.5" aria-hidden />
+                        <span>Upload</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="sr-only"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            try {
+                              const dataUrl = await resizeImageFileToDataUrl(file, 1080, 1080);
+                              setWizCoverImageUrl(dataUrl);
+                            } catch {
+                              // ignore invalid image
+                            }
+                          }}
+                        />
+                      </label>
+                      <input
+                        type="url"
+                        value={wizCoverImageUrl}
+                        onChange={(e) => setWizCoverImageUrl(e.target.value)}
+                        placeholder="Or paste 1080×1080 image URL..."
+                        className="w-full min-w-0 rounded-btn border border-line bg-surface px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 shadow-xs"
                       />
                     </div>
-                  )}
+                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      {[
+                        {
+                          label: "Conference",
+                          url: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1080&h=1080&q=80",
+                        },
+                        {
+                          label: "Stage",
+                          url: "https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=1080&h=1080&q=80",
+                        },
+                        {
+                          label: "Campus",
+                          url: "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1080&h=1080&q=80",
+                        },
+                      ].map((preset) => (
+                        <button
+                          key={preset.label}
+                          type="button"
+                          onClick={() => setWizCoverImageUrl(preset.url)}
+                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold transition cursor-pointer ${
+                            wizCoverImageUrl === preset.url
+                              ? "border-brand-600 bg-brand-50 text-brand-700"
+                              : "border-line bg-surface text-ink-muted hover:border-brand-300"
+                          }`}
+                        >
+                          <img src={preset.url} alt={preset.label} className="size-3.5 rounded-full object-cover" />
+                          <span>{preset.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                    {wizCoverImageUrl.trim() && (
+                      <div className="mt-2 overflow-hidden rounded-xl border border-line bg-canvas-alt aspect-square w-28">
+                        <img
+                          src={wizCoverImageUrl}
+                          alt="Event card poster preview"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 2. Hero Wide Banner (1920 × 720 px · 24:9 Wide) */}
+                  <div className="space-y-2 rounded-xl border border-line bg-canvas-alt/40 p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="block text-xs font-bold text-ink">
+                        2. Hero Wide Banner
+                      </label>
+                      <span className="rounded-full bg-brand-50 dark:bg-brand-500/15 border border-brand-200 dark:border-brand-500/30 px-2 py-0.5 text-[10px] font-bold text-brand-700 dark:text-brand-300 tabular-nums">
+                        1920 × 720 px (24:9)
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-ink-muted">
+                      Used in the Homepage Featured Carousel. Falls back to Card Poster if blank.
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-btn border border-line bg-surface px-3 py-2 text-[11px] font-bold text-ink hover:border-brand-400 transition">
+                        <Upload className="size-3.5" aria-hidden />
+                        <span>Upload</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="sr-only"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            try {
+                              const dataUrl = await resizeImageFileToDataUrl(file, 1920, 720);
+                              setWizBannerImageUrl(dataUrl);
+                            } catch {
+                              // ignore invalid image
+                            }
+                          }}
+                        />
+                      </label>
+                      <input
+                        type="url"
+                        value={wizBannerImageUrl}
+                        onChange={(e) => setWizBannerImageUrl(e.target.value)}
+                        placeholder="Or paste 1920×720 wide banner URL..."
+                        className="w-full min-w-0 rounded-btn border border-line bg-surface px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 shadow-xs"
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      {[
+                        {
+                          label: "Festival Wide",
+                          url: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1920&h=720&q=80",
+                        },
+                        {
+                          label: "Summit Wide",
+                          url: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1920&h=720&q=80",
+                        },
+                      ].map((preset) => (
+                        <button
+                          key={preset.label}
+                          type="button"
+                          onClick={() => setWizBannerImageUrl(preset.url)}
+                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold transition cursor-pointer ${
+                            wizBannerImageUrl === preset.url
+                              ? "border-brand-600 bg-brand-50 text-brand-700"
+                              : "border-line bg-surface text-ink-muted hover:border-brand-300"
+                          }`}
+                        >
+                          <img src={preset.url} alt={preset.label} className="size-3.5 rounded-full object-cover" />
+                          <span>{preset.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                    {wizBannerImageUrl.trim() && (
+                      <div className="mt-2 overflow-hidden rounded-xl border border-line bg-canvas-alt aspect-[24/9] w-full">
+                        <img
+                          src={wizBannerImageUrl}
+                          alt="Hero wide banner preview"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             )}
