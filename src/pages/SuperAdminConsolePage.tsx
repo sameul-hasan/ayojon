@@ -20,6 +20,7 @@ import {
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { SapphireTrendChart } from "@/components/ui/SapphireTrendChart";
 import { AdminConsole } from "@/components/admin/AdminConsole";
+import { CornerQuarterMandalas, DiagonalCornerBlooms, JamdaniBorderStrip } from "@/components/ui/AlponaPattern";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useAuth } from "@/lib/firebase/auth-context";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
@@ -91,7 +92,7 @@ export function SuperAdminConsolePage() {
   const { currentUser } = useAuth();
   const { isSuperAdmin, refreshRoles } = usePermissions();
 
-  const [activeTab, setActiveTab] = useState<ConsoleTab>("applications");
+  const [activeTab, setActiveTab] = useState<ConsoleTab>("overview");
   const [roles, setRoles] = useState<RoleDefinition[]>([]);
   const [selectedRole, setSelectedRole] = useState<RoleDefinition | null>(null);
   const [rolePermissions, setRolePermissions] = useState<string[]>([]);
@@ -334,12 +335,12 @@ export function SuperAdminConsolePage() {
   );
 
   const adminNavItems = [
+    { id: "overview", label: "Overview", icon: Activity },
     { id: "applications", label: "Role Applications", icon: UserCheck, badge: pendingRoleApplications.length },
     { id: "users", label: "Database Users", icon: Users, badge: dbState?.profiles.length || 0 },
     { id: "operations", label: "Moderation & Payments", icon: ClipboardCheck, badge: pendingVerificationOrders.length },
     { id: "roles", label: "Permissions Matrix", icon: Key },
     { id: "audit", label: "Audit Logs", icon: Shield, badge: dbState?.audit_logs.length || 0 },
-    { id: "overview", label: "System Health", icon: Activity },
   ];
 
   const adminTrendPoints = [
@@ -368,112 +369,279 @@ export function SuperAdminConsolePage() {
           <button
             type="button"
             onClick={() => loadConsoleState(true)}
-            className="inline-flex items-center gap-1.5 rounded-[10px] border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink hover:bg-canvas-alt transition cursor-pointer"
+            className="btn-aurora inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white transition cursor-pointer"
           >
-            <RefreshCw className="size-3.5 text-brand-600" />
+            <RefreshCw className="size-3.5" />
             <span>Sync DB</span>
           </button>
         }
       >
-        {/* 4-KPI GOVERNANCE OVERVIEW */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="rounded-card border border-line bg-surface p-5 shadow-card">
-            <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
-              <span>Registered Users</span>
-              <span className="flex size-8 items-center justify-center rounded-[10px] bg-brand-50 text-brand-600">
-                <Users className="size-4" />
-              </span>
+        {userActionNotice && (
+          <div
+            className={`mb-5 rounded-2xl border p-4 text-xs font-semibold flex items-center justify-between gap-3 ${
+              userActionNotice.type === "success"
+                ? "border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300"
+                : "border-rose-200 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300"
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              {userActionNotice.type === "success" ? (
+                <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              ) : (
+                <AlertTriangle className="size-4 text-rose-600 dark:text-rose-400 shrink-0" />
+              )}
+              <span>{userActionNotice.text}</span>
             </div>
-            <p className="mt-2 text-2xl font-extrabold text-ink tabular-nums">
-              {dbState?.profiles.length || 0}
-            </p>
-            <p className="mt-1 text-[11px] text-ink-muted">Active platform profiles</p>
+            <button
+              type="button"
+              onClick={() => setUserActionNotice(null)}
+              className="underline cursor-pointer"
+            >
+              Dismiss
+            </button>
           </div>
-
-          <div className="rounded-card border border-line bg-surface p-5 shadow-card">
-            <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
-              <span>Pending Role Apps</span>
-              <span className="flex size-8 items-center justify-center rounded-[10px] bg-brand-50 text-brand-600">
-                <UserCheck className="size-4" />
-              </span>
-            </div>
-            <p className="mt-2 text-2xl font-extrabold text-ink tabular-nums">
-              {pendingRoleApplications.length}
-            </p>
-            <p className="mt-1 text-[11px] text-brand-600 font-medium">Awaiting review</p>
-          </div>
-
-          <div className="rounded-card border border-line bg-surface p-5 shadow-card">
-            <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
-              <span>Pending Payments</span>
-              <span className="flex size-8 items-center justify-center rounded-[10px] bg-brand-50 text-brand-600">
-                <ClipboardCheck className="size-4" />
-              </span>
-            </div>
-            <p className="mt-2 text-2xl font-extrabold text-ink tabular-nums">
-              {pendingVerificationOrders.length}
-            </p>
-            <p className="mt-1 text-[11px] text-ink-muted">Manual MFS proofs</p>
-          </div>
-
-          <div className="rounded-card border border-line bg-surface p-5 shadow-card">
-            <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
-              <span>Platform Commission</span>
-              <span className="flex size-8 items-center justify-center rounded-[10px] bg-brand-50 text-brand-600">
-                <Database className="size-4" />
-              </span>
-            </div>
-            <p className="mt-2 text-2xl font-extrabold text-brand-600 tabular-nums">
-              {formatBDT(superLedger.platformCommissionMinor)}
-            </p>
-            <p className="mt-1 text-[11px] text-ink-muted tabular-nums">
-              Gross: {formatBDT(superLedger.grossTicketSalesMinor)}
-            </p>
-          </div>
-        </div>
-
-        {activeTab === "overview" && (
-          <SapphireTrendChart
-            title="Platform Activity Snapshot"
-            subtitle="Live entity distribution across Cloud Firestore collections"
-            badgeLabel={`${dbState?.audit_logs.length || 0} audit events`}
-            points={adminTrendPoints}
-          />
         )}
 
-          {/* PENDING WORKFLOW ALERTS */}
-          {pendingRoleApplications.length > 0 && activeTab !== "applications" && (
-            <div className="rounded-2xl border border-brand-200 bg-brand-50/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        {/* OVERVIEW TAB: 4 CLICKABLE KPIs -> GOVERNANCE COMMAND BANNER -> CHART + LIVE PENDING QUEUE */}
+        {activeTab === "overview" && (
+          <div className="space-y-6">
+            {/* 4 Clickable Frosted KPI Cards */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <button
+                type="button"
+                onClick={() => setActiveTab("users")}
+                className="text-left rounded-[20px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 shadow-xs transition hover:border-brand-400 dark:hover:border-brand-500/50 cursor-pointer"
+              >
+                <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
+                  <span>Registered Users</span>
+                  <span className="flex size-8 items-center justify-center rounded-xl bg-brand-500/10 text-brand-500">
+                    <Users className="size-4" />
+                  </span>
+                </div>
+                <p className="mt-2 text-2xl font-extrabold text-ink tabular-nums">
+                  {dbState?.profiles.length || 0}
+                </p>
+                <p className="mt-1 text-[11px] font-medium text-brand-600 dark:text-brand-400">
+                  Manage platform profiles →
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab("applications")}
+                className="text-left rounded-[20px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 shadow-xs transition hover:border-brand-400 dark:hover:border-brand-500/50 cursor-pointer"
+              >
+                <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
+                  <span>Pending Role Apps</span>
+                  <span className="flex size-8 items-center justify-center rounded-xl bg-brand-500/10 text-brand-500">
+                    <UserCheck className="size-4" />
+                  </span>
+                </div>
+                <p className="mt-2 text-2xl font-extrabold text-ink tabular-nums">
+                  {pendingRoleApplications.length}
+                </p>
+                <p className="mt-1 text-[11px] text-brand-600 dark:text-brand-400 font-medium">
+                  {pendingRoleApplications.length > 0 ? "Review applications →" : "Queue clear"}
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab("operations")}
+                className="text-left rounded-[20px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 shadow-xs transition hover:border-brand-400 dark:hover:border-brand-500/50 cursor-pointer"
+              >
+                <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
+                  <span>Pending Payments</span>
+                  <span className="flex size-8 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500">
+                    <ClipboardCheck className="size-4" />
+                  </span>
+                </div>
+                <p className="mt-2 text-2xl font-extrabold text-ink tabular-nums">
+                  {pendingVerificationOrders.length}
+                </p>
+                <p className="mt-1 text-[11px] text-ink-muted">
+                  {pendingVerificationOrders.length > 0 ? "Verify MFS proofs →" : "All payments verified"}
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab("operations")}
+                className="text-left rounded-[20px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 shadow-xs transition hover:border-brand-400 dark:hover:border-brand-500/50 cursor-pointer"
+              >
+                <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
+                  <span>Platform Commission</span>
+                  <span className="flex size-8 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500">
+                    <Database className="size-4" />
+                  </span>
+                </div>
+                <p className="mt-2 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                  {formatBDT(superLedger.platformCommissionMinor)}
+                </p>
+                <p className="mt-1 text-[11px] text-ink-muted tabular-nums">
+                  Gross: {formatBDT(superLedger.grossTicketSalesMinor)}
+                </p>
+              </button>
+            </div>
+
+            {/* Governance Quick Summary Banner (CornerQuarterMandalas A1 + JamdaniBorderStrip, no eyebrow pill) */}
+            <div className="relative overflow-hidden rounded-[20px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 shadow-xs">
+              <CornerQuarterMandalas className="text-brand-600/15 dark:text-brand-400/20" />
+              <div className="relative z-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div className="space-y-1">
+                  <h2 className="text-base font-bold text-ink">Platform Governance Overview</h2>
+                  <p className="text-xs text-ink-muted">
+                    Approve role upgrades, verify MFS/Card transaction proofs, and inspect live Cloud Firestore audit logs.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveTab(pendingRoleApplications.length > 0 ? "applications" : "operations")
+                    }
+                    className="btn-aurora inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-white transition"
+                  >
+                    <ClipboardCheck className="size-3.5" />
+                    <span>Review Pending Queue</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => loadConsoleState(true)}
+                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface dark:bg-white/[0.04] px-4 text-xs font-semibold text-ink hover:border-brand-400 transition"
+                  >
+                    <RefreshCw className="size-3.5 text-brand-500" />
+                    <span>Sync Live DB</span>
+                  </button>
+                </div>
+              </div>
+              <div className="relative z-10 mt-4 -mx-5 -mb-5 text-brand-600/20 dark:text-brand-400/25">
+                <JamdaniBorderStrip />
+              </div>
+            </div>
+
+            {/* 2-Column Sapphire Trend Chart + Live Pending Actions Queue */}
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+              <div className="xl:col-span-7">
+                <SapphireTrendChart
+                  title="Platform Activity Snapshot"
+                  subtitle="Live entity distribution across Cloud Firestore collections"
+                  badgeLabel={`${dbState?.audit_logs.length || 0} audit events`}
+                  points={adminTrendPoints}
+                />
+              </div>
+
+              <div className="xl:col-span-5 relative overflow-hidden rounded-[20px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 shadow-xs flex flex-col justify-between space-y-4">
+                <DiagonalCornerBlooms className="text-brand-600/15 dark:text-brand-400/20" />
+                <div className="relative z-10 space-y-3 flex-1">
+                  <div className="flex items-center justify-between border-b border-line pb-3">
+                    <div>
+                      <h3 className="text-sm font-bold text-ink">Live Pending Actions Queue</h3>
+                      <p className="text-[11px] text-ink-muted">Role upgrades &amp; MFS proofs needing review</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("applications")}
+                      className="cursor-pointer text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline"
+                    >
+                      All apps
+                    </button>
+                  </div>
+
+                  {pendingRoleApplications.length === 0 && pendingVerificationOrders.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-8 text-center space-y-2">
+                      <div className="flex size-11 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-500">
+                        <CheckCircle2 className="size-6" />
+                      </div>
+                      <p className="text-sm font-bold text-ink">All governance queues clear</p>
+                      <p className="text-xs text-ink-muted max-w-xs">
+                        No pending role applications or manual payment proofs waiting right now.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {pendingRoleApplications.slice(0, 3).map((app) => (
+                        <div
+                          key={app.id}
+                          className="flex items-center justify-between gap-3 rounded-xl border border-line bg-canvas-alt/60 dark:bg-white/[0.03] px-3.5 py-2.5"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-bold text-ink">{app.applicant_name}</p>
+                            <p className="truncate text-[11px] text-ink-muted">
+                              Role: {app.requested_role} · {app.organization_name}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab("applications")}
+                            className="btn-aurora shrink-0 cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold text-white"
+                          >
+                            Review
+                          </button>
+                        </div>
+                      ))}
+
+                      {pendingVerificationOrders.slice(0, 2).map((ord) => (
+                        <div
+                          key={ord.id}
+                          className="flex items-center justify-between gap-3 rounded-xl border border-line bg-canvas-alt/60 dark:bg-white/[0.03] px-3.5 py-2.5"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-bold text-ink">{ord.attendee_name}</p>
+                            <p className="truncate font-mono text-[11px] text-ink-muted">
+                              {ord.payment_reference || ord.id} · {formatBDT(ord.total_minor)}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab("operations")}
+                            className="btn-aurora shrink-0 cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold text-white"
+                          >
+                            Verify
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+          {/* PENDING WORKFLOW ALERTS (shown on sub-tabs) */}
+          {pendingRoleApplications.length > 0 && activeTab !== "applications" && activeTab !== "overview" && (
+            <div className="mb-5 rounded-2xl border border-brand-200 dark:border-brand-500/30 bg-brand-50/80 dark:bg-brand-500/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-3">
-                <UserCheck className="size-5 text-brand-600 shrink-0 mt-0.5" />
+                <UserCheck className="size-5 text-brand-500 shrink-0 mt-0.5" />
                 <div>
                   <p className="text-sm font-bold text-ink">
                     {pendingRoleApplications.length} role upgrade application{pendingRoleApplications.length > 1 ? "s" : ""} waiting for Admin approval
                   </p>
                   <p className="text-xs text-ink-muted">
-                    Approve or reject pending Organizer, Venue Partner, Vendor, Sponsor, or Check-in Staff requests.
+                    Approve or reject pending Organizer, Production / Supply Partner, Sponsor, or Check-in Staff requests.
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveTab("applications")}
-                className="rounded-btn bg-brand-600 px-4 py-2 text-xs font-bold text-white hover:bg-brand-700 transition shrink-0 cursor-pointer"
+                className="btn-aurora rounded-full px-4 py-2 text-xs font-bold text-white transition shrink-0 cursor-pointer"
               >
                 Review &amp; Approve ({pendingRoleApplications.length})
               </button>
             </div>
           )}
 
-          {pendingVerificationOrders.length > 0 && activeTab !== "operations" && (
-            <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          {pendingVerificationOrders.length > 0 && activeTab !== "operations" && activeTab !== "overview" && (
+            <div className="mb-5 rounded-2xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-950/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-3">
-                <AlertTriangle className="size-5 text-amber-600 shrink-0 mt-0.5" />
+                <AlertTriangle className="size-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm font-bold text-amber-900">
+                  <p className="text-sm font-bold text-amber-900 dark:text-amber-200">
                     {pendingVerificationOrders.length} payment proof{pendingVerificationOrders.length > 1 ? "s" : ""} awaiting verification
                   </p>
-                  <p className="text-xs text-amber-800">
+                  <p className="text-xs text-amber-800 dark:text-amber-300/80">
                     Open Moderation &amp; Payments to verify bKash/Nagad transaction IDs and issue QR passes.
                   </p>
                 </div>
@@ -481,35 +649,9 @@ export function SuperAdminConsolePage() {
               <button
                 type="button"
                 onClick={() => setActiveTab("operations")}
-                className="rounded-btn bg-amber-600 px-4 py-2 text-xs font-bold text-white hover:bg-amber-700 transition shrink-0 cursor-pointer"
+                className="rounded-full bg-amber-600 px-4 py-2 text-xs font-bold text-white hover:bg-amber-700 transition shrink-0 cursor-pointer"
               >
                 Verify Payments ({pendingVerificationOrders.length})
-              </button>
-            </div>
-          )}
-
-          {userActionNotice && (
-            <div
-              className={`rounded-2xl border p-4 text-xs font-semibold flex items-center justify-between gap-3 ${
-                userActionNotice.type === "success"
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                  : "border-rose-200 bg-rose-50 text-rose-800"
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                {userActionNotice.type === "success" ? (
-                  <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
-                ) : (
-                  <AlertTriangle className="size-4 text-rose-600 shrink-0" />
-                )}
-                <span>{userActionNotice.text}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setUserActionNotice(null)}
-                className="underline cursor-pointer"
-              >
-                Dismiss
               </button>
             </div>
           )}
@@ -536,7 +678,7 @@ export function SuperAdminConsolePage() {
                   <CheckCircle2 className="size-8 text-emerald-600 mx-auto" />
                   <p className="text-sm font-bold text-ink">No role applications submitted yet</p>
                   <p className="text-xs text-ink-muted">
-                    When attendees apply for Organizer, Venue Partner, Vendor, Sponsor, or Check-in Staff from their Profile page, applications will appear here.
+                    When attendees apply for Organizer, Production / Supply Partner, Sponsor, or Check-in Staff from their Profile page, applications will appear here.
                   </p>
                 </div>
               ) : (

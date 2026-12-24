@@ -22,7 +22,11 @@ This journal tracks every visual, architectural, and business-model update on `r
 
 ## Chronological Update Log
 
-### 2026-12-24 — Page 12 Finalized (`ProfilePage` `/profile`)
+### 2026-12-24 — Page 13 Finalized (`SuperAdminConsolePage` `/admin`)
+- **Governance Overview Default (`SuperAdminConsolePage.tsx`):** Reordered sidebar so `Overview` is first and default, displaying **4 clickable frosted KPI cards** → **Platform Governance Overview** (`CornerQuarterMandalas` **A1**, `JamdaniBorderStrip`) → **2-column `SapphireTrendChart` + Live Pending Actions Queue** (`DiagonalCornerBlooms` **A3**).
+- **Sapphire & Dark Mode Polish:** Upgraded `Sync DB` and queue CTAs to `.btn-aurora`, made all workflow alerts and notice banners Light/Dark safe, and aligned copy with `Production / Supply Partner`.
+
+### 2026-12-24 — Page 12 Finalized (`ProfilePage` `/profile`) (`0ede617`)
 - **Unified Hero & 3-Tab Alpona Switcher (`ProfilePage.tsx`):** Added Profile Hero (`CornerQuarterMandalas` **A1**, `JamdaniBorderStrip`, Sapphire fallback avatar, workspace pills, Sign Out) + 3-tab `AlponaRosette` pill switcher (`Personal Info` | `Payouts` | `Role Upgrades`) with zero-overflow `grid-cols-3` mobile layout.
 - **Managed Firm Role Alignment & Clean Avatar Toggle:** Replaced standalone `"Venue Partner — List halls & venues"` with `Production / Supply Partner` (`AV, decor, stage & venue ops`), tucked `Change photo URL / presets` behind a collapsible toggle, and upgraded all primary CTAs to `.btn-aurora`.
 
