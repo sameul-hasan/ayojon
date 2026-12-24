@@ -157,6 +157,83 @@ const PACKAGE_PRESETS: PackagePreset[] = [
   },
 ];
 
+interface SelfServePlan {
+  code: "BASIC" | "PROMOTED" | "PLUS" | "PREMIUM";
+  name: string;
+  badge?: string;
+  priceBDT: number;
+  commissionRate: number;
+  commissionPct: string;
+  keepPct: string;
+  summary: string;
+  features: string[];
+}
+
+const SELF_SERVE_PLANS: SelfServePlan[] = [
+  {
+    code: "BASIC",
+    name: "Launch",
+    priceBDT: 799,
+    commissionRate: 0.025,
+    commissionPct: "2.5%",
+    keepPct: "97.5%",
+    summary: "Essential publishing & ticketing for campus clubs, meetups, and single-track events.",
+    features: [
+      "1 public event publication",
+      "2.5% organizer cut · ৳0 attendee fee",
+      "bKash, Nagad & card checkout + QR passes",
+      "Attendee directory, CSV export & gate scanner",
+    ],
+  },
+  {
+    code: "PROMOTED",
+    name: "Growth",
+    badge: "Most Popular",
+    priceBDT: 1499,
+    commissionRate: 0.015,
+    commissionPct: "1.5%",
+    keepPct: "98.5%",
+    summary: "Boosted discovery & campaign attribution for growing workshops and conferences.",
+    features: [
+      "Everything in Launch (৳799)",
+      "1.5% organizer cut · ৳0 attendee fee",
+      "Boosted category & search placement",
+      "UTM campaign tracking & reminder emails",
+    ],
+  },
+  {
+    code: "PLUS",
+    name: "Scale",
+    priceBDT: 2699,
+    commissionRate: 0.01,
+    commissionPct: "1.0%",
+    keepPct: "99.0%",
+    summary: "Custom branding, CNAME microsites, and multi-staff gates for mid-scale summits.",
+    features: [
+      "Everything in Growth (৳1,499)",
+      "1.0% organizer cut · ৳0 attendee fee",
+      "Custom domain & CNAME microsite routing",
+      "Multi-staff gate scanner & funnel analytics",
+    ],
+  },
+  {
+    code: "PREMIUM",
+    name: "Flagship",
+    badge: "Lowest Cut · 0.5%",
+    priceBDT: 4999,
+    commissionRate: 0.005,
+    commissionPct: "0.5%",
+    keepPct: "99.5%",
+    summary: "Maximum organizer payout with homepage spotlight for major fests, concerts & expos.",
+    features: [
+      "Everything in Scale (৳2,699)",
+      "0.5% lowest organizer cut · ৳0 attendee fee",
+      "Homepage Hero Featured Spotlight included",
+      "Multi-gate analytics & priority SLA (<1h)",
+    ],
+  },
+];
+
 interface ExtraChargeOption {
   id: string;
   label: string;
@@ -269,6 +346,7 @@ export function EventManagementPage() {
   const [selectedExtras, setSelectedExtras] = useState<string[]>([]);
   const [calcTickets, setCalcTickets] = useState<number>(500);
   const [calcPrice, setCalcPrice] = useState<number>(500);
+  const [calcPlanId, setCalcPlanId] = useState<"payg" | SelfServePlan["code"]>("payg");
   const [eventTitle, setEventTitle] = useState("");
   const [city, setCity] = useState("Dhaka");
   const [attendees, setAttendees] = useState("450");
@@ -680,119 +758,265 @@ export function EventManagementPage() {
             </div>
           </div>
 
-          {/* 1. Unified Self-Serve Ticketing & Live Payout Calculator */}
-          <div className="rounded-[22px] border border-line bg-surface/95 p-5 sm:p-6 shadow-card dark:border-white/10 dark:bg-[#18181B]/90 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-[#60A5FA]">
-                  Self-Serve Ticketing
-                </span>
-                <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
-                  ৳0 Free Events
-                </span>
-                <span className="rounded-full bg-brand-50 border border-brand-200 dark:bg-brand-500/15 dark:border-brand-500/30 px-2.5 py-0.5 text-[11px] font-bold text-brand-700 dark:text-brand-300">
-                  5% Paid · Keep 95%
-                </span>
-                <span className="rounded-full bg-canvas-alt border border-line px-2.5 py-0.5 text-[11px] font-semibold text-ink-muted">
-                  ৳0 Attendee Fee
-                </span>
-              </div>
-
-              <Link
-                to="/organizer"
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-btn border border-line bg-canvas-alt px-3.5 py-1.5 text-xs font-bold text-ink hover:border-brand-400 transition"
-              >
-                <span>Start Free in Organizer Studio</span>
-                <ArrowRight className="size-3.5" />
-              </Link>
-            </div>
-
-            <div className="grid gap-6 lg:grid-cols-12 items-center">
-              <div className="lg:col-span-7 space-y-4">
-                <div>
-                  <h3 className="text-base font-extrabold text-ink">
-                    Interactive Self-Serve Payout Preview
-                  </h3>
-                  <p className="text-xs text-ink-muted">
-                    See exactly what you keep in BDT before publishing.
-                  </p>
+          {/* 1. Unified Self-Serve Ticketing, 4 Hosting Plans & Live Payout Calculator */}
+          <div className="space-y-5">
+            <div className="rounded-[22px] border border-line bg-surface/95 p-5 sm:p-6 shadow-card dark:border-white/10 dark:bg-[#18181B]/90 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-[#60A5FA]">
+                    Self-Serve Ticketing &amp; Hosting Plans
+                  </span>
+                  <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                    ৳0 Free Events
+                  </span>
+                  <span className="rounded-full bg-brand-50 border border-brand-200 dark:bg-brand-500/15 dark:border-brand-500/30 px-2.5 py-0.5 text-[11px] font-bold text-brand-700 dark:text-brand-300">
+                    5% Pay-As-You-Go · 2.5%–0.5% Plans
+                  </span>
+                  <span className="rounded-full bg-canvas-alt border border-line px-2.5 py-0.5 text-[11px] font-semibold text-ink-muted">
+                    ৳0 Attendee Fee
+                  </span>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <span className="block text-[11px] font-semibold text-ink-muted mb-1.5">
-                      Tickets Sold
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {[100, 500, 1000, 2500].map((qty) => (
+                <Link
+                  to="/organizer"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-btn border border-line bg-canvas-alt px-3.5 py-1.5 text-xs font-bold text-ink hover:border-brand-400 transition"
+                >
+                  <span>Start Free in Organizer Studio</span>
+                  <ArrowRight className="size-3.5" />
+                </Link>
+              </div>
+
+              {/* 4 Detailed Self-Serve Hosting Plan Cards (2.5% -> 0.5%) */}
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {SELF_SERVE_PLANS.map((plan) => {
+                  const isGrowth = plan.code === "PROMOTED";
+                  const isSelected = calcPlanId === plan.code;
+                  return (
+                    <div
+                      key={plan.code}
+                      className={cn(
+                        "flex flex-col justify-between rounded-2xl border p-4 transition-all",
+                        isSelected
+                          ? "border-brand-500 bg-brand-50/70 ring-1 ring-brand-500/30 dark:border-[#60A5FA] dark:bg-[#1E3A8A]/25"
+                          : isGrowth
+                            ? "border-brand-300/80 bg-surface dark:border-[#60A5FA]/40 dark:bg-[#111827]/70"
+                            : "border-line bg-canvas-alt/50 dark:border-white/10 dark:bg-white/[0.02]"
+                      )}
+                    >
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <h3 className="text-base font-extrabold text-ink">{plan.name}</h3>
+                          {plan.badge && (
+                            <span className="rounded-full border border-brand-200 bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand-700 dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/45 dark:text-[#93C5FD]">
+                              {plan.badge}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-baseline justify-between gap-2 border-b border-line/70 pb-3">
+                          <div>
+                            <span className="text-2xl font-extrabold text-ink tabular-nums">
+                              {formatTaka(plan.priceBDT)}
+                            </span>
+                            <span className="ml-1 text-[11px] text-ink-muted">one-time</span>
+                          </div>
+                          <div className="text-right">
+                            <span className="block text-sm font-extrabold text-brand-600 dark:text-[#60A5FA] tabular-nums">
+                              {plan.commissionPct} cut
+                            </span>
+                            <span className="block text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                              Keep {plan.keepPct}
+                            </span>
+                          </div>
+                        </div>
+
+                        <p className="text-[11px] leading-relaxed text-ink-muted">
+                          {plan.summary}
+                        </p>
+
+                        <ul className="space-y-1.5 text-[11px] font-medium text-ink">
+                          {plan.features.map((feat) => (
+                            <li key={feat} className="flex items-start gap-1.5">
+                              <CheckCircle2
+                                className="size-3.5 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400"
+                                aria-hidden
+                              />
+                              <span>{feat}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div className="mt-4 pt-3 border-t border-line/70">
                         <button
-                          key={qty}
                           type="button"
-                          onClick={() => setCalcTickets(qty)}
+                          onClick={() => setCalcPlanId(plan.code)}
                           className={cn(
-                            "rounded-lg border px-2.5 py-1.5 text-xs font-bold tabular-nums cursor-pointer transition",
-                            calcTickets === qty
+                            "w-full rounded-lg border px-3 py-1.5 text-[11px] font-bold cursor-pointer transition",
+                            isSelected
                               ? "border-brand-600 bg-brand-600 text-white"
-                              : "border-line bg-canvas-alt text-ink hover:border-brand-400"
+                              : "border-line bg-surface text-ink hover:border-brand-400 dark:bg-white/[0.04]"
                           )}
                         >
-                          {qty.toLocaleString("en-IN")}
+                          {isSelected ? "✓ Selected in Preview" : "Preview Net Payout"}
                         </button>
-                      ))}
+                      </div>
                     </div>
-                  </div>
-
-                  <div>
-                    <span className="block text-[11px] font-semibold text-ink-muted mb-1.5">
-                      Ticket Price (BDT)
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {[200, 500, 1000, 1500].map((px) => (
-                        <button
-                          key={px}
-                          type="button"
-                          onClick={() => setCalcPrice(px)}
-                          className={cn(
-                            "rounded-lg border px-2.5 py-1.5 text-xs font-bold tabular-nums cursor-pointer transition",
-                            calcPrice === px
-                              ? "border-brand-600 bg-brand-600 text-white"
-                              : "border-line bg-canvas-alt text-ink hover:border-brand-400"
-                          )}
-                        >
-                          ৳{px.toLocaleString("en-IN")}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+                  );
+                })}
               </div>
 
-              <div className="lg:col-span-5 rounded-xl border border-brand-200 dark:border-brand-500/30 bg-festive-wash p-4 space-y-2.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-ink-muted">
-                    Gross ({calcTickets.toLocaleString("en-IN")} × {formatTaka(calcPrice)})
-                  </span>
-                  <span className="font-bold text-ink tabular-nums">
-                    {formatTaka(calcTickets * calcPrice)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-ink-muted">Ayojon Self-Serve Fee (5%)</span>
-                  <span className="font-semibold text-ink-muted tabular-nums">
-                    −{formatTaka(Math.round(calcTickets * calcPrice * 0.05))}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-ink-muted">Attendee Fee</span>
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">৳0</span>
-                </div>
-                <div className="border-t border-line pt-2 flex items-center justify-between">
-                  <span className="text-xs font-bold text-ink">You Keep (95%)</span>
-                  <span className="text-xl font-extrabold text-brand-600 dark:text-[#60A5FA] tabular-nums">
-                    {formatTaka(calcTickets * calcPrice - Math.round(calcTickets * calcPrice * 0.05))}
-                  </span>
-                </div>
-              </div>
+              {/* Plan-Aware Interactive Self-Serve Payout Preview */}
+              {(() => {
+                const activePlan = SELF_SERVE_PLANS.find((p) => p.code === calcPlanId);
+                const rate = activePlan ? activePlan.commissionRate : 0.05;
+                const planCost = activePlan ? activePlan.priceBDT : 0;
+                const gross = calcTickets * calcPrice;
+                const commission = Math.round(gross * rate);
+                const netKeep = gross - commission - planCost;
+                const paygKeep = gross - Math.round(gross * 0.05);
+                const savingsVsPayg = netKeep - paygKeep;
+
+                return (
+                  <div className="grid gap-6 lg:grid-cols-12 items-center border-t border-line pt-5">
+                    <div className="lg:col-span-7 space-y-4">
+                      <div>
+                        <h3 className="text-base font-extrabold text-ink">
+                          Interactive Self-Serve Payout Preview
+                        </h3>
+                        <p className="text-xs text-ink-muted">
+                          Compare Pay-As-You-Go (5%) vs Launch, Growth, Scale &amp; Flagship (2.5%–0.5%).
+                        </p>
+                      </div>
+
+                      <div className="space-y-3">
+                        <div>
+                          <span className="block text-[11px] font-semibold text-ink-muted mb-1.5">
+                            Hosting Plan
+                          </span>
+                          <div className="flex flex-wrap gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setCalcPlanId("payg")}
+                              className={cn(
+                                "rounded-lg border px-2.5 py-1.5 text-xs font-bold cursor-pointer transition",
+                                calcPlanId === "payg"
+                                  ? "border-brand-600 bg-brand-600 text-white"
+                                  : "border-line bg-canvas-alt text-ink hover:border-brand-400"
+                              )}
+                            >
+                              Pay-As-You-Go (5%)
+                            </button>
+                            {SELF_SERVE_PLANS.map((plan) => (
+                              <button
+                                key={plan.code}
+                                type="button"
+                                onClick={() => setCalcPlanId(plan.code)}
+                                className={cn(
+                                  "rounded-lg border px-2.5 py-1.5 text-xs font-bold cursor-pointer transition",
+                                  calcPlanId === plan.code
+                                    ? "border-brand-600 bg-brand-600 text-white"
+                                    : "border-line bg-canvas-alt text-ink hover:border-brand-400"
+                                )}
+                              >
+                                {plan.name} ({plan.commissionPct})
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <div>
+                            <span className="block text-[11px] font-semibold text-ink-muted mb-1.5">
+                              Tickets Sold
+                            </span>
+                            <div className="flex flex-wrap gap-1.5">
+                              {[100, 500, 1000, 2500].map((qty) => (
+                                <button
+                                  key={qty}
+                                  type="button"
+                                  onClick={() => setCalcTickets(qty)}
+                                  className={cn(
+                                    "rounded-lg border px-2.5 py-1.5 text-xs font-bold tabular-nums cursor-pointer transition",
+                                    calcTickets === qty
+                                      ? "border-brand-600 bg-brand-600 text-white"
+                                      : "border-line bg-canvas-alt text-ink hover:border-brand-400"
+                                  )}
+                                >
+                                  {qty.toLocaleString("en-IN")}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div>
+                            <span className="block text-[11px] font-semibold text-ink-muted mb-1.5">
+                              Ticket Price (BDT)
+                            </span>
+                            <div className="flex flex-wrap gap-1.5">
+                              {[200, 500, 1000, 1500].map((px) => (
+                                <button
+                                  key={px}
+                                  type="button"
+                                  onClick={() => setCalcPrice(px)}
+                                  className={cn(
+                                    "rounded-lg border px-2.5 py-1.5 text-xs font-bold tabular-nums cursor-pointer transition",
+                                    calcPrice === px
+                                      ? "border-brand-600 bg-brand-600 text-white"
+                                      : "border-line bg-canvas-alt text-ink hover:border-brand-400"
+                                  )}
+                                >
+                                  ৳{px.toLocaleString("en-IN")}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="lg:col-span-5 rounded-xl border border-brand-200 dark:border-brand-500/30 bg-festive-wash p-4 space-y-2 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="text-ink-muted">
+                          Gross ({calcTickets.toLocaleString("en-IN")} × {formatTaka(calcPrice)})
+                        </span>
+                        <span className="font-bold text-ink tabular-nums">{formatTaka(gross)}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-ink-muted">
+                          {activePlan ? `${activePlan.name} Commission (${activePlan.commissionPct})` : "Pay-As-You-Go Fee (5%)"}
+                        </span>
+                        <span className="font-semibold text-ink-muted tabular-nums">
+                          −{formatTaka(commission)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-ink-muted">One-Time Plan Fee</span>
+                        <span className="font-semibold text-ink-muted tabular-nums">
+                          {planCost > 0 ? `−${formatTaka(planCost)}` : "৳0"}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-ink-muted">Attendee Fee</span>
+                        <span className="font-bold text-emerald-600 dark:text-emerald-400">৳0</span>
+                      </div>
+                      <div className="border-t border-line pt-2 flex items-center justify-between">
+                        <span className="font-bold text-ink">
+                          Net You Keep ({activePlan ? activePlan.keepPct : "95%"})
+                        </span>
+                        <span className="text-xl font-extrabold text-brand-600 dark:text-[#60A5FA] tabular-nums">
+                          {formatTaka(netKeep)}
+                        </span>
+                      </div>
+                      {activePlan && savingsVsPayg > 0 && (
+                        <div className="rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 text-center tabular-nums">
+                          Saves {formatTaka(savingsVsPayg)} vs 5% Pay-As-You-Go
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           </div>
 

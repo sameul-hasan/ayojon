@@ -6471,6 +6471,11 @@
       background-color: color-mix(in oklab, #111318 95%, transparent);
     }
   }
+  .dark\:bg-\[\#111827\]\/70 {
+    &:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *) {
+      background-color: color-mix(in oklab, #111827 70%, transparent);
+    }
+  }
   .dark\:bg-amber-950\/40 {
     &:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *) {
       background-color: color-mix(in srgb, oklch(27.9% 0.077 45.635) 40%, transparent);

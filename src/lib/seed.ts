@@ -313,8 +313,8 @@ export function createInitialSeed(): DatabaseState {
       {
         id: "pkg-basic",
         code: "BASIC",
-        name: "Basic",
-        name_bn: "Basic",
+        name: "Launch",
+        name_bn: "Launch",
         price_minor: 79900, // ৳799
         currency: "BDT",
         summary: "2.5% ticket commission · Publish event, registration, attendee list, basic analytics",
@@ -331,14 +331,14 @@ export function createInitialSeed(): DatabaseState {
       {
         id: "pkg-promoted",
         code: "PROMOTED",
-        name: "Promoted",
-        name_bn: "Promoted",
+        name: "Growth",
+        name_bn: "Growth",
         price_minor: 149900, // ৳1,499
         currency: "BDT",
-        summary: "1.5% ticket commission · Basic plus boosted listing and campaign tools",
+        summary: "1.5% ticket commission · Launch plus boosted listing and campaign tools",
         features: [
           "1.5% ticket commission (lowest for growing events)",
-          "Everything in Basic (৳799)",
+          "Everything in Launch (৳799)",
           "Boosted placement in category & search results",
           "UTM Campaign Link Generator & attribution tracking",
           "Automated reminder email scheduling",
@@ -348,14 +348,14 @@ export function createInitialSeed(): DatabaseState {
       {
         id: "pkg-plus",
         code: "PLUS",
-        name: "Plus",
-        name_bn: "Plus",
+        name: "Scale",
+        name_bn: "Scale",
         price_minor: 269900, // ৳2,699
         currency: "BDT",
-        summary: "1.0% ticket commission · Promoted plus advanced analytics and custom branding",
+        summary: "1.0% ticket commission · Growth plus advanced analytics and custom branding",
         features: [
           "1.0% ticket commission",
-          "Everything in Promoted (৳1,499)",
+          "Everything in Growth (৳1,499)",
           "Custom brand theme & custom domain DNS binding",
           "Full conversion funnel & revenue attribution analytics",
           "Multi-staff gate check-in management",
@@ -365,14 +365,14 @@ export function createInitialSeed(): DatabaseState {
       {
         id: "pkg-premium",
         code: "PREMIUM",
-        name: "Premium",
-        name_bn: "Premium",
+        name: "Flagship",
+        name_bn: "Flagship",
         price_minor: 499900, // ৳4,999
         currency: "BDT",
-        summary: "0.5% ticket commission · Plus plus premium promotion options and priority support",
+        summary: "0.5% ticket commission · Scale plus premium promotion options and priority support",
         features: [
           "0.5% minimum ticket commission",
-          "Everything in Plus (৳2,699)",
+          "Everything in Scale (৳2,699)",
           "Homepage Hero Featured Spotlight included",
           "Sponsor & Vendor interest matchmaking showcase",
           "Dedicated event-day priority SLA (<1 hour response)",
