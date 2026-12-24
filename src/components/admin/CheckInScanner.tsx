@@ -297,10 +297,10 @@ export function CheckInScanner({
     : totalCheckIns;
   const validPassesCount = scopedTickets.filter((t) => t.status === "VALID").length;
 
-  const navItems: Array<{ id: ScannerTab; label: string; icon: React.ReactNode; count?: number }> = [
-    { id: "scanner", label: "Scanner", icon: <ScanLine className="size-3.5" /> },
-    { id: "history", label: "Recent Check-Ins", icon: <History className="size-3.5" />, count: scopedCheckIns.length },
-    { id: "payments", label: "Door Payments", icon: <Banknote className="size-3.5" />, count: pendingStaffOrders.length },
+  const navItems: Array<{ id: ScannerTab; label: string; mobileLabel: string; icon: React.ReactNode; count?: number }> = [
+    { id: "scanner", label: "Scanner", mobileLabel: "Scanner", icon: <ScanLine className="size-3.5" /> },
+    { id: "history", label: "Recent Check-Ins", mobileLabel: "Check-Ins", icon: <History className="size-3.5" />, count: scopedCheckIns.length },
+    { id: "payments", label: "Door Payments", mobileLabel: "Payments", icon: <Banknote className="size-3.5" />, count: pendingStaffOrders.length },
   ];
 
   return (
@@ -319,10 +319,13 @@ export function CheckInScanner({
                 <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-ink">
                   Gate Check-In Terminal
                 </h1>
-                <p className="truncate text-xs text-ink-muted">
-                  Operator: <strong className="text-ink">{currentUser?.displayName || currentUser?.email?.split("@")[0] || "Gate Staff"}</strong> ·{" "}
+                <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink-muted">
+                  <span>
+                    Operator: <strong className="text-ink">{currentUser?.displayName || currentUser?.email?.split("@")[0] || "Gate Staff"}</strong>
+                  </span>
+                  <span aria-hidden className="hidden sm:inline">·</span>
                   <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold">
-                    <ShieldCheck className="size-3" /> SHA-256 Verified
+                    <ShieldCheck className="size-3 shrink-0" /> SHA-256 Verified
                   </span>
                 </p>
               </div>
@@ -379,7 +382,7 @@ export function CheckInScanner({
       {/* 3-Tab Alpona Pill Switcher */}
       <nav
         aria-label="Gate terminal sections"
-        className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-line bg-surface/90 dark:bg-[#18181B]/90 p-1 shadow-xs backdrop-blur-md no-scrollbar"
+        className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto items-center gap-1 rounded-2xl sm:rounded-full border border-line bg-surface/90 dark:bg-[#18181B]/90 p-1 shadow-xs backdrop-blur-md"
       >
         {navItems.map((it) => {
           const active = activeTab === it.id;
@@ -389,17 +392,18 @@ export function CheckInScanner({
               type="button"
               onClick={() => setActiveTab(it.id)}
               aria-current={active ? "page" : undefined}
-              className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-all ${
+              className={`inline-flex min-w-0 justify-center shrink-0 cursor-pointer items-center gap-1 sm:gap-1.5 rounded-xl sm:rounded-full px-2 sm:px-4 py-2 text-[11px] sm:text-sm font-semibold transition-all ${
                 active
                   ? "btn-aurora text-white shadow-sm"
                   : "text-ink-muted hover:bg-canvas-alt hover:text-ink"
               }`}
             >
-              {active ? <AlponaRosette className="size-3.5 opacity-90" /> : it.icon}
-              <span>{it.label}</span>
+              {active ? <AlponaRosette className="size-3.5 shrink-0 opacity-90" /> : it.icon}
+              <span className="sm:hidden truncate">{it.mobileLabel}</span>
+              <span className="hidden sm:inline">{it.label}</span>
               {typeof it.count === "number" && (
                 <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums shrink-0 ${
                     active
                       ? "bg-white/20 text-white"
                       : "bg-canvas-alt dark:bg-white/[0.06] text-ink-muted"
@@ -561,7 +565,7 @@ export function CheckInScanner({
                   <button
                     type="button"
                     onClick={() => setCameraActive(!cameraActive)}
-                    className="btn-aurora flex-1 inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold text-white transition"
+                    className="btn-aurora w-full sm:w-auto sm:flex-1 inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold text-white transition"
                   >
                     <Camera className="size-4" />
                     <span>{cameraActive ? "Stop Camera" : "Start Camera Scanner"}</span>

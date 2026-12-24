@@ -407,7 +407,7 @@ export function Navbar({
           </nav>
 
           {/* 3. RIGHT SECTION: FROSTED UTILITY PILL & AURORA CTA */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {/* Frosted Utility Pill: Theme Toggle + My Tickets + Notifications */}
             <div className="flex items-center gap-0.5 rounded-full border border-line/80 bg-surface/80 p-1 shadow-xs backdrop-blur-md">
               <button
@@ -424,7 +424,7 @@ export function Navbar({
                 to="/wallet"
                 aria-label="My Tickets"
                 title="My Tickets"
-                className="flex size-8 items-center justify-center rounded-full text-ink-muted transition hover:bg-canvas-alt hover:text-brand-600"
+                className="hidden sm:flex size-8 items-center justify-center rounded-full text-ink-muted transition hover:bg-canvas-alt hover:text-brand-600"
               >
                 <Ticket className="size-4" aria-hidden />
               </Link>
@@ -544,7 +544,7 @@ export function Navbar({
                 <button
                   type="button"
                   onClick={() => setAccountMenuOpen((prev) => !prev)}
-                  className="flex items-center gap-2 rounded-btn border border-line bg-surface p-1.5 pr-2.5 hover:bg-canvas-alt transition shadow-xs"
+                  className="flex items-center gap-1.5 sm:gap-2 rounded-full sm:rounded-btn border border-line bg-surface p-1 sm:p-1.5 sm:pr-2.5 hover:bg-canvas-alt transition shadow-xs"
                   aria-expanded={accountMenuOpen}
                   aria-label="User navigation and role switcher"
                 >
@@ -576,7 +576,7 @@ export function Navbar({
                       <RoleBadgeIcon className="size-3 shrink-0" /> {roleBadgeConfig.label}
                     </span>
                   </div>
-                  <ChevronDown className="size-3.5 text-ink-muted" />
+                  <ChevronDown className="hidden sm:block size-3.5 text-ink-muted" />
                 </button>
 
                 {/* ACCOUNT & PERSONA POPUP DROPDOWN */}
