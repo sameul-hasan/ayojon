@@ -44,7 +44,7 @@ export function TicketPrintActions({
     startsAt,
     endsAt,
     location,
-    description: `Aayojon Official Admission Pass (${ticketId})`,
+    description: `Ayojon Official Admission Pass (${ticketId})`,
   };
   const gCalUrl = buildGoogleCalendarUrl(calendarPayload);
 

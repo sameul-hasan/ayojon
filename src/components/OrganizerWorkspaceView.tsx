@@ -1867,7 +1867,7 @@ export function OrganizerWorkspaceView({
                           }}
                           className="inline-flex items-center gap-1 rounded-btn bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 transition shadow-xs cursor-pointer"
                         >
-                          <Sparkles className="size-3.5" /> Find a Venue with Aayojon
+                          <Sparkles className="size-3.5" /> Find a Venue with Ayojon
                         </button>
                       </div>
                     </div>
@@ -2394,7 +2394,7 @@ export function OrganizerWorkspaceView({
             organizationId={activeOrg?.id}
             initialAccount={activeOrg?.payout_settings || currentUser.receiving_account}
             title="Organizer Receiving & Ticket Payout Account"
-            description="Set the bKash, Nagad, Rocket, or Bank account where Aayojon settles your net ticket sales after platform commission."
+            description="Set the bKash, Nagad, Rocket, or Bank account where Ayojon settles your net ticket sales after platform commission."
           />
 
           <div className="overflow-x-auto rounded-card border border-line bg-surface shadow-sm">
@@ -2818,7 +2818,7 @@ export function OrganizerWorkspaceView({
                         )}
                         <a
                           href={`mailto:${sp.contact_email}?subject=Regarding Sponsorship for ${encodeURIComponent(
-                            targetEvent?.title || "Aayojon Event"
+                            targetEvent?.title || "Ayojon Event"
                           )}`}
                           className="rounded-btn bg-brand-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 transition"
                         >
@@ -2873,11 +2873,11 @@ export function OrganizerWorkspaceView({
                 <span>Create New RFQ</span>
               </button>
               <Link
-                href="/venues"
+                href="/services#quote-builder"
                 className="inline-flex items-center gap-1.5 rounded-btn border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink hover:bg-canvas-alt transition shadow-xs"
               >
                 <Eye className="size-3.5 text-ink-muted" />
-                <span>Browse Venues</span>
+                <span>Managed Firm Quote</span>
               </Link>
             </div>
           </div>
@@ -2982,7 +2982,7 @@ export function OrganizerWorkspaceView({
                     <Building2 className="size-8 text-ink-muted/40 mx-auto" />
                     <p className="text-sm font-bold text-ink">No active RFQs for {activeOrg.name}</p>
                     <p className="text-xs text-ink-muted max-w-md mx-auto">
-                      Click Create New RFQ or open Aayojon AI Assistant to generate and broadcast venue &amp; catering requirements.
+                      Click Create New RFQ or open Ayojon AI Assistant to generate and broadcast venue &amp; catering requirements.
                     </p>
                   </div>
                 ) : (

@@ -205,17 +205,17 @@ export function MobileNavigation({
           </button>
           {openSection === "marketplace" && (
             <div className="border-t border-line bg-canvas-alt/30 p-2 space-y-1">
-              <Link href="/venues" onClick={onClose} className={navCls("/venues")}>
+              <Link href="/services" onClick={onClose} className={navCls("/services")}>
                 <Building className="size-4 text-brand-600" />
-                Find Venues
+                Managed Event Firm
               </Link>
-              <Link href="/venues?tab=services" onClick={onClose} className={navCls("/venues?tab=services")}>
+              <Link href="/services#quote-builder" onClick={onClose} className={navCls("/services#quote-builder")}>
                 <Sparkles className="size-4 text-brand-600" />
-                Find Event Services
+                Request Quotation
               </Link>
-              <Link href="/portal?tab=provider" onClick={onClose} className={navCls("/portal?tab=provider")}>
+              <Link href="/profile" onClick={onClose} className={navCls("/profile")}>
                 <Handshake className="size-4 text-emerald-600" />
-                Become a Provider
+                Become a Partner
               </Link>
             </div>
           )}

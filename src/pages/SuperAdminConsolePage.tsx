@@ -1183,23 +1183,23 @@ export function SuperAdminConsolePage() {
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                   <div className="rounded-xl border border-line bg-canvas-alt/60 p-3.5">
                     <div className="text-[11px] font-medium text-ink-muted">Gross Ticket Sales</div>
-                    <div className="mt-1 text-lg font-extrabold text-ink">{formatBDT(superLedger.grossTicketSalesMinor)}</div>
-                    <div className="text-[11px] text-emerald-700 font-medium">৳0 extra fee to attendees</div>
+                    <div className="mt-1 text-lg font-extrabold text-ink tabular-nums">{formatBDT(superLedger.grossTicketSalesMinor)}</div>
+                    <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">৳0 extra fee to attendees</div>
                   </div>
-                  <div className="rounded-xl border border-brand-200 bg-brand-50/70 p-3.5">
-                    <div className="text-[11px] font-medium text-brand-700">Platform Ticket Cuts</div>
-                    <div className="mt-1 text-lg font-extrabold text-brand-700">{formatBDT(superLedger.platformCommissionMinor)}</div>
+                  <div className="rounded-xl border border-brand-200 dark:border-brand-500/30 bg-brand-50/70 dark:bg-brand-500/10 p-3.5">
+                    <div className="text-[11px] font-medium text-brand-700 dark:text-brand-300">Platform Ticket Cuts</div>
+                    <div className="mt-1 text-lg font-extrabold text-brand-700 dark:text-brand-300 tabular-nums">{formatBDT(superLedger.platformCommissionMinor)}</div>
                     <div className="text-[11px] text-ink-muted">{superLedger.paidTicketOrderCount} paid ticket orders</div>
                   </div>
-                  <div className="rounded-xl border border-line bg-canvas-alt/60 p-3.5">
+                  <div className="rounded-xl border border-line bg-canvas-alt/60 dark:bg-white/[0.03] p-3.5">
                     <div className="text-[11px] font-medium text-ink-muted">Hosting Plan Revenue</div>
-                    <div className="mt-1 text-lg font-extrabold text-ink">{formatBDT(superLedger.hostingPackageRevenueMinor)}</div>
+                    <div className="mt-1 text-lg font-extrabold text-ink tabular-nums">{formatBDT(superLedger.hostingPackageRevenueMinor)}</div>
                     <div className="text-[11px] text-ink-muted">{superLedger.paidPackageOrderCount} verified plans</div>
                   </div>
-                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5">
-                    <div className="text-[11px] font-medium text-emerald-800">Organizer Net Payouts</div>
-                    <div className="mt-1 text-lg font-extrabold text-emerald-700">{formatBDT(superLedger.organizerNetPayoutMinor)}</div>
-                    <div className="text-[11px] text-emerald-800/80">After platform cuts</div>
+                  <div className="rounded-xl border border-emerald-200 dark:border-emerald-800/50 bg-emerald-50/80 dark:bg-emerald-950/35 p-3.5">
+                    <div className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300">Organizer Net Payouts</div>
+                    <div className="mt-1 text-lg font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums">{formatBDT(superLedger.organizerNetPayoutMinor)}</div>
+                    <div className="text-[11px] text-emerald-700/80 dark:text-emerald-300/75">After platform cuts</div>
                   </div>
                 </div>
               </div>

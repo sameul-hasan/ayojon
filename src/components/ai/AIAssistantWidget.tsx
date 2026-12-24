@@ -648,7 +648,7 @@ export function AIAssistantWidget({
     const aiMsg: AIMessage = {
       id: `ai-${Date.now().toString(36)}`,
       sender: "ai",
-      text: responseData?.replyText || "How can I help plan your next event on Aayojon?",
+      text: responseData?.replyText || "How can I help plan your next event on Ayojon?",
       structuredRfq: responseData?.structuredRfq,
       savedToAccount: false,
       budgetBreakdown: responseData?.budgetBreakdown,
@@ -1075,7 +1075,7 @@ export function AIAssistantWidget({
                   handleCopyText(
                     "full-thread",
                     currentMessages
-                      .map((m) => `${m.sender === "user" ? "You" : "Aayojon AI"}: ${m.text}`)
+                      .map((m) => `${m.sender === "user" ? "You" : "Ayojon AI"}: ${m.text}`)
                       .join("\n\n")
                   )
                 }
@@ -1578,7 +1578,7 @@ export function AIAssistantWidget({
                       <span className="size-1.5 rounded-full bg-violet animate-bounce [animation-delay:0.15s]" />
                       <span className="size-1.5 rounded-full bg-pink animate-bounce [animation-delay:0.3s]" />
                     </span>
-                    <span>Searching live Aayojon events &amp; venues...</span>
+                    <span>Searching live Ayojon events &amp; venues...</span>
                   </div>
                 </div>
               )}
@@ -1707,7 +1707,7 @@ export function AIAssistantWidget({
             </form>
 
             <p className="mt-1.5 text-center text-[10px] sm:text-[11px] text-ink-muted">
-              Aayojon AI grounds answers in live events &amp; verified Bangladesh partner venues. Confirm dates &amp; quotes before broadcasting.
+              Ayojon AI grounds answers in live events &amp; verified Bangladesh partner venues. Confirm dates &amp; quotes before broadcasting.
             </p>
           </div>
         </div>

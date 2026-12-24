@@ -288,7 +288,7 @@ export function ReceivingAccountCard({
             <ShieldCheck className="size-3.5 text-brand-600" />
             {organizationId
               ? "Synced to your Profile & active Organization Payout Settings"
-              : "Synced directly to your Aayojon account profile"}
+              : "Synced directly to your Ayojon account profile"}
           </span>
           <Button type="submit" size="sm" loading={saving} leftIcon={<Save className="size-4" />}>
             <CreditCard className="size-3.5 hidden" />

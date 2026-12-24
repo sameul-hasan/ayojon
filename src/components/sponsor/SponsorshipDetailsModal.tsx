@@ -37,7 +37,7 @@ export const SPONSOR_TIERS: SponsorshipTierInfo[] = [
       "15-minute keynote speaking slot on main stage",
       "Prime logo placement on stage backdrop & attendee passes",
       "Executive lounge recruitment access & VIP passes (10x)",
-      "Dedicated social media spotlight across Aayojon channels",
+      "Dedicated social media spotlight across Ayojon channels",
     ],
   },
   {

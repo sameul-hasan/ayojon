@@ -22,7 +22,12 @@ This journal tracks every visual, architectural, and business-model update on `r
 
 ## Chronological Update Log
 
-### 2026-12-24 — Pages 14 & 15 Finalized (`ProviderWorkspaceView` `/provider` & `SponsorMarketplace` `/sponsor`) — **All 15 Pages Complete**
+### 2026-12-24 — Final Polish Sweep (2027 Event Dates, `/venues` Cleanup, `404`/`401`/`403` & Dark Contrast)
+- **Upcoming 2027 Event Dates (`seed.ts`):** Shifted seeded event `starts_at`/`ends_at` timestamps from `2026-` to `2027-` so live end-to-end **Checkout (`/events/:slug/checkout`)** works without hitting `"Sales Have Ended"`.
+- **Link & Brand Hygiene:** Redirected leftover `/venues` links (`MobileNavigation`, `OrganizerWorkspaceView`, `ProviderWorkspaceView`, `HostVendorsLandingPage`) to `/services`, and normalized user-facing `"Aayojon"` strings to `"Ayojon"`.
+- **`NotFoundPage`, `AccessDeniedView` & Admin Payout Card:** Upgraded `404` and `401`/`403`/`SUSPENDED` cards to `bg-transparent` + `CornerQuarterMandalas` (**A1**) + `JamdaniBorderStrip` + `.btn-aurora`, and fixed dark-mode contrast on `SuperAdminConsolePage`'s `Organizer Net Payouts` box.
+
+### 2026-12-24 — Pages 14 & 15 Finalized (`ProviderWorkspaceView` `/provider` & `SponsorMarketplace` `/sponsor`) — **All 15 Pages Complete** (`42062b0`)
 - **Production & Supply Studio (`/provider`):** Renamed from `Provider Studio` to `Production & Supply Studio`, replaced withdrawn `/venues` link with `/services` (`Managed Firm Hub`), upgraded `.btn-aurora` `Prepare Quotation` CTA, frosted `tabular-nums` KPIs, and `CornerQuarterMandalas` (**A1**) + `JamdaniBorderStrip` RFQ callout.
 - **Sponsor Hub (`/sponsor`):** Removed legacy `"Aayojon Sponsor Marketplace"` eyebrow pill, added `CornerQuarterMandalas` (**A1**) + `JamdaniBorderStrip` Hero, upgraded the 8-tab bar to a single-line `AlponaRosette` + `.btn-aurora` pill rail, and made notices Light/Dark safe.
 

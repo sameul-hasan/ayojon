@@ -421,10 +421,10 @@ export function HostVendorsLandingPage() {
                   <ArrowRight className="size-4" />
                 </Link>
                 <Link
-                  href="/venues"
+                  href="/services#quote-builder"
                   className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-btn border border-line bg-surface px-5 py-3 text-sm font-semibold text-ink hover:bg-canvas-alt transition"
                 >
-                  <span>Browse Directory</span>
+                  <span>Request Production Quote</span>
                 </Link>
               </div>
             </div>

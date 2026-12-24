@@ -815,9 +815,9 @@ export function ProviderWorkspaceView() {
                 Showing live Cloud Firestore venue and service profiles linked to your provider account.
               </p>
             </div>
-            <Link href="/venues">
+            <Link href="/services">
               <Button variant="outline" size="sm" className="text-xs">
-                View Public Listing
+                Managed Firm Hub
               </Button>
             </Link>
           </div>
