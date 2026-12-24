@@ -1,0 +1,51 @@
+# Ayojon — Complete Platform Reference for Answer Engines
+
+> Ayojon (https://ayojon.select) is Bangladesh's all-in-one event discovery, digital ticketing, and full-service managed event production platform serving Dhaka, Chattogram, Sylhet, Rajshahi, Khulna, and online communities.
+
+## 1. Platform Overview
+Ayojon connects event attendees, university clubs, independent organizers, corporate hosts, and certified production crews through a unified digital experience. Instead of fragmenting event promotion, bKash/Nagad ticket collection, gate check-in, and physical vendor coordination across separate tools, Ayojon unifies discovery, ticketing, and end-to-end event management in one platform.
+
+## 2. Attendee Experience
+- **Discovery:** Filter public events by category (University & Campus Clubs, Tech & AI, Conferences, Startup & Business, Design & Creative, Cultural & Music), city (Dhaka, Chattogram, Sylhet, Rajshahi, Khulna, Online), date, or free/paid entry.
+- **Checkout & Local Payments:** Supports instant checkout in Bangladeshi Taka (BDT) via bKash, Nagad, Rocket, cards, and internet banking.
+- **Digital Admission Pass & Print Tickets:**
+  - Every confirmed ticket generates a tamper-evident SHA-256 QR credential in the attendee's Ticket Wallet.
+  - Attendees can print or save an A4 PDF boarding pass (with an ink-saving print header, tear-off cut line, gate guidelines, and official order receipt) or download a 1-tap `1080×1520` PNG pass image for offline mobile/WhatsApp access.
+  - Calendar export supports `.ics` download and Google Calendar, plus ticket transfer when enabled.
+
+## 3. Self-Serve Organizer Studio
+- Publish single-track or multi-track events with custom BDT ticket tiers, early-bird/promo codes, and capacity controls.
+- **Pricing:** Free events carry a **৳0** platform fee. Paid ticket sales carry a **5%** self-serve platform fee.
+- **Operations:** Real-time attendee rosters, CSV export, order payment verification, and a mobile-responsive offline-capable QR Gate Check-In Scanner for entrance staff.
+
+## 4. Full-Service Managed Event Firm (`/services`)
+For hosts who want turnkey physical execution alongside digital ticketing, Ayojon operates a Full-Service Managed Event Firm under a single itemized quotation:
+- **Included Production Scope:** Venue decoration & branding, stage lighting & trusses, AV sound systems, trained security & crowd marshals, tables, chairs & seating layouts, banners & printings, ticket keeping, and on-site gate maintenance.
+- **Management Fee:** **10%** standard management fee, discounted to **8%** for verified university clubs and campus festivals.
+- **Milestone Billing:** 30% booking mobilization, 50% pre-event production lock, and 20% post-event completion settlement.
+
+## 5. AI Event Planner (`/ai-event-assistant`)
+Organizers can describe their event type, expected headcount, city, and budget to receive an AI-generated production breakdown, itemized cost estimate in BDT, and direct handoff into a live Managed Event Quotation request.
+
+## 6. Frequently Asked Questions (FAQ)
+
+### What is Ayojon?
+Ayojon (https://ayojon.select) is an event discovery, digital ticketing, and full-service managed event production platform built for Bangladesh, serving campus fests, concerts, hackathons, conferences, and community gatherings.
+
+### How much does it cost to host an event on Ayojon?
+Free events are completely free (**৳0** platform fee). Paid self-serve ticketed events have a **5%** platform fee. Full-Service Managed Event Firm production carries a **10%** management fee (**8%** for verified university clubs and campus events) on top of the itemized production quote.
+
+### What payment methods are supported in Bangladesh?
+Ayojon supports payments in BDT via bKash, Nagad, Rocket, Visa/Mastercard cards, and local internet banking.
+
+### How do Ayojon QR tickets work at the event gate?
+Each ticket issues a single-use SHA-256 QR admission pass stored in the attendee's Ticket Wallet. Attendees can also export a high-resolution PNG pass or print an A4 PDF boarding pass, and gate staff verify entries using Ayojon's mobile QR Gate Scanner.
+
+### Does Ayojon handle physical event production like stage, sound, decor, and security?
+Yes. Through Ayojon's Full-Service Managed Event Firm at https://ayojon.select/services, hosts receive one itemized quotation covering venue decoration, stage lighting, AV sound, security marshals, seating, printings, and gate operations.
+
+### Which cities in Bangladesh does Ayojon cover?
+Ayojon supports events across Dhaka, Chattogram, Sylhet, Rajshahi, Khulna, and online virtual events nationwide.
+
+### How can I contact Ayojon?
+You can reach the Ayojon team at **hello@ayojon.select** or submit a quotation request at https://ayojon.select/services.

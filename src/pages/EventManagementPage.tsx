@@ -35,6 +35,8 @@ import {
   SideEdgeFloralRosette,
 } from "@/components/ui/AlponaPattern";
 import { cn } from "@/lib/ui/cn";
+import { useJsonLd } from "@/lib/seo";
+import { SERVICES_AEO_SCHEMA } from "@/lib/aeo-schemas";
 
 function formatTaka(amount: number): string {
   return `৳${Math.round(amount).toLocaleString("en-IN")}`;
@@ -252,6 +254,7 @@ const MANAGED_STEPS = [
 ];
 
 export function EventManagementPage() {
+  useJsonLd("services-aeo", SERVICES_AEO_SCHEMA);
   const [searchParams] = useSearchParams();
   const [tier, setTier] = useState<"standard" | "enterprise">("standard");
   const [activePresetId, setActivePresetId] = useState<string>("pro");

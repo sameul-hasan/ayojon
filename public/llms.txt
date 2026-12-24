@@ -1,0 +1,27 @@
+# Ayojon
+
+> All-in-one event discovery, digital ticketing, and full-service managed event production platform built for Bangladesh — covering Dhaka, Chattogram, Sylhet, Rajshahi, Khulna, and online gatherings.
+
+## Core Platform Capabilities
+- **Event Discovery & Ticketing:** Discover university fests, tech hackathons, concerts, workshops, and cultural festivals across Bangladesh with instant bKash, Nagad, Rocket, and card checkout.
+- **Digital Admission Passes:** Encrypted SHA-256 QR passes stored in the attendee Ticket Wallet, supporting A4 print/PDF boarding passes with tear-off receipts and 1-tap PNG pass export.
+- **Self-Serve Organizer Studio:** Publish single or multi-track events in minutes with BDT tier pricing, promo codes, real-time attendee rosters, CSV export, and an offline-capable QR gate check-in scanner.
+- **Full-Service Managed Event Firm:** End-to-end production under one itemized quotation — venue decoration, stage lighting, AV sound, trained security & crowd marshals, seating, printings, and gate maintenance.
+- **AI Event Planner:** Conversational event planning, budget estimation, and itemized RFQ drafting tailored to Bangladesh venues and campus budgets.
+
+## Pricing Summary (BDT)
+- **Free Events (Self-Serve):** ৳0 platform fee.
+- **Paid Ticketing (Self-Serve):** 5% platform fee on paid tickets.
+- **Full-Service Managed Event Firm:** 10% standard management fee (8% for verified university clubs & campus fests), billed on a 30% / 50% / 20% milestone schedule.
+
+## Key Public Pages
+- [Home](https://ayojon.select/): Platform overview, featured events, and host solutions.
+- [Explore Events](https://ayojon.select/events): Search and filter upcoming events by category, city, date, and entry price.
+- [Host & Managed Event Services](https://ayojon.select/services): Self-serve ticketing vs. Full-Service Managed Event Firm workflow, pricing matrix, and quotation request.
+- [AI Event Planner](https://ayojon.select/ai-event-assistant): Interactive budget estimator and event production planner.
+- [About Ayojon](https://ayojon.select/about): Platform mission, dual-track execution model, and transparent pricing.
+- [Extended Reference](https://ayojon.select/llms-full.txt): Detailed platform documentation and FAQs for answer engines.
+
+## Contact
+- Email: hello@ayojon.select
+- Domain: https://ayojon.select

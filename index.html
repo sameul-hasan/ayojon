@@ -18,10 +18,12 @@
       })();
     </script>
     <link rel="manifest" href="/manifest.json" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/svg+xml" href="/logo-icon.svg" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="shortcut icon" href="/favicon.ico?v=2" />
+    <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=2" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
     <title>Ayojon — Discover Campus Fests, Concerts &amp; Managed Events</title>
     <meta name="description" content="Discover campus fests, concerts, hackathons, and cultural events across Bangladesh — with instant bKash &amp; Nagad ticketing, offline QR passes, and full-service event management." />
     <meta name="robots" content="index, follow" />
@@ -45,7 +47,7 @@
     <meta name="twitter:description" content="Discover campus fests, concerts, hackathons, and cultural events across Bangladesh — with instant bKash &amp; Nagad ticketing, offline QR passes, and full-service event management." />
     <meta name="twitter:image" content="https://ayojon.select/og-image.png" />
 
-    <!-- Structured Data -->
+    <!-- Structured Data (SEO & AEO) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -54,7 +56,16 @@
             "@type": "Organization",
             "name": "Ayojon",
             "url": "https://ayojon.select",
-            "logo": "https://ayojon.select/logo-icon.png"
+            "logo": "https://ayojon.select/logo-icon.png?v=2",
+            "email": "hello@ayojon.select",
+            "areaServed": ["Bangladesh", "Dhaka", "Chattogram", "Sylhet", "Rajshahi", "Khulna"],
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "email": "hello@ayojon.select",
+              "contactType": "customer support",
+              "areaServed": "BD",
+              "availableLanguage": ["English", "Bengali"]
+            }
           },
           {
             "@type": "WebSite",
@@ -64,6 +75,18 @@
               "@type": "SearchAction",
               "target": "https://ayojon.select/events?q={search_term_string}",
               "query-input": "required name=search_term_string"
+            }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "Ayojon",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web",
+            "url": "https://ayojon.select",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "BDT"
             }
           }
         ]

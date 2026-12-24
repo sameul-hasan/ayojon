@@ -1,5 +1,11 @@
-const CACHE_NAME = "aayojon-shell-v1";
-const PRECACHE_URLS = ["/", "/index.html", "/manifest.json", "/logo-icon.png"];
+const CACHE_NAME = "ayojon-shell-v2";
+const PRECACHE_URLS = [
+  "/",
+  "/index.html",
+  "/manifest.json",
+  "/favicon.ico?v=2",
+  "/logo-icon-192.png?v=2",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

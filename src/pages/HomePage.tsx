@@ -24,6 +24,8 @@ import { usePublicCatalog } from "@/lib/client-api";
 import { eventHref, type PublicEvent } from "@/lib/public-events-shared";
 import { formatBDT } from "@/lib/ui/cn";
 import { demoEventImage } from "@/components/marketplace/categoryStyle";
+import { useJsonLd } from "@/lib/seo";
+import { HOME_FAQ_SCHEMA } from "@/lib/aeo-schemas";
 
 function Hero({
   cities,
@@ -155,6 +157,7 @@ function Hero({
 }
 
 export function HomePage() {
+  useJsonLd("home-faq", HOME_FAQ_SCHEMA);
   const { catalog, loading, error } = usePublicCatalog();
 
   const events = catalog?.events || [];

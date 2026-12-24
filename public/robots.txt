@@ -11,4 +11,95 @@ Disallow: /checkout
 Disallow: /tickets
 Disallow: /portal
 
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+Disallow: /organizer
+Disallow: /scanner
+Disallow: /provider
+Disallow: /sponsor
+Disallow: /wallet
+Disallow: /profile
+Disallow: /checkout
+Disallow: /tickets
+Disallow: /portal
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /organizer
+Disallow: /scanner
+Disallow: /provider
+Disallow: /sponsor
+Disallow: /wallet
+Disallow: /profile
+Disallow: /checkout
+Disallow: /tickets
+Disallow: /portal
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin
+Disallow: /organizer
+Disallow: /scanner
+Disallow: /provider
+Disallow: /sponsor
+Disallow: /wallet
+Disallow: /profile
+Disallow: /checkout
+Disallow: /tickets
+Disallow: /portal
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /organizer
+Disallow: /scanner
+Disallow: /provider
+Disallow: /sponsor
+Disallow: /wallet
+Disallow: /profile
+Disallow: /checkout
+Disallow: /tickets
+Disallow: /portal
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+Disallow: /organizer
+Disallow: /scanner
+Disallow: /provider
+Disallow: /sponsor
+Disallow: /wallet
+Disallow: /profile
+Disallow: /checkout
+Disallow: /tickets
+Disallow: /portal
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+Disallow: /organizer
+Disallow: /scanner
+Disallow: /provider
+Disallow: /sponsor
+Disallow: /wallet
+Disallow: /profile
+Disallow: /checkout
+Disallow: /tickets
+Disallow: /portal
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /admin
+Disallow: /organizer
+Disallow: /scanner
+Disallow: /provider
+Disallow: /sponsor
+Disallow: /wallet
+Disallow: /profile
+Disallow: /checkout
+Disallow: /tickets
+Disallow: /portal
+
 Sitemap: https://ayojon.select/sitemap.xml
