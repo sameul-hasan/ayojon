@@ -22,7 +22,11 @@ This journal tracks every visual, architectural, and business-model update on `r
 
 ## Chronological Update Log
 
-### 2026-12-24 — Page 11 Finalized (`CheckInScannerPage` `/scanner` & `CheckInScanner`)
+### 2026-12-24 — Page 12 Finalized (`ProfilePage` `/profile`)
+- **Unified Hero & 3-Tab Alpona Switcher (`ProfilePage.tsx`):** Added Profile Hero (`CornerQuarterMandalas` **A1**, `JamdaniBorderStrip`, Sapphire fallback avatar, workspace pills, Sign Out) + 3-tab `AlponaRosette` pill switcher (`Personal Info` | `Payouts` | `Role Upgrades`) with zero-overflow `grid-cols-3` mobile layout.
+- **Managed Firm Role Alignment & Clean Avatar Toggle:** Replaced standalone `"Venue Partner — List halls & venues"` with `Production / Supply Partner` (`AV, decor, stage & venue ops`), tucked `Change photo URL / presets` behind a collapsible toggle, and upgraded all primary CTAs to `.btn-aurora`.
+
+### 2026-12-24 — Page 11 Finalized (`CheckInScannerPage` `/scanner` & `CheckInScanner`) (`1d1dfb2` / `2985d90`)
 - **Mobile-First Gate Cockpit (`CheckInScannerPage.tsx`, `CheckInScanner.tsx`):** Switched to `bg-transparent` over `AuroraBackdrop`, removed the duplicate sub-header bar, and built a unified Gate Terminal Hero (`CornerQuarterMandalas` **A1**, `JamdaniBorderStrip`, 3 `tabular-nums` KPIs, Event selector).
 - **3-Tab Alpona Switcher & Sapphire Viewfinder:** Organized into `Scanner` | `Recent Check-Ins` | `Door Payments` (`AlponaRosette` pills), with a glowing Sapphire camera viewfinder (`DiagonalCornerBlooms` **A3**), `.btn-aurora` `Start Camera Scanner`, and Light/Dark-safe `ADMIT` / `DUPLICATE` / `DENIED` verdict banners.
 
