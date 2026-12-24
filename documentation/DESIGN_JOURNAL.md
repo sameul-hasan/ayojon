@@ -22,7 +22,11 @@ This journal tracks every visual, architectural, and business-model update on `r
 
 ## Chronological Update Log
 
-### 2026-12-24 — Final Polish Sweep (2027 Event Dates, `/venues` Cleanup, `404`/`401`/`403` & Dark Contrast)
+### 2026-12-24 — Signature Boarding Pass & Print Ticket Redesign (`TicketDetailPage`, `TicketPrintActions`, `TicketCard`, `brand.css`)
+- **Printable Boarding Pass (`TicketDetailPage.tsx`, `brand.css`):** Added dedicated `@media print` A4 rules (`exact` Sapphire header colors, `break-inside: avoid`, hidden ambient Aurora orbs, and a print-only footer receipt strip). Redesigned the pass with `/logo-dark.png` + `CornerQuarterMandalas` (**A1**) + `JamdaniBorderStrip` header, 2×2 structured metadata cards, SHA-256 verification strip, and perforated tear-off `ADMIT ONE` QR stub with semi-circular punch notches.
+- **Action Pills & Wallet Parity (`TicketPrintActions.tsx`, `TicketCard.tsx`):** Upgraded `Print / Save PDF` to `.btn-aurora` alongside rounded-full `.ics` / Google Calendar / Copy Link pills, and added matching punch notches + `ADMIT ONE` micro-label to `TicketCard`.
+
+### 2026-12-24 — Final Polish Sweep (2027 Event Dates, `/venues` Cleanup, `404`/`401`/`403` & Dark Contrast) (`6670a8f`)
 - **Upcoming 2027 Event Dates (`seed.ts`):** Shifted seeded event `starts_at`/`ends_at` timestamps from `2026-` to `2027-` so live end-to-end **Checkout (`/events/:slug/checkout`)** works without hitting `"Sales Have Ended"`.
 - **Link & Brand Hygiene:** Redirected leftover `/venues` links (`MobileNavigation`, `OrganizerWorkspaceView`, `ProviderWorkspaceView`, `HostVendorsLandingPage`) to `/services`, and normalized user-facing `"Aayojon"` strings to `"Ayojon"`.
 - **`NotFoundPage`, `AccessDeniedView` & Admin Payout Card:** Upgraded `404` and `401`/`403`/`SUSPENDED` cards to `bg-transparent` + `CornerQuarterMandalas` (**A1**) + `JamdaniBorderStrip` + `.btn-aurora`, and fixed dark-mode contrast on `SuperAdminConsolePage`'s `Organizer Net Payouts` box.

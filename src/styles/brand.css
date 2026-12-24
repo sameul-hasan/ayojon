@@ -709,3 +709,31 @@ html[data-theme="dark"] .ayojon-aurora-3,
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   Ayojon Official Admission Pass — Dedicated Print / Save-as-PDF Styling
+   ========================================================================== */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #09090b !important;
+  }
+
+  .ayojon-aurora-backdrop,
+  .ayojon-aurora-orb {
+    display: none !important;
+  }
+
+  .ayojon-print-pass {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

@@ -20,7 +20,7 @@ import { PublicNavbar } from "@/components/layout/PublicNavbar";
 import { PublicFooter } from "@/components/layout/PublicFooter";
 import { QrMatrixSvg } from "@/components/QrMatrixSvg";
 import { TicketPrintActions } from "@/components/attendee/TicketPrintActions";
-import { CornerQuarterMandalas, JamdaniBorderStrip } from "@/components/ui/AlponaPattern";
+import { CornerQuarterMandalas, DiagonalCornerBlooms, JamdaniBorderStrip } from "@/components/ui/AlponaPattern";
 import { clientTransferTicket, fetchDatabaseState, subscribeToDbChanges } from "@/lib/client-api";
 import { useAuth } from "@/lib/firebase/auth-context";
 
@@ -184,85 +184,174 @@ export function TicketDetailPage() {
           </div>
         </div>
 
-        {/* TICKET CARD PASS */}
-        <div className="rounded-[24px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md overflow-hidden shadow-card print:shadow-none print:border-zinc-300">
-          <div className="relative overflow-hidden bg-gradient-to-br from-[#0B162C] via-[#132952] to-[#1E40AF] p-6 sm:p-8 text-white">
+        {/* SIGNATURE BOARDING PASS & PRINTABLE TICKET */}
+        <article className="ayojon-print-pass relative rounded-[24px] border border-line bg-surface/95 dark:bg-[#111318]/95 print:bg-white print:text-[#09090B] backdrop-blur-md overflow-hidden shadow-card print:shadow-none print:border-zinc-300">
+          {/* Top Sapphire Brand Header Band */}
+          <div className="relative overflow-hidden bg-gradient-to-br from-[#090D18] via-[#132952] to-[#1E40AF] p-6 sm:p-7 text-white">
             <CornerQuarterMandalas className="text-brand-300/25" />
-            <div className="relative z-10 flex items-start justify-between gap-4">
-              <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-md px-3 py-1 text-[11px] font-semibold text-white mb-2.5 border border-white/15">
-                  <Ticket className="size-3.5 text-brand-300" />
-                  <span>Ayojon Official Admission Pass</span>
-                </span>
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">{event?.title}</h1>
-                {org?.name && <p className="mt-1 text-xs text-brand-200">{org.name}</p>}
+
+            <div className="relative z-10 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <img
+                    src="/logo-dark.png"
+                    alt="Ayojon"
+                    draggable={false}
+                    className="h-7 w-auto object-contain"
+                  />
+                  <span className="hidden sm:inline-block h-4 w-px bg-white/25" aria-hidden />
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-brand-200">
+                    Official Admission Pass
+                  </span>
+                </div>
+
+                <div className="shrink-0">
+                  {isValid ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 px-3 py-1 text-xs font-bold text-emerald-200">
+                      <CheckCircle2 className="size-3.5" /> VALID PASS
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 px-3 py-1 text-xs font-bold text-amber-200">
+                      ALREADY USED
+                    </span>
+                  )}
+                </div>
               </div>
 
-              <div className="shrink-0 text-right">
-                {isValid ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 px-3 py-1 text-xs font-bold text-emerald-200">
-                    <CheckCircle2 className="size-3.5" /> VALID PASS
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 border border-amber-400/40 px-3 py-1 text-xs font-bold text-amber-200">
-                    ALREADY USED
-                  </span>
+              <div>
+                <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight text-white">
+                  {event?.title || "Ayojon Event"}
+                </h1>
+                {org?.name && (
+                  <p className="mt-1 text-xs font-medium text-brand-200">
+                    Hosted by {org.name}
+                  </p>
                 )}
               </div>
             </div>
-            <div className="relative z-10 mt-6 -mx-6 -mb-6 sm:-mx-8 sm:-mb-8 text-brand-300/35">
+
+            <div className="relative z-10 mt-6 -mx-6 -mb-6 sm:-mx-7 sm:-mb-7 text-brand-300/35">
               <JamdaniBorderStrip />
             </div>
           </div>
 
-          <div className="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-            {/* QR CODE CONTAINER */}
-            <div className="md:col-span-5 flex flex-col items-center justify-center p-6 bg-canvas-alt/70 dark:bg-white/[0.03] rounded-2xl border border-line text-center">
-              <div className="p-3.5 bg-white rounded-2xl shadow-xs border border-zinc-200">
-                <QrMatrixSvg tokenHash={ticket.token_hash || ticket.id} size={180} />
+          {/* 2-Column Boarding Pass Body */}
+          <div className="grid grid-cols-1 md:grid-cols-12 print:grid-cols-12">
+            {/* Left Main Pass Details */}
+            <div className="md:col-span-8 print:col-span-8 p-6 sm:p-7 space-y-5 flex flex-col justify-between">
+              <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-4 text-xs">
+                <div className="rounded-xl border border-line print:border-zinc-200 bg-canvas-alt/40 dark:bg-white/[0.02] print:bg-zinc-50 p-3.5 space-y-1">
+                  <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-ink-muted print:text-zinc-500">
+                    <CalendarDays className="size-3.5 text-brand-500 print:text-blue-600" />
+                    <span>Date &amp; Time</span>
+                  </div>
+                  <div className="text-sm font-bold text-ink print:text-[#09090B]">{fullDate}</div>
+                  <div className="text-[11px] text-ink-muted print:text-zinc-600 tabular-nums">
+                    {timeRange} (BST)
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-line print:border-zinc-200 bg-canvas-alt/40 dark:bg-white/[0.02] print:bg-zinc-50 p-3.5 space-y-1">
+                  <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-ink-muted print:text-zinc-500">
+                    <MapPin className="size-3.5 text-brand-500 print:text-blue-600" />
+                    <span>Venue &amp; Location</span>
+                  </div>
+                  <div className="text-sm font-bold text-ink print:text-[#09090B]">
+                    {venue?.name || (event?.is_online ? "Online Live Stream" : "TBA")}
+                  </div>
+                  <div className="text-[11px] text-ink-muted print:text-zinc-600">
+                    {venue?.address || (event?.is_online ? "Join link in calendar invite" : "Dhaka, Bangladesh")}
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-line print:border-zinc-200 bg-canvas-alt/40 dark:bg-white/[0.02] print:bg-zinc-50 p-3.5 space-y-1">
+                  <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-ink-muted print:text-zinc-500">
+                    <User className="size-3.5 text-brand-500 print:text-blue-600" />
+                    <span>Pass Holder</span>
+                  </div>
+                  <div className="text-sm font-bold text-ink print:text-[#09090B]">
+                    {reg?.attendee_name || currentUser?.displayName || "Attendee"}
+                  </div>
+                  <div className="text-[11px] font-mono text-ink-muted print:text-zinc-600 break-all">
+                    {reg?.attendee_email || currentUser?.email || "attendee@ayojon.select"}
+                  </div>
+                  {phone && (
+                    <div className="text-[11px] font-mono text-ink-muted print:text-zinc-600">
+                      {phone}
+                    </div>
+                  )}
+                </div>
+
+                <div className="rounded-xl border border-line print:border-zinc-200 bg-canvas-alt/40 dark:bg-white/[0.02] print:bg-zinc-50 p-3.5 space-y-1">
+                  <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-ink-muted print:text-zinc-500">
+                    <Ticket className="size-3.5 text-brand-500 print:text-blue-600" />
+                    <span>Ticket Tier &amp; Ref</span>
+                  </div>
+                  <div className="text-sm font-bold text-ink print:text-[#09090B]">
+                    {ticket.ticket_type_name || "General Admission"}
+                  </div>
+                  <div className="text-[11px] font-mono text-ink-muted print:text-zinc-600">
+                    Order {orderRef}
+                  </div>
+                </div>
               </div>
-              <p className="mt-3 text-xs font-mono text-ink font-bold tracking-wider">{ticket.id}</p>
-              {ticket.qr_token && (
-                <p className="mt-1 text-[10px] font-mono text-ink-muted break-all">{ticket.qr_token}</p>
-              )}
-              <p className="text-[11px] text-ink-muted mt-1">Present this QR at the entrance gate</p>
+
+              {/* Gate Verification & Policy Strip */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line print:border-zinc-200 bg-canvas-alt/60 dark:bg-white/[0.03] print:bg-zinc-50 px-4 py-3 text-[11px] text-ink-muted print:text-zinc-600">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-ink print:text-[#09090B]">
+                  <ShieldCheck className="size-4 text-brand-500 print:text-blue-600 shrink-0" />
+                  <span>SHA-256 Tamper-Evident Credential</span>
+                </span>
+                <span>Single-Use Entry · Arrive 20 mins before doors open</span>
+              </div>
             </div>
 
-            {/* DETAILS */}
-            <div className="md:col-span-7 space-y-4 text-xs">
-              <div className="grid grid-cols-2 gap-4 border-b border-line pb-4">
-                <div>
-                  <div className="text-ink-muted font-medium">Attendee</div>
-                  <div className="text-sm font-bold text-ink mt-0.5">{reg?.attendee_name || currentUser?.displayName || "Attendee"}</div>
-                  <div className="text-ink-muted font-mono">{reg?.attendee_email || currentUser?.email || "attendee@ayojon.select"}</div>
-                </div>
-                <div>
-                  <div className="text-ink-muted font-medium">Ticket Type</div>
-                  <div className="text-sm font-bold text-ink mt-0.5">{ticket.ticket_type_name || "General Admission"}</div>
-                  <div className="text-ink-muted font-mono">{orderRef}</div>
-                </div>
-              </div>
+            {/* Right Perforated Tear-Off QR Stub */}
+            <div className="md:col-span-4 print:col-span-4 relative border-t md:border-t-0 md:border-l print:border-t-0 print:border-l border-dashed border-line print:border-zinc-300 p-6 flex flex-col items-center justify-center text-center bg-canvas-alt/40 dark:bg-white/[0.02] print:bg-zinc-50/70">
+              {/* Semi-circular ticket punch notches */}
+              <span
+                aria-hidden
+                className="hidden md:block print:hidden absolute -left-3 -top-3 size-6 rounded-full bg-canvas dark:bg-[#09090B] border border-line"
+              />
+              <span
+                aria-hidden
+                className="hidden md:block print:hidden absolute -left-3 -bottom-3 size-6 rounded-full bg-canvas dark:bg-[#09090B] border border-line"
+              />
 
-              <div className="space-y-3">
-                <div className="flex items-start gap-2.5">
-                  <CalendarDays className="size-4 text-brand-600 shrink-0 mt-0.5" />
-                  <div>
-                    <div className="font-bold text-ink">{fullDate}</div>
-                    <div className="text-ink-muted">{timeRange} (Bangladesh Standard Time)</div>
-                  </div>
+              <DiagonalCornerBlooms className="text-brand-600/15 dark:text-brand-400/20 print:hidden" />
+
+              <div className="relative z-10 flex flex-col items-center">
+                <span className="mb-2.5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-brand-600 dark:text-brand-400 print:text-blue-700">
+                  ADMIT ONE
+                </span>
+
+                <div className="p-3.5 bg-white rounded-2xl shadow-xs border border-zinc-200">
+                  <QrMatrixSvg tokenHash={ticket.token_hash || ticket.id} size={164} />
                 </div>
 
-                <div className="flex items-start gap-2.5">
-                  <MapPin className="size-4 text-brand-600 shrink-0 mt-0.5" />
-                  <div>
-                    <div className="font-bold text-ink">{venue?.name || "Online / TBA"}</div>
-                    <div className="text-ink-muted">{venue?.address || "Dhaka, Bangladesh"}</div>
-                  </div>
-                </div>
+                <p className="mt-3 text-xs font-mono text-ink print:text-[#09090B] font-bold tracking-wider">
+                  {ticket.id}
+                </p>
+                {ticket.qr_token && (
+                  <p className="mt-1 text-[10px] font-mono text-ink-muted print:text-zinc-500 break-all max-w-[190px]">
+                    {ticket.qr_token}
+                  </p>
+                )}
+                <p className="text-[11px] text-ink-muted print:text-zinc-600 mt-1.5">
+                  Scan at Entrance Gate
+                </p>
               </div>
             </div>
           </div>
-        </div>
+
+          {/* Print-Only Footer Receipt Strip */}
+          <div className="hidden print:flex items-center justify-between border-t border-zinc-200 px-7 py-3 text-[10px] text-zinc-500">
+            <span>
+              Issued by Ayojon (ayojon.select) · Order {orderRef} · Verified SHA-256 Pass
+            </span>
+            <span>Keep this pass flat &amp; dry for optical gate scanning</span>
+          </div>
+        </article>
       </main>
 
       {transferOpen && (

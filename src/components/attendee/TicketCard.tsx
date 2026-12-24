@@ -121,7 +121,18 @@ export function TicketCard({
         </div>
 
         {/* Right Perforated QR Stub */}
-        <div className="flex shrink-0 flex-col items-center justify-between gap-3 border-t border-dashed border-line sm:border-t-0 sm:border-l p-5 sm:w-44 bg-canvas-alt/40 dark:bg-white/[0.02]">
+        <div className="relative flex shrink-0 flex-col items-center justify-between gap-2.5 border-t border-dashed border-line sm:border-t-0 sm:border-l p-5 sm:w-44 bg-canvas-alt/40 dark:bg-white/[0.02]">
+          <span
+            aria-hidden
+            className="hidden sm:block absolute -left-2.5 -top-2.5 size-5 rounded-full bg-canvas dark:bg-[#09090B] border border-line"
+          />
+          <span
+            aria-hidden
+            className="hidden sm:block absolute -left-2.5 -bottom-2.5 size-5 rounded-full bg-canvas dark:bg-[#09090B] border border-line"
+          />
+          <span className="text-[9px] font-extrabold uppercase tracking-[0.2em] text-brand-600 dark:text-brand-400">
+            ADMIT ONE
+          </span>
           <button
             type="button"
             onClick={() => onOpenQr(ticket)}
