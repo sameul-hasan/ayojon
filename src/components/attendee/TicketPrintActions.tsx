@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { Calendar, Check, Copy, Download, Printer } from "lucide-react";
+import { Calendar, Check, Copy, Download, ImageDown, Printer } from "lucide-react";
 import { buildGoogleCalendarUrl, downloadEventIcs } from "@/lib/calendar";
+import { downloadTicketPassPng, type TicketPassPngData } from "@/lib/ticket-pass-png";
 
 export function TicketPrintActions({
   ticketId,
@@ -10,19 +11,29 @@ export function TicketPrintActions({
   startsAt,
   endsAt,
   location,
+  passPngData,
 }: {
   ticketId: string;
   eventTitle: string;
   startsAt: string;
   endsAt: string;
   location: string;
+  passPngData?: TicketPassPngData;
 }) {
   const [copied, setCopied] = useState(false);
+  const [savedPng, setSavedPng] = useState(false);
 
   const handlePrint = () => {
     if (typeof window !== "undefined") {
       window.print();
     }
+  };
+
+  const handleSavePng = async () => {
+    if (!passPngData) return;
+    await downloadTicketPassPng(passPngData);
+    setSavedPng(true);
+    setTimeout(() => setSavedPng(false), 2200);
   };
 
   const handleCopyLink = async () => {
@@ -57,6 +68,21 @@ export function TicketPrintActions({
         <Printer className="size-3.5" />
         <span>Print / Save PDF</span>
       </button>
+
+      {passPngData && (
+        <button
+          type="button"
+          onClick={handleSavePng}
+          className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-brand-200 dark:border-brand-500/40 bg-brand-50 dark:bg-brand-500/10 px-3.5 text-xs font-semibold text-brand-700 dark:text-brand-300 hover:border-brand-400 transition"
+        >
+          {savedPng ? (
+            <Check className="size-3.5 text-emerald-500" />
+          ) : (
+            <ImageDown className="size-3.5" />
+          )}
+          <span>{savedPng ? "Saved PNG!" : "Save Pass Image (PNG)"}</span>
+        </button>
+      )}
 
       <button
         type="button"

@@ -22,9 +22,9 @@ This journal tracks every visual, architectural, and business-model update on `r
 
 ## Chronological Update Log
 
-### 2026-12-24 — Signature Boarding Pass & Print Ticket Redesign (`TicketDetailPage`, `TicketPrintActions`, `TicketCard`, `brand.css`)
-- **Printable Boarding Pass (`TicketDetailPage.tsx`, `brand.css`):** Added dedicated `@media print` A4 rules (`exact` Sapphire header colors, `break-inside: avoid`, hidden ambient Aurora orbs, and a print-only footer receipt strip). Redesigned the pass with `/logo-dark.png` + `CornerQuarterMandalas` (**A1**) + `JamdaniBorderStrip` header, 2×2 structured metadata cards, SHA-256 verification strip, and perforated tear-off `ADMIT ONE` QR stub with semi-circular punch notches.
-- **Action Pills & Wallet Parity (`TicketPrintActions.tsx`, `TicketCard.tsx`):** Upgraded `Print / Save PDF` to `.btn-aurora` alongside rounded-full `.ics` / Google Calendar / Copy Link pills, and added matching punch notches + `ADMIT ONE` micro-label to `TicketCard`.
+### 2026-12-24 — Signature Boarding Pass & Print Ticket Redesign (`TicketDetailPage`, `TicketPrintActions`, `TicketCard`, `ticket-pass-png`, `brand.css`)
+- **Hybrid Cover Photo + Pure Graphic Print (`TicketDetailPage.tsx`, `brand.css`):** Screen header blends the Event Cover Photo + framed thumbnail with the MagicPath Sapphire scrim (`CornerQuarterMandalas` **A1**, `JamdaniBorderStrip`); `@media print` hides photos for ink-saving pure-graphic Sapphire A4 printing and adds a `✂ Cut along this dotted line` + **Gate & Entry Guidelines** + **Official Order Receipt** block.
+- **1-Tap PNG Export (`src/lib/ticket-pass-png.ts`, `TicketPrintActions.tsx`):** Added client-side 2× Retina (`1080×1520`) `<canvas>` PNG pass generator (`Save Pass Image (PNG)`) alongside `Print / Save PDF`, `.ics`, `Google Calendar`, and `Copy Link`. Added preview-only `/tickets/demo` on localhost/preview tunnels.
 
 ### 2026-12-24 — Final Polish Sweep (2027 Event Dates, `/venues` Cleanup, `404`/`401`/`403` & Dark Contrast) (`6670a8f`)
 - **Upcoming 2027 Event Dates (`seed.ts`):** Shifted seeded event `starts_at`/`ends_at` timestamps from `2026-` to `2027-` so live end-to-end **Checkout (`/events/:slug/checkout`)** works without hitting `"Sales Have Ended"`.

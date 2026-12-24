@@ -14,6 +14,7 @@ import {
   Ticket,
   User,
   AlertCircle,
+  Scissors,
   X,
 } from "lucide-react";
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
@@ -21,6 +22,9 @@ import { PublicFooter } from "@/components/layout/PublicFooter";
 import { QrMatrixSvg } from "@/components/QrMatrixSvg";
 import { TicketPrintActions } from "@/components/attendee/TicketPrintActions";
 import { CornerQuarterMandalas, DiagonalCornerBlooms, JamdaniBorderStrip } from "@/components/ui/AlponaPattern";
+import { demoEventImage } from "@/components/marketplace/categoryStyle";
+import { isLocalDevHost, isPreviewTunnelHost } from "@/lib/domain-routing";
+import { createInitialSeed } from "@/lib/seed";
 import { clientTransferTicket, fetchDatabaseState, subscribeToDbChanges } from "@/lib/client-api";
 import { useAuth } from "@/lib/firebase/auth-context";
 
@@ -40,6 +44,42 @@ export function TicketDetailPage() {
 
   useEffect(() => {
     document.title = "Admission Pass | Ayojon";
+    const canShowDemoPass =
+      id === "demo" &&
+      typeof window !== "undefined" &&
+      (isLocalDevHost(window.location.hostname) || isPreviewTunnelHost(window.location.hostname));
+
+    if (canShowDemoPass) {
+      const seed = createInitialSeed();
+      const ticket = seed.tickets[0];
+      const event = seed.events.find((e) => e.id === ticket?.event_id) || seed.events[0];
+      const venue = seed.venues.find((v) => v.id === event?.venue_id) || seed.venues[0];
+      const reg = seed.registrations.find((r) => r.id === ticket?.registration_id);
+      const order = reg?.order_id ? seed.orders.find((o) => o.id === reg.order_id) : null;
+      const org = seed.organizations.find((o) => o.id === event?.organization_id) || seed.organizations[0];
+      const phone = reg?.attendee_phone || order?.attendee_phone || "+880 1711-000000";
+      const orderRef = order?.id ? `#${order.id}` : `#${ticket?.registration_id || "ORD-DEMO-2027"}`;
+
+      if (event?.title) {
+        document.title = `${event.title} — Demo Pass | Ayojon`;
+      }
+      setTicketData({
+        ticket,
+        event,
+        venue,
+        reg,
+        order,
+        org,
+        checkIn: null,
+        phone,
+        orderRef,
+        isDemo: true,
+      });
+      setError(null);
+      setLoading(false);
+      return;
+    }
+
     const loadPass = () => {
       fetchDatabaseState()
         .then((db) => {
@@ -180,14 +220,42 @@ export function TicketDetailPage() {
               startsAt={event?.starts_at || ""}
               endsAt={event?.ends_at || ""}
               location={venue?.name || "Dhaka, Bangladesh"}
+              passPngData={{
+                ticketId: ticket.id,
+                qrToken: ticket.qr_token,
+                tokenHash: ticket.token_hash || ticket.id,
+                eventTitle: event?.title || "Ayojon Event",
+                organizerName: org?.name,
+                dateText: fullDate,
+                timeText: timeRange,
+                venueName: venue?.name || (event?.is_online ? "Online Live Stream" : "Dhaka"),
+                venueAddress: venue?.address || "Dhaka, Bangladesh",
+                attendeeName: reg?.attendee_name || currentUser?.displayName || "Attendee",
+                attendeeEmail: reg?.attendee_email || currentUser?.email || "attendee@ayojon.select",
+                tierName: ticket.ticket_type_name || "General Admission",
+                orderRef,
+                isValid,
+              }}
             />
           </div>
         </div>
 
         {/* SIGNATURE BOARDING PASS & PRINTABLE TICKET */}
         <article className="ayojon-print-pass relative rounded-[24px] border border-line bg-surface/95 dark:bg-[#111318]/95 print:bg-white print:text-[#09090B] backdrop-blur-md overflow-hidden shadow-card print:shadow-none print:border-zinc-300">
-          {/* Top Sapphire Brand Header Band */}
+          {/* Top Hybrid Sapphire Brand Header Band (Cover Photo on Screen -> Pure Graphic in Print) */}
           <div className="relative overflow-hidden bg-gradient-to-br from-[#090D18] via-[#132952] to-[#1E40AF] p-6 sm:p-7 text-white">
+            {/* Screen-only atmospheric event cover photo + Sapphire scrim */}
+            <img
+              src={event?.cover_image_url || demoEventImage(event?.category_id || "")}
+              alt=""
+              aria-hidden
+              className="print:hidden pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30 mix-blend-luminosity"
+            />
+            <div
+              aria-hidden
+              className="print:hidden pointer-events-none absolute inset-0 bg-gradient-to-br from-[#090D18]/90 via-[#132952]/82 to-[#1E40AF]/78"
+            />
+
             <CornerQuarterMandalas className="text-brand-300/25" />
 
             <div className="relative z-10 space-y-4">
@@ -200,7 +268,7 @@ export function TicketDetailPage() {
                     className="h-7 w-auto object-contain"
                   />
                   <span className="hidden sm:inline-block h-4 w-px bg-white/25" aria-hidden />
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-brand-200">
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-blue-100">
                     Official Admission Pass
                   </span>
                 </div>
@@ -218,15 +286,26 @@ export function TicketDetailPage() {
                 </div>
               </div>
 
-              <div>
-                <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight text-white">
-                  {event?.title || "Ayojon Event"}
-                </h1>
-                {org?.name && (
-                  <p className="mt-1 text-xs font-medium text-brand-200">
-                    Hosted by {org.name}
-                  </p>
-                )}
+              <div className="flex items-end justify-between gap-4">
+                <div className="min-w-0">
+                  <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight text-white">
+                    {event?.title || "Ayojon Event"}
+                  </h1>
+                  {org?.name && (
+                    <p className="mt-1 text-xs font-medium text-blue-100">
+                      Hosted by {org.name}
+                    </p>
+                  )}
+                </div>
+
+                {/* Screen-only framed event thumbnail */}
+                <div className="print:hidden hidden sm:block shrink-0 w-28 aspect-[16/10] overflow-hidden rounded-xl border border-white/25 shadow-md">
+                  <img
+                    src={event?.cover_image_url || demoEventImage(event?.category_id || "")}
+                    alt={event?.title || "Event cover"}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
               </div>
             </div>
 
@@ -352,6 +431,59 @@ export function TicketDetailPage() {
             <span>Keep this pass flat &amp; dry for optical gate scanning</span>
           </div>
         </article>
+
+        {/* A4 Print-Only Cut Line + Gate Guidelines & Official Order Receipt */}
+        <div className="hidden print:block space-y-4 pt-3">
+          <div className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-widest text-zinc-400">
+            <Scissors className="size-3.5 shrink-0" />
+            <div className="flex-1 border-t border-dashed border-zinc-300" />
+            <span>Cut along this dotted line</span>
+            <div className="flex-1 border-t border-dashed border-zinc-300" />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4 rounded-2xl border border-zinc-200 bg-zinc-50 p-5 text-[11px] text-zinc-700">
+            <div className="space-y-1.5">
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-zinc-900">
+                Gate &amp; Entry Guidelines
+              </h2>
+              <ul className="list-disc pl-4 space-y-1 text-zinc-600">
+                <li>Arrive at least 20 minutes before doors open for smooth check-in.</li>
+                <li>Carry a valid Photo ID or University Student ID if required by your tier.</li>
+                <li>This SHA-256 QR credential is strictly single-use; do not share copies.</li>
+              </ul>
+            </div>
+
+            <div className="space-y-1.5 border-l border-zinc-200 pl-4">
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-zinc-900">
+                Official Order Receipt
+              </h2>
+              <dl className="space-y-1 text-zinc-600">
+                <div className="flex justify-between gap-2">
+                  <dt>Order Reference:</dt>
+                  <dd className="font-mono font-bold text-zinc-900">{orderRef}</dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt>Pass Holder:</dt>
+                  <dd className="font-semibold text-zinc-900">
+                    {reg?.attendee_name || currentUser?.displayName || "Attendee"}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt>Admission Tier:</dt>
+                  <dd className="font-semibold text-zinc-900">
+                    {ticket.ticket_type_name || "General Admission"}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt>Verification:</dt>
+                  <dd className="font-semibold text-emerald-700">
+                    {isValid ? "Valid · Ready for Gate" : "Checked In"}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
       </main>
 
       {transferOpen && (
