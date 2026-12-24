@@ -175,7 +175,7 @@ export function AboutStorySection() {
                 </h3>
 
                 <p className="max-w-[66ch] text-sm leading-relaxed text-blue-100/90 text-pretty">
-                  One itemized BDT quotation covering decor, lighting, sound, security, seating, and printings — backed by transparent pricing: <strong className="text-white">৳0 Free Events</strong> · <strong className="text-white">5% Self-Serve Paid</strong> · <strong className="text-white">8% Campus / 10% Standard Managed Firm</strong>.
+                  One itemized BDT quote covering decor, lighting, sound, security, seating, and printings — backed by transparent pricing: <strong className="text-white">৳0 Free Events</strong> · <strong className="text-white">5% Self-Serve</strong> · <strong className="text-white">12% Ayojon Managed (8% Campus)</strong>.
                 </p>
 
                 <div className="flex flex-wrap gap-2 pt-1">

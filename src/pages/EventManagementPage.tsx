@@ -267,6 +267,8 @@ export function EventManagementPage() {
     "ticketing_ops",
   ]);
   const [selectedExtras, setSelectedExtras] = useState<string[]>([]);
+  const [calcTickets, setCalcTickets] = useState<number>(500);
+  const [calcPrice, setCalcPrice] = useState<number>(500);
   const [eventTitle, setEventTitle] = useState("");
   const [city, setCity] = useState("Dhaka");
   const [attendees, setAttendees] = useState("450");
@@ -293,7 +295,7 @@ export function EventManagementPage() {
   const [partnerRef, setPartnerRef] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = "Host with Ayojon | Self-Serve & Managed Event Firm";
+    document.title = "Host with Ayojon | Self-Serve & Ayojon Managed";
     if (searchParams.get("role")?.toLowerCase() === "hosts") {
       document.getElementById("workflows")?.scrollIntoView({ behavior: "smooth" });
     }
@@ -422,13 +424,13 @@ export function EventManagementPage() {
                 </span>
               </h1>
               <p className="max-w-[64ch] text-sm leading-relaxed text-ink-muted sm:text-base text-pretty">
-                Apply as a Self-Serve Organizer to sell tickets in BDT with instant QR passes, or request our Managed Event Firm to handle decor, lighting, security, seating, printings, and gate operations under one live RFQ.
+                Choose <strong className="text-ink">Self-Serve</strong> to sell tickets in BDT with instant QR passes, or choose <strong className="text-ink">Ayojon Managed</strong> to hand decor, lighting, security, seating, printings, and gate operations to us under one instant quote.
               </p>
             </div>
 
             {/* Parallel Dual-Track Cards */}
             <div className="grid gap-5 lg:grid-cols-2">
-              {/* TRACK 1: SELF-SERVE ORGANIZER */}
+              {/* TRACK 1: SELF-SERVE */}
               <div className="relative flex flex-col justify-between overflow-hidden rounded-[22px] border border-brand-200/80 bg-surface/95 p-6 shadow-card backdrop-blur-md dark:border-[#60A5FA]/30 dark:bg-[#18181B]/90 sm:p-7">
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -436,10 +438,10 @@ export function EventManagementPage() {
                       <div className="flex size-10 items-center justify-center rounded-xl border border-brand-200 bg-brand-50 text-brand-600 dark:border-brand-500/35 dark:bg-[#1E3A8A]/45 dark:text-[#60A5FA]">
                         <Ticket className="size-5" aria-hidden />
                       </div>
-                      <h2 className="text-lg font-extrabold text-ink sm:text-xl">Apply as an Organizer</h2>
+                      <h2 className="text-lg font-extrabold text-ink sm:text-xl">Self-Serve</h2>
                     </div>
                     <span className="rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-[11px] font-bold text-brand-700 dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/45 dark:text-[#93C5FD]">
-                      5% Paid · 0% Free
+                      ৳0 Free · 5% Paid
                     </span>
                   </div>
 
@@ -494,7 +496,7 @@ export function EventManagementPage() {
                       <div className="flex size-10 items-center justify-center rounded-xl border border-brand-200 bg-brand-50 text-brand-600 dark:border-brand-500/35 dark:bg-[#1E3A8A]/45 dark:text-[#60A5FA]">
                         <Layers className="size-5" aria-hidden />
                       </div>
-                      <h2 className="text-lg font-extrabold text-ink sm:text-xl">Request Managed Event</h2>
+                      <h2 className="text-lg font-extrabold text-ink sm:text-xl">Ayojon Managed</h2>
                     </div>
                     <span className="rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-[11px] font-bold text-brand-700 dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/45 dark:text-[#93C5FD]">
                       12% Fee · 8% Campus
@@ -502,21 +504,21 @@ export function EventManagementPage() {
                   </div>
 
                   <p className="text-xs sm:text-sm leading-relaxed text-ink-muted">
-                    Hand full production to Ayojon&apos;s Managed Event Firm. Submit one live RFQ for decor, lighting, security, seating, printings, and gate operations with milestone billing.
+                    Hand full production to Ayojon Managed. Get one instant quote for decor, lighting, security, seating, printings, and gate operations with milestone billing.
                   </p>
 
                   <ul className="space-y-2 text-xs font-medium text-ink">
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="size-4 shrink-0 text-brand-600 dark:text-[#60A5FA]" />
-                      <span>6 production pillars under one itemized BDT quotation</span>
+                      <span>6 production services under one itemized BDT quote</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="size-4 shrink-0 text-brand-600 dark:text-[#60A5FA]" />
-                      <span>10% flat ticketing cut · 12% management fee (8% Campus/Enterprise)</span>
+                      <span>5% paid tickets (10% with full Ayojon gate &amp; promo) · 12% management fee (8% Campus)</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="size-4 shrink-0 text-brand-600 dark:text-[#60A5FA]" />
-                      <span>Tracked RFQ pipeline with 30% / 50% / 20% deposit milestones</span>
+                      <span>Tracked quote pipeline with 30% / 50% / 20% deposit milestones</span>
                     </li>
                   </ul>
                 </div>
@@ -526,15 +528,15 @@ export function EventManagementPage() {
                     href="#quote-builder"
                     className="btn-aurora inline-flex min-h-11 items-center justify-center gap-2 rounded-btn px-5 py-2.5 text-xs font-semibold sm:text-sm"
                   >
-                    <span>Build Live RFQ Quote</span>
+                    <span>Get Instant Quote</span>
                     <ArrowRight className="size-4" aria-hidden />
                   </a>
-                  <Link
-                    to="/about#pricing"
+                  <a
+                    href="#pricing"
                     className="inline-flex min-h-11 items-center justify-center rounded-btn border border-line bg-canvas-alt px-4 py-2.5 text-xs font-semibold text-ink hover:border-brand-300 dark:border-[#60A5FA]/30 dark:bg-[#1E293B]/80 dark:text-white"
                   >
-                    Full Pricing &amp; Plans
-                  </Link>
+                    Transparent Pricing
+                  </a>
                   <a
                     href="#workflows"
                     className="ml-auto text-xs font-semibold text-brand-600 hover:underline dark:text-[#93C5FD]"
@@ -562,13 +564,13 @@ export function EventManagementPage() {
           <div className="grid gap-6 lg:grid-cols-2">
             {[
               {
-                title: "Workflow A · Self-Serve Organizer",
-                badge: "5% Paid · 0% Free",
+                title: "Workflow A · Self-Serve",
+                badge: "৳0 Free · 5% Paid",
                 steps: SELF_SERVE_STEPS,
               },
               {
-                title: "Workflow B · Managed Event & RFQ Firm",
-                badge: "12% Fee (8% Campus)",
+                title: "Workflow B · Ayojon Managed",
+                badge: "12% Fee · 8% Campus",
                 steps: MANAGED_STEPS,
               },
             ].map((wf) => (
@@ -630,10 +632,10 @@ export function EventManagementPage() {
           <div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
               <h2 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
-                6 Managed Production Pillars
+                What We Handle
               </h2>
               <p className="mt-1 text-xs sm:text-sm text-ink-muted">
-                No juggling 6 separate contractors — combine any pillar into one itemized RFQ below.
+                No juggling 6 separate contractors — combine any service into one instant quote below.
               </p>
             </div>
           </div>
@@ -662,17 +664,245 @@ export function EventManagementPage() {
           </div>
         </section>
 
-        {/* 4. INTERACTIVE ITEMIZED RFQ SYSTEM + LIVE TRACKER */}
+        {/* 3.5 TRANSPARENT PRICING & INTERACTIVE PAYOUT PREVIEW */}
+        <section id="pricing" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div className="max-w-2xl space-y-1.5">
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-[#60A5FA]">
+                Transparent Pricing
+              </p>
+              <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+                Simple, Predictable BDT Pricing — Zero Hidden Fees
+              </h2>
+              <p className="text-sm text-ink-muted">
+                Start free with zero upfront cost. Pay only when you sell paid tickets or book Ayojon Managed production.
+              </p>
+            </div>
+          </div>
+
+          {/* Side-by-Side Pricing Cards */}
+          <div className="grid gap-5 lg:grid-cols-2">
+            {/* Card 1: Self-Serve */}
+            <div className="rounded-[22px] border border-line bg-surface/95 p-6 shadow-card dark:border-[#60A5FA]/25 dark:bg-[#18181B]/90 flex flex-col justify-between">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-[#60A5FA]">
+                    Track 1 · Self-Serve
+                  </span>
+                  <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                    ৳0 Setup Fee
+                  </span>
+                </div>
+
+                <div className="flex items-baseline gap-3">
+                  <span className="text-3xl font-extrabold tracking-tight text-ink">৳0</span>
+                  <span className="text-xs font-semibold text-ink-muted">on free events</span>
+                  <span className="text-ink-muted">·</span>
+                  <span className="text-3xl font-extrabold tracking-tight text-brand-600 dark:text-[#60A5FA]">5%</span>
+                  <span className="text-xs font-semibold text-ink-muted">on paid tickets</span>
+                </div>
+
+                <ul className="space-y-2 border-t border-line pt-4 text-xs font-medium text-ink">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <span>You keep <strong>95%</strong> of every paid ticket sold</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <span><strong>৳0 attendee fee</strong> — buyers pay exact ticket face value</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <span>Includes bKash/Nagad checkout, SHA-256 QR passes &amp; Gate Scanner</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="mt-5 pt-4 border-t border-line">
+                <Link
+                  to="/organizer"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-btn border border-line bg-canvas-alt px-4 py-2 text-xs font-bold text-ink hover:border-brand-400 transition"
+                >
+                  <span>Start Free in Organizer Studio</span>
+                  <ArrowRight className="size-3.5" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Card 2: Ayojon Managed */}
+            <div
+              className="rounded-[22px] border border-brand-500/40 p-6 text-white shadow-pop flex flex-col justify-between"
+              style={{
+                background: "linear-gradient(135deg, #090D18 0%, #132952 55%, #1E40AF 100%)",
+              }}
+            >
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-blue-200">
+                    Track 2 · Ayojon Managed
+                  </span>
+                  <span className="rounded-full bg-white/15 border border-blue-300/30 px-2.5 py-0.5 text-[11px] font-bold text-blue-100">
+                    8% Campus Rate
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-baseline gap-2.5">
+                  <span className="text-3xl font-extrabold tracking-tight text-white">12%</span>
+                  <span className="text-xs font-medium text-blue-100">management fee (8% Campus)</span>
+                  <span className="text-blue-200">·</span>
+                  <span className="text-xl font-extrabold tracking-tight text-blue-200">+5%</span>
+                  <span className="text-xs font-medium text-blue-100">paid tickets (10% full gate/promo)</span>
+                </div>
+
+                <ul className="space-y-2 border-t border-white/15 pt-4 text-xs font-medium text-blue-50">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="size-4 text-brand-300 shrink-0" />
+                    <span>Itemized production quote + 12% fee (discounted to <strong>8%</strong> for Campus Clubs)</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="size-4 text-brand-300 shrink-0" />
+                    <span><strong>৳0</strong> ticketing cut on free campus &amp; community events</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="size-4 text-brand-300 shrink-0" />
+                    <span>Milestone escrow: <strong>30%</strong> lock → <strong>50%</strong> 7d pre-event → <strong>20%</strong> post-event</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="mt-5 pt-4 border-t border-white/15">
+                <a
+                  href="#quote-builder"
+                  className="btn-aurora inline-flex min-h-10 items-center gap-2 rounded-btn px-4 py-2 text-xs font-bold text-white"
+                >
+                  <span>Build Your Instant Quote</span>
+                  <ArrowRight className="size-3.5" />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Interactive Ticket Payout Preview + No Hidden Fees Strip */}
+          <div className="rounded-2xl border border-line bg-surface/95 p-5 sm:p-6 shadow-card dark:border-white/10 dark:bg-[#18181B]/90 space-y-5">
+            <div className="grid gap-6 lg:grid-cols-12 items-center">
+              <div className="lg:col-span-7 space-y-4">
+                <div>
+                  <h3 className="text-base font-extrabold text-ink">
+                    Interactive Self-Serve Payout Preview
+                  </h3>
+                  <p className="text-xs text-ink-muted">
+                    See exactly what you keep in BDT before publishing.
+                  </p>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <span className="block text-[11px] font-semibold text-ink-muted mb-1.5">
+                      Tickets Sold
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {[100, 500, 1000, 2500].map((qty) => (
+                        <button
+                          key={qty}
+                          type="button"
+                          onClick={() => setCalcTickets(qty)}
+                          className={cn(
+                            "rounded-lg border px-2.5 py-1.5 text-xs font-bold tabular-nums cursor-pointer transition",
+                            calcTickets === qty
+                              ? "border-brand-600 bg-brand-600 text-white"
+                              : "border-line bg-canvas-alt text-ink hover:border-brand-400"
+                          )}
+                        >
+                          {qty.toLocaleString("en-IN")}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <span className="block text-[11px] font-semibold text-ink-muted mb-1.5">
+                      Ticket Price (BDT)
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {[200, 500, 1000, 1500].map((px) => (
+                        <button
+                          key={px}
+                          type="button"
+                          onClick={() => setCalcPrice(px)}
+                          className={cn(
+                            "rounded-lg border px-2.5 py-1.5 text-xs font-bold tabular-nums cursor-pointer transition",
+                            calcPrice === px
+                              ? "border-brand-600 bg-brand-600 text-white"
+                              : "border-line bg-canvas-alt text-ink hover:border-brand-400"
+                          )}
+                        >
+                          ৳{px.toLocaleString("en-IN")}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 rounded-xl border border-brand-200 dark:border-brand-500/30 bg-festive-wash p-4 space-y-2.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-ink-muted">
+                    Gross ({calcTickets.toLocaleString("en-IN")} × {formatTaka(calcPrice)})
+                  </span>
+                  <span className="font-bold text-ink tabular-nums">
+                    {formatTaka(calcTickets * calcPrice)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-ink-muted">Ayojon Self-Serve Fee (5%)</span>
+                  <span className="font-semibold text-ink-muted tabular-nums">
+                    −{formatTaka(Math.round(calcTickets * calcPrice * 0.05))}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-ink-muted">Attendee Fee</span>
+                  <span className="font-bold text-emerald-600 dark:text-emerald-400">৳0</span>
+                </div>
+                <div className="border-t border-line pt-2 flex items-center justify-between">
+                  <span className="text-xs font-bold text-ink">You Keep (95%)</span>
+                  <span className="text-xl font-extrabold text-brand-600 dark:text-[#60A5FA] tabular-nums">
+                    {formatTaka(calcTickets * calcPrice - Math.round(calcTickets * calcPrice * 0.05))}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Clear "No Hidden Fees" Optional Add-on Strip */}
+            <div className="border-t border-line pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span className="font-bold uppercase tracking-wider text-ink">
+                No Hidden Fees · Optional Managed Add-Ons:
+              </span>
+              <div className="flex flex-wrap items-center gap-2 text-ink-muted">
+                <span className="rounded-full border border-line bg-canvas-alt px-2.5 py-1 font-medium">
+                  Overtime &gt; 10 hrs: <strong className="text-ink">+৳12,000</strong>
+                </span>
+                <span className="rounded-full border border-line bg-canvas-alt px-2.5 py-1 font-medium">
+                  Rush Setup &lt; 48 hrs: <strong className="text-ink">+15%</strong>
+                </span>
+                <span className="rounded-full border border-line bg-canvas-alt px-2.5 py-1 font-medium">
+                  Outside Dhaka: <strong className="text-ink">+৳18,000</strong>
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. INTERACTIVE ITEMIZED QUOTE SYSTEM + LIVE TRACKER */}
         <section id="quote-builder" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           <div className="mb-6 max-w-2xl space-y-1.5">
             <p className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-[#60A5FA]">
-              Live RFQ &amp; Extra Charges Calculator
+              Instant Quote &amp; Add-Ons Calculator
             </p>
             <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-              Build &amp; Track Your Managed Event RFQ
+              Get an Instant Quote
             </h2>
             <p className="text-sm text-ink-muted">
-              Click a package preset or customize pillars and extra logistics below to generate a tracked BDT RFQ.
+              Click a package preset or customize services and optional logistics below to generate a tracked BDT quote.
             </p>
           </div>
 

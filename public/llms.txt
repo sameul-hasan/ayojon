@@ -10,9 +10,9 @@
 - **AI Event Planner:** Conversational event planning, budget estimation, and itemized RFQ drafting tailored to Bangladesh venues and campus budgets.
 
 ## Pricing Summary (BDT)
-- **Free Events (Self-Serve):** ৳0 platform fee.
-- **Paid Ticketing (Self-Serve):** 5% platform fee on paid tickets.
-- **Full-Service Managed Event Firm:** 10% standard management fee (8% for verified university clubs & campus fests), billed on a 30% / 50% / 20% milestone schedule.
+- **Self-Serve (Free Events):** ৳0 platform fee.
+- **Self-Serve (Paid Ticketing):** 5% platform fee on paid tickets (৳0 buyer fee; hosts keep 95%).
+- **Ayojon Managed:** Itemized production quote + 12% management fee (8% for verified university clubs & campus fests) + 5% paid tickets (10% with full Ayojon gate & promo), billed on a 30% / 50% / 20% milestone schedule.
 
 ## Key Public Pages
 - [Home](https://ayojon.select/): Platform overview, featured events, and host solutions.

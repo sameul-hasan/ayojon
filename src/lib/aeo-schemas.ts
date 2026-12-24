@@ -17,7 +17,7 @@ export const HOME_FAQ_SCHEMA: Record<string, unknown> = {
       name: "How much does it cost to host an event on Ayojon?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Free events carry a ৳0 platform fee. Paid self-serve ticketing has a 5% platform fee. Full-Service Managed Event Firm production carries a 10% standard management fee (8% for verified university clubs and campus events) on top of the itemized production quote.",
+        text: "Self-Serve is ৳0 on free events and 5% on paid tickets (৳0 attendee fee; hosts keep 95%). Ayojon Managed production carries a 12% management fee (8% for verified university clubs and campus events) plus 5% on paid tickets (or 10% with full Ayojon gate & promo).",
       },
     },
     {
@@ -57,7 +57,7 @@ export const SERVICES_AEO_SCHEMA: Record<string, unknown> = {
       email: "hello@ayojon.select",
       areaServed: ["Bangladesh", "Dhaka", "Chattogram", "Sylhet", "Rajshahi", "Khulna"],
       description:
-        "Self-serve event ticketing (৳0 free events, 5% paid) and Full-Service Managed Event Firm (10% standard / 8% campus fee) covering decor, lighting, AV sound, security, seating, printings, and gate operations.",
+        "Self-Serve event ticketing (৳0 free events, 5% paid) and Ayojon Managed production (12% standard / 8% campus fee) covering decor, lighting, AV sound, security, seating, printings, and gate operations.",
       serviceType: [
         "Event Ticketing Platform",
         "Full-Service Event Management",
@@ -77,18 +77,18 @@ export const SERVICES_AEO_SCHEMA: Record<string, unknown> = {
       mainEntity: [
         {
           "@type": "Question",
-          name: "What is the difference between Self-Serve Hosting and Full-Service Event Management on Ayojon?",
+          name: "What is the difference between Self-Serve and Ayojon Managed?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Self-Serve Hosting lets organizers publish events, sell BDT tickets (৳0 for free events, 5% on paid tickets), and scan QR passes at the gate. Full-Service Event Management adds turnkey physical production—decor, lighting, AV sound, security, seating, printings, and gate crew—under one itemized quotation.",
+            text: "Self-Serve lets organizers publish events, sell BDT tickets (৳0 for free events, 5% on paid tickets), and scan QR passes at the gate. Ayojon Managed adds turnkey physical production—decor, lighting, AV sound, security, seating, printings, and gate crew—under one instant quote.",
           },
         },
         {
           "@type": "Question",
-          name: "How are Full-Service Managed Event quotations billed?",
+          name: "How are Ayojon Managed quotes billed?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Managed quotations use a 30% booking mobilization, 50% pre-event production lock, and 20% post-event completion milestone schedule, with a 10% standard management fee (8% for university clubs and campus festivals).",
+            text: "Ayojon Managed quotes use a 30% booking lock, 50% pre-event setup, and 20% post-event completion milestone schedule, with a 12% management fee (8% for university clubs and campus festivals).",
           },
         },
       ],

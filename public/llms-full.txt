@@ -18,11 +18,11 @@ Ayojon connects event attendees, university clubs, independent organizers, corpo
 - **Pricing:** Free events carry a **৳0** platform fee. Paid ticket sales carry a **5%** self-serve platform fee.
 - **Operations:** Real-time attendee rosters, CSV export, order payment verification, and a mobile-responsive offline-capable QR Gate Check-In Scanner for entrance staff.
 
-## 4. Full-Service Managed Event Firm (`/services`)
-For hosts who want turnkey physical execution alongside digital ticketing, Ayojon operates a Full-Service Managed Event Firm under a single itemized quotation:
+## 4. Ayojon Managed (`/services`)
+For hosts who want turnkey physical execution alongside digital ticketing, **Ayojon Managed** delivers everything under a single instant quote:
 - **Included Production Scope:** Venue decoration & branding, stage lighting & trusses, AV sound systems, trained security & crowd marshals, tables, chairs & seating layouts, banners & printings, ticket keeping, and on-site gate maintenance.
-- **Management Fee:** **10%** standard management fee, discounted to **8%** for verified university clubs and campus festivals.
-- **Milestone Billing:** 30% booking mobilization, 50% pre-event production lock, and 20% post-event completion settlement.
+- **Management Fee:** **12%** standard management fee, discounted to **8%** for verified university clubs and campus festivals, plus **5%** on paid tickets (**10%** with full Ayojon gate & promo; **৳0** on free events).
+- **Milestone Billing:** 30% booking lock, 50% pre-event setup, and 20% post-event completion settlement.
 
 ## 5. AI Event Planner (`/ai-event-assistant`)
 Organizers can describe their event type, expected headcount, city, and budget to receive an AI-generated production breakdown, itemized cost estimate in BDT, and direct handoff into a live Managed Event Quotation request.
@@ -33,7 +33,7 @@ Organizers can describe their event type, expected headcount, city, and budget t
 Ayojon (https://ayojon.select) is an event discovery, digital ticketing, and full-service managed event production platform built for Bangladesh, serving campus fests, concerts, hackathons, conferences, and community gatherings.
 
 ### How much does it cost to host an event on Ayojon?
-Free events are completely free (**৳0** platform fee). Paid self-serve ticketed events have a **5%** platform fee. Full-Service Managed Event Firm production carries a **10%** management fee (**8%** for verified university clubs and campus events) on top of the itemized production quote.
+Self-Serve is completely free (**৳0** platform fee) on free events and **5%** on paid ticket sales (**৳0** buyer fee; hosts keep **95%**). Ayojon Managed carries a **12%** management fee (**8%** for verified university clubs and campus events) on top of the itemized production quote, plus **5%** on paid tickets (**10%** with full Ayojon gate & promo).
 
 ### What payment methods are supported in Bangladesh?
 Ayojon supports payments in BDT via bKash, Nagad, Rocket, Visa/Mastercard cards, and local internet banking.

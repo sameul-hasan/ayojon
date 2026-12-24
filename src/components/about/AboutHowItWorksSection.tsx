@@ -21,8 +21,8 @@ const ROLE_TABS: Array<{
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   { id: "attendees", label: "Attendees", icon: Compass },
-  { id: "hosts", label: "Self-Serve Hosts", icon: Calendar },
-  { id: "managed", label: "Managed Firm", icon: Layers },
+  { id: "hosts", label: "Self-Serve", icon: Calendar },
+  { id: "managed", label: "Ayojon Managed", icon: Layers },
 ];
 
 const ROLE_CONTENT: Record<
@@ -89,19 +89,19 @@ const ROLE_CONTENT: Record<
     ],
   },
   managed: {
-    tagline: "Hand full event production to Ayojon under one itemized BDT RFQ — decor, lighting, security, seating & printings.",
-    ctaLabel: "Build Live RFQ Quote",
+    tagline: "Hand full event production to Ayojon Managed under one instant quote — decor, lighting, security, seating & printings.",
+    ctaLabel: "Get Instant Quote",
     ctaHref: "/services#quote-builder",
     steps: [
       {
         num: "01",
-        title: "Submit Live RFQ",
-        desc: "Pick your production pillars, guest count, and optional logistics in our Host Hub.",
+        title: "Build Instant Quote",
+        desc: "Pick your production services, guest count, and optional logistics in our Host Hub.",
       },
       {
         num: "02",
         title: "Approve Itemized Quote",
-        desc: "Review transparent BDT breakdown with 10% management fee (8% Campus).",
+        desc: "Review transparent BDT breakdown with 12% management fee (8% Campus).",
       },
       {
         num: "03",
