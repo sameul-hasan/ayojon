@@ -8,7 +8,6 @@ import { useAuth } from "@/lib/firebase/auth-context";
 import { fetchDatabaseState, dispatchStateAction } from "@/lib/client-api";
 import type { DatabaseState } from "@/lib/types";
 import { createInitialSeed } from "@/lib/seed";
-import { ScanLine } from "lucide-react";
 
 export function CheckInScannerPage() {
   const [searchParams] = useSearchParams();
@@ -20,6 +19,7 @@ export function CheckInScannerPage() {
   const initialEventId = searchParams.get("eventId") || "";
 
   useEffect(() => {
+    document.title = "Gate Check-In Terminal | Ayojon";
     fetchDatabaseState()
       .then((data) => {
         setDb(data);
@@ -37,28 +37,14 @@ export function CheckInScannerPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-canvas-alt text-ink">
+    <div className="min-h-screen flex flex-col bg-transparent text-ink">
       <Navbar activeHref="/scanner" />
 
       <ProtectedRoute allowedRoles={["staff", "organizer", "admin", "super_admin"]}>
-        <div className="border-b border-line bg-surface py-5 px-4 sm:px-6 lg:px-8 shadow-xs">
-          <div className="mx-auto max-w-7xl flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs">
-                <ScanLine className="size-5" />
-              </div>
-              <div>
-                <h1 className="text-xl font-bold tracking-tight text-ink">Gate Check-In Terminal</h1>
-                <p className="text-xs text-ink-muted">Cryptographic QR ticket scanner with double-entry fraud prevention</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 lg:px-8 py-6">
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           {loading ? (
-            <div className="flex min-h-[300px] items-center justify-center">
-              <div className="size-8 rounded-full border-3 border-brand-600 border-t-transparent animate-spin" />
+            <div className="flex min-h-[320px] items-center justify-center">
+              <div className="size-8 rounded-full border-3 border-brand-500 border-t-transparent animate-spin" />
             </div>
           ) : (
             <CheckInScannerView
@@ -77,4 +63,3 @@ export function CheckInScannerPage() {
 }
 
 export default CheckInScannerPage;
-

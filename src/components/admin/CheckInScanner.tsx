@@ -9,18 +9,16 @@ import {
   Search,
   History,
   ShieldCheck,
-  UserCheck,
   Camera,
   ScanLine,
   Upload,
+  Banknote,
+  X,
 } from "lucide-react";
 import type { CheckInScanResult, DatabaseState, TicketRecord } from "@/lib/types";
 import { useAuth } from "@/lib/firebase/auth-context";
-import { QrMatrixSvg } from "@/components/QrMatrixSvg";
-import { Button } from "@/components/ui/Button";
-import { Input, Select } from "@/components/ui/Input";
-import { Card, StatCard } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { AlponaRosette, CornerQuarterMandalas, DiagonalCornerBlooms, JamdaniBorderStrip } from "@/components/ui/AlponaPattern";
 import { formatBDT } from "@/lib/seed";
 
 function extractGateToken(raw: string): string {
@@ -55,6 +53,8 @@ export interface CheckInScannerProps {
   ) => Promise<unknown>;
 }
 
+type ScannerTab = "scanner" | "history" | "payments";
+
 export function CheckInScanner({
   db,
   initialToken,
@@ -86,9 +86,9 @@ export function CheckInScanner({
   const scopedEventIds = new Set(scopedEvents.map((e) => e.id));
   const scopedTickets = (db.tickets || []).filter((t) => scopedEventIds.has(t.event_id));
   const scopedCheckIns = (db.check_ins || []).filter((c) => scopedEventIds.has(c.event_id));
-  const [selectedEventId, setSelectedEventId] = useState<string>(
-    initialEventId || "ALL"
-  );
+
+  const [activeTab, setActiveTab] = useState<ScannerTab>("scanner");
+  const [selectedEventId, setSelectedEventId] = useState<string>(initialEventId || "ALL");
   const [qrInput, setQrInput] = useState<string>(initialToken || "");
   const [isScanning, setIsScanning] = useState(false);
   const [cameraActive, setCameraActive] = useState(false);
@@ -205,7 +205,7 @@ export function CheckInScanner({
           }, 300);
         } else {
           setCameraStatus(
-            "Camera preview active. Native BarcodeDetector unavailable here — use Scan QR Image or enter token below."
+            "Camera preview active. Native BarcodeDetector unavailable here — use Upload QR Image or enter token below."
           );
         }
       } catch (err: any) {
@@ -295,263 +295,172 @@ export function CheckInScanner({
   const eventCheckIns = targetEvent
     ? scopedCheckIns.filter((c) => c.event_id === targetEvent.id).length
     : totalCheckIns;
+  const validPassesCount = scopedTickets.filter((t) => t.status === "VALID").length;
+
+  const navItems: Array<{ id: ScannerTab; label: string; icon: React.ReactNode; count?: number }> = [
+    { id: "scanner", label: "Scanner", icon: <ScanLine className="size-3.5" /> },
+    { id: "history", label: "Recent Check-Ins", icon: <History className="size-3.5" />, count: scopedCheckIns.length },
+    { id: "payments", label: "Door Payments", icon: <Banknote className="size-3.5" />, count: pendingStaffOrders.length },
+  ];
 
   return (
     <div className="space-y-6">
-      {/* HEADER */}
-      <div className="rounded-card border border-line bg-surface p-6 shadow-card">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-200">
-              <QrCode className="size-3.5" />
-              <span>STAFF CHECK-IN & GATE SCANNER TERMINAL</span>
+      {/* Unified Gate Terminal Hero (CornerQuarterMandalas A1 + JamdaniBorderStrip, no eyebrow pill) */}
+      <div className="relative overflow-hidden rounded-[22px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 sm:p-6 shadow-card">
+        <CornerQuarterMandalas className="text-brand-600/20 dark:text-brand-400/25" />
+
+        <div className="relative z-10 space-y-5">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-center gap-3.5">
+              <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#60A5FA] via-[#3B82F6] to-[#1E40AF] text-white shadow-sm">
+                <ScanLine className="size-6" />
+              </div>
+              <div className="min-w-0 space-y-0.5">
+                <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-ink">
+                  Gate Check-In Terminal
+                </h1>
+                <p className="truncate text-xs text-ink-muted">
+                  Operator: <strong className="text-ink">{currentUser?.displayName || currentUser?.email?.split("@")[0] || "Gate Staff"}</strong> ·{" "}
+                  <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold">
+                    <ShieldCheck className="size-3" /> SHA-256 Verified
+                  </span>
+                </p>
+              </div>
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-ink mt-1">
-              Cryptographic QR Gate Validator
-            </h1>
-            <p className="text-xs text-ink-muted">
-              Authenticates offline/online attendee QR tokens using HMAC SHA-256 verification and prevents double check-ins.
-            </p>
+
+            <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+              <div className="rounded-2xl border border-line bg-canvas-alt/70 dark:bg-white/[0.03] px-3.5 py-2 text-center">
+                <p className="text-lg sm:text-xl font-extrabold text-brand-600 dark:text-brand-400 tabular-nums">
+                  {eventCheckIns}
+                </p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Checked In</p>
+              </div>
+              <div className="rounded-2xl border border-line bg-canvas-alt/70 dark:bg-white/[0.03] px-3.5 py-2 text-center">
+                <p className="text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                  {validPassesCount}
+                </p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Valid Left</p>
+              </div>
+              <div className="rounded-2xl border border-line bg-canvas-alt/70 dark:bg-white/[0.03] px-3.5 py-2 text-center">
+                <p className="text-lg sm:text-xl font-extrabold text-ink tabular-nums">
+                  {pendingStaffOrders.length}
+                </p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Door Queue</p>
+              </div>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Badge tone="brand" className="px-3 py-1 text-xs">
-              Staff: {currentUser?.displayName || currentUser?.email?.split("@")[0] || "Gate Operator"}
-            </Badge>
+          {/* Integrated Event Scope Selector */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 border-t border-line pt-4">
+            <label htmlFor="gate-event-select" className="text-xs font-bold uppercase tracking-wider text-ink-muted shrink-0">
+              Active Gate Event:
+            </label>
+            <select
+              id="gate-event-select"
+              value={selectedEventId}
+              onChange={(e) => setSelectedEventId(e.target.value)}
+              className="h-9 flex-1 rounded-full border border-line bg-surface dark:bg-[#09090B] px-4 text-xs font-semibold text-ink focus:border-brand-500 focus:outline-none"
+            >
+              <option value="ALL">All Assigned Events ({scopedEvents.length})</option>
+              {scopedEvents.map((evt) => (
+                <option key={evt.id} value={evt.id}>
+                  {evt.title} ({evt.status})
+                </option>
+              ))}
+            </select>
           </div>
+        </div>
+
+        <div className="relative z-10 mt-5 -mx-5 -mb-5 sm:-mx-6 sm:-mb-6 text-brand-600/25 dark:text-brand-400/30">
+          <JamdaniBorderStrip />
         </div>
       </div>
 
-      {/* DEDICATED STAFF: PENDING PAYMENT VERIFICATIONS */}
+      {/* 3-Tab Alpona Pill Switcher */}
+      <nav
+        aria-label="Gate terminal sections"
+        className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-line bg-surface/90 dark:bg-[#18181B]/90 p-1 shadow-xs backdrop-blur-md no-scrollbar"
+      >
+        {navItems.map((it) => {
+          const active = activeTab === it.id;
+          return (
+            <button
+              key={it.id}
+              type="button"
+              onClick={() => setActiveTab(it.id)}
+              aria-current={active ? "page" : undefined}
+              className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-all ${
+                active
+                  ? "btn-aurora text-white shadow-sm"
+                  : "text-ink-muted hover:bg-canvas-alt hover:text-ink"
+              }`}
+            >
+              {active ? <AlponaRosette className="size-3.5 opacity-90" /> : it.icon}
+              <span>{it.label}</span>
+              {typeof it.count === "number" && (
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                    active
+                      ? "bg-white/20 text-white"
+                      : "bg-canvas-alt dark:bg-white/[0.06] text-ink-muted"
+                  }`}
+                >
+                  {it.count}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </nav>
+
       {staffVerifyNotice && (
-        <div className="rounded-btn border border-brand-200 bg-brand-50 px-4 py-3 text-xs font-medium text-brand-800 flex items-center justify-between gap-2">
+        <div className="rounded-2xl border border-brand-200 dark:border-brand-500/30 bg-brand-50 dark:bg-brand-500/10 px-4 py-3 text-xs font-medium text-brand-800 dark:text-brand-300 flex items-center justify-between gap-2">
           <span>{staffVerifyNotice}</span>
           <button
             type="button"
             onClick={() => setStaffVerifyNotice(null)}
-            className="text-brand-700 font-bold hover:underline cursor-pointer"
+            className="font-bold hover:underline cursor-pointer"
           >
             Dismiss
           </button>
         </div>
       )}
 
-      {pendingStaffOrders.length > 0 && (
-        <Card className="p-5 border-amber-300 bg-amber-50/70 shadow-card space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div className="flex items-start gap-2.5">
-              <AlertTriangle className="size-5 text-amber-600 shrink-0 mt-0.5" />
-              <div>
-                <h2 className="text-sm font-bold text-amber-950">
-                  Dedicated Staff: Pending Payment Verifications ({pendingStaffOrders.length})
-                </h2>
-                <p className="text-xs text-amber-800">
-                  Verify attendee MFS / Gateway payment proofs to issue their QR gate passes.
-                </p>
-              </div>
-            </div>
-            <Badge tone="warning" className="self-start sm:self-center">
-              Action Required
-            </Badge>
-          </div>
-
-          <div className="space-y-2">
-            {pendingStaffOrders.map((order) => {
-              const ev = db.events.find((e) => e.id === order.event_id);
-              const buyer = order.buyer_user_id
-                ? db.profiles.find((p) => p.id === order.buyer_user_id)
-                : undefined;
-              const isBusy = verifyingOrderId === order.id;
-              return (
-                <div
-                  key={order.id}
-                  className="rounded-btn border border-amber-200 bg-surface p-3 flex flex-col md:flex-row md:items-center justify-between gap-3"
-                >
-                  <div className="space-y-1 text-xs">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono font-bold text-ink">{order.id}</span>
-                      <Badge tone="brand" className="text-[10px]">
-                        {order.payment_provider || "MFS"}
-                      </Badge>
-                      <span className="font-mono font-semibold text-ink">
-                        TrxID: {order.payment_reference || "—"}
-                      </span>
-                      <span className="font-bold text-ink">
-                        {formatBDT(order.total_minor)}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-ink-muted">
-                      Attendee: <strong className="text-ink">{buyer?.display_name || order.attendee_name || order.buyer_user_id || "Guest"}</strong>
-                      {order.sender_number ? ` · Sender: ${order.sender_number}` : ""}
-                      {ev ? ` · Event: ${ev.title}` : ""}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      disabled={isBusy}
-                      onClick={() => handleStaffVerifyOrder(order.id, true)}
-                    >
-                      <CheckCircle2 className="size-3.5 mr-1" />
-                      Accept &amp; Verify
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={isBusy}
-                      onClick={() => handleStaffVerifyOrder(order.id, false)}
-                      className="text-danger border-danger/30 hover:bg-danger/10"
-                    >
-                      <XCircle className="size-3.5 mr-1" />
-                      Reject
-                    </Button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </Card>
-      )}
-
-      {/* METRIC OVERVIEW */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <StatCard
-          label="Total Gate Check-Ins"
-          value={eventCheckIns}
-          icon={<UserCheck className="size-5 text-brand-600" />}
-          hint={targetEvent ? `For ${targetEvent.title}` : "Across all active events"}
-        />
-        <StatCard
-          label="Total Issued Event Passes"
-          value={scopedTickets.length}
-          icon={<QrCode className="size-5 text-brand-600" />}
-          hint={`${scopedTickets.filter((t) => t.status === "VALID").length} valid / ${scopedTickets.filter((t) => t.status === "USED").length} used`}
-        />
-        <StatCard
-          label="Security Protocol"
-          value="SHA-256"
-          icon={<ShieldCheck className="size-5 text-success" />}
-          hint="Anti-counterfeiting token hash active"
-        />
-      </div>
-
-      {/* MAIN SCANNER INTERFACE */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column: Scanner Terminal */}
-        <div className="lg:col-span-7 space-y-6">
-          <Card className="p-5 shadow-card space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
-              <h2 className="text-base font-bold text-ink flex items-center gap-2">
-                <ScanLine className="size-4 text-brand-600" />
-                <span>Gate Scan Input</span>
-              </h2>
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={handleQrImageUpload}
-                />
-                <Button
-                  variant="outline"
-                  size="sm"
-                  leftIcon={<Upload className="size-3.5" />}
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  Scan QR Image
-                </Button>
-                <Button
-                  variant={cameraActive ? "primary" : "outline"}
-                  size="sm"
-                  leftIcon={<Camera className="size-3.5" />}
-                  onClick={() => setCameraActive(!cameraActive)}
-                >
-                  {cameraActive ? "Close Camera" : "Open Camera Scanner"}
-                </Button>
-              </div>
-            </div>
-
-            {cameraError && (
-              <div className="rounded-btn border border-red-200 bg-red-50 px-3 py-2 text-xs text-danger">
-                {cameraError}
-              </div>
-            )}
-
-            {cameraActive && (
-              <div className="rounded-card border border-brand-200 bg-brand-50/50 p-4 text-center space-y-2.5">
-                <div className="relative mx-auto w-full max-w-sm overflow-hidden rounded-xl border-2 border-brand-500 bg-black shadow-inner">
-                  <video
-                    ref={videoRef}
-                    playsInline
-                    muted
-                    autoPlay
-                    className="h-56 w-full object-cover"
-                  />
-                  <div className="pointer-events-none absolute inset-x-6 top-1/2 h-0.5 -translate-y-1/2 bg-brand-400/80 shadow-[0_0_8px_rgba(124,58,237,0.8)] animate-pulse" />
-                </div>
-                <p className="text-xs text-ink-muted">
-                  {cameraStatus || "Starting rear camera for QR gate scanning..."}
-                </p>
-              </div>
-            )}
-
-            <div>
-              <Select
-                label="Target Event Filter"
-                value={selectedEventId}
-                onChange={(e) => setSelectedEventId(e.target.value)}
-              >
-                <option value="ALL">All Assigned Events</option>
-                {scopedEvents.map((evt) => (
-                  <option key={evt.id} value={evt.id}>
-                    {evt.title} ({evt.status})
-                  </option>
-                ))}
-              </Select>
-            </div>
-
-            <div>
-              <Input
-                label="Scan Token or Raw Hash"
-                value={qrInput}
-                onChange={(e) => setQrInput(e.target.value)}
-                placeholder="Enter raw AAYOJON-TKT token or paste camera stream..."
-              />
-            </div>
-
-            <Button
-              loading={isScanning}
-              onClick={() => handleScan()}
-              className="w-full text-xs font-bold"
-              leftIcon={<Search className="size-3.5" />}
-            >
-              Verify Ticket & Check In
-            </Button>
-          </Card>
-
-          {/* SCAN RESULT BANNER */}
+      {/* ========================================================
+          1. SCANNER (Mobile-First Gate Cockpit)
+         ======================================================== */}
+      {activeTab === "scanner" && (
+        <div className="space-y-5">
+          {/* High-Contrast ADMIT / DUPLICATE / INVALID Verdict Card */}
           {lastScanResult && (
-            <Card
-              className={`p-6 shadow-card border-2 transition-all ${
+            <div
+              role="status"
+              aria-live="polite"
+              className={`relative rounded-[20px] border-2 p-5 shadow-card transition-all ${
                 lastScanResult.result === "VALID"
-                  ? "border-green-400 bg-green-50/60"
+                  ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50"
                   : lastScanResult.result === "ALREADY_USED"
-                  ? "border-amber-400 bg-amber-50/60"
-                  : "border-red-400 bg-red-50/60"
+                  ? "border-amber-500 bg-amber-50 dark:bg-amber-950/50"
+                  : "border-rose-500 bg-rose-50 dark:bg-rose-950/50"
               }`}
             >
-              <div className="flex items-start gap-3">
+              <button
+                type="button"
+                onClick={() => setLastScanResult(null)}
+                aria-label="Dismiss verdict"
+                className="absolute right-4 top-4 rounded-lg p-1 text-ink-muted hover:text-ink cursor-pointer"
+              >
+                <X className="size-4" />
+              </button>
+              <div className="flex items-start gap-3.5 pr-6">
                 {lastScanResult.result === "VALID" && (
-                  <CheckCircle2 className="size-8 text-success shrink-0" />
+                  <CheckCircle2 className="size-8 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 )}
                 {lastScanResult.result === "ALREADY_USED" && (
-                  <AlertTriangle className="size-8 text-warning shrink-0" />
+                  <AlertTriangle className="size-8 text-amber-600 dark:text-amber-400 shrink-0" />
                 )}
                 {lastScanResult.result === "INVALID" && (
-                  <XCircle className="size-8 text-danger shrink-0" />
+                  <XCircle className="size-8 text-rose-600 dark:text-rose-400 shrink-0" />
                 )}
                 <div className="space-y-1">
                   <Badge
@@ -564,61 +473,162 @@ export function CheckInScanner({
                     }
                     className="text-xs uppercase font-extrabold"
                   >
-                    STATUS: {lastScanResult.result}
+                    {lastScanResult.result === "VALID"
+                      ? "ADMIT — VALID PASS"
+                      : lastScanResult.result === "ALREADY_USED"
+                      ? "DUPLICATE — ALREADY USED"
+                      : "DENIED — INVALID PASS"}
                   </Badge>
-                  <h3 className="text-base font-bold text-ink">
-                    {lastScanResult.message}
-                  </h3>
+                  <h2 className="text-base sm:text-lg font-bold text-ink">{lastScanResult.message}</h2>
                   {lastScanResult.ticket && (
-                    <div className="pt-2 text-xs text-ink space-y-1">
+                    <div className="pt-1 text-xs text-ink-muted space-y-0.5">
                       <p>
-                        Attendee: <strong>{lastScanResult.ticket.attendee_name}</strong> (
+                        Attendee: <strong className="text-ink">{lastScanResult.ticket.attendee_name}</strong> (
                         {lastScanResult.ticket.attendee_email})
                       </p>
                       <p>
-                        Pass Type: <span className="font-semibold text-brand-700">{lastScanResult.ticket.ticket_type_name}</span>
-                      </p>
-                      <p className="font-mono text-[11px] text-ink-muted">
-                        Token Hash: {lastScanResult.ticket.token_hash.slice(0, 24)}...
+                        Tier:{" "}
+                        <span className="font-semibold text-brand-600 dark:text-brand-400">
+                          {lastScanResult.ticket.ticket_type_name}
+                        </span>
                       </p>
                     </div>
                   )}
                   {lastScanResult.previousCheckIn && (
-                    <p className="text-xs text-amber-800 font-semibold pt-1">
-                      Originally Checked In:{" "}
+                    <p className="text-xs text-amber-700 dark:text-amber-300 font-semibold pt-1">
+                      First scanned at{" "}
                       {new Date(lastScanResult.previousCheckIn.checkedInAt).toLocaleTimeString("en-GB")} by{" "}
                       {lastScanResult.previousCheckIn.staffName}
                     </p>
                   )}
                 </div>
               </div>
-            </Card>
+            </div>
           )}
-        </div>
 
-        {/* Right Column: Quick Test Tokens & Check-In History */}
-        <div className="lg:col-span-5 space-y-6">
-          {/* Preset Test Passes */}
-          <Card className="p-4 shadow-card space-y-3">
-            <h3 className="text-sm font-bold text-ink border-b border-line pb-2">
-              Issued Event Passes (Quick Gate Lookup)
-            </h3>
-            <div className="space-y-2">
-              {scopedTickets.length === 0 ? (
-                <p className="text-xs text-ink-muted text-center py-4">
-                  No issued passes for your organization&apos;s events yet.
-                </p>
-              ) : (
-                scopedTickets.slice(0, 4).map((tkt) => {
+          {/* Glowing Sapphire Viewfinder + Manual Token Bar */}
+          <div className="relative overflow-hidden rounded-[22px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 sm:p-6 shadow-card space-y-5">
+            <DiagonalCornerBlooms className="text-brand-600/15 dark:text-brand-400/20" />
+
+            <div className="relative z-10 space-y-4">
+              {cameraError && (
+                <div className="rounded-xl border border-rose-200 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-300">
+                  {cameraError}
+                </div>
+              )}
+
+              {/* Viewfinder Frame */}
+              <div className="rounded-2xl border border-brand-500/30 bg-[#09090B] p-4 sm:p-6 text-center space-y-4">
+                {cameraActive ? (
+                  <>
+                    <div className="relative mx-auto w-full max-w-sm overflow-hidden rounded-xl border-2 border-[#60A5FA] bg-black shadow-[0_0_24px_rgba(59,130,246,0.35)]">
+                      <video
+                        ref={videoRef}
+                        playsInline
+                        muted
+                        autoPlay
+                        className="h-60 w-full object-cover"
+                      />
+                      <div className="pointer-events-none absolute inset-x-6 top-1/2 h-0.5 -translate-y-1/2 bg-[#60A5FA] shadow-[0_0_12px_rgba(96,165,250,0.9)] animate-pulse" />
+                    </div>
+                    <p className="text-xs text-[#A1A1AA]">
+                      {cameraStatus || "Starting rear camera for QR gate scanning..."}
+                    </p>
+                  </>
+                ) : (
+                  <div className="py-4 space-y-3">
+                    <div className="mx-auto flex size-16 items-center justify-center rounded-2xl border border-[#60A5FA]/30 bg-[#3B82F6]/10 text-[#60A5FA]">
+                      <QrCode className="size-8" />
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-sm font-bold text-white">Optical Gate Scanner Ready</p>
+                      <p className="text-xs text-[#A1A1AA] max-w-sm mx-auto">
+                        Point your camera at an attendee&apos;s Ayojon QR pass, upload a screenshot, or paste a token below.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleQrImageUpload}
+                />
+
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 max-w-md mx-auto">
+                  <button
+                    type="button"
+                    onClick={() => setCameraActive(!cameraActive)}
+                    className="btn-aurora flex-1 inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold text-white transition"
+                  >
+                    <Camera className="size-4" />
+                    <span>{cameraActive ? "Stop Camera" : "Start Camera Scanner"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 text-xs font-semibold text-white hover:bg-white/10 transition"
+                  >
+                    <Upload className="size-4 text-[#60A5FA]" />
+                    <span>Upload QR Image</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Manual Token Input Bar */}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleScan();
+                }}
+                className="flex flex-col sm:flex-row gap-2.5"
+              >
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute left-3.5 top-3 size-4 text-ink-muted" />
+                  <input
+                    type="text"
+                    value={qrInput}
+                    onChange={(e) => setQrInput(e.target.value)}
+                    placeholder="Paste AAYOJON-TKT token or scan payload..."
+                    className="h-11 w-full rounded-full border border-line bg-surface dark:bg-[#09090B] pl-10 pr-4 text-xs sm:text-sm font-mono text-ink placeholder:text-ink-muted focus:border-brand-500 focus:outline-none"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={isScanning || !qrInput.trim()}
+                  className="btn-aurora inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-xs sm:text-sm font-semibold text-white disabled:opacity-50 transition shrink-0"
+                >
+                  <ScanLine className="size-4" />
+                  <span>{isScanning ? "Verifying..." : "Verify Pass"}</span>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          {/* Quick Gate Lookup */}
+          <div className="rounded-[20px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 shadow-xs space-y-3">
+            <h2 className="text-sm font-bold text-ink border-b border-line pb-2.5">
+              Issued Event Passes (Tap to Test Scan)
+            </h2>
+            {scopedTickets.length === 0 ? (
+              <p className="text-xs text-ink-muted text-center py-4">
+                No issued passes for your assigned events yet.
+              </p>
+            ) : (
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                {scopedTickets.slice(0, 6).map((tkt) => {
                   const evt = scopedEvents.find((e) => e.id === tkt.event_id);
                   return (
-                    <div
+                    <button
                       key={tkt.id}
+                      type="button"
                       onClick={() => handleScan(tkt.qr_token)}
-                      className="rounded-btn border border-line bg-canvas-alt p-2.5 text-xs hover:border-brand-600 transition cursor-pointer flex items-center justify-between"
+                      className="rounded-xl border border-line bg-canvas-alt/60 dark:bg-white/[0.03] px-3.5 py-2.5 text-left text-xs hover:border-brand-400 transition cursor-pointer flex items-center justify-between gap-2"
                     >
-                      <div className="truncate pr-2">
-                        <span className="font-bold text-ink">{tkt.attendee_name}</span>
+                      <div className="min-w-0">
+                        <p className="font-bold text-ink truncate">{tkt.attendee_name}</p>
                         <p className="text-[11px] text-ink-muted truncate">{evt?.title}</p>
                       </div>
                       <Badge
@@ -629,59 +639,152 @@ export function CheckInScanner({
                             ? "warning"
                             : "danger"
                         }
-                        className="text-[10px]"
+                        className="text-[10px] shrink-0"
                       >
                         {tkt.status}
                       </Badge>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </Card>
-
-          {/* Live Check-In Audit Log */}
-          <Card className="p-4 shadow-card space-y-3">
-            <div className="flex items-center justify-between border-b border-line pb-2">
-              <h3 className="text-sm font-bold text-ink flex items-center gap-1.5">
-                <History className="size-4 text-brand-600" />
-                <span>Recent Gate Check-Ins ({scopedCheckIns.length})</span>
-              </h3>
-            </div>
-
-            {scopedCheckIns.length === 0 ? (
-              <p className="text-xs text-ink-muted text-center py-4">No check-ins logged yet today.</p>
-            ) : (
-              <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-                {scopedCheckIns.map((chk) => {
-                  const tkt = scopedTickets.find((t) => t.id === chk.ticket_id);
-                  const evt = scopedEvents.find((e) => e.id === chk.event_id);
-                  return (
-                    <div
-                      key={chk.id}
-                      className="rounded-btn border border-line bg-canvas-alt p-2.5 text-xs space-y-0.5"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-ink">
-                          {tkt?.attendee_name || "Verified Attendee"}
-                        </span>
-                        <span className="text-[10px] text-ink-muted font-mono">
-                          {new Date(chk.checked_in_at).toLocaleTimeString("en-GB")}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-ink-muted truncate">{evt?.title}</p>
-                      <p className="text-[10px] text-brand-700 font-semibold">
-                        Staff: {chk.staff_name}
-                      </p>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
             )}
-          </Card>
+          </div>
         </div>
-      </div>
+      )}
+
+      {/* ========================================================
+          2. RECENT CHECK-INS
+         ======================================================== */}
+      {activeTab === "history" && (
+        <div className="rounded-[20px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-line pb-3">
+            <div>
+              <h2 className="text-base font-bold text-ink">Recent Gate Check-Ins ({scopedCheckIns.length})</h2>
+              <p className="text-xs text-ink-muted">Live audit log of admitted passes</p>
+            </div>
+          </div>
+
+          {scopedCheckIns.length === 0 ? (
+            <p className="text-xs text-ink-muted text-center py-8">No check-ins logged yet today.</p>
+          ) : (
+            <div className="space-y-2.5">
+              {scopedCheckIns.map((chk) => {
+                const tkt = scopedTickets.find((t) => t.id === chk.ticket_id);
+                const evt = scopedEvents.find((e) => e.id === chk.event_id);
+                return (
+                  <div
+                    key={chk.id}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-line bg-canvas-alt/60 dark:bg-white/[0.03] px-4 py-3 text-xs"
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <p className="font-bold text-ink">{tkt?.attendee_name || "Verified Attendee"}</p>
+                      <p className="text-[11px] text-ink-muted truncate">{evt?.title}</p>
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <span className="text-[11px] font-semibold text-brand-600 dark:text-brand-400">
+                        Staff: {chk.staff_name}
+                      </span>
+                      <span className="font-mono text-[11px] text-ink-muted">
+                        {new Date(chk.checked_in_at).toLocaleTimeString("en-GB", { timeZone: "Asia/Dhaka" })}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ========================================================
+          3. DOOR PAYMENTS
+         ======================================================== */}
+      {activeTab === "payments" && (
+        <div className="rounded-[20px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-line pb-3">
+            <div>
+              <h2 className="text-base font-bold text-ink">
+                Pending Door Payments ({pendingStaffOrders.length})
+              </h2>
+              <p className="text-xs text-ink-muted">
+                Verify attendee MFS / Gateway TrxID proofs to issue their QR gate passes
+              </p>
+            </div>
+          </div>
+
+          {pendingStaffOrders.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-8 text-center space-y-2">
+              <div className="flex size-11 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-500">
+                <CheckCircle2 className="size-6" />
+              </div>
+              <p className="text-sm font-bold text-ink">No pending door payments</p>
+              <p className="text-xs text-ink-muted">
+                All attendee MFS and Card submissions for your events have been verified.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {pendingStaffOrders.map((order) => {
+                const ev = db.events.find((e) => e.id === order.event_id);
+                const buyer = order.buyer_user_id
+                  ? db.profiles.find((p) => p.id === order.buyer_user_id)
+                  : undefined;
+                const isBusy = verifyingOrderId === order.id;
+                return (
+                  <div
+                    key={order.id}
+                    className="rounded-xl border border-line bg-canvas-alt/60 dark:bg-white/[0.03] p-4 flex flex-col md:flex-row md:items-center justify-between gap-3"
+                  >
+                    <div className="space-y-1 text-xs">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono font-bold text-ink">{order.id}</span>
+                        <Badge tone="brand" className="text-[10px]">
+                          {order.payment_provider || "MFS"}
+                        </Badge>
+                        <span className="font-mono font-semibold text-ink">
+                          TrxID: {order.payment_reference || "—"}
+                        </span>
+                        <span className="font-extrabold text-ink tabular-nums">
+                          {formatBDT(order.total_minor)}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-ink-muted">
+                        Attendee:{" "}
+                        <strong className="text-ink">
+                          {buyer?.display_name || order.attendee_name || order.buyer_user_id || "Guest"}
+                        </strong>
+                        {order.sender_number ? ` · Sender: ${order.sender_number}` : ""}
+                        {ev ? ` · Event: ${ev.title}` : ""}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => handleStaffVerifyOrder(order.id, true)}
+                        className="btn-aurora inline-flex h-8 cursor-pointer items-center gap-1 rounded-full px-3.5 text-xs font-semibold text-white disabled:opacity-50"
+                      >
+                        <CheckCircle2 className="size-3.5" />
+                        <span>Accept &amp; Verify</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => handleStaffVerifyOrder(order.id, false)}
+                        className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-rose-500/40 bg-rose-500/10 px-3.5 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 disabled:opacity-50"
+                      >
+                        <XCircle className="size-3.5" />
+                        <span>Reject</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
-

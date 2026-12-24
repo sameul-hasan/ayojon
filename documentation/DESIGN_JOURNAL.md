@@ -22,7 +22,11 @@ This journal tracks every visual, architectural, and business-model update on `r
 
 ## Chronological Update Log
 
-### 2026-12-24 — Page 10 Finalized (`OrganizerWorkspacePage` `/organizer` & `DashboardShell`)
+### 2026-12-24 — Page 11 Finalized (`CheckInScannerPage` `/scanner` & `CheckInScanner`)
+- **Mobile-First Gate Cockpit (`CheckInScannerPage.tsx`, `CheckInScanner.tsx`):** Switched to `bg-transparent` over `AuroraBackdrop`, removed the duplicate sub-header bar, and built a unified Gate Terminal Hero (`CornerQuarterMandalas` **A1**, `JamdaniBorderStrip`, 3 `tabular-nums` KPIs, Event selector).
+- **3-Tab Alpona Switcher & Sapphire Viewfinder:** Organized into `Scanner` | `Recent Check-Ins` | `Door Payments` (`AlponaRosette` pills), with a glowing Sapphire camera viewfinder (`DiagonalCornerBlooms` **A3**), `.btn-aurora` `Start Camera Scanner`, and Light/Dark-safe `ADMIT` / `DUPLICATE` / `DENIED` verdict banners.
+
+### 2026-12-24 — Page 10 Finalized (`OrganizerWorkspacePage` `/organizer` & `DashboardShell`) (`a64aada`)
 - **Shared `DashboardShell` Upgrade:** Added `JamdaniBorderStrip` below the `#09090B` sidebar logo header, upgraded active sidebar nav items to `.btn-aurora` + `AlponaRosette`, and switched the main workspace canvas to `bg-transparent` over `AuroraBackdrop` with frosted `backdrop-blur-xl` headers.
 - **Organizer Studio Restructuring (`OrganizerWorkspaceView.tsx`):** Renamed `Venues & RFQs` → `Managed RFQs`, streamlined primary sidebar to 8 items (moving `Sponsors` to a header shortcut), removed redundant non-Overview banners/KPI strips, and rebuilt `Overview` as **4 tabular KPI cards** → **Studio Quick Actions** (`CornerQuarterMandalas` **A1**, `JamdaniBorderStrip`) → **Sapphire Trend Chart + Pending Payment Verifications Queue** (`DiagonalCornerBlooms` **A3**).
 
