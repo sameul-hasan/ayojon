@@ -44,7 +44,7 @@ export function AboutCTA() {
     <>
       <section
         aria-labelledby="about-faq-heading"
-        className="about-faq border-t border-line py-16 sm:py-22 bg-transparent"
+        className="about-faq border-t border-line py-11 sm:py-14 bg-transparent"
       >
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-10">
@@ -78,7 +78,7 @@ export function AboutCTA() {
         </div>
       </section>
 
-      <section id="contact" className="scroll-mt-24 pb-16 sm:pb-24 bg-transparent">
+      <section id="contact" className="scroll-mt-24 pb-12 sm:pb-16 bg-transparent">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="relative rounded-3xl border border-line bg-festive-wash shadow-card overflow-hidden">
             <DiagonalCornerBlooms className="text-[#1E40AF]/24 dark:text-[#93C5FD]/36" />

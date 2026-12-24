@@ -431,8 +431,8 @@
   .inset-x-0 {
     inset-inline: 0;
   }
-  .inset-x-4 {
-    inset-inline: calc(var(--spacing) * 4);
+  .inset-x-3\.5 {
+    inset-inline: calc(var(--spacing) * 3.5);
   }
   .inset-x-6 {
     inset-inline: calc(var(--spacing) * 6);
@@ -1122,6 +1122,9 @@
   }
   .min-h-0 {
     min-height: 0;
+  }
+  .min-h-8 {
+    min-height: calc(var(--spacing) * 8);
   }
   .min-h-9 {
     min-height: calc(var(--spacing) * 9);
@@ -3403,6 +3406,9 @@
   .py-10 {
     padding-block: calc(var(--spacing) * 10);
   }
+  .py-11 {
+    padding-block: calc(var(--spacing) * 11);
+  }
   .py-12 {
     padding-block: calc(var(--spacing) * 12);
   }
@@ -3454,9 +3460,6 @@
   .pt-10 {
     padding-top: calc(var(--spacing) * 10);
   }
-  .pt-12 {
-    padding-top: calc(var(--spacing) * 12);
-  }
   .pt-16 {
     padding-top: calc(var(--spacing) * 16);
   }
@@ -3496,9 +3499,6 @@
   .pb-3 {
     padding-bottom: calc(var(--spacing) * 3);
   }
-  .pb-3\.5 {
-    padding-bottom: calc(var(--spacing) * 3.5);
-  }
   .pb-4 {
     padding-bottom: calc(var(--spacing) * 4);
   }
@@ -3514,8 +3514,8 @@
   .pb-8 {
     padding-bottom: calc(var(--spacing) * 8);
   }
-  .pb-14 {
-    padding-bottom: calc(var(--spacing) * 14);
+  .pb-12 {
+    padding-bottom: calc(var(--spacing) * 12);
   }
   .pb-16 {
     padding-bottom: calc(var(--spacing) * 16);
@@ -5724,6 +5724,11 @@
       padding-block: calc(var(--spacing) * 10);
     }
   }
+  .sm\:py-14 {
+    @media (width >= 40rem) {
+      padding-block: calc(var(--spacing) * 14);
+    }
+  }
   .sm\:py-16 {
     @media (width >= 40rem) {
       padding-block: calc(var(--spacing) * 16);
@@ -5754,9 +5759,9 @@
       padding-top: calc(var(--spacing) * 12);
     }
   }
-  .sm\:pt-18 {
+  .sm\:pt-14 {
     @media (width >= 40rem) {
-      padding-top: calc(var(--spacing) * 18);
+      padding-top: calc(var(--spacing) * 14);
     }
   }
   .sm\:pr-2\.5 {
@@ -5784,14 +5789,9 @@
       padding-bottom: calc(var(--spacing) * 10);
     }
   }
-  .sm\:pb-20 {
+  .sm\:pb-16 {
     @media (width >= 40rem) {
-      padding-bottom: calc(var(--spacing) * 20);
-    }
-  }
-  .sm\:pb-24 {
-    @media (width >= 40rem) {
-      padding-bottom: calc(var(--spacing) * 24);
+      padding-bottom: calc(var(--spacing) * 16);
     }
   }
   .sm\:pl-10 {
@@ -6018,11 +6018,6 @@
   .lg\:col-span-8 {
     @media (width >= 64rem) {
       grid-column: span 8 / span 8;
-    }
-  }
-  .lg\:col-span-12 {
-    @media (width >= 64rem) {
-      grid-column: span 12 / span 12;
     }
   }
   .lg\:block {

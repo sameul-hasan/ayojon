@@ -18,7 +18,7 @@ export function AboutHero() {
     <section className="relative overflow-hidden bg-festive-wash border-b border-line">
       <CornerQuarterMandalas className="text-[#1E40AF]/20 dark:text-[#93C5FD]/30" />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-12 pb-14 sm:pt-18 sm:pb-20">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-10 pb-12 sm:pt-14 sm:pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Typography Column (50%) */}
           <div className="lg:col-span-6">

@@ -347,6 +347,9 @@ export function EventManagementPage() {
   const [calcTickets, setCalcTickets] = useState<number>(500);
   const [calcPrice, setCalcPrice] = useState<number>(500);
   const [calcPlanId, setCalcPlanId] = useState<"payg" | SelfServePlan["code"]>("payg");
+  const [pricingTrack, setPricingTrack] = useState<"self_serve" | "managed">("self_serve");
+  const [managedCampusSwitch, setManagedCampusSwitch] = useState<boolean>(false);
+  const [workflowTab, setWorkflowTab] = useState<"self_serve" | "managed">("self_serve");
   const [eventTitle, setEventTitle] = useState("");
   const [city, setCity] = useState("Dhaka");
   const [attendees, setAttendees] = useState("450");
@@ -628,43 +631,71 @@ export function EventManagementPage() {
           <JamdaniBorderStrip className="relative z-10 text-brand-600/60 dark:text-[#93C5FD]/85" />
         </section>
 
-        {/* 2. ANIMATED DUAL-WORKFLOW VISUALIZER */}
-        <section id="workflows" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-6">
-          <div className="max-w-2xl space-y-1.5">
-            <p className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-[#60A5FA]">
-              Parallel Operating Workflows
-            </p>
-            <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-              Two Clear Paths From Idea to Live Gate
-            </h2>
+        {/* 2. COMPACT INTERACTIVE WORKFLOW SWITCHER */}
+        <section id="workflows" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div className="max-w-xl space-y-1">
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-[#60A5FA]">
+                Operating Workflows
+              </p>
+              <h2 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+                Idea to Live Gate in 5 Steps
+              </h2>
+            </div>
+
+            {/* Segmented Switch */}
+            <div
+              role="tablist"
+              aria-label="Workflow mode"
+              className="inline-flex items-center gap-1 rounded-full border border-line bg-surface/95 p-1 shadow-xs dark:border-[#60A5FA]/30 dark:bg-[#18181B]/95"
+            >
+              {[
+                { id: "self_serve" as const, label: "Self-Serve · 5%–0.5%" },
+                { id: "managed" as const, label: "Ayojon Managed · 12% / 8%" },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={workflowTab === t.id}
+                  onClick={() => setWorkflowTab(t.id)}
+                  className={cn(
+                    "rounded-full px-3.5 py-1.5 text-xs font-bold cursor-pointer transition",
+                    workflowTab === t.id
+                      ? "bg-brand-600 text-white shadow-xs"
+                      : "text-ink-muted hover:text-ink"
+                  )}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            {[
-              {
-                title: "Workflow A · Self-Serve",
-                badge: "৳0 Free · 5% Paid",
-                steps: SELF_SERVE_STEPS,
-              },
-              {
-                title: "Workflow B · Ayojon Managed",
-                badge: "12% Fee · 8% Campus",
-                steps: MANAGED_STEPS,
-              },
-            ].map((wf) => (
-              <div
-                key={wf.title}
-                className="relative overflow-hidden rounded-2xl border border-line bg-surface/95 p-5 sm:p-6 shadow-card dark:border-[#60A5FA]/25 dark:bg-[#18181B]/90"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3.5">
-                  <h3 className="text-sm sm:text-base font-extrabold text-ink">{wf.title}</h3>
+          {(() => {
+            const wf =
+              workflowTab === "self_serve"
+                ? {
+                    title: "Workflow A · Self-Serve",
+                    badge: "৳0 Free · 5%–0.5% Paid",
+                    steps: SELF_SERVE_STEPS,
+                  }
+                : {
+                    title: "Workflow B · Ayojon Managed",
+                    badge: "12% Fee · 8% Campus",
+                    steps: MANAGED_STEPS,
+                  };
+            return (
+              <div className="relative overflow-hidden rounded-2xl border border-line bg-surface/95 p-5 shadow-card dark:border-[#60A5FA]/25 dark:bg-[#18181B]/90">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+                  <h3 className="text-sm font-extrabold text-ink">{wf.title}</h3>
                   <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-[11px] font-bold text-brand-700 dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/45 dark:text-[#93C5FD]">
                     {wf.badge}
                   </span>
                 </div>
 
                 {/* Animated SVG Connector Line + 5 Step Nodes */}
-                <div className="relative mt-5">
+                <div className="relative mt-4">
                   <svg
                     aria-hidden="true"
                     viewBox="0 0 600 12"
@@ -701,40 +732,40 @@ export function EventManagementPage() {
                   </div>
                 </div>
               </div>
-            ))}
-          </div>
+            );
+          })()}
         </section>
 
         {/* 3. COMPACT 3x2 MANAGED PILLARS BENTO */}
-        <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          <div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
               <h2 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
                 What We Handle
               </h2>
-              <p className="mt-1 text-xs sm:text-sm text-ink-muted">
+              <p className="mt-0.5 text-xs sm:text-sm text-ink-muted">
                 No juggling 6 separate contractors — combine any service into one instant quote below.
               </p>
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
             {MANAGED_PILLARS.map((item) => {
               const Icon = item.icon;
               return (
                 <div
                   key={item.id}
-                  className="rounded-card border border-line bg-surface/95 p-4 sm:p-5 shadow-card transition-all hover:border-brand-500/40 hover:shadow-pop dark:border-white/10 dark:bg-[#18181B]/90"
+                  className="rounded-card border border-line bg-surface/95 p-4 shadow-card transition-all hover:border-brand-500/40 hover:shadow-pop dark:border-white/10 dark:bg-[#18181B]/90"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <div className="flex size-10 items-center justify-center rounded-xl border border-brand-200 bg-brand-50 text-brand-600 dark:border-brand-500/30 dark:bg-brand-600/15 dark:text-[#60A5FA]">
-                      <Icon className="size-4.5" aria-hidden />
+                    <div className="flex size-9 items-center justify-center rounded-xl border border-brand-200 bg-brand-50 text-brand-600 dark:border-brand-500/30 dark:bg-brand-600/15 dark:text-[#60A5FA]">
+                      <Icon className="size-4" aria-hidden />
                     </div>
                     <span className="text-xs font-semibold text-ink-muted tabular-nums">
                       From {formatTaka(item.baseBDT)}
                     </span>
                   </div>
-                  <h3 className="mt-3 text-sm sm:text-base font-bold text-ink">{item.name}</h3>
+                  <h3 className="mt-2.5 text-sm font-bold text-ink">{item.name}</h3>
                   <p className="mt-1 text-xs leading-relaxed text-ink-muted">{item.desc}</p>
                 </div>
               );
@@ -742,131 +773,58 @@ export function EventManagementPage() {
           </div>
         </section>
 
-        {/* 3.5 TRANSPARENT PRICING & INTERACTIVE PAYOUT PREVIEW */}
-        <section id="pricing" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-            <div className="max-w-2xl space-y-1.5">
+        {/* 3.5 COMPACT INTERACTIVE PRICING (SWITCH + SLIDERS) */}
+        <section id="pricing" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="max-w-xl space-y-1">
               <p className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-[#60A5FA]">
                 Transparent Pricing
               </p>
-              <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-                Simple, Predictable BDT Pricing — Zero Hidden Fees
+              <h2 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+                Simple BDT Pricing — Zero Hidden Fees
               </h2>
-              <p className="text-sm text-ink-muted">
-                Start free with zero upfront cost. Pay only when you sell paid tickets or book Ayojon Managed production.
-              </p>
+            </div>
+
+            {/* Track Switch Button */}
+            <div
+              role="tablist"
+              aria-label="Pricing track"
+              className="inline-flex items-center gap-1 rounded-full border border-line bg-surface/95 p-1 shadow-xs dark:border-[#60A5FA]/30 dark:bg-[#18181B]/95 self-start sm:self-auto"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={pricingTrack === "self_serve"}
+                onClick={() => setPricingTrack("self_serve")}
+                className={cn(
+                  "rounded-full px-4 py-1.5 text-xs font-bold cursor-pointer transition",
+                  pricingTrack === "self_serve"
+                    ? "bg-brand-600 text-white shadow-xs"
+                    : "text-ink-muted hover:text-ink"
+                )}
+              >
+                Self-Serve (৳0 · 5%–0.5%)
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={pricingTrack === "managed"}
+                onClick={() => setPricingTrack("managed")}
+                className={cn(
+                  "rounded-full px-4 py-1.5 text-xs font-bold cursor-pointer transition",
+                  pricingTrack === "managed"
+                    ? "bg-brand-600 text-white shadow-xs"
+                    : "text-ink-muted hover:text-ink"
+                )}
+              >
+                Ayojon Managed (12% / 8%)
+              </button>
             </div>
           </div>
 
-          {/* 1. Unified Self-Serve Ticketing, 4 Hosting Plans & Live Payout Calculator */}
-          <div className="space-y-5">
-            <div className="rounded-[22px] border border-line bg-surface/95 p-5 sm:p-6 shadow-card dark:border-white/10 dark:bg-[#18181B]/90 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-[#60A5FA]">
-                    Self-Serve Ticketing &amp; Hosting Plans
-                  </span>
-                  <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
-                    ৳0 Free Events
-                  </span>
-                  <span className="rounded-full bg-brand-50 border border-brand-200 dark:bg-brand-500/15 dark:border-brand-500/30 px-2.5 py-0.5 text-[11px] font-bold text-brand-700 dark:text-brand-300">
-                    5% Pay-As-You-Go · 2.5%–0.5% Plans
-                  </span>
-                  <span className="rounded-full bg-canvas-alt border border-line px-2.5 py-0.5 text-[11px] font-semibold text-ink-muted">
-                    ৳0 Attendee Fee
-                  </span>
-                </div>
-
-                <Link
-                  to="/organizer"
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-btn border border-line bg-canvas-alt px-3.5 py-1.5 text-xs font-bold text-ink hover:border-brand-400 transition"
-                >
-                  <span>Start Free in Organizer Studio</span>
-                  <ArrowRight className="size-3.5" />
-                </Link>
-              </div>
-
-              {/* 4 Detailed Self-Serve Hosting Plan Cards (2.5% -> 0.5%) */}
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {SELF_SERVE_PLANS.map((plan) => {
-                  const isGrowth = plan.code === "PROMOTED";
-                  const isSelected = calcPlanId === plan.code;
-                  return (
-                    <div
-                      key={plan.code}
-                      className={cn(
-                        "flex flex-col justify-between rounded-2xl border p-4 transition-all",
-                        isSelected
-                          ? "border-brand-500 bg-brand-50/70 ring-1 ring-brand-500/30 dark:border-[#60A5FA] dark:bg-[#1E3A8A]/25"
-                          : isGrowth
-                            ? "border-brand-300/80 bg-surface dark:border-[#60A5FA]/40 dark:bg-[#111827]/70"
-                            : "border-line bg-canvas-alt/50 dark:border-white/10 dark:bg-white/[0.02]"
-                      )}
-                    >
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between gap-1.5">
-                          <h3 className="text-base font-extrabold text-ink">{plan.name}</h3>
-                          {plan.badge && (
-                            <span className="rounded-full border border-brand-200 bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand-700 dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/45 dark:text-[#93C5FD]">
-                              {plan.badge}
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="flex items-baseline justify-between gap-2 border-b border-line/70 pb-3">
-                          <div>
-                            <span className="text-2xl font-extrabold text-ink tabular-nums">
-                              {formatTaka(plan.priceBDT)}
-                            </span>
-                            <span className="ml-1 text-[11px] text-ink-muted">one-time</span>
-                          </div>
-                          <div className="text-right">
-                            <span className="block text-sm font-extrabold text-brand-600 dark:text-[#60A5FA] tabular-nums">
-                              {plan.commissionPct} cut
-                            </span>
-                            <span className="block text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
-                              Keep {plan.keepPct}
-                            </span>
-                          </div>
-                        </div>
-
-                        <p className="text-[11px] leading-relaxed text-ink-muted">
-                          {plan.summary}
-                        </p>
-
-                        <ul className="space-y-1.5 text-[11px] font-medium text-ink">
-                          {plan.features.map((feat) => (
-                            <li key={feat} className="flex items-start gap-1.5">
-                              <CheckCircle2
-                                className="size-3.5 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400"
-                                aria-hidden
-                              />
-                              <span>{feat}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      <div className="mt-4 pt-3 border-t border-line/70">
-                        <button
-                          type="button"
-                          onClick={() => setCalcPlanId(plan.code)}
-                          className={cn(
-                            "w-full rounded-lg border px-3 py-1.5 text-[11px] font-bold cursor-pointer transition",
-                            isSelected
-                              ? "border-brand-600 bg-brand-600 text-white"
-                              : "border-line bg-surface text-ink hover:border-brand-400 dark:bg-white/[0.04]"
-                          )}
-                        >
-                          {isSelected ? "✓ Selected in Preview" : "Preview Net Payout"}
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Plan-Aware Interactive Self-Serve Payout Preview */}
+          {pricingTrack === "self_serve" ? (
+            <div className="rounded-[22px] border border-line bg-surface/95 p-5 shadow-card dark:border-white/10 dark:bg-[#18181B]/90 space-y-5">
+              {/* Sliders + Live Payout Preview */}
               {(() => {
                 const activePlan = SELF_SERVE_PLANS.find((p) => p.code === calcPlanId);
                 const rate = activePlan ? activePlan.commissionRate : 0.05;
@@ -878,104 +836,104 @@ export function EventManagementPage() {
                 const savingsVsPayg = netKeep - paygKeep;
 
                 return (
-                  <div className="grid gap-6 lg:grid-cols-12 items-center border-t border-line pt-5">
+                  <div className="grid gap-5 lg:grid-cols-12 items-center">
                     <div className="lg:col-span-7 space-y-4">
-                      <div>
-                        <h3 className="text-base font-extrabold text-ink">
-                          Interactive Self-Serve Payout Preview
-                        </h3>
-                        <p className="text-xs text-ink-muted">
-                          Compare Pay-As-You-Go (5%) vs Launch, Growth, Scale &amp; Flagship (2.5%–0.5%).
-                        </p>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h3 className="text-sm sm:text-base font-extrabold text-ink">
+                            Interactive Self-Serve Payout Slider
+                          </h3>
+                          <p className="text-xs text-ink-muted">
+                            Slide ticket volume &amp; price to compare Pay-As-You-Go (5%) vs Hosting Plans.
+                          </p>
+                        </div>
+                        <Link
+                          to="/organizer"
+                          className="inline-flex min-h-8 items-center gap-1 rounded-btn border border-line bg-canvas-alt px-3 py-1 text-[11px] font-bold text-ink hover:border-brand-400 transition"
+                        >
+                          <span>Open Studio</span>
+                          <ArrowRight className="size-3" />
+                        </Link>
                       </div>
 
-                      <div className="space-y-3">
-                        <div>
-                          <span className="block text-[11px] font-semibold text-ink-muted mb-1.5">
-                            Hosting Plan
-                          </span>
-                          <div className="flex flex-wrap gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => setCalcPlanId("payg")}
-                              className={cn(
-                                "rounded-lg border px-2.5 py-1.5 text-xs font-bold cursor-pointer transition",
-                                calcPlanId === "payg"
-                                  ? "border-brand-600 bg-brand-600 text-white"
-                                  : "border-line bg-canvas-alt text-ink hover:border-brand-400"
-                              )}
-                            >
-                              Pay-As-You-Go (5%)
-                            </button>
-                            {SELF_SERVE_PLANS.map((plan) => (
-                              <button
-                                key={plan.code}
-                                type="button"
-                                onClick={() => setCalcPlanId(plan.code)}
-                                className={cn(
-                                  "rounded-lg border px-2.5 py-1.5 text-xs font-bold cursor-pointer transition",
-                                  calcPlanId === plan.code
-                                    ? "border-brand-600 bg-brand-600 text-white"
-                                    : "border-line bg-canvas-alt text-ink hover:border-brand-400"
-                                )}
-                              >
-                                {plan.name} ({plan.commissionPct})
-                              </button>
-                            ))}
+                      {/* Plan Switch Pills */}
+                      <div className="flex flex-wrap gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setCalcPlanId("payg")}
+                          className={cn(
+                            "rounded-lg border px-2.5 py-1 text-[11px] font-bold cursor-pointer transition",
+                            calcPlanId === "payg"
+                              ? "border-brand-600 bg-brand-600 text-white"
+                              : "border-line bg-canvas-alt text-ink hover:border-brand-400"
+                          )}
+                        >
+                          Pay-As-You-Go (5%)
+                        </button>
+                        {SELF_SERVE_PLANS.map((plan) => (
+                          <button
+                            key={plan.code}
+                            type="button"
+                            onClick={() => setCalcPlanId(plan.code)}
+                            className={cn(
+                              "rounded-lg border px-2.5 py-1 text-[11px] font-bold cursor-pointer transition",
+                              calcPlanId === plan.code
+                                ? "border-brand-600 bg-brand-600 text-white"
+                                : "border-line bg-canvas-alt text-ink hover:border-brand-400"
+                            )}
+                          >
+                            {plan.name} ({plan.commissionPct})
+                          </button>
+                        ))}
+                      </div>
+
+                      {/* Interactive Range Sliders */}
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between text-xs">
+                            <label htmlFor="slider-tickets" className="font-semibold text-ink-muted">
+                              Tickets Sold
+                            </label>
+                            <span className="font-extrabold text-ink tabular-nums">
+                              {calcTickets.toLocaleString("en-IN")}
+                            </span>
                           </div>
+                          <input
+                            id="slider-tickets"
+                            type="range"
+                            min={50}
+                            max={5000}
+                            step={50}
+                            value={calcTickets}
+                            onChange={(e) => setCalcTickets(Number(e.target.value))}
+                            className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-canvas-alt accent-brand-600"
+                          />
                         </div>
 
-                        <div className="grid gap-3 sm:grid-cols-2">
-                          <div>
-                            <span className="block text-[11px] font-semibold text-ink-muted mb-1.5">
-                              Tickets Sold
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between text-xs">
+                            <label htmlFor="slider-price" className="font-semibold text-ink-muted">
+                              Ticket Price
+                            </label>
+                            <span className="font-extrabold text-ink tabular-nums">
+                              {formatTaka(calcPrice)}
                             </span>
-                            <div className="flex flex-wrap gap-1.5">
-                              {[100, 500, 1000, 2500].map((qty) => (
-                                <button
-                                  key={qty}
-                                  type="button"
-                                  onClick={() => setCalcTickets(qty)}
-                                  className={cn(
-                                    "rounded-lg border px-2.5 py-1.5 text-xs font-bold tabular-nums cursor-pointer transition",
-                                    calcTickets === qty
-                                      ? "border-brand-600 bg-brand-600 text-white"
-                                      : "border-line bg-canvas-alt text-ink hover:border-brand-400"
-                                  )}
-                                >
-                                  {qty.toLocaleString("en-IN")}
-                                </button>
-                              ))}
-                            </div>
                           </div>
-
-                          <div>
-                            <span className="block text-[11px] font-semibold text-ink-muted mb-1.5">
-                              Ticket Price (BDT)
-                            </span>
-                            <div className="flex flex-wrap gap-1.5">
-                              {[200, 500, 1000, 1500].map((px) => (
-                                <button
-                                  key={px}
-                                  type="button"
-                                  onClick={() => setCalcPrice(px)}
-                                  className={cn(
-                                    "rounded-lg border px-2.5 py-1.5 text-xs font-bold tabular-nums cursor-pointer transition",
-                                    calcPrice === px
-                                      ? "border-brand-600 bg-brand-600 text-white"
-                                      : "border-line bg-canvas-alt text-ink hover:border-brand-400"
-                                  )}
-                                >
-                                  ৳{px.toLocaleString("en-IN")}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
+                          <input
+                            id="slider-price"
+                            type="range"
+                            min={100}
+                            max={3000}
+                            step={50}
+                            value={calcPrice}
+                            onChange={(e) => setCalcPrice(Number(e.target.value))}
+                            className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-canvas-alt accent-brand-600"
+                          />
                         </div>
                       </div>
                     </div>
 
-                    <div className="lg:col-span-5 rounded-xl border border-brand-200 dark:border-brand-500/30 bg-festive-wash p-4 space-y-2 text-xs">
+                    <div className="lg:col-span-5 rounded-xl border border-brand-200 dark:border-brand-500/30 bg-festive-wash p-4 space-y-1.5 text-xs">
                       <div className="flex items-center justify-between">
                         <span className="text-ink-muted">
                           Gross ({calcTickets.toLocaleString("en-IN")} × {formatTaka(calcPrice)})
@@ -984,21 +942,18 @@ export function EventManagementPage() {
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="text-ink-muted">
-                          {activePlan ? `${activePlan.name} Commission (${activePlan.commissionPct})` : "Pay-As-You-Go Fee (5%)"}
+                          {activePlan ? `${activePlan.name} (${activePlan.commissionPct})` : "Pay-As-You-Go (5%)"}
                         </span>
                         <span className="font-semibold text-ink-muted tabular-nums">
                           −{formatTaka(commission)}
                         </span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-ink-muted">One-Time Plan Fee</span>
+                        <span className="text-ink-muted">One-Time Plan · Attendee Fee</span>
                         <span className="font-semibold text-ink-muted tabular-nums">
-                          {planCost > 0 ? `−${formatTaka(planCost)}` : "৳0"}
+                          {planCost > 0 ? `−${formatTaka(planCost)}` : "৳0"} ·{" "}
+                          <strong className="text-emerald-600 dark:text-emerald-400">৳0</strong>
                         </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-ink-muted">Attendee Fee</span>
-                        <span className="font-bold text-emerald-600 dark:text-emerald-400">৳0</span>
                       </div>
                       <div className="border-t border-line pt-2 flex items-center justify-between">
                         <span className="font-bold text-ink">
@@ -1009,7 +964,7 @@ export function EventManagementPage() {
                         </span>
                       </div>
                       {activePlan && savingsVsPayg > 0 && (
-                        <div className="rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 text-center tabular-nums">
+                        <div className="rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 text-center tabular-nums">
                           Saves {formatTaka(savingsVsPayg)} vs 5% Pay-As-You-Go
                         </div>
                       )}
@@ -1017,170 +972,273 @@ export function EventManagementPage() {
                   </div>
                 );
               })()}
-            </div>
-          </div>
 
-          {/* 2. Detailed Ayojon Managed Packages (Full Pricing & Features) */}
-          <div className="space-y-4 pt-2">
-            <div className="flex flex-wrap items-end justify-between gap-2">
-              <div>
-                <h3 className="text-lg font-extrabold text-ink sm:text-xl">
-                  Ayojon Managed Packages — Detailed BDT Breakdown
-                </h3>
-                <p className="text-xs text-ink-muted">
-                  Turnkey production packages with transparent management fees, 30% / 50% / 20% milestones, and optional add-ons in the calculator below.
-                </p>
+              {/* Compact 4-Card Self-Serve Hosting Plans */}
+              <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4 border-t border-line pt-4">
+                {SELF_SERVE_PLANS.map((plan) => {
+                  const isGrowth = plan.code === "PROMOTED";
+                  const isSelected = calcPlanId === plan.code;
+                  return (
+                    <div
+                      key={plan.code}
+                      className={cn(
+                        "flex flex-col justify-between rounded-2xl border p-3.5 transition-all",
+                        isSelected
+                          ? "border-brand-500 bg-brand-50/70 ring-1 ring-brand-500/30 dark:border-[#60A5FA] dark:bg-[#1E3A8A]/25"
+                          : isGrowth
+                            ? "border-brand-300/80 bg-surface dark:border-[#60A5FA]/40 dark:bg-[#111827]/70"
+                            : "border-line bg-canvas-alt/50 dark:border-white/10 dark:bg-white/[0.02]"
+                      )}
+                    >
+                      <div className="space-y-2.5">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <h4 className="text-sm font-extrabold text-ink">{plan.name}</h4>
+                          {plan.badge && (
+                            <span className="rounded-full border border-brand-200 bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand-700 dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/45 dark:text-[#93C5FD]">
+                              {plan.badge}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-baseline justify-between gap-2 border-b border-line/70 pb-2">
+                          <div>
+                            <span className="text-xl font-extrabold text-ink tabular-nums">
+                              {formatTaka(plan.priceBDT)}
+                            </span>
+                            <span className="ml-1 text-[10px] text-ink-muted">one-time</span>
+                          </div>
+                          <div className="text-right">
+                            <span className="block text-xs font-extrabold text-brand-600 dark:text-[#60A5FA] tabular-nums">
+                              {plan.commissionPct} cut
+                            </span>
+                            <span className="block text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                              Keep {plan.keepPct}
+                            </span>
+                          </div>
+                        </div>
+
+                        <ul className="space-y-1 text-[11px] font-medium text-ink">
+                          {plan.features.slice(0, 3).map((feat) => (
+                            <li key={feat} className="flex items-start gap-1.5">
+                              <CheckCircle2
+                                className="size-3.5 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400"
+                                aria-hidden
+                              />
+                              <span>{feat}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setCalcPlanId(plan.code)}
+                        className={cn(
+                          "mt-3 w-full rounded-lg border px-2.5 py-1.5 text-[11px] font-bold cursor-pointer transition",
+                          isSelected
+                            ? "border-brand-600 bg-brand-600 text-white"
+                            : "border-line bg-surface text-ink hover:border-brand-400 dark:bg-white/[0.04]"
+                        )}
+                      >
+                        {isSelected ? "✓ Active in Slider" : "Select Plan"}
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             </div>
-
-            <div className="grid gap-5 lg:grid-cols-3">
-              {PACKAGE_PRESETS.map((preset) => {
-                const isPro = preset.id === "pro";
-                const mgmtFeeBDT = Math.round(preset.startingBDT * preset.feeRate);
-                const estTotalBDT = preset.startingBDT + mgmtFeeBDT;
-                const lockDepositBDT = Math.round(estTotalBDT * 0.3);
-
-                return (
-                  <div
-                    key={preset.id}
+          ) : (
+            <div className="space-y-4">
+              {/* Campus Club Discount Toggle Switch */}
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface/95 px-4 py-3 shadow-xs dark:border-white/10 dark:bg-[#18181B]/90">
+                <div>
+                  <p className="text-xs font-bold text-ink">
+                    Verified University Club / Campus Event?
+                  </p>
+                  <p className="text-[11px] text-ink-muted">
+                    Toggle to preview reduced 8% Campus Management Fee across all Managed packages.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <span
                     className={cn(
-                      "relative flex flex-col justify-between overflow-hidden rounded-[22px] border p-6 shadow-card transition-all",
-                      isPro
-                        ? "border-brand-500/50 text-white shadow-pop"
-                        : "border-line bg-surface/95 text-ink dark:border-white/10 dark:bg-[#18181B]/95"
+                      "text-xs font-bold",
+                      !managedCampusSwitch ? "text-ink" : "text-ink-muted"
                     )}
-                    style={
-                      isPro
-                        ? {
-                            background:
-                              "linear-gradient(135deg, #090D18 0%, #132952 55%, #1E40AF 100%)",
-                          }
-                        : undefined
-                    }
                   >
-                    <div className="space-y-4">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <h4 className={cn("text-lg font-extrabold", isPro ? "text-white" : "text-ink")}>
-                            {preset.name}
-                          </h4>
-                          <p className={cn("text-xs font-medium", isPro ? "text-blue-200" : "text-ink-muted")}>
-                            {preset.guestCap}
-                          </p>
-                        </div>
-                        {preset.badge && (
-                          <span
-                            className={cn(
-                              "shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-bold",
-                              isPro
-                                ? "border-blue-300/35 bg-white/15 text-blue-100"
-                                : "border-brand-200 bg-brand-50 text-brand-700 dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/45 dark:text-[#93C5FD]"
-                            )}
-                          >
-                            {preset.badge}
-                          </span>
-                        )}
-                      </div>
+                    Standard (12%)
+                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={managedCampusSwitch}
+                    aria-label="Toggle Campus Club 8% management fee"
+                    onClick={() => setManagedCampusSwitch((prev) => !prev)}
+                    className={cn(
+                      "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors",
+                      managedCampusSwitch
+                        ? "border-brand-600 bg-brand-600"
+                        : "border-line bg-canvas-alt"
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "inline-block size-4 rounded-full bg-white shadow-xs transition-transform",
+                        managedCampusSwitch ? "translate-x-6" : "translate-x-1"
+                      )}
+                    />
+                  </button>
+                  <span
+                    className={cn(
+                      "text-xs font-bold",
+                      managedCampusSwitch ? "text-brand-600 dark:text-[#60A5FA]" : "text-ink-muted"
+                    )}
+                  >
+                    Campus (8%)
+                  </span>
+                </div>
+              </div>
 
-                      <p className={cn("text-xs leading-relaxed", isPro ? "text-blue-100/85" : "text-ink-muted")}>
-                        {preset.summary}
-                      </p>
+              <div className="grid gap-4 lg:grid-cols-3">
+                {PACKAGE_PRESETS.map((preset) => {
+                  const isPro = preset.id === "pro";
+                  const effectiveRate = managedCampusSwitch ? 0.08 : preset.feeRate;
+                  const mgmtFeeBDT = Math.round(preset.startingBDT * effectiveRate);
+                  const estTotalBDT = preset.startingBDT + mgmtFeeBDT;
+                  const lockDepositBDT = Math.round(estTotalBDT * 0.3);
 
-                      {/* Itemized Package Price Box */}
-                      <div
-                        className={cn(
-                          "rounded-xl border p-3.5 space-y-1.5 text-xs",
-                          isPro
-                            ? "border-white/15 bg-black/25 text-blue-100"
-                            : "border-line bg-canvas-alt/70 text-ink dark:bg-white/[0.03]"
-                        )}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className={isPro ? "text-blue-200/80" : "text-ink-muted"}>
-                            Production Base
-                          </span>
-                          <span className="font-bold tabular-nums">{formatTaka(preset.startingBDT)}</span>
+                  return (
+                    <div
+                      key={preset.id}
+                      className={cn(
+                        "relative flex flex-col justify-between overflow-hidden rounded-[22px] border p-5 shadow-card transition-all",
+                        isPro
+                          ? "border-brand-500/50 text-white shadow-pop"
+                          : "border-line bg-surface/95 text-ink dark:border-white/10 dark:bg-[#18181B]/95"
+                      )}
+                      style={
+                        isPro
+                          ? {
+                              background:
+                                "linear-gradient(135deg, #090D18 0%, #132952 55%, #1E40AF 100%)",
+                            }
+                          : undefined
+                      }
+                    >
+                      <div className="space-y-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <h4 className={cn("text-base font-extrabold", isPro ? "text-white" : "text-ink")}>
+                              {preset.name}
+                            </h4>
+                            <p className={cn("text-xs font-medium", isPro ? "text-blue-200" : "text-ink-muted")}>
+                              {preset.guestCap}
+                            </p>
+                          </div>
+                          {preset.badge && (
+                            <span
+                              className={cn(
+                                "shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-bold",
+                                isPro
+                                  ? "border-blue-300/35 bg-white/15 text-blue-100"
+                                  : "border-brand-200 bg-brand-50 text-brand-700 dark:border-[#60A5FA]/35 dark:bg-[#1E3A8A]/45 dark:text-[#93C5FD]"
+                              )}
+                            >
+                              {preset.badge}
+                            </span>
+                          )}
                         </div>
-                        <div className="flex items-center justify-between">
-                          <span className={isPro ? "text-blue-200/80" : "text-ink-muted"}>
-                            Management Fee ({Math.round(preset.feeRate * 100)}%)
-                          </span>
-                          <span className="font-semibold tabular-nums">+{formatTaka(mgmtFeeBDT)}</span>
-                        </div>
+
+                        {/* Itemized Package Price Box */}
                         <div
                           className={cn(
-                            "flex items-center justify-between border-t pt-1.5",
-                            isPro ? "border-white/15" : "border-line"
+                            "rounded-xl border p-3 space-y-1 text-xs",
+                            isPro
+                              ? "border-white/15 bg-black/25 text-blue-100"
+                              : "border-line bg-canvas-alt/70 text-ink dark:bg-white/[0.03]"
                           )}
                         >
-                          <span className="font-bold">Est. Starting Total</span>
-                          <span
+                          <div className="flex items-center justify-between">
+                            <span className={isPro ? "text-blue-200/80" : "text-ink-muted"}>
+                              Production Base
+                            </span>
+                            <span className="font-bold tabular-nums">{formatTaka(preset.startingBDT)}</span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className={isPro ? "text-blue-200/80" : "text-ink-muted"}>
+                              Management Fee ({Math.round(effectiveRate * 100)}%)
+                            </span>
+                            <span className="font-semibold tabular-nums">+{formatTaka(mgmtFeeBDT)}</span>
+                          </div>
+                          <div
                             className={cn(
-                              "text-base font-extrabold tabular-nums",
-                              isPro ? "text-white" : "text-brand-600 dark:text-[#60A5FA]"
+                              "flex items-center justify-between border-t pt-1",
+                              isPro ? "border-white/15" : "border-line"
                             )}
                           >
-                            {formatTaka(estTotalBDT)}
-                          </span>
+                            <span className="font-bold">Est. Starting Total</span>
+                            <span
+                              className={cn(
+                                "text-base font-extrabold tabular-nums",
+                                isPro ? "text-white" : "text-brand-600 dark:text-[#60A5FA]"
+                              )}
+                            >
+                              {formatTaka(estTotalBDT)}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className={isPro ? "text-blue-200/80" : "text-ink-muted"}>
+                              30% Lock Deposit
+                            </span>
+                            <span className="font-semibold tabular-nums">{formatTaka(lockDepositBDT)}</span>
+                          </div>
                         </div>
-                        <div className="flex items-center justify-between text-[11px]">
-                          <span className={isPro ? "text-blue-200/80" : "text-ink-muted"}>
-                            30% Lock Deposit
-                          </span>
-                          <span className="font-semibold tabular-nums">{formatTaka(lockDepositBDT)}</span>
-                        </div>
-                        <div className="flex items-center justify-between text-[11px]">
-                          <span className={isPro ? "text-blue-200/80" : "text-ink-muted"}>
-                            Paid Ticketing
-                          </span>
-                          <span className="font-semibold">5% (10% full gate) · ৳0 free</span>
-                        </div>
+
+                        <ul className="space-y-1.5 text-xs font-medium">
+                          {preset.features.slice(0, 3).map((feat) => (
+                            <li key={feat} className="flex items-start gap-2">
+                              <CheckCircle2
+                                className={cn(
+                                  "size-3.5 shrink-0 mt-0.5",
+                                  isPro ? "text-brand-300" : "text-emerald-600 dark:text-emerald-400"
+                                )}
+                                aria-hidden
+                              />
+                              <span className={isPro ? "text-blue-50" : "text-ink"}>{feat}</span>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
 
-                      {/* Full Features List */}
-                      <ul className="space-y-2 text-xs font-medium">
-                        {preset.features.map((feat) => (
-                          <li key={feat} className="flex items-start gap-2">
-                            <CheckCircle2
-                              className={cn(
-                                "size-4 shrink-0 mt-0.5",
-                                isPro ? "text-brand-300" : "text-emerald-600 dark:text-emerald-400"
-                              )}
-                              aria-hidden
-                            />
-                            <span className={isPro ? "text-blue-50" : "text-ink"}>{feat}</span>
-                          </li>
-                        ))}
-                      </ul>
+                      <div className={cn("mt-4 pt-3 border-t", isPro ? "border-white/15" : "border-line")}>
+                        <a
+                          href="#quote-builder"
+                          onClick={() => {
+                            setActivePresetId(preset.id);
+                            applyPreset(preset);
+                            if (managedCampusSwitch) setTier("enterprise");
+                          }}
+                          className={cn(
+                            "inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-btn px-4 py-2 text-xs font-bold transition",
+                            isPro
+                              ? "btn-aurora text-white"
+                              : "border border-line bg-canvas-alt text-ink hover:border-brand-400 dark:hover:border-brand-500/50"
+                          )}
+                        >
+                          <span>Load in Quote Builder</span>
+                          <ArrowRight className="size-3.5" aria-hidden />
+                        </a>
+                      </div>
                     </div>
-
-                    <div className={cn("mt-5 pt-4 border-t", isPro ? "border-white/15" : "border-line")}>
-                      <a
-                        href="#quote-builder"
-                        onClick={() => {
-                          setActivePresetId(preset.id);
-                          applyPreset(preset);
-                        }}
-                        className={cn(
-                          "inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-btn px-4 py-2 text-xs font-bold transition",
-                          isPro
-                            ? "btn-aurora text-white"
-                            : "border border-line bg-canvas-alt text-ink hover:border-brand-400 dark:hover:border-brand-500/50"
-                        )}
-                      >
-                        <span>Load in Quote Builder</span>
-                        <ArrowRight className="size-3.5" aria-hidden />
-                      </a>
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
         </section>
 
         {/* 4. INTERACTIVE ITEMIZED QUOTE SYSTEM + LIVE TRACKER */}
-        <section id="quote-builder" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <section id="quote-builder" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
           <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="max-w-2xl space-y-1.5">
               <p className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-[#60A5FA]">

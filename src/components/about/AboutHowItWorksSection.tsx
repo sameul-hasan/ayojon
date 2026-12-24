@@ -142,7 +142,7 @@ export function AboutHowItWorksSection() {
   return (
     <section
       id="how-it-works"
-      className="scroll-mt-24 border-y border-line bg-festive-wash py-16 sm:py-22"
+      className="scroll-mt-24 border-y border-line bg-festive-wash py-11 sm:py-14"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
