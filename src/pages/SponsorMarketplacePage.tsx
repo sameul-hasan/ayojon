@@ -74,7 +74,7 @@ export function SponsorMarketplacePage() {
       >
         {loading ? (
           <div className="flex min-h-[300px] items-center justify-center">
-            <div className="size-8 rounded-full border-3 border-brand-600 border-t-transparent animate-spin" />
+            <div className="size-8 rounded-full border-3 border-brand-500 border-t-transparent animate-spin" />
           </div>
         ) : (
           <SponsorMarketplaceView

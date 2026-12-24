@@ -47,6 +47,7 @@ import { PARTNER_VENUES } from "@/lib/venues-catalog";
 import { RfqMessageThread } from "@/components/venue/RfqMessageThread";
 import { ReceivingAccountCard } from "@/components/payments/ReceivingAccountCard";
 import { DashboardShell } from "@/components/layout/DashboardShell";
+import { CornerQuarterMandalas, JamdaniBorderStrip } from "@/components/ui/AlponaPattern";
 
 type ProviderSubTab =
   | "OVERVIEW"
@@ -275,32 +276,34 @@ export function ProviderWorkspaceView() {
 
   return (
     <DashboardShell
-      title="Provider Studio"
-      subtitle="Manage venue spaces, service listings, quotation requests, and client bookings"
-      workspaceBadge="Provider Portal"
+      title="Production & Supply Studio"
+      subtitle="Respond to Ayojon Managed Event Firm RFQs, submit itemized quotes, and track bookings"
+      workspaceBadge="Supply Partner"
       navItems={providerNavItems}
       activeNavId={activeTab}
       onNavSelect={(id) => setActiveTab(id as ProviderSubTab)}
       user={{
         name: currentUser?.organization_label || currentUser?.displayName || "Partner",
         email: currentUser?.email || "",
-        roleLabel: currentUser?.platform_role || "VENUE_OWNER",
+        roleLabel: currentUser?.platform_role || "VENDOR",
       }}
       headerActions={
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setActiveTab("QUOTATION_BUILDER")}
-            className="gap-1.5 text-xs"
+          <Link
+            href="/services"
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-line bg-surface dark:bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-ink hover:border-brand-400 transition"
           >
-            <Plus className="size-3.5" /> Prepare Quotation
-          </Button>
-          <Link href="/venues">
-            <Button variant="primary" size="sm" className="gap-1.5 text-xs hidden sm:inline-flex">
-              <Store className="size-3.5" /> Public Directory
-            </Button>
+            <Store className="size-3.5 text-brand-500" />
+            <span>Managed Firm Hub</span>
           </Link>
+          <button
+            type="button"
+            onClick={() => setActiveTab("QUOTATION_BUILDER")}
+            className="btn-aurora inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white transition"
+          >
+            <Plus className="size-3.5" />
+            <span>Prepare Quotation</span>
+          </button>
         </div>
       }
     >
@@ -310,32 +313,32 @@ export function ProviderWorkspaceView() {
         <div className="space-y-6">
           {/* METRIC CARDS */}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Card className="p-4 border-line bg-surface shadow-card">
-              <span className="text-xs text-ink-muted">Incoming RFQ Leads</span>
-              <div className="mt-1 flex items-baseline justify-between">
-                <span className="text-2xl font-bold text-ink">{rfqs.length}</span>
+            <div className="rounded-[20px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 shadow-xs">
+              <span className="text-xs font-medium text-ink-muted">Incoming RFQ Leads</span>
+              <div className="mt-1.5 flex items-baseline justify-between">
+                <span className="text-2xl font-extrabold text-ink tabular-nums">{rfqs.length}</span>
                 <Badge tone="brand">Active Leads</Badge>
               </div>
               <span className="mt-2 block text-[11px] text-ink-muted">Awaiting your formal quotation</span>
-            </Card>
+            </div>
 
-            <Card className="p-4 border-line bg-surface shadow-card">
-              <span className="text-xs text-ink-muted">Sent Proposals</span>
-              <div className="mt-1 flex items-baseline justify-between">
-                <span className="text-2xl font-bold text-brand-700">{quotations.length}</span>
-                <span className="text-xs font-semibold text-emerald-600">
+            <div className="rounded-[20px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 shadow-xs">
+              <span className="text-xs font-medium text-ink-muted">Sent Proposals</span>
+              <div className="mt-1.5 flex items-baseline justify-between">
+                <span className="text-2xl font-extrabold text-brand-600 dark:text-brand-400 tabular-nums">{quotations.length}</span>
+                <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
                   {acceptedQuotesCount} Accepted
                 </span>
               </div>
               <span className="mt-2 block text-[11px] text-ink-muted">
                 {quotations.length > 0 ? "Active partner quotations" : "Submit bids from Incoming RFQs"}
               </span>
-            </Card>
+            </div>
 
-            <Card className="p-4 border-line bg-surface shadow-card">
-              <span className="text-xs text-ink-muted">Confirmed Space Bookings</span>
-              <div className="mt-1 flex items-baseline justify-between">
-                <span className="text-2xl font-bold text-emerald-600">{bookings.length}</span>
+            <div className="rounded-[20px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 shadow-xs">
+              <span className="text-xs font-medium text-ink-muted">Confirmed Bookings</span>
+              <div className="mt-1.5 flex items-baseline justify-between">
+                <span className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">{bookings.length}</span>
                 <Badge tone={bookings.length > 0 ? "success" : "neutral"}>
                   {bookings.length > 0 ? "Deposit Verified" : "No Locks"}
                 </Badge>
@@ -343,53 +346,56 @@ export function ProviderWorkspaceView() {
               <span className="mt-2 block text-[11px] text-ink-muted">
                 {bookings[0]?.event_date ? `Next event: ${bookings[0].event_date}` : "No confirmed dates yet"}
               </span>
-            </Card>
+            </div>
 
-            <Card className="p-4 border-line bg-surface shadow-card">
-              <span className="text-xs text-ink-muted">Gross Booked Pipeline</span>
-              <div className="mt-1 flex items-baseline justify-between">
-                <span className="text-2xl font-bold text-brand-700">{formatBDT(grossBookedBdt)}</span>
+            <div className="rounded-[20px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 shadow-xs">
+              <span className="text-xs font-medium text-ink-muted">Gross Booked Pipeline</span>
+              <div className="mt-1.5 flex items-baseline justify-between">
+                <span className="text-2xl font-extrabold text-brand-600 dark:text-brand-400 tabular-nums">{formatBDT(grossBookedBdt)}</span>
                 <span className="text-xs font-semibold text-ink-muted">BDT</span>
               </div>
-              <span className="mt-2 block text-[11px] text-ink-muted">
+              <span className="mt-2 block text-[11px] text-ink-muted tabular-nums">
                 {formatBDT(escrowHeldBdt)} held in escrow
               </span>
-            </Card>
+            </div>
           </div>
 
           {/* RECENT INCOMING RFQ CALLOUT */}
           {featuredRfq ? (
-            <div className="rounded-card border border-brand-200 bg-brand-50/40 p-5 space-y-4">
-              <div className="flex items-center justify-between gap-3">
+            <div className="relative overflow-hidden rounded-[22px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-5 sm:p-6 shadow-card space-y-4">
+              <CornerQuarterMandalas className="text-brand-600/15 dark:text-brand-400/20" />
+              <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <span className="text-xs font-bold text-brand-700 uppercase tracking-wider">
+                  <span className="text-xs font-bold text-brand-600 dark:text-brand-400 uppercase tracking-wider">
                     Latest Organizer RFQ Request
                   </span>
                   <h3 className="text-lg font-bold text-ink mt-0.5">
                     {featuredRfq.event_title} ({featuredRfq.expected_guests || 200} Attendees)
                   </h3>
                 </div>
-                <Button
-                  variant="primary"
-                  size="sm"
+                <button
+                  type="button"
                   onClick={() => {
                     setSelectedRfqForQuote(featuredRfq);
                     setActiveTab("QUOTATION_BUILDER");
                   }}
-                  className="gap-1.5"
+                  className="btn-aurora inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-white transition"
                 >
                   <span>Draft Quotation</span>
                   <ChevronRight className="size-3.5" />
-                </Button>
+                </button>
               </div>
-              <p className="text-xs text-ink-muted">
+              <p className="relative z-10 text-xs text-ink-muted">
                 {featuredRfq.description} Target budget: {formatBDT(featuredRfq.budget?.total_budget_bdt || 0)} ·{" "}
                 {featuredRfq.location_requirements?.city || "Dhaka"} ({featuredRfq.event_date || "Date TBD"}).
               </p>
+              <div className="relative z-10 mt-4 -mx-5 -mb-5 sm:-mx-6 sm:-mb-6 text-brand-600/20 dark:text-brand-400/25">
+                <JamdaniBorderStrip />
+              </div>
             </div>
           ) : (
-            <div className="rounded-card border border-dashed border-line bg-surface p-8 text-center text-xs text-ink-muted">
-              No incoming organizer RFQs match your account yet. As organizers submit inquiries in your city, they will appear here automatically.
+            <div className="rounded-[20px] border border-dashed border-line bg-surface/90 dark:bg-[#111318]/80 p-8 text-center text-xs text-ink-muted">
+              No incoming organizer RFQs match your account yet. As organizers submit inquiries, they will appear here automatically.
             </div>
           )}
         </div>

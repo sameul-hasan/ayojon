@@ -4,7 +4,7 @@ import { ProviderWorkspaceView } from "@/components/provider/ProviderWorkspaceVi
 
 export function ProviderWorkspacePage() {
   useEffect(() => {
-    document.title = "Provider Studio | Ayojon";
+    document.title = "Production & Supply Studio | Ayojon";
   }, []);
 
   return (

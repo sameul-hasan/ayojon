@@ -41,6 +41,7 @@ import {
   SPONSOR_TIERS,
 } from "./SponsorshipDetailsModal";
 import { demoEventImage } from "@/components/marketplace/categoryStyle";
+import { AlponaRosette, CornerQuarterMandalas, JamdaniBorderStrip } from "@/components/ui/AlponaPattern";
 
 export type SponsorTab =
   | "OVERVIEW"
@@ -169,56 +170,58 @@ export function SponsorMarketplace({
 
   return (
     <div className="space-y-6">
-      {/* HEADER BANNER */}
-      <div className="rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-card">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* HEADER BANNER (CornerQuarterMandalas A1 + JamdaniBorderStrip, no eyebrow pill) */}
+      <div className="relative overflow-hidden rounded-[22px] border border-line bg-surface/95 dark:bg-[#111318]/90 backdrop-blur-md p-6 sm:p-7 shadow-card">
+        <CornerQuarterMandalas className="text-brand-600/20 dark:text-brand-400/25" />
+
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-brand-700">
-              <Handshake className="size-3.5" />
-              <span>Aayojon Sponsor Marketplace</span>
-            </div>
             <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-              Brand Partnerships & Sponsorship Hub
+              Brand Partnerships &amp; Sponsorship Hub
             </h1>
-            <p className="text-xs text-ink-muted">
+            <p className="text-xs sm:text-sm text-ink-muted max-w-xl">
               Discover verified high-impact events across Bangladesh. Submit structured corporate proposals directly to organizers.
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="rounded-2xl border border-line bg-canvas-alt px-5 py-3 text-center shadow-xs">
-              <p className="text-2xl font-extrabold text-brand-700">{acceptedProposals.length}</p>
-              <p className="text-[11px] font-bold text-ink-muted uppercase tracking-wider">Accepted</p>
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="rounded-2xl border border-line bg-canvas-alt/70 dark:bg-white/[0.03] px-5 py-3 text-center">
+              <p className="text-2xl font-extrabold text-brand-600 dark:text-brand-400 tabular-nums">{acceptedProposals.length}</p>
+              <p className="text-[10px] font-bold text-ink-muted uppercase tracking-wider">Accepted</p>
             </div>
-            <div className="rounded-2xl border border-line bg-canvas-alt px-5 py-3 text-center shadow-xs">
-              <p className="text-2xl font-extrabold text-amber-600">{activeProposals.length}</p>
-              <p className="text-[11px] font-bold text-ink-muted uppercase tracking-wider">In Review</p>
+            <div className="rounded-2xl border border-line bg-canvas-alt/70 dark:bg-white/[0.03] px-5 py-3 text-center">
+              <p className="text-2xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums">{activeProposals.length}</p>
+              <p className="text-[10px] font-bold text-ink-muted uppercase tracking-wider">In Review</p>
             </div>
           </div>
+        </div>
+
+        <div className="relative z-10 mt-5 -mx-6 -mb-6 sm:-mx-7 sm:-mb-7 text-brand-600/25 dark:text-brand-400/30">
+          <JamdaniBorderStrip />
         </div>
       </div>
 
       {/* SUBMISSION NOTICE BANNER */}
       {submittedNotice && (
-        <div className="rounded-xl border border-brand-200 bg-brand-50 p-4 text-xs font-semibold text-brand-800 flex items-center justify-between shadow-sm animate-in fade-in">
+        <div className="rounded-2xl border border-brand-200 dark:border-brand-500/30 bg-brand-50 dark:bg-brand-500/10 p-4 text-xs font-semibold text-brand-800 dark:text-brand-300 flex items-center justify-between shadow-sm">
           <div className="flex items-center gap-2.5">
-            <CheckCircle2 className="size-5 text-brand-600 shrink-0" />
+            <CheckCircle2 className="size-5 text-brand-600 dark:text-brand-400 shrink-0" />
             <span>{submittedNotice}</span>
           </div>
           <button
             type="button"
             onClick={() => setSubmittedNotice(null)}
-            className="text-xs text-brand-700 underline cursor-pointer hover:text-brand-900"
+            className="text-xs text-brand-700 dark:text-brand-300 underline cursor-pointer"
           >
             Dismiss
           </button>
         </div>
       )}
 
-      {/* 8-TAB NAVIGATION BAR */}
+      {/* 8-TAB ALPONA PILL RAIL */}
       <nav
         aria-label="Sponsor sections"
-        className="flex flex-wrap gap-1.5 border-b border-line pb-2.5 overflow-x-auto"
+        className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-line bg-surface/90 dark:bg-[#18181B]/90 p-1 shadow-xs backdrop-blur-md no-scrollbar"
       >
         {navItems.map((it) => {
           const active = activeTab === it.id;
@@ -228,18 +231,18 @@ export function SponsorMarketplace({
               type="button"
               onClick={() => setActiveTab(it.id)}
               aria-current={active ? "page" : undefined}
-              className={`inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all ${
+              className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-xs sm:text-sm font-semibold transition-all ${
                 active
-                  ? "bg-brand-600 text-white shadow-sm"
+                  ? "btn-aurora text-white shadow-sm"
                   : "text-ink-muted hover:bg-canvas-alt hover:text-ink"
               }`}
             >
-              {it.icon}
+              {active ? <AlponaRosette className="size-3.5 shrink-0 opacity-90" /> : it.icon}
               <span>{it.label}</span>
               {typeof it.count === "number" && (
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                    active ? "bg-white/20 text-white" : "bg-canvas-alt text-ink"
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                    active ? "bg-white/20 text-white" : "bg-canvas-alt dark:bg-white/[0.06] text-ink-muted"
                   }`}
                 >
                   {it.count}
