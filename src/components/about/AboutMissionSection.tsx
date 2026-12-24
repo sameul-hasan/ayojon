@@ -6,7 +6,7 @@ export function AboutMissionSection() {
     <section className="py-16 sm:py-22 bg-transparent">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <span className="text-xs font-semibold uppercase tracking-wider text-brand-700 block mb-2">
+          <span className="text-xs font-semibold uppercase tracking-wider text-brand-700 dark:text-brand-400 block mb-2">
             Purpose
           </span>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink text-balance">
@@ -25,7 +25,7 @@ export function AboutMissionSection() {
             <div aria-hidden className="h-[3px] w-full bg-festive-ribbon shrink-0" />
             <div className="p-7 sm:p-8 flex-1 flex flex-col justify-between gap-6">
               <div>
-                <div className="inline-flex size-10 items-center justify-center rounded-xl border border-brand-200 bg-brand-50 text-brand-700 mb-5">
+                <div className="inline-flex size-10 items-center justify-center rounded-xl border border-brand-200 dark:border-brand-500/30 bg-brand-50 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300 mb-5">
                   <Compass className="size-5" aria-hidden />
                 </div>
                 <h3 className="text-xl font-bold text-ink">Our Mission</h3>
@@ -51,15 +51,15 @@ export function AboutMissionSection() {
             id="vision"
             className="scroll-mt-24 rounded-2xl border border-line bg-surface shadow-card overflow-hidden flex flex-col"
           >
-            <div aria-hidden className="h-[3px] w-full bg-gradient-to-r from-brand-600 via-violet to-pink shrink-0" />
+            <div aria-hidden className="h-[3px] w-full bg-festive-ribbon shrink-0" />
             <div className="p-7 sm:p-8 flex-1 flex flex-col justify-between gap-6">
               <div>
-                <div className="inline-flex size-10 items-center justify-center rounded-xl border border-brand-200 bg-brand-50 text-brand-600 mb-5">
+                <div className="inline-flex size-10 items-center justify-center rounded-xl border border-brand-200 dark:border-brand-500/30 bg-brand-50 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300 mb-5">
                   <Sparkles className="size-5" aria-hidden />
                 </div>
                 <h3 className="text-xl font-bold text-ink">Our Vision</h3>
                 <p className="mt-2.5 max-w-[58ch] text-sm sm:text-base leading-relaxed text-ink-muted text-pretty">
-                  A transparent event ecosystem across Bangladesh where student clubs, independent creators, venues, and vendors can work directly without friction.
+                  A transparent event ecosystem across Bangladesh where student clubs, independent creators, organizers, and managed production crews can work directly without friction.
                 </p>
               </div>
 
@@ -70,7 +70,7 @@ export function AboutMissionSection() {
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="size-4 text-emerald-600 shrink-0 mt-0.5" aria-hidden />
-                  <span>Direct collaboration between hosts, venues, and production vendors</span>
+                  <span>Direct collaboration between hosts, organizers, and managed production crews</span>
                 </li>
               </ul>
             </div>

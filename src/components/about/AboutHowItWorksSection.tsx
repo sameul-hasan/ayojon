@@ -147,7 +147,7 @@ export function AboutHowItWorksSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-brand-700 block mb-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-brand-700 dark:text-brand-400 block mb-2">
               How it works
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink text-balance">

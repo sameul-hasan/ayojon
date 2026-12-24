@@ -48,7 +48,7 @@ export function AboutCTA() {
       >
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-10">
-            <span className="text-xs font-semibold uppercase tracking-wider text-brand-700 block mb-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-brand-700 dark:text-brand-400 block mb-2">
               Common Questions
             </span>
             <h2
@@ -89,7 +89,7 @@ export function AboutCTA() {
                   Ready for your next gathering?
                 </h2>
                 <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-ink-muted text-pretty">
-                  Explore upcoming events across Bangladesh or step into Organizer Studio to plan, ticket, and book spaces without unnecessary complexity.
+                  Explore upcoming events across Bangladesh or step into Organizer Studio to plan, ticket, and produce events end-to-end without unnecessary complexity.
                 </p>
 
                 <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -117,16 +117,16 @@ export function AboutCTA() {
                   <div className="mt-2 space-y-1.5 text-sm">
                     <p>
                       <a
-                        href="mailto:support@ayojon.select"
-                        className="font-semibold text-ink hover:text-brand-700 break-words transition-colors"
+                        href="mailto:hello@ayojon.select"
+                        className="font-semibold text-ink hover:text-brand-700 dark:hover:text-brand-400 break-words transition-colors"
                       >
-                        support@ayojon.select
+                        hello@ayojon.select
                       </a>
                     </p>
                     <p>
                       <a
                         href="mailto:partners@ayojon.select"
-                        className="font-semibold text-ink hover:text-brand-700 break-words transition-colors"
+                        className="font-semibold text-ink hover:text-brand-700 dark:hover:text-brand-400 break-words transition-colors"
                       >
                         partners@ayojon.select
                       </a>
