@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /organizer
+Disallow: /scanner
+Disallow: /provider
+Disallow: /sponsor
+Disallow: /wallet
+Disallow: /profile
+Disallow: /checkout
+Disallow: /tickets
+Disallow: /portal
+
+Sitemap: https://ayojon.select/sitemap.xml

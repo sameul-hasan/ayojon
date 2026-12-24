@@ -45,6 +45,7 @@ import {
   buildEventSubdomainUrl,
   defaultEventCname,
 } from "@/lib/domain-routing";
+import { DEFAULT_OG_IMAGE, resolveAbsoluteUrl, SITE_ORIGIN, useJsonLd, usePageMeta } from "@/lib/seo";
 import { formatBDT } from "@/lib/ui/cn";
 
 const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) =>
@@ -68,6 +69,72 @@ export function EventDetailPage({
   const [copiedCname, setCopiedCname] = useState(false);
   const [countdownLabel, setCountdownLabel] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"overview" | "schedule" | "venue" | "policy">("overview");
+
+  const eventMeta = React.useMemo(() => {
+    if (!event) return null;
+    const summaryText =
+      event.tagline ||
+      event.description?.slice(0, 155) ||
+      `${event.title} in ${event.city} — book tickets on Ayojon.`;
+    return {
+      title: `${event.title} | Ayojon`,
+      description: summaryText,
+      image: event.coverImageUrl ? resolveAbsoluteUrl(event.coverImageUrl) : DEFAULT_OG_IMAGE,
+      canonicalPath: `/events/${event.slug}`,
+      robots: "index, follow",
+      type: "website",
+    };
+  }, [event]);
+
+  const eventJsonLd = React.useMemo(() => {
+    if (!event) return null;
+    const hasStock =
+      event.tickets.length === 0 || event.tickets.some((t) => t.remaining > 0);
+    const priceBdt =
+      typeof event.minPriceMinor === "number" ? Math.round(event.minPriceMinor / 100) : 0;
+    const eventUrl = `${SITE_ORIGIN}/events/${event.slug}`;
+    return {
+      "@context": "https://schema.org",
+      "@type": "Event",
+      name: event.title,
+      description: event.tagline || event.description?.slice(0, 240) || event.title,
+      startDate: event.startsAt,
+      endDate: event.endsAt,
+      eventStatus: "https://schema.org/EventScheduled",
+      image: [event.coverImageUrl ? resolveAbsoluteUrl(event.coverImageUrl) : DEFAULT_OG_IMAGE],
+      location: event.isOnline
+        ? {
+            "@type": "VirtualLocation",
+            url: eventUrl,
+          }
+        : {
+            "@type": "Place",
+            name: event.venueName || event.city,
+            address: {
+              "@type": "PostalAddress",
+              streetAddress: event.address || event.venueName || event.city,
+              addressLocality: event.city || "Dhaka",
+              addressCountry: "BD",
+            },
+          },
+      organizer: {
+        "@type": "Organization",
+        name: event.organizerName || "Ayojon",
+      },
+      offers: {
+        "@type": "Offer",
+        priceCurrency: "BDT",
+        price: priceBdt,
+        availability: hasStock
+          ? "https://schema.org/InStock"
+          : "https://schema.org/SoldOut",
+        url: eventUrl,
+      },
+    };
+  }, [event]);
+
+  usePageMeta(eventMeta);
+  useJsonLd("event-detail", eventJsonLd);
 
   useEffect(() => {
     if (!event?.startsAt || event.hasEnded) {

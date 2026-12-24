@@ -1,7 +1,7 @@
 {
-  "name": "Ayojon (আয়োজন) — Event Discovery & Management Platform",
+  "name": "Ayojon — Campus Fests, Concerts & Managed Events",
   "short_name": "Ayojon",
-  "description": "Ayojon by PipraLab — Discover events, book verified venues, and access digital QR ticket passes.",
+  "description": "Discover campus fests, concerts, and managed events across Bangladesh with instant bKash & Nagad ticketing and offline QR passes.",
   "start_url": "/wallet",
   "scope": "/",
   "display": "standalone",

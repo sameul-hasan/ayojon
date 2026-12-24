@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/firebase/auth-context";
 import { extractTenantHostname } from "@/lib/domain-routing";
 import { TenantSubdomainShell } from "@/components/routing/TenantSubdomainShell";
 import { AuroraBackdrop } from "@/components/layout/AuroraBackdrop";
+import { applyPageMeta, getRouteMeta } from "@/lib/seo";
 
 const EventsPage = lazy(() => import("@/pages/EventsPage").then((m) => ({ default: m.EventsPage })));
 const EventDetailPage = lazy(() => import("@/pages/EventDetailPage").then((m) => ({ default: m.EventDetailPage })));
@@ -108,6 +109,10 @@ export function App() {
       window.scrollTo(0, 0);
     }
   }, [location.pathname, location.hash]);
+
+  React.useEffect(() => {
+    applyPageMeta(getRouteMeta(location.pathname));
+  }, [location.pathname]);
 
   const tenantHost =
     typeof window !== "undefined"
