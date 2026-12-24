@@ -101,7 +101,7 @@ const ROLE_CONTENT: Record<
       {
         num: "02",
         title: "Approve Itemized Quote",
-        desc: "Review transparent BDT breakdown with 12% management fee (8% Campus/Enterprise).",
+        desc: "Review transparent BDT breakdown with 10% management fee (8% Campus).",
       },
       {
         num: "03",
