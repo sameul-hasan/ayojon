@@ -1844,6 +1844,64 @@ export async function dispatchStateAction(
 
       cachedDb = db;
       resultData = { success: true, data: { ...db }, result: event };
+    } else if (action === "UPDATE_EVENT") {
+      const p = payload as any;
+      const db = await fetchDatabaseState();
+      const event = (db.events || []).find((e) => e.id === p.eventId);
+      if (!event) {
+        throw new Error("Event not found.");
+      }
+
+      const actor = (db.profiles || []).find((pr) => pr.id === actorUserId);
+      const isAdminActor =
+        actor?.platform_role === "ADMIN" || actor?.platform_role === "SUPER_ADMIN";
+      const org = (db.organizations || []).find((o) => o.id === event.organization_id);
+      const isOrgAuthorized =
+        event.organizer_user_id === actorUserId ||
+        org?.owner_id === actorUserId ||
+        (db.organization_members || []).some(
+          (m) => m.organization_id === event.organization_id && m.user_id === actorUserId
+        );
+
+      if (!isAdminActor && !isOrgAuthorized) {
+        throw new Error("You are not authorized to edit this event.");
+      }
+
+      const nextTitle = typeof p.title === "string" ? p.title.trim() : event.title;
+      if (!nextTitle) {
+        throw new Error("Event title cannot be empty.");
+      }
+      const nextDescription =
+        typeof p.description === "string" ? p.description.trim() : event.description;
+      const nextCapacity =
+        p.capacity !== undefined && Number.isFinite(Number(p.capacity)) && Number(p.capacity) > 0
+          ? Math.round(Number(p.capacity))
+          : event.capacity;
+
+      if (typeof p.startsAt === "string" && p.startsAt.trim()) {
+        const d = new Date(p.startsAt);
+        if (!Number.isNaN(d.getTime())) event.starts_at = d.toISOString();
+      }
+      if (typeof p.endsAt === "string" && p.endsAt.trim()) {
+        const d = new Date(p.endsAt);
+        if (!Number.isNaN(d.getTime())) event.ends_at = d.toISOString();
+      }
+
+      event.title = nextTitle;
+      event.description = nextDescription;
+      event.tagline = nextDescription ? nextDescription.slice(0, 100) : "";
+      event.capacity = nextCapacity;
+      if (typeof p.coverImageUrl === "string") {
+        event.cover_image_url = p.coverImageUrl.trim() || undefined;
+      }
+      if (typeof p.bannerImageUrl === "string") {
+        event.banner_image_url = p.bannerImageUrl.trim() || undefined;
+      }
+      event.updated_at = new Date().toISOString();
+
+      await saveEventToFirestore(event);
+      cachedDb = db;
+      resultData = { success: true, data: { ...db }, result: event };
     }
   } catch (err: any) {
     if (
@@ -1863,6 +1921,7 @@ export async function dispatchStateAction(
         "CANCEL_VENUE_RFQ",
         "VERIFY_CUSTOM_DOMAIN",
         "UPDATE_EVENT_CNAME",
+        "UPDATE_EVENT",
       ].includes(action)
     ) {
       throw err;

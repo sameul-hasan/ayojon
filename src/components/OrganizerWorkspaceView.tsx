@@ -300,6 +300,75 @@ export function OrganizerWorkspaceView({
     "DRAFT_ONLY" | PackageCode
   >("DRAFT_ONLY");
 
+  // Edit Event & Banners modal state
+  const [editingEventId, setEditingEventId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [editStartsAt, setEditStartsAt] = useState("");
+  const [editEndsAt, setEditEndsAt] = useState("");
+  const [editCapacity, setEditCapacity] = useState<number>(200);
+  const [editCoverImageUrl, setEditCoverImageUrl] = useState("");
+  const [editBannerImageUrl, setEditBannerImageUrl] = useState("");
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+
+  const toLocalDateTimeInput = (iso?: string) => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+
+  const openEditEventModal = (evt: DatabaseState["events"][number]) => {
+    setEditingEventId(evt.id);
+    setEditTitle(evt.title || "");
+    setEditDescription(evt.description || "");
+    setEditStartsAt(toLocalDateTimeInput(evt.starts_at));
+    setEditEndsAt(toLocalDateTimeInput(evt.ends_at));
+    setEditCapacity(evt.capacity || 200);
+    setEditCoverImageUrl(evt.cover_image_url || "");
+    setEditBannerImageUrl(evt.banner_image_url || "");
+    setEditError(null);
+  };
+
+  const handleSaveEventEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingEventId) return;
+    if (!editTitle.trim()) {
+      setEditError("Event title is required.");
+      return;
+    }
+    setSavingEdit(true);
+    setEditError(null);
+    try {
+      const actorForOrg = currentUser?.id || activeOrg.owner_id;
+      await onAction(
+        "UPDATE_EVENT",
+        {
+          eventId: editingEventId,
+          title: editTitle.trim(),
+          description: editDescription.trim(),
+          startsAt: editStartsAt ? new Date(editStartsAt).toISOString() : undefined,
+          endsAt: editEndsAt ? new Date(editEndsAt).toISOString() : undefined,
+          capacity: Number(editCapacity) || 200,
+          coverImageUrl: editCoverImageUrl.trim(),
+          bannerImageUrl: editBannerImageUrl.trim(),
+        },
+        actorForOrg
+      );
+      setStatusBanner({
+        type: "success",
+        text: `Updated "${editTitle.trim()}" and synced banners to Cloud Firestore.`,
+      });
+      setEditingEventId(null);
+    } catch (err: any) {
+      setEditError(err?.message || "Failed to update event.");
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
   // Campaign generator state
   const [cmpCode, setCmpCode] = useState("DU-CSE-CLUB");
   const [cmpSource, setCmpSource] = useState("facebook");
@@ -1385,6 +1454,14 @@ export function OrganizerWorkspaceView({
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openEditEventModal(evt)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-line bg-canvas-alt hover:border-brand-400 px-2.5 py-1.5 text-[11px] font-semibold text-ink transition cursor-pointer"
+                          >
+                            <Pencil className="size-3" aria-hidden />
+                            <span>Edit &amp; Banners</span>
+                          </button>
                           {evt.status === "DRAFT" && (
                             <button
                               type="button"
@@ -3774,6 +3851,239 @@ export function OrganizerWorkspaceView({
                 })}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* EDIT EVENT & BANNERS MODAL */}
+      {editingEventId && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="edit-event-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+        >
+          <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-line bg-surface p-6 shadow-pop space-y-5 dark:border-[#60A5FA]/35 dark:bg-[#18181B]">
+            <button
+              type="button"
+              onClick={() => setEditingEventId(null)}
+              aria-label="Close edit event modal"
+              className="absolute right-4 top-4 rounded-lg p-1.5 text-ink-muted hover:bg-canvas-alt hover:text-ink cursor-pointer"
+            >
+              <X className="size-4" />
+            </button>
+
+            <div>
+              <h3 id="edit-event-modal-title" className="text-lg font-extrabold text-ink">
+                Edit Event &amp; Banners
+              </h3>
+              <p className="mt-0.5 text-xs text-ink-muted">
+                Update event details, 1080×1080 Card Poster, and 1920×720 Wide Hero Banner.
+              </p>
+            </div>
+
+            {editError && (
+              <div className="rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:text-rose-300">
+                {editError}
+              </div>
+            )}
+
+            <form onSubmit={handleSaveEventEdit} className="space-y-4 text-xs">
+              <div>
+                <label className="block font-semibold text-ink mb-1">Event Title *</label>
+                <input
+                  type="text"
+                  required
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  className="h-10 w-full rounded-btn border border-line bg-canvas px-3 text-xs text-ink focus:border-brand-600 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-ink mb-1">Description</label>
+                <textarea
+                  rows={3}
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                  className="w-full rounded-btn border border-line bg-canvas p-3 text-xs text-ink focus:border-brand-600 focus:outline-none"
+                />
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div>
+                  <label className="block font-semibold text-ink mb-1">Starts At</label>
+                  <input
+                    type="datetime-local"
+                    value={editStartsAt}
+                    onChange={(e) => setEditStartsAt(e.target.value)}
+                    className="h-10 w-full rounded-btn border border-line bg-canvas px-2.5 text-xs text-ink focus:border-brand-600 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-ink mb-1">Ends At</label>
+                  <input
+                    type="datetime-local"
+                    value={editEndsAt}
+                    onChange={(e) => setEditEndsAt(e.target.value)}
+                    className="h-10 w-full rounded-btn border border-line bg-canvas px-2.5 text-xs text-ink focus:border-brand-600 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-ink mb-1">Capacity</label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={editCapacity}
+                    onChange={(e) => setEditCapacity(Number(e.target.value))}
+                    className="h-10 w-full rounded-btn border border-line bg-canvas px-3 text-xs text-ink tabular-nums focus:border-brand-600 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Dual Custom Image Uploaders */}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2 rounded-xl border border-line bg-canvas-alt/40 p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-ink">1. Card Poster</span>
+                    <span className="rounded-full bg-brand-50 dark:bg-brand-500/15 border border-brand-200 dark:border-brand-500/30 px-2 py-0.5 text-[10px] font-bold text-brand-700 dark:text-brand-300 tabular-nums">
+                      1080 × 1080 px
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-btn border border-line bg-surface px-2.5 py-1.5 text-[11px] font-bold text-ink hover:border-brand-400 transition">
+                      <Upload className="size-3.5" aria-hidden />
+                      <span>Upload</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="sr-only"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          try {
+                            const dataUrl = await resizeImageFileToDataUrl(file, 1080, 1080);
+                            setEditCoverImageUrl(dataUrl);
+                          } catch {
+                            // ignore invalid image
+                          }
+                        }}
+                      />
+                    </label>
+                    <input
+                      type="url"
+                      value={editCoverImageUrl}
+                      onChange={(e) => setEditCoverImageUrl(e.target.value)}
+                      placeholder="Paste 1080×1080 URL..."
+                      className="w-full min-w-0 rounded-btn border border-line bg-surface px-2.5 py-1.5 text-xs text-ink focus:border-brand-600 focus:outline-none"
+                    />
+                    {editCoverImageUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setEditCoverImageUrl("")}
+                        className="text-[11px] font-semibold text-ink-muted hover:text-ink cursor-pointer"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-2 rounded-xl border border-line bg-canvas-alt/40 p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-ink">2. Hero Wide Banner</span>
+                    <span className="rounded-full bg-brand-50 dark:bg-brand-500/15 border border-brand-200 dark:border-brand-500/30 px-2 py-0.5 text-[10px] font-bold text-brand-700 dark:text-brand-300 tabular-nums">
+                      1920 × 720 px
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-btn border border-line bg-surface px-2.5 py-1.5 text-[11px] font-bold text-ink hover:border-brand-400 transition">
+                      <Upload className="size-3.5" aria-hidden />
+                      <span>Upload</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="sr-only"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          try {
+                            const dataUrl = await resizeImageFileToDataUrl(file, 1920, 720);
+                            setEditBannerImageUrl(dataUrl);
+                          } catch {
+                            // ignore invalid image
+                          }
+                        }}
+                      />
+                    </label>
+                    <input
+                      type="url"
+                      value={editBannerImageUrl}
+                      onChange={(e) => setEditBannerImageUrl(e.target.value)}
+                      placeholder="Paste 1920×720 URL..."
+                      className="w-full min-w-0 rounded-btn border border-line bg-surface px-2.5 py-1.5 text-xs text-ink focus:border-brand-600 focus:outline-none"
+                    />
+                    {editBannerImageUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setEditBannerImageUrl("")}
+                        className="text-[11px] font-semibold text-ink-muted hover:text-ink cursor-pointer"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Live Card & Wide Banner Preview */}
+              {(editCoverImageUrl.trim() || editBannerImageUrl.trim()) && (
+                <div className="rounded-xl border border-line bg-canvas-alt/50 p-3 space-y-2">
+                  <p className="text-[11px] font-bold text-ink-muted uppercase tracking-wider">
+                    Live Preview
+                  </p>
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                    {editCoverImageUrl.trim() && (
+                      <div className="shrink-0 overflow-hidden rounded-xl border border-line aspect-square w-24">
+                        <img
+                          src={editCoverImageUrl}
+                          alt="Card poster preview"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    )}
+                    <div className="relative flex-1 w-full overflow-hidden rounded-xl border border-line aspect-[24/9] bg-black/40">
+                      <img
+                        src={editBannerImageUrl.trim() || editCoverImageUrl.trim()}
+                        alt="Hero wide banner preview"
+                        className="h-full w-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+                      <p className="absolute left-3 bottom-2 right-3 text-xs font-bold text-white truncate">
+                        {editTitle || "Event Title"}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-line">
+                <button
+                  type="button"
+                  onClick={() => setEditingEventId(null)}
+                  className="rounded-btn border border-line bg-canvas-alt px-4 py-2 text-xs font-semibold text-ink hover:bg-surface cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingEdit}
+                  className="btn-aurora rounded-btn px-5 py-2 text-xs font-bold text-white disabled:opacity-50 cursor-pointer"
+                >
+                  {savingEdit ? "Saving..." : "Save Changes"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
