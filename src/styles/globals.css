@@ -785,9 +785,6 @@
   .mb-6 {
     margin-bottom: calc(var(--spacing) * 6);
   }
-  .mb-7 {
-    margin-bottom: calc(var(--spacing) * 7);
-  }
   .mb-10 {
     margin-bottom: calc(var(--spacing) * 10);
   }
@@ -1879,6 +1876,12 @@
       border-color: color-mix(in oklab, var(--color-blue-300) 30%, transparent);
     }
   }
+  .border-blue-300\/35 {
+    border-color: color-mix(in srgb, oklch(80.9% 0.105 251.813) 35%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-blue-300) 35%, transparent);
+    }
+  }
   .border-brand-100 {
     border-color: var(--color-brand-100);
   }
@@ -1936,10 +1939,10 @@
       border-color: color-mix(in oklab, var(--color-brand-500) 35%, transparent);
     }
   }
-  .border-brand-500\/40 {
-    border-color: color-mix(in srgb, #60a5fa 40%, transparent);
+  .border-brand-500\/50 {
+    border-color: color-mix(in srgb, #60a5fa 50%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
-      border-color: color-mix(in oklab, var(--color-brand-500) 40%, transparent);
+      border-color: color-mix(in oklab, var(--color-brand-500) 50%, transparent);
     }
   }
   .border-brand-600 {
@@ -2217,6 +2220,12 @@
   }
   .bg-black {
     background-color: var(--color-black);
+  }
+  .bg-black\/25 {
+    background-color: color-mix(in srgb, #000 25%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-black) 25%, transparent);
+    }
   }
   .bg-black\/30 {
     background-color: color-mix(in srgb, #000 30%, transparent);
@@ -3825,6 +3834,12 @@
       color: color-mix(in oklab, var(--color-blue-200) 35%, transparent);
     }
   }
+  .text-blue-200\/80 {
+    color: color-mix(in srgb, oklch(88.2% 0.059 254.128) 80%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, var(--color-blue-200) 80%, transparent);
+    }
+  }
   .text-blue-600 {
     color: var(--color-blue-600);
   }
@@ -4266,12 +4281,6 @@
     --tw-ring-color: color-mix(in srgb, #60a5fa 20%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       --tw-ring-color: color-mix(in oklab, var(--color-brand-500) 20%, transparent);
-    }
-  }
-  .ring-brand-500\/25 {
-    --tw-ring-color: color-mix(in srgb, #60a5fa 25%, transparent);
-    @supports (color: color-mix(in lab, red, red)) {
-      --tw-ring-color: color-mix(in oklab, var(--color-brand-500) 25%, transparent);
     }
   }
   .ring-brand-500\/30 {
@@ -6790,12 +6799,6 @@
       --tw-gradient-via: color-mix(in oklab, #172554 90%, transparent);
       --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
       --tw-gradient-stops: var(--tw-gradient-via-stops);
-    }
-  }
-  .dark\:to-\[\#1E3A8A\]\/60 {
-    &:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *) {
-      --tw-gradient-to: color-mix(in oklab, #1E3A8A 60%, transparent);
-      --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
     }
   }
   .dark\:to-\[\#1E3A8A\]\/70 {
