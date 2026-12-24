@@ -19,7 +19,6 @@ import {
   buildCanonicalPlatformUrl,
   extractTenantHostname,
   isLocalDevHost,
-  isPreviewTunnelHost,
   isTrustedReturnUrl,
 } from "@/lib/domain-routing";
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
@@ -66,74 +65,10 @@ export function LoginPage() {
     signInWithEmail,
     signInWithGoogle,
     signUpWithEmail,
-    signInLocalDev,
     currentUser,
     firebaseUser,
     loading: authLoading,
   } = useAuth();
-
-  const canUseTestLogin =
-    typeof window !== "undefined" &&
-    (isLocalDevHost(window.location.hostname) || isPreviewTunnelHost(window.location.hostname));
-
-  const LOCAL_DEV_ACCOUNTS: Array<{
-    label: string;
-    hint: string;
-    uid: string;
-    email: string;
-    displayName: string;
-    role: "attendee" | "organizer" | "staff" | "super_admin";
-  }> = [
-    {
-      label: "Attendee",
-      hint: "Wallet & QR Passes",
-      uid: "usr-attendee-rafiq",
-      email: "rafiq@aayojon.local",
-      displayName: "Rafiqul Islam",
-      role: "attendee",
-    },
-    {
-      label: "Organizer",
-      hint: "Event Studio",
-      uid: "usr-org-dhaka",
-      email: "organizer@aayojon.local",
-      displayName: "Dhaka Tech Collective",
-      role: "organizer",
-    },
-    {
-      label: "Gate Staff",
-      hint: "QR Gate Scanner",
-      uid: "usr-staff-gate",
-      email: "staff@aayojon.local",
-      displayName: "Gate Check-in Staff",
-      role: "staff",
-    },
-    {
-      label: "Admin",
-      hint: "Super Console",
-      uid: "usr-admin-super",
-      email: "admin@aayojon.local",
-      displayName: "Ayojon Admin",
-      role: "super_admin",
-    },
-  ];
-
-  const handleLocalDevLogin = async (account: (typeof LOCAL_DEV_ACCOUNTS)[number]) => {
-    setErrorMsg(null);
-    setLoading(true);
-    try {
-      await signInLocalDev({
-        uid: account.uid,
-        email: account.email,
-        displayName: account.displayName,
-        role: account.role,
-      });
-    } catch (err: any) {
-      setErrorMsg(err?.message || "Local dev sign-in failed.");
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
@@ -188,7 +123,7 @@ export function LoginPage() {
     } catch (err: any) {
       if (err?.code === "auth/unauthorized-domain" || String(err?.message || "").includes("unauthorized-domain")) {
         setErrorMsg(
-          "Google Sign-In is disabled on temporary preview URLs. Use Testing Quick Sign-In below to preview any role."
+          "Google Sign-In is not authorized for this domain. Please sign in with Email & Password or use ayojon.select."
         );
       } else if (err?.code !== "auth/popup-closed-by-user") {
         setErrorMsg(err?.message || "Google sign-in failed. Please try again.");
@@ -499,33 +434,6 @@ export function LoginPage() {
               <ArrowRight className="size-4" />
             </button>
           </form>
-
-          {canUseTestLogin && (
-            <div className="mt-5 border-t border-line pt-5">
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-ink">
-                  Testing Quick Sign-In
-                </span>
-                <span className="rounded-full border border-brand-200 dark:border-brand-500/30 bg-brand-50 dark:bg-brand-500/10 px-2.5 py-0.5 text-[10px] font-bold text-brand-700 dark:text-brand-300">
-                  Preview &amp; Dev
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {LOCAL_DEV_ACCOUNTS.map((acc) => (
-                  <button
-                    key={acc.uid}
-                    type="button"
-                    disabled={loading}
-                    onClick={() => handleLocalDevLogin(acc)}
-                    className="flex flex-col items-start rounded-xl border border-line bg-canvas-alt/70 dark:bg-white/[0.03] px-3 py-2 text-left transition hover:border-brand-400 dark:hover:border-brand-500/50 hover:bg-brand-50/70 dark:hover:bg-brand-500/10 disabled:opacity-50 cursor-pointer"
-                  >
-                    <span className="text-xs font-bold text-ink">{acc.label}</span>
-                    <span className="text-[11px] text-ink-muted">{acc.hint}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
           </div>
         </div>
       </main>

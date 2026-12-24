@@ -14,7 +14,6 @@ import {
   ChevronDown,
   Clock,
   Copy,
-  CreditCard,
   Edit2,
   Lock,
   Mail,
@@ -25,7 +24,6 @@ import {
   RefreshCw,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   Tag,
   Ticket,
   User,
@@ -36,7 +34,6 @@ import { AlponaRosette, CornerQuarterMandalas, DiagonalCornerBlooms, JamdaniBord
 import { computeTotals, MAX_TICKETS_PER_ORDER, type PublicTicketType } from "@/lib/public-events-shared";
 import { cn, formatBDT } from "@/lib/ui/cn";
 import { useAuth } from "@/lib/firebase/auth-context";
-import { isLocalDevHost, isPreviewTunnelHost } from "@/lib/domain-routing";
 import {
   getEffectivePlatformPaymentAccounts,
   formatReceivingAccountSummary,
@@ -46,7 +43,6 @@ import {
   clientCreateTicketOrder,
   clientGetMyOrders,
   clientRegisterFreeEvent,
-  clientSandboxConfirmPayment,
   clientSubmitPaymentProof,
   fetchDatabaseState,
   subscribeToDbChanges,
@@ -130,10 +126,6 @@ export function CheckoutFlow({
   const buyerId = authUser?.uid || "";
   const resolvedEventHref = backToEventHref || `/events/${event.slug}`;
 
-  const canUseSandboxConfirm =
-    typeof window !== "undefined" &&
-    (isLocalDevHost(window.location.hostname) || isPreviewTunnelHost(window.location.hostname));
-
   const firstAvailable = tickets.find((t) => t.remaining > 0);
   const preferred = tickets.find((t) => t.id === initialTicketId && t.remaining > 0);
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -162,7 +154,6 @@ export function CheckoutFlow({
 
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [submitting, setSubmitting] = useState(false);
-  const [verifyingSandbox, setVerifyingSandbox] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [order, setOrder] = useState<OrderLite | null>(null);
   const [freeDone, setFreeDone] = useState(false);
@@ -404,39 +395,6 @@ export function CheckoutFlow({
       setError(err instanceof Error ? err.message : "Could not submit payment proof.");
     } finally {
       setSubmittingProof(false);
-    }
-  };
-
-  const simulateSandboxPayment = async () => {
-    if (!orderId || verifyingSandbox) return;
-    setError(null);
-    setVerifyingSandbox(true);
-    try {
-      let handledViaApi = false;
-      try {
-        const res = await fetch("/api/v1/payments/sandbox-confirm", {
-          method: "POST",
-          headers: buildHeaders(),
-          body: JSON.stringify({ orderId, provider: selectedProvider }),
-        });
-        if (!isStaticHostingFallback(res)) {
-          if (!res.ok) throw new Error(await readError(res));
-          handledViaApi = true;
-        }
-      } catch (apiErr) {
-        if (apiErr instanceof Error && !apiErr.message.includes("Failed to fetch")) {
-          throw apiErr;
-        }
-      }
-      if (!handledViaApi) {
-        await clientSandboxConfirmPayment({ orderId, provider: selectedProvider });
-      }
-      await refreshNow();
-      setStep(3);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Instant test confirmation failed.");
-    } finally {
-      setVerifyingSandbox(false);
     }
   };
 
@@ -1126,29 +1084,6 @@ export function CheckoutFlow({
                       </button>
                     </form>
                   </div>
-
-                  {/* Preview / Dev Instant Test Confirm */}
-                  {canUseSandboxConfirm && (
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-brand-200 dark:border-brand-500/30 bg-brand-50/70 dark:bg-brand-500/10 p-4">
-                      <div className="space-y-0.5">
-                        <p className="flex items-center gap-1.5 text-xs font-bold text-brand-700 dark:text-brand-300">
-                          <Sparkles className="size-3.5" /> Preview &amp; Dev Instant Confirm
-                        </p>
-                        <p className="text-[11px] text-ink-muted">
-                          Skip manual TrxID review and mint your QR admission pass immediately for testing.
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        disabled={verifyingSandbox}
-                        onClick={simulateSandboxPayment}
-                        className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-brand-500 bg-surface dark:bg-[#09090B] px-4 text-xs font-bold text-brand-600 dark:text-brand-300 hover:bg-brand-500 hover:text-white disabled:opacity-50 transition"
-                      >
-                        <CreditCard className="size-3.5" />
-                        <span>{verifyingSandbox ? "Confirming..." : "Instant Test Confirm"}</span>
-                      </button>
-                    </div>
-                  )}
                 </div>
               )}
             </div>
@@ -1219,18 +1154,6 @@ export function CheckoutFlow({
                       >
                         <RefreshCw className="size-3.5" /> Check Status
                       </button>
-
-                      {canUseSandboxConfirm && (
-                        <button
-                          type="button"
-                          disabled={verifyingSandbox}
-                          onClick={simulateSandboxPayment}
-                          className="btn-aurora inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-5 text-xs font-semibold text-white disabled:opacity-50 transition"
-                        >
-                          <Sparkles className="size-3.5" />
-                          <span>{verifyingSandbox ? "Confirming..." : "Instant Test Confirm"}</span>
-                        </button>
-                      )}
                     </div>
                   </>
                 ) : (

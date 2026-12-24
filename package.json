@@ -2,7 +2,7 @@
   "name": "aayojon-platform",
   "version": "1.0.0",
   "private": true,
-  "description": "Aayojon (আয়োজন) — All-in-One Event Discovery, Management, Promotion & Ticketing Platform for Bangladesh",
+  "description": "Ayojon — Discover Campus Fests, Concerts & Managed Events",
   "scripts": {
     "predev": "node scripts/build-css.cjs",
     "dev": "vite",

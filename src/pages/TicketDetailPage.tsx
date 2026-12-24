@@ -23,8 +23,6 @@ import { QrMatrixSvg } from "@/components/QrMatrixSvg";
 import { TicketPrintActions } from "@/components/attendee/TicketPrintActions";
 import { CornerQuarterMandalas, DiagonalCornerBlooms, JamdaniBorderStrip } from "@/components/ui/AlponaPattern";
 import { demoEventImage } from "@/components/marketplace/categoryStyle";
-import { isLocalDevHost, isPreviewTunnelHost } from "@/lib/domain-routing";
-import { createInitialSeed } from "@/lib/seed";
 import { clientTransferTicket, fetchDatabaseState, subscribeToDbChanges } from "@/lib/client-api";
 import { useAuth } from "@/lib/firebase/auth-context";
 
@@ -44,41 +42,6 @@ export function TicketDetailPage() {
 
   useEffect(() => {
     document.title = "Admission Pass | Ayojon";
-    const canShowDemoPass =
-      id === "demo" &&
-      typeof window !== "undefined" &&
-      (isLocalDevHost(window.location.hostname) || isPreviewTunnelHost(window.location.hostname));
-
-    if (canShowDemoPass) {
-      const seed = createInitialSeed();
-      const ticket = seed.tickets[0];
-      const event = seed.events.find((e) => e.id === ticket?.event_id) || seed.events[0];
-      const venue = seed.venues.find((v) => v.id === event?.venue_id) || seed.venues[0];
-      const reg = seed.registrations.find((r) => r.id === ticket?.registration_id);
-      const order = reg?.order_id ? seed.orders.find((o) => o.id === reg.order_id) : null;
-      const org = seed.organizations.find((o) => o.id === event?.organization_id) || seed.organizations[0];
-      const phone = reg?.attendee_phone || order?.attendee_phone || "+880 1711-000000";
-      const orderRef = order?.id ? `#${order.id}` : `#${ticket?.registration_id || "ORD-DEMO-2027"}`;
-
-      if (event?.title) {
-        document.title = `${event.title} — Demo Pass | Ayojon`;
-      }
-      setTicketData({
-        ticket,
-        event,
-        venue,
-        reg,
-        order,
-        org,
-        checkIn: null,
-        phone,
-        orderRef,
-        isDemo: true,
-      });
-      setError(null);
-      setLoading(false);
-      return;
-    }
 
     const loadPass = () => {
       fetchDatabaseState()
